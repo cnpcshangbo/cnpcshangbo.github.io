@@ -1,0 +1,586 @@
+---
+layout: null
+permalink: /slides/live-demo/
+title: "Live demo — fractional-order visual servoing (MCE 355) | Bo Shang"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live demo — fractional-order visual servoing · MCE 355 | Bo Shang, Ph.D.</title>
+<meta name="description" content="Standalone live demo for the MCE 355 sample lecture (Vaughn College, December 1, 2026): a two-link arm under a fractional-order PD law, with camera feedback on/off, draggable target, sampling-period and delay controls, a live error plot, and an A/B replay of integer-order vs. fractional-order PD. All controls on one screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0f1114;color:#eceae3;font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:15px;line-height:1.5}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+a{color:#3ec9a7;text-underline-offset:3px}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #2b3038;background:#171a1f}
+.topbar a{color:#a7adb6;text-decoration:none;font-size:.85rem;font-weight:600}
+.topbar a:hover{color:#eceae3}
+.topbar .title{font-weight:700;font-size:.98rem;color:#fff}
+.topbar .title span{color:#a7adb6;font-weight:400;font-size:.82rem;margin-left:8px}
+.topbar .spacer{flex:1}
+.deck{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px;padding:14px 16px;height:calc(100vh - 57px);height:calc(100dvh - 57px)}
+.stage{grid-column:1;grid-row:1;min-height:0;display:flex;flex-direction:column;gap:10px;background:#101216;border:1px solid #2b3038;border-radius:14px;padding:14px}
+.canvas-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.canvas-wrap canvas{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:8px;background:#000}
+.cam-row{display:flex;gap:14px;align-items:flex-start}
+.cam-row canvas{border-radius:8px;background:#000;flex:none}
+.cam-row p{font-size:.82rem;color:#a7adb6;margin:2px 0}
+.cam-row p b{color:#eceae3}
+.panel{grid-column:2;grid-row:1;min-height:0;overflow:auto;background:#171a1f;border:1px solid #2b3038;border-radius:14px;padding:16px 18px}
+.panel h2{font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:#f0a832;margin:0 0 10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.btn{appearance:none;border:1px solid #3a4048;background:#1d2126;color:#eceae3;font:inherit;font-size:.88rem;font-weight:600;border-radius:9px;padding:8px 14px;cursor:pointer;min-height:2.25rem}
+.btn:hover{border-color:#f0a832;color:#fff}
+.btn.primary{background:#f0a832;border-color:#f0a832;color:#1c1206}
+.btn.primary:hover{background:#e8930c;color:#1c1206}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent}
+.btn.on{background:#0b7a63;border-color:#3ec9a7;color:#fff}
+.btn.on:hover{color:#fff}
+.btn.mini{font-size:.8rem;padding:6px 10px;min-height:0}
+label.ctl{display:block;font-size:.88rem;color:#c9cdd4;margin-top:14px}
+label.ctl b{color:#fff;font-family:"IBM Plex Mono",monospace}
+label.ctl .pre{float:right}
+input[type="range"]{width:100%;accent-color:#f0a832}
+.note{font-size:.8rem;color:#a7adb6;margin:4px 0 0;line-height:1.45}
+.law{font-family:"IBM Plex Mono",monospace;background:#1d2126;border:1px solid #2b3038;border-radius:10px;padding:10px 12px;font-size:.88rem;margin-top:16px;overflow-x:auto;white-space:nowrap}
+.paper{font-size:.82rem;color:#a7adb6;margin:10px 0 0;line-height:1.5}
+.paper b{color:#eceae3}
+.seq{font-size:.85rem;color:#c9cdd4;margin:14px 0 0;padding:10px 12px;border:1px dashed #3a4048;border-radius:10px;line-height:1.65}
+.seq b{color:#fff}
+.plotrow{grid-column:1 / -1;grid-row:2;background:#101216;border:1px solid #2b3038;border-radius:14px;padding:12px 14px 14px}
+.plotlabel{font-size:.85rem;color:#c9cdd4;margin:0 0 6px}
+#errPlot{display:block;width:100%;height:auto;background:#000;border-radius:8px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stat{background:#1d2126;border:1px solid #2b3038;border-radius:9px;padding:7px 12px;font-size:.83rem;color:#c9cdd4}
+.stat b{color:#fff;font-family:"IBM Plex Mono",monospace}
+.stat.win{border-color:#f0a832}.stat.win b{color:#f0a832}
+.stat.bad{border-color:#fb923c}.stat.bad b{color:#fb923c}
+.abgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.abcard{background:#1d2126;border:1px solid #2b3038;border-radius:9px;padding:12px 14px;font-size:.88rem;color:#c9cdd4}
+.abcard .mu{font-size:1.02rem;font-weight:700;color:#fff}
+.abcard table{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0 0}
+.abcard td{padding:3px 0;border:none;color:#c9cdd4}
+.abcard td:last-child{text-align:right;font-family:"IBM Plex Mono",monospace;color:#fff;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:#a7adb6;margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lg-tip::before{background:#3ec9a7}.lg-tgt::before{background:#f0a832}.lg-ghost::before{background:transparent;border:2px solid #8b93a1;width:6px;height:6px}
+@media (max-width:860px){
+  .deck{display:block;height:auto}
+  .stage,.panel,.plotrow{margin-bottom:14px}
+  .panel{overflow:visible}
+  .canvas-wrap canvas{width:100%}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="/slides/sample-lecture/#demo">&larr; Sample lecture</a>
+  <div class="title">Live demo — fractional-order visual servoing <span>MCE 355 · Vaughn College · Dec 1, 2026</span></div>
+  <div class="spacer"></div>
+  <a href="/slides/notebooklm-interactive/" target="_blank" rel="noopener">NotebookLM version &#8599;</a>
+  <a href="/presentations/">Presentations</a>
+</header>
+<main class="deck">
+  <section class="stage" aria-label="Two-link arm simulation">
+    <div class="canvas-wrap">
+      <canvas id="armCanvas" width="560" height="400" aria-label="Interactive two-link robot arm visual servoing demo"></canvas>
+    </div>
+    <div class="cam-row">
+      <canvas id="camCanvas" width="210" height="150" aria-label="Schematic camera view of the workspace"></canvas>
+      <div>
+        <p id="camNote">Camera view — the controller is using this.</p>
+        <p id="clockNote">Controller clock — updates every 0.05 s · measurement delay 0.00 s.</p>
+        <p><b>Drag the amber target</b> with the mouse, or press “Nudge the target”.</p>
+      </div>
+    </div>
+  </section>
+  <aside class="panel" aria-label="Demo controls">
+    <h2>Controls — everything on this screen</h2>
+    <div class="controls">
+      <button class="btn on" id="btnFbOn" aria-pressed="true">Camera feedback: ON</button>
+      <button class="btn" id="btnFbOff" aria-pressed="false">Camera feedback: OFF</button>
+    </div>
+    <div class="controls">
+      <button class="btn primary" id="btnExec">&#9654; Execute move</button>
+      <button class="btn" id="btnNudge">&#8618; Nudge the target — the world moves</button>
+      <button class="btn" id="btnAB">&#9654;&#9654; A/B replay: same nudge, &mu; = 1.0 vs &mu; = 0.3</button>
+      <button class="btn ghost" id="btnArmReset">&#8635; Reset</button>
+    </div>
+    <label class="ctl" for="muRange">Fractional order &mu;: <b id="muVal">0.60</b></label>
+    <input type="range" id="muRange" min="0.2" max="1" step="0.05" value="0.6">
+    <p class="note">&mu; = 1 is the ordinary PD you know. Lower &mu; gives the derivative a longer memory.</p>
+    <label class="ctl" for="tsRange">Vision sampling period T<sub>s</sub>: <b id="tsVal">0.05 s</b>
+      <span class="pre"><button class="btn mini" id="btnTsFast" type="button">T<sub>s</sub> = 0.10 s</button>
+      <button class="btn mini" id="btnTsSlow" type="button">T<sub>s</sub> = 0.93 s</button></span>
+    </label>
+    <input type="range" id="tsRange" min="0.02" max="1" step="0.01" value="0.05">
+    <p class="note">The controller measures and re-decides only once per T<sub>s</sub> — the amber flash on the camera frame is an update — and holds its last command in between.</p>
+    <label class="ctl" for="delayRange">Measurement delay: <b id="delayVal">0.00 s</b></label>
+    <input type="range" id="delayRange" min="0" max="0.6" step="0.05" value="0">
+    <p class="note">How stale the camera measurement is when the controller uses it — the vision pipeline's latency.</p>
+    <div class="law">u(t) = K<sub>p</sub> · e(t) + K<sub>d</sub> · D<sup>&mu;</sup> e(t),&nbsp;&nbsp;0 &lt; &mu; &lt; 1</div>
+    <p class="paper">Paper (<i>Nonlinear Dynamics</i>, 2019): the FOPD stayed stable to <b>T<sub>s</sub> = 0.933 s</b> vs <b>0.546 s</b> for integer-order PD, with &asymp;20% better hover precision. This is a simplified two-link teaching simulation of the same loop, not the paper's flight code.</p>
+    <p class="seq"><b>Try it:</b> ① feedback ON &rarr; Nudge, watch it correct &middot; ② drag &mu; to 1, then to 0.3, Nudge each &middot; ③ set T<sub>s</sub> &asymp; 0.93 s &rarr; A/B replay &middot; ④ feedback OFF &rarr; Execute, <i>then</i> Nudge — the arm finishes flawlessly, at the old spot.</p>
+  </aside>
+  <section class="plotrow" aria-label="Error plot and results">
+    <p class="plotlabel" id="plotLabel">Tip error vs. time — live, last 12 s (dashed line: the ±0.5 cm “settled” band)</p>
+    <canvas id="errPlot" width="920" height="130" aria-label="Live plot of end-effector tip error over time"></canvas>
+    <div class="stats">
+      <div class="stat" id="statMode">Mode: <b>closed loop (camera)</b></div>
+      <div class="stat" id="statErr">Tip error: <b>0.0 cm</b></div>
+      <div class="stat" id="statClock">Controller clock: <b>T<sub>s</sub> 0.05 s · delay 0.00 s</b></div>
+      <div class="stat" id="statState">Status: <b>locked on</b></div>
+    </div>
+    <div id="abResults" style="display:none;margin-top:6px">
+      <h4 style="margin:14px 0 0;font-size:1rem;color:#fff">A/B replay — one nudge, two laws <span class="mono" id="abCond" style="font-size:.82rem;color:#a7adb6;font-weight:400"></span></h4>
+      <div class="abgrid">
+        <div class="abcard" id="abCardA"></div>
+        <div class="abcard" id="abCardB"></div>
+      </div>
+      <p id="abVerdict" style="font-size:.92rem;color:#eceae3;margin:12px 0 0"></p>
+      <p style="font-size:.8rem;color:#a7adb6;margin:6px 0 0">Settling time: the last moment the tip error left a ±0.5 cm band after the nudge. Overshoot: the farthest the tip swung past the target along the nudge direction. Each run is capped at 12 s; “did not settle” means the band was never held to the end of the run. Both traces are drawn on the plot above.</p>
+    </div>
+    <div class="legend">
+      <span class="lg-tip">End-effector</span><span class="lg-tgt">Target (draggable)</span><span class="lg-ghost">Where the arm thinks the target is (open loop)</span>
+    </div>
+  </section>
+</main>
+<script>
+"use strict";
+/* ================= VISUAL SERVOING DEMO =================
+   Planar 2-link arm. Joint-space FOPD servo:
+     u = Kp*e + Kd * D^mu e     (Grünwald–Letnikov sum over error history)
+   Sampled control: the controller measures (with a selectable delay) and
+   re-decides only once per sampling period Ts, holding its last command
+   between updates — the slow-camera clock the lecture is about.
+   Feedback ON : desired joints come from IK of the measured target.
+   Feedback OFF: desired joints come from IK of the snapshot taken at Execute.
+   Scale: 2 px = 1 cm of workspace. */
+(function(){
+  var cv=document.getElementById("armCanvas"),ctx=cv.getContext("2d");
+  var cam=document.getElementById("camCanvas"),cctx=cam.getContext("2d");
+  var W=cv.width,H=cv.height;
+  var base={x:105,y:332},L1=150,L2=125;
+  var HOME={x:320,y:195}; /* inside the 275 px reach (the old spot was not) */
+  var target={x:HOME.x,y:HOME.y};
+  var snapshot={x:HOME.x,y:HOME.y};
+  var feedback=true;
+  var PX2CM=0.5;
+
+  function ik(p){
+    var dx=p.x-base.x,dy=-(p.y-base.y);
+    var d=Math.sqrt(dx*dx+dy*dy);
+    var maxD=L1+L2-2,minD=Math.abs(L1-L2)+2;
+    if(d>maxD){dx*=maxD/d;dy*=maxD/d;d=maxD;}
+    if(d<minD){dx*=minD/d;dy*=minD/d;d=minD;}
+    var cosE=(d*d-L1*L1-L2*L2)/(2*L1*L2);
+    cosE=Math.max(-1,Math.min(1,cosE));
+    var q2=-Math.acos(cosE); /* elbow up in canvas coords */
+    var q1=Math.atan2(dy,dx)-Math.atan2(L2*Math.sin(q2),L1+L2*Math.cos(q2));
+    return [q1,q2];
+  }
+  function fk(q){
+    var ex=base.x+L1*Math.cos(q[0]),ey=base.y-L1*Math.sin(q[0]);
+    var tx=ex+L2*Math.cos(q[0]+q[1]),ty=ey-L2*Math.sin(q[0]+q[1]);
+    return {elbow:{x:ex,y:ey},tip:{x:tx,y:ty}};
+  }
+  var q=ik(target),qd=ik(target);
+  var HIST=48,hist=[[],[]],mu=0.6,Kp=1.1,Kd=0.45,MAXRATE=1.2;
+  var trail=[];
+  /* sampled-control state */
+  var simT=0,Ts=0.05,delayS=0,nextUpdate=0,lastUpdateT=0;
+  var heldU=[0,0],measBuf=[],sampleFlash=0;
+  /* error plot + A/B replay state */
+  var liveTrace=[],plotMode="live";
+  var ab=null,abTraceA=null,abTraceB=null;
+  var AB_START={x:250,y:215},AB_END={x:310,y:180};
+  var AB_STEP_CM=Math.hypot(AB_END.x-AB_START.x,AB_END.y-AB_START.y)*PX2CM;
+  var AB_DIR={x:(AB_END.x-AB_START.x)/(AB_STEP_CM/PX2CM),y:(AB_END.y-AB_START.y)/(AB_STEP_CM/PX2CM)};
+  function glDeriv(h){
+    /* Grünwald–Letnikov fractional derivative of the error history (h = 1 sample) */
+    var n=h.length;if(!n)return 0;
+    var sum=0,c=1;
+    for(var j=0;j<n;j++){
+      if(j>0)c*= (1-(mu+1)/j);
+      sum+=c*h[n-1-j];
+      if(Math.abs(c)<1e-4&&j>24)break;
+    }
+    return sum;
+  }
+  function controlUpdate(){
+    /* measure the world as it was delayS ago; decide; hold until next sample */
+    var mt=simT-delayS,m=null;
+    for(var i=measBuf.length-1;i>=0;i--){if(measBuf[i].t<=mt){m=measBuf[i];break;}}
+    if(!m)m=measBuf.length?measBuf[0]:{tx:target.x,ty:target.y,q0:q[0],q1:q[1]};
+    qd=ik(feedback?{x:m.tx,y:m.ty}:snapshot);
+    var mq=[m.q0,m.q1];
+    for(var j=0;j<2;j++){
+      var e=qd[j]-mq[j];
+      hist[j].push(e);if(hist[j].length>HIST)hist[j].shift();
+      var u=Kp*e+Kd*glDeriv(hist[j]);
+      if(u>MAXRATE)u=MAXRATE;if(u<-MAXRATE)u=-MAXRATE;
+      heldU[j]=u;
+    }
+    sampleFlash=1;lastUpdateT=simT;
+  }
+  function step(dt){
+    simT+=dt;
+    measBuf.push({t:simT,tx:target.x,ty:target.y,q0:q[0],q1:q[1]});
+    if(measBuf.length>300)measBuf.splice(0,measBuf.length-300);
+    if(simT>=nextUpdate){controlUpdate();nextUpdate=simT+Ts;}
+    q[0]+=heldU[0]*dt;q[1]+=heldU[1]*dt;
+  }
+  function draw(){
+    var pos=fk(q),tip=pos.tip;
+    ctx.clearRect(0,0,W,H);
+    /* backdrop grid */
+    ctx.strokeStyle="#1d2126";ctx.lineWidth=1;ctx.beginPath();
+    for(var gx=25;gx<W;gx+=25){ctx.moveTo(gx,0);ctx.lineTo(gx,H);}
+    for(var gy=25;gy<H;gy+=25){ctx.moveTo(0,gy);ctx.lineTo(W,gy);}
+    ctx.stroke();
+    /* floor + reach arc */
+    ctx.strokeStyle="#3a4048";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,base.y+16);ctx.lineTo(W,base.y+16);ctx.stroke();
+    ctx.strokeStyle="#2b3038";ctx.setLineDash([4,6]);ctx.beginPath();ctx.arc(base.x,base.y,L1+L2,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    /* tip trail */
+    if(trail.length>1){
+      ctx.strokeStyle="rgba(62,201,167,.35)";ctx.lineWidth=2;ctx.beginPath();
+      for(var i=0;i<trail.length;i++){if(i===0)ctx.moveTo(trail[i].x,trail[i].y);else ctx.lineTo(trail[i].x,trail[i].y);}
+      ctx.stroke();
+    }
+    /* error vector */
+    var errPx=Math.hypot(tip.x-target.x,tip.y-target.y);
+    if(errPx>7){
+      ctx.strokeStyle="#fb923c";ctx.lineWidth=1.6;ctx.setLineDash([5,4]);
+      ctx.beginPath();ctx.moveTo(tip.x,tip.y);ctx.lineTo(target.x,target.y);ctx.stroke();ctx.setLineDash([]);
+    }
+    /* snapshot ghost (open loop belief) */
+    if(!feedback){
+      ctx.strokeStyle="#8b93a1";ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(snapshot.x,snapshot.y,10,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(snapshot.x-14,snapshot.y);ctx.lineTo(snapshot.x+14,snapshot.y);
+      ctx.moveTo(snapshot.x,snapshot.y-14);ctx.lineTo(snapshot.x,snapshot.y+14);ctx.stroke();
+      ctx.fillStyle="#8b93a1";ctx.font="11px 'IBM Plex Mono',monospace";ctx.textAlign="center";
+      ctx.fillText("believed target",snapshot.x,snapshot.y-20);
+    }
+    /* target */
+    ctx.strokeStyle="#f0a832";ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.arc(target.x,target.y,11,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(target.x-16,target.y);ctx.lineTo(target.x+16,target.y);
+    ctx.moveTo(target.x,target.y-16);ctx.lineTo(target.x,target.y+16);ctx.stroke();
+    ctx.fillStyle="#f0a832";ctx.beginPath();ctx.arc(target.x,target.y,3,0,Math.PI*2);ctx.fill();
+    /* arm */
+    ctx.lineCap="round";
+    ctx.strokeStyle="#eceae3";ctx.lineWidth=13;
+    ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(pos.elbow.x,pos.elbow.y);ctx.lineTo(tip.x,tip.y);ctx.stroke();
+    ctx.strokeStyle="#565d66";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(pos.elbow.x,pos.elbow.y);ctx.lineTo(tip.x,tip.y);ctx.stroke();
+    function joint(p,r){ctx.fillStyle="#101216";ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#eceae3";ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.stroke();}
+    joint(base,10);joint(pos.elbow,8);
+    /* base pedestal */
+    ctx.fillStyle="#3a4048";ctx.fillRect(base.x-20,base.y+8,40,10);
+    /* gripper tip */
+    ctx.fillStyle="#3ec9a7";ctx.beginPath();ctx.arc(tip.x,tip.y,7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#101216";ctx.beginPath();ctx.arc(tip.x,tip.y,3,0,Math.PI*2);ctx.fill();
+    /* camera inset */
+    cctx.clearRect(0,0,cam.width,cam.height);
+    cctx.strokeStyle="#3a4048";cctx.lineWidth=2;cctx.strokeRect(4,4,cam.width-8,cam.height-8);
+    cctx.fillStyle="#8b93a1";cctx.font="10px 'IBM Plex Mono',monospace";cctx.textAlign="left";
+    cctx.fillText("CAM 1",10,18);
+    function camPt(p){return {x:8+(p.x/W)*(cam.width-16),y:8+(p.y/H)*(cam.height-16)};}
+    var ct=camPt(target),cp=camPt(tip);
+    if(Math.hypot(cp.x-ct.x,cp.y-ct.y)>4){
+      cctx.strokeStyle="#fb923c";cctx.setLineDash([4,3]);cctx.beginPath();cctx.moveTo(cp.x,cp.y);cctx.lineTo(ct.x,ct.y);cctx.stroke();cctx.setLineDash([]);
+    }
+    cctx.fillStyle="#f0a832";cctx.beginPath();cctx.arc(ct.x,ct.y,5,0,Math.PI*2);cctx.fill();
+    cctx.fillStyle="#3ec9a7";cctx.beginPath();cctx.arc(cp.x,cp.y,5,0,Math.PI*2);cctx.fill();
+    cctx.fillStyle="#8b93a1";cctx.font="10px 'IBM Plex Mono',monospace";
+    cctx.fillText("target",ct.x+8,ct.y+3);cctx.fillText("tool",cp.x+8,cp.y+3);
+    if(sampleFlash>0.03){ /* amber flash: the controller just took a sample */
+      cctx.strokeStyle="rgba(240,168,50,"+sampleFlash.toFixed(2)+")";cctx.lineWidth=3;
+      cctx.strokeRect(2,2,cam.width-4,cam.height-4);
+    }
+    return errPx;
+  }
+  var statMode=document.getElementById("statMode"),statErr=document.getElementById("statErr"),statState=document.getElementById("statState");
+  var statClock=document.getElementById("statClock"),clockNote=document.getElementById("clockNote");
+  var lastStat=0;
+  function stats(errPx,now){
+    if(now-lastStat<140)return;lastStat=now;
+    var cm=errPx*PX2CM;
+    statMode.innerHTML="Mode: <b>"+(feedback?"closed loop (camera)":"open loop (teach & repeat)")+"</b>";
+    statMode.className="stat"+(feedback?" win":"");
+    statErr.innerHTML="Tip error: <b>"+cm.toFixed(1)+" cm</b>";
+    clockNote.textContent="Controller clock — updates every "+Ts.toFixed(2)+" s · measurement delay "+delayS.toFixed(2)+" s · last update "+Math.max(0,simT-lastUpdateT).toFixed(1)+" s ago.";
+    if(ab)return; /* the A/B runner owns the status line while it runs */
+    var st,cls="stat";
+    if(feedback){
+      if(cm<0.6){st="locked on — the loop has converged";cls="stat win";}
+      else st="correcting — the camera sees the error, the law is closing it";
+    }else{
+      var snapErr=Math.hypot(fk(q).tip.x-snapshot.x,fk(q).tip.y-snapshot.y)*PX2CM;
+      if(cm<0.6){st="on target — the world has not moved yet";}
+      else if(snapErr<0.6){st="move complete — and wrong by "+cm.toFixed(1)+" cm. The arm never knew.";cls="stat bad";}
+      else st="executing the taught move — blind to the target";
+    }
+    statState.innerHTML="Status: <b>"+st+"</b>";statState.className=cls;
+  }
+  var lastT=null;
+  function frame(ts){
+    if(lastT===null)lastT=ts;
+    var dt=Math.min(0.033,(ts-lastT)/1000);lastT=ts;
+    step(dt);
+    var tip=fk(q).tip;
+    trail.push({x:tip.x,y:tip.y});if(trail.length>260)trail.shift();
+    var err=draw();
+    if(sampleFlash>0)sampleFlash=Math.max(0,sampleFlash-dt*2.2);
+    var errCm=err*PX2CM;
+    liveTrace.push({t:simT,err:errCm});
+    while(liveTrace.length&&liveTrace[0].t<simT-13)liveTrace.shift();
+    if(ab)abTick(errCm);
+    drawPlot();
+    stats(err,ts);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- controls ---------- */
+  var bOn=document.getElementById("btnFbOn"),bOff=document.getElementById("btnFbOff");
+  var camNote=document.getElementById("camNote");
+  function setFeedback(on){
+    feedback=on;
+    bOn.className="btn"+(on?" on":"");bOn.setAttribute("aria-pressed",on?"true":"false");
+    bOff.className="btn"+(!on?" on":"");bOff.setAttribute("aria-pressed",!on?"true":"false");
+    camNote.textContent=on?"Camera view — the controller is using this.":
+      "Camera view — the camera still sees the scene. The controller is not listening.";
+    if(on){hist=[[],[]];nextUpdate=simT;}
+  }
+  bOn.addEventListener("click",function(){setFeedback(true);});
+  bOff.addEventListener("click",function(){setFeedback(false);});
+  document.getElementById("btnExec").addEventListener("click",function(){
+    snapshot={x:target.x,y:target.y};
+    hist=[[],[]];trail=[];nextUpdate=simT;plotMode="live";
+  });
+  function clampTarget(){
+    var dx=target.x-base.x,dy=target.y-base.y;
+    var d=Math.hypot(dx,dy),maxD=L1+L2-18,minD=70;
+    if(d>maxD){target.x=base.x+dx/d*maxD;target.y=base.y+dy/d*maxD;}
+    if(d<minD&&d>0.01){target.x=base.x+dx/d*minD;target.y=base.y+dy/d*minD;}
+    target.x=Math.max(30,Math.min(W-25,target.x));
+    target.y=Math.max(30,Math.min(base.y-10,target.y));
+  }
+  document.getElementById("btnNudge").addEventListener("click",function(){
+    var ang=Math.random()*Math.PI*2,dist=65+Math.random()*55;
+    target.x+=Math.cos(ang)*dist;target.y+=Math.sin(ang)*dist*0.8;
+    clampTarget();plotMode="live";
+  });
+  document.getElementById("btnArmReset").addEventListener("click",function(){
+    target={x:HOME.x,y:HOME.y};snapshot={x:HOME.x,y:HOME.y};
+    q=ik(target);hist=[[],[]];trail=[];heldU=[0,0];measBuf=[];nextUpdate=simT;plotMode="live";
+  });
+  var muRange=document.getElementById("muRange"),muVal=document.getElementById("muVal");
+  function setMu(v){
+    mu=v;muRange.value=v;muVal.textContent=v.toFixed(2);hist=[[],[]];
+  }
+  muRange.addEventListener("input",function(){
+    mu=parseFloat(muRange.value);muVal.textContent=mu.toFixed(2);hist=[[],[]];plotMode="live";
+  });
+  /* ---------- sampling period + delay ---------- */
+  var tsRange=document.getElementById("tsRange"),tsVal=document.getElementById("tsVal");
+  var delayRange=document.getElementById("delayRange"),delayVal=document.getElementById("delayVal");
+  function clockStat(){
+    statClock.innerHTML="Controller clock: <b>T<sub>s</sub> "+Ts.toFixed(2)+" s · delay "+delayS.toFixed(2)+" s</b>";
+  }
+  tsRange.addEventListener("input",function(){
+    Ts=parseFloat(tsRange.value);tsVal.textContent=Ts.toFixed(2)+" s";
+    hist=[[],[]];nextUpdate=simT;clockStat();plotMode="live";
+  });
+  delayRange.addEventListener("input",function(){
+    delayS=parseFloat(delayRange.value);delayVal.textContent=delayS.toFixed(2)+" s";
+    hist=[[],[]];nextUpdate=simT;clockStat();plotMode="live";
+  });
+  /* Ts presets, as in the NotebookLM layout: the paper's two clock settings */
+  function presetTs(v){
+    Ts=v;tsRange.value=v;tsVal.textContent=v.toFixed(2)+" s";
+    hist=[[],[]];nextUpdate=simT;clockStat();plotMode="live";
+  }
+  document.getElementById("btnTsSlow").addEventListener("click",function(){presetTs(0.93);});
+  document.getElementById("btnTsFast").addEventListener("click",function(){presetTs(0.10);});
+  clockStat();
+
+  /* ---------- error plot ---------- */
+  var plot=document.getElementById("errPlot"),pctx=plot.getContext("2d");
+  var plotLabel=document.getElementById("plotLabel");
+  function drawPlot(){
+    var PW=plot.width,PH=plot.height,L=44,R=10,T=24,B=22;
+    var iw=PW-L-R,ih=PH-T-B;
+    var traces=[],x0=0,x1=12,abMode=(plotMode==="ab");
+    plotLabel.textContent=abMode?
+      "Tip error vs. time — A/B replay: the same "+AB_STEP_CM.toFixed(1)+" cm nudge, μ = 1.00 vs μ = 0.30 (dashed line: the ±0.5 cm “settled” band)":
+      "Tip error vs. time — live, last 12 s (dashed line: the ±0.5 cm “settled” band)";
+    if(abMode){
+      if(abTraceA)traces.push({d:abTraceA,c:"#f0a832",lb:"μ = 1.00 · ordinary PD"});
+      if(abTraceB)traces.push({d:abTraceB,c:"#3ec9a7",lb:"μ = 0.30 · FOPD"});
+      if(ab&&ab.trace.length)traces.push({d:ab.trace,c:ab.phase==="A"?"#f0a832":"#3ec9a7",lb:""});
+      x1=4;
+      for(var ti=0;ti<traces.length;ti++)for(var k=0;k<traces[ti].d.length;k++)x1=Math.max(x1,traces[ti].d[k].t);
+      x1=Math.ceil(x1);
+    }else{
+      var lt=[];
+      for(var li=0;li<liveTrace.length;li++)lt.push({t:liveTrace[li].t-(simT-12),err:liveTrace[li].err});
+      traces.push({d:lt,c:"#3ec9a7",lb:""});
+      x0=0;x1=12;
+    }
+    var peak=10;
+    for(var a=0;a<traces.length;a++)for(var b=0;b<traces[a].d.length;b++)peak=Math.max(peak,traces[a].d[b].err);
+    var yMax=Math.min(80,Math.ceil(peak/10)*10);
+    pctx.clearRect(0,0,PW,PH);
+    pctx.font="10px 'IBM Plex Mono',monospace";pctx.textAlign="right";
+    var steps=yMax<=20?[0,5,10,15,20]:[0,10,20,30,40,50,60,70,80];
+    for(var s=0;s<steps.length;s++){
+      var v=steps[s];if(v>yMax)break;
+      var y=T+ih-(v/yMax)*ih;
+      pctx.strokeStyle="#2b3038";pctx.lineWidth=1;pctx.beginPath();pctx.moveTo(L,y);pctx.lineTo(L+iw,y);pctx.stroke();
+      pctx.fillStyle="#a7adb6";pctx.fillText(v+"",L-6,y+3);
+    }
+    /* settled band */
+    var yb=T+ih-(0.5/yMax)*ih;
+    pctx.strokeStyle="#fb923c";pctx.setLineDash([5,4]);pctx.beginPath();pctx.moveTo(L,yb);pctx.lineTo(L+iw,yb);pctx.stroke();pctx.setLineDash([]);
+    pctx.fillStyle="#fb923c";pctx.textAlign="left";pctx.fillText("0.5 cm band",L+iw-64,yb-5);
+    /* axes labels */
+    pctx.fillStyle="#a7adb6";pctx.textAlign="left";pctx.fillText("cm",6,14);
+    pctx.textAlign="right";pctx.fillText(abMode?"seconds since the nudge":"seconds ago → now",L+iw,PH-6);
+    pctx.textAlign="left";pctx.fillText(abMode?"0":"−12",L,PH-6);
+    /* traces */
+    for(var c=0;c<traces.length;c++){
+      var d=traces[c].d;if(d.length<2)continue;
+      pctx.strokeStyle=traces[c].c;pctx.lineWidth=2;pctx.beginPath();
+      for(var p=0;p<d.length;p++){
+        var x=L+((d[p].t-x0)/(x1-x0))*iw,yy=T+ih-Math.min(1,d[p].err/yMax)*ih;
+        if(p===0)pctx.moveTo(x,yy);else pctx.lineTo(x,yy);
+      }
+      pctx.stroke();
+    }
+    /* legend (A/B mode) */
+    if(abMode){
+      var lx=L+6;
+      pctx.textAlign="left";pctx.font="11px 'IBM Plex Mono',monospace";
+      for(var g=0;g<traces.length;g++){
+        if(!traces[g].lb)continue;
+        pctx.fillStyle=traces[g].c;pctx.fillRect(lx,8,14,4);
+        pctx.fillStyle="#eceae3";pctx.fillText(traces[g].lb,lx+19,13);
+        lx+=19+traces[g].lb.length*6.8+22;
+      }
+    }
+  }
+
+  /* ---------- A/B replay ---------- */
+  var btnAB=document.getElementById("btnAB");
+  var abPanel=document.getElementById("abResults");
+  var lockables=[bOn,bOff,btnAB,muRange,tsRange,delayRange,
+    document.getElementById("btnExec"),document.getElementById("btnNudge"),document.getElementById("btnArmReset")];
+  function setLocked(on){for(var i=0;i<lockables.length;i++)lockables[i].disabled=on;}
+  function abSetupRun(muVal){
+    setMu(muVal);
+    target={x:AB_START.x,y:AB_START.y};snapshot={x:AB_START.x,y:AB_START.y};
+    q=ik(AB_START);hist=[[],[]];heldU=[0,0];trail=[];
+    measBuf=[];
+    for(var k=70;k>=0;k--)measBuf.push({t:simT-k/60,tx:AB_START.x,ty:AB_START.y,q0:q[0],q1:q[1]});
+    nextUpdate=simT;
+    target={x:AB_END.x,y:AB_END.y}; /* the identical nudge */
+    ab.t0=simT;ab.trace=[];
+    plotMode="ab";
+  }
+  function abMetrics(trace){
+    var lastAbove=-1,over=0;
+    for(var i=0;i<trace.length;i++){
+      if(trace[i].err>0.5)lastAbove=trace[i].t;
+      var proj=((trace[i].tipx-AB_END.x)*AB_DIR.x+(trace[i].tipy-AB_END.y)*AB_DIR.y)*PX2CM;
+      if(proj>over)over=proj;
+    }
+    var dur=trace.length?trace[trace.length-1].t:0;
+    var fin=trace.length?trace[trace.length-1].err:0;
+    var settle=(fin<=0.5&&lastAbove>=0&&lastAbove<dur-0.4)?lastAbove:(fin<=0.5&&lastAbove<0?0:null);
+    return {settle:settle,over:over,fin:fin,dur:dur};
+  }
+  function abCard(el,muTxt,m,color){
+    el.innerHTML="<div class=\"mu\" style=\"color:"+color+"\">"+muTxt+"</div>"+
+      "<table>"+
+      "<tr><td>Settling time</td><td>"+(m.settle===null?"did not settle":m.settle.toFixed(2)+" s")+"</td></tr>"+
+      "<tr><td>Overshoot past target</td><td>"+m.over.toFixed(1)+" cm</td></tr>"+
+      "<tr><td>Tip error at end of run</td><td>"+m.fin.toFixed(1)+" cm</td></tr>"+
+      "</table>";
+  }
+  function abVerdict(A,B){
+    var cond="T<sub>s</sub> = "+Ts.toFixed(2)+" s · delay = "+delayS.toFixed(2)+" s";
+    if(A.settle===null&&B.settle!==null)
+      return "At "+cond+", the ordinary PD never settled inside the 12 s run — it was still "+A.fin.toFixed(1)+" cm off when the run was cut. The FOPD settled in "+B.settle.toFixed(2)+" s. Same nudge, same clock, same delay — the only thing that changed is μ. That gap is the paper's sampling-period result, reproduced on this arm.";
+    if(A.settle!==null&&B.settle!==null)
+      return "At "+cond+", both laws landed the same nudge: PD settled in "+A.settle.toFixed(2)+" s with "+A.over.toFixed(1)+" cm overshoot; FOPD settled in "+B.settle.toFixed(2)+" s with "+B.over.toFixed(1)+" cm overshoot. At this sampling period the two are close — the difference opens up as T<sub>s</sub> grows. Try the replay again near 0.93 s.";
+    if(A.settle===null&&B.settle===null)
+      return "At "+cond+", neither law settled inside the 12 s run (PD ended "+A.fin.toFixed(1)+" cm off; FOPD "+B.fin.toFixed(1)+" cm). The traces above show how each one failed — on this simplified arm, that clock is past both of them.";
+    return "At "+cond+", the PD settled in "+A.settle.toFixed(2)+" s and the FOPD did not settle inside the run (still "+B.fin.toFixed(1)+" cm off at the cut). Reported as measured — at these settings, the integer law had the better of it.";
+  }
+  function abFinish(){
+    var A=ab.resA,B=ab.resB,savedMu=ab.savedMu;
+    ab=null;setLocked(false);
+    setMu(savedMu);
+    abPanel.style.display="block";
+    document.getElementById("abCond").innerHTML="— T<sub>s</sub> = "+Ts.toFixed(2)+" s · delay = "+delayS.toFixed(2)+" s · nudge = "+AB_STEP_CM.toFixed(1)+" cm";
+    abCard(document.getElementById("abCardA"),"μ = 1.00 — ordinary PD",A,"#f0a832");
+    abCard(document.getElementById("abCardB"),"μ = 0.30 — fractional-order PD",B,"#3ec9a7");
+    document.getElementById("abVerdict").innerHTML=abVerdict(A,B);
+    statState.innerHTML="Status: <b>A/B replay complete — results below the plot</b>";statState.className="stat win";
+  }
+  function abTick(errCm){
+    var t=simT-ab.t0,tip=fk(q).tip;
+    ab.trace.push({t:t,err:errCm,tipx:tip.x,tipy:tip.y});
+    if(ab.phase==="A")abTraceA=ab.trace;else abTraceB=ab.trace;
+    statState.innerHTML="Status: <b>A/B replay — run "+(ab.phase==="A"?"1":"2")+" of 2 · μ = "+(ab.phase==="A"?"1.00 (ordinary PD)":"0.30 (FOPD)")+" · t = "+t.toFixed(1)+" s</b>";
+    statState.className="stat";
+    var n=ab.trace.length,held=true;
+    if(n>50){
+      for(var i=n-45;i<n;i++)if(ab.trace[i].err>=0.5){held=false;break;}
+    }else held=false;
+    if((t>1.2&&held)||t>=12){
+      var m=abMetrics(ab.trace);
+      if(ab.phase==="A"){ab.resA=m;ab.phase="B";abTraceB=null;abSetupRun(0.3);}
+      else{ab.resB=m;abFinish();}
+    }
+  }
+  btnAB.addEventListener("click",function(){
+    if(ab)return;
+    ab={phase:"A",t0:simT,trace:[],savedMu:mu,resA:null,resB:null};
+    abTraceA=null;abTraceB=null;
+    setLocked(true);
+    setFeedback(true); /* the A/B is a closed-loop comparison */
+    abSetupRun(1.0);
+  });
+  /* drag the target */
+  var dragging=false;
+  function evtPos(e){
+    var r=cv.getBoundingClientRect();
+    return {x:(e.clientX-r.left)*(W/r.width),y:(e.clientY-r.top)*(H/r.height)};
+  }
+  cv.addEventListener("pointerdown",function(e){
+    if(ab)return;
+    var p=evtPos(e);
+    if(Math.hypot(p.x-target.x,p.y-target.y)<30){dragging=true;cv.setPointerCapture(e.pointerId);plotMode="live";}
+  });
+  cv.addEventListener("pointermove",function(e){
+    if(!dragging)return;
+    var p=evtPos(e);target.x=p.x;target.y=p.y;clampTarget();
+  });
+  cv.addEventListener("pointerup",function(){dragging=false;});
+  cv.addEventListener("pointercancel",function(){dragging=false;});
+})();
+</script>
+</body>
+</html>
