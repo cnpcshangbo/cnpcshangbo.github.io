@@ -1,0 +1,347 @@
+---
+layout: null
+permalink: /slides/sample-lecture/
+title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (slides + live demo) | Bo Shang"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCE 355 Sample Lecture: Manipulator Control with Sensory Feedback | Bo Shang, Ph.D.</title>
+  <meta name="description" content="MCE 355 sample lecture for the Vaughn College campus visit, December 1, 2026: manipulator control with sensory feedback — visual servoing, fractional-order PD control, and a proposed Kinova Gen3 lab. NotebookLM-generated image slides, checked slide by slide; the live interactive demo is embedded as its own view after slide 7.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-950: #0b1622;
+      --navy-900: #0f1e2e;
+      --navy-800: #17354b;
+      --paper: #f8fafc;
+      --teal: #146b74;
+      --teal-hover: #0f545c;
+      --teal-bright: #2dd4bf;
+      --ink: #0f1e2e;
+      --body: #334155;
+      --muted: #64748b;
+      --light-text: #e2e8f0;
+      --light-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--navy-950);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    body { display: flex; flex-direction: column; overflow: hidden; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 16px; background: var(--navy-900);
+      border-bottom: 1px solid rgba(203, 213, 225, 0.16);
+      color: var(--light-text); flex-shrink: 0; z-index: 30; flex-wrap: wrap;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .back-link {
+      color: var(--light-text); text-decoration: none; font-size: 13px; font-weight: 600;
+      padding: 6px 10px; border: 1px solid rgba(203, 213, 225, 0.24); border-radius: 4px;
+      transition: background 0.15s, border-color 0.15s; white-space: nowrap;
+    }
+    .back-link:hover { background: var(--navy-800); border-color: var(--teal-bright); color: #ffffff; }
+    .deck-title { font-size: 13px; font-weight: 600; color: var(--light-text); }
+    .deck-title span { color: var(--light-muted); font-weight: 400; }
+    .tool-btn, .dl-btn {
+      font-family: inherit; font-size: 12px; font-weight: 600; padding: 6px 10px;
+      border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-flex;
+      align-items: center; gap: 5px; white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.05); color: var(--light-text);
+      border: 1px solid rgba(203, 213, 225, 0.2);
+    }
+    .tool-btn:hover { background: var(--navy-800); border-color: var(--teal-bright); color: #ffffff; }
+    .dl-btn { background: var(--teal); color: #ffffff; border: 1px solid var(--teal); }
+    .dl-btn:hover { background: var(--teal-hover); }
+    .stage-wrap {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 14px 24px 8px; overflow: hidden; position: relative; gap: 10px;
+    }
+    .deck-viewport {
+      width: min(1280px, 100%, calc((100vh - 250px) * 16 / 9));
+      aspect-ratio: 16 / 9; background: #000;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55); border-radius: 4px;
+      overflow: hidden; position: relative;
+    }
+    .deck-viewport img {
+      width: 100%; height: 100%; object-fit: contain; display: block; background: #0b1622;
+    }
+    .demo-frame-wrap {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: #ffffff; display: none;
+    }
+    .demo-frame-wrap iframe {
+      width: 100%; height: 100%; border: 0; display: block; background: #ffffff;
+    }
+    .demo-fallback {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; background: var(--navy-900); color: var(--light-text);
+      text-align: center; padding: 24px; z-index: 6;
+    }
+    .demo-fallback p { font-size: 14px; line-height: 1.6; max-width: 520px; }
+    .demo-open-btn {
+      background: var(--teal); color: #ffffff; border: 1px solid var(--teal);
+      font-family: inherit; font-size: 14px; font-weight: 600; padding: 10px 18px;
+      border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .demo-open-btn:hover { background: var(--teal-hover); }
+    .demo-bar {
+      display: none; width: min(1280px, 100%); align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .demo-bar span { color: var(--light-muted); font-size: 12px; }
+    .demo-bar a {
+      color: var(--teal-bright); font-size: 13px; font-weight: 600; text-decoration: none;
+    }
+    .demo-bar a:hover { text-decoration: underline; }
+    .click-zone {
+      position: absolute; top: 0; bottom: 0; cursor: pointer; z-index: 5;
+    }
+    .click-zone.prev { left: 0; width: 22%; }
+    .click-zone.next { right: 0; width: 78%; }
+    .thumb-strip {
+      display: flex; gap: 6px; width: min(1280px, 100%);
+      overflow-x: auto; padding-bottom: 2px; flex-shrink: 0;
+    }
+    .thumb-strip button {
+      flex: 0 0 auto; width: 96px; padding: 0; border: 2px solid transparent;
+      border-radius: 3px; background: transparent; cursor: pointer; line-height: 0;
+    }
+    .thumb-strip button img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 2px; }
+    .thumb-strip button.current { border-color: var(--teal-bright); }
+    .thumb-strip button .thumb-num {
+      display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      color: var(--light-muted); text-align: center; line-height: 1.6;
+    }
+    .thumb-strip button.current .thumb-num { color: var(--teal-bright); }
+    .thumb-strip button.demo-thumb {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      width: 96px; aspect-ratio: 16 / 9; background: var(--navy-800); border-radius: 2px;
+    }
+    .thumb-strip button.demo-thumb .thumb-label {
+      font-size: 11px; font-weight: 700; color: var(--teal-bright); line-height: 1.4;
+    }
+    .bottombar {
+      background: var(--navy-900); border-top: 1px solid rgba(203, 213, 225, 0.16);
+      color: var(--light-text); flex-shrink: 0; z-index: 25;
+    }
+    .progress-track { width: 100%; height: 3px; background: rgba(255,255,255,0.08); }
+    .progress-fill { height: 100%; background: var(--teal-bright); width: 7.14%; transition: width 0.2s ease; }
+    .transport-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 18px; font-size: 12.5px;
+    }
+    .nav-controls { display: flex; align-items: center; gap: 10px; }
+    .nav-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(203,213,225,0.22);
+      color: #ffffff; padding: 4px 12px; border-radius: 4px; cursor: pointer;
+      font-family: inherit; font-size: 12px; font-weight: 600;
+    }
+    .nav-btn:hover:not(:disabled) { background: var(--navy-800); border-color: var(--teal-bright); }
+    .nav-btn:disabled { opacity: 0.35; cursor: default; }
+    .slide-indicator {
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+      color: var(--light-text); min-width: 96px; text-align: center;
+    }
+    .kbd-hint { color: var(--light-muted); font-size: 11.5px; }
+    .provenance {
+      width: min(1280px, 100%); color: var(--light-muted); font-size: 11.5px;
+      line-height: 1.45; flex-shrink: 0;
+    }
+    .provenance a { color: var(--teal-bright); text-decoration: none; font-weight: 600; }
+    .provenance a:hover { text-decoration: underline; }
+    @media (max-width: 960px) {
+      body { overflow: auto; }
+      .kbd-hint { display: none; }
+      .stage-wrap { padding: 10px; overflow: visible; }
+      .deck-viewport { width: 100%; aspect-ratio: 16 / 9; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/" class="back-link">&larr; Bo Shang CV</a>
+      <a href="/teaching/" class="back-link">Teaching</a>
+      <a href="/teaching/mce355/" class="back-link">MCE 355 outline</a>
+      <span class="deck-title">MCE 355 Sample Lecture: Manipulator Control with Sensory Feedback <span>&middot; Dec 1, 2026, 10:30&ndash;11:00 AM</span></span>
+    </div>
+    <div class="topbar-right">
+      <a class="tool-btn" href="https://muse.ai/s/micromouse-sample-lecture-qxj6ve0xuhk4xm/LxzeJFOtrY4tfyn6VxOM2xoamYiQc_BpIx7c2tZdLCo" target="_blank" rel="noopener">Live demo (full page) &#8599;</a>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="deck-viewport" id="deck">
+      <img id="slide-img" src="/assets/sample-lecture-slides/slide-01.png" alt="Slide 1 of 13: MCE 355 sample lecture, manipulator control with sensory feedback">
+      <div class="demo-frame-wrap" id="demo-wrap">
+        <iframe id="demo-frame" title="Live demo: fractional-order visual servoing" allow="fullscreen"></iframe>
+        <div class="demo-fallback" id="demo-fallback">
+          <p>The live demo could not be embedded on this page (the demo site refused to load inside a frame). You can still run it in its own tab.</p>
+          <a class="demo-open-btn" href="https://muse.ai/s/micromouse-sample-lecture-qxj6ve0xuhk4xm/LxzeJFOtrY4tfyn6VxOM2xoamYiQc_BpIx7c2tZdLCo" target="_blank" rel="noopener">Open the live demo &rarr;</a>
+        </div>
+      </div>
+      <div class="click-zone prev" id="zone-prev" title="Previous slide"></div>
+      <div class="click-zone next" id="zone-next" title="Next slide"></div>
+    </div>
+    <div class="demo-bar" id="demo-bar">
+      <span>Slide 7 describes the demo &mdash; try it live here, then continue to slide 8.</span>
+      <a href="#" id="demo-bar-link">Try the live demo &rarr;</a>
+    </div>
+    <div class="thumb-strip" id="thumbs" aria-label="Slide thumbnails"></div>
+    <p class="provenance">NotebookLM-generated image slides (13), checked slide by slide and corrected where the generation invented numbers or dropped attributions; five slides were regenerated in NotebookLM before publication. The live demo (view 8 of 14) is the upgraded interactive demo: sampled control with a live error plot and an A/B replay of integer-order vs. fractional-order PD at a slow sampling period. Full lecture notes and the 30-minute pacing are in the <a href="/teaching/mce355/">MCE 355 draft outline</a> (Week 11).</p>
+  </main>
+
+  <footer class="bottombar">
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    <div class="transport-row">
+      <div class="nav-controls">
+        <button class="nav-btn" id="btn-prev" type="button">&larr; Prev</button>
+        <span class="slide-indicator" id="counter">1 / 14</span>
+        <button class="nav-btn" id="btn-next" type="button">Next &rarr;</button>
+      </div>
+      <span class="kbd-hint">&larr; / &rarr; keys to move &middot; click left edge for previous, anywhere else for next &middot; thumbnails jump to a slide or the demo</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var DEMO_URL = "https://muse.ai/s/micromouse-sample-lecture-qxj6ve0xuhk4xm/LxzeJFOtrY4tfyn6VxOM2xoamYiQc_BpIx7c2tZdLCo";
+      var BASE = "/assets/sample-lecture-slides/slide-";
+      var TOTAL_SLIDES = 13;
+      var TOTAL_VIEWS = 14;
+      var DEMO_VIEW = 8;
+      var current = 1;
+      var img = document.getElementById("slide-img");
+      var demoWrap = document.getElementById("demo-wrap");
+      var demoFrame = document.getElementById("demo-frame");
+      var demoFallback = document.getElementById("demo-fallback");
+      var demoBar = document.getElementById("demo-bar");
+      var counter = document.getElementById("counter");
+      var progress = document.getElementById("progress");
+      var prevBtn = document.getElementById("btn-prev");
+      var nextBtn = document.getElementById("btn-next");
+      var thumbs = document.getElementById("thumbs");
+      var zonePrev = document.getElementById("zone-prev");
+      var zoneNext = document.getElementById("zone-next");
+      var demoLoaded = false;
+      var demoFailed = false;
+      var demoTimer = null;
+      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+      function slideNumForView(v) { return v < DEMO_VIEW ? v : v - 1; }
+      function viewLabel(v) {
+        if (v === DEMO_VIEW) { return "Live demo"; }
+        return "Slide " + slideNumForView(v) + " of " + TOTAL_SLIDES;
+      }
+      function show(n) {
+        if (n < 1) n = 1;
+        if (n > TOTAL_VIEWS) n = TOTAL_VIEWS;
+        current = n;
+        var isDemo = (n === DEMO_VIEW);
+        demoWrap.style.display = isDemo ? "block" : "none";
+        img.style.display = isDemo ? "none" : "block";
+        zonePrev.style.display = isDemo ? "none" : "block";
+        zoneNext.style.display = isDemo ? "none" : "block";
+        demoBar.style.display = (n === 7) ? "flex" : "none";
+        if (!isDemo) {
+          var s = slideNumForView(n);
+          img.src = BASE + pad(s) + ".png";
+          img.alt = "Slide " + s + " of 13: MCE 355 sample lecture, manipulator control with sensory feedback";
+        } else {
+          loadDemo();
+        }
+        counter.textContent = isDemo ? ("Demo  " + n + " / " + TOTAL_VIEWS) : (slideNumForView(n) + " / " + TOTAL_SLIDES);
+        progress.style.width = (n / TOTAL_VIEWS * 100) + "%";
+        prevBtn.disabled = (n === 1);
+        nextBtn.disabled = (n === TOTAL_VIEWS);
+        var btns = thumbs.getElementsByTagName("button");
+        for (var i = 0; i < btns.length; i++) {
+          var isDemoBtn = (i + 1 === DEMO_VIEW);
+          if (i + 1 === n) {
+            btns[i].className = isDemoBtn ? "demo-thumb current" : "current";
+          } else {
+            btns[i].className = isDemoBtn ? "demo-thumb" : "";
+          }
+        }
+      }
+      function loadDemo() {
+        if (demoLoaded || demoFailed) { return; }
+        demoFrame.addEventListener("load", function () {
+          demoLoaded = true;
+          if (demoTimer) { clearTimeout(demoTimer); demoTimer = null; }
+          demoFallback.style.display = "none";
+        });
+        demoFrame.src = DEMO_URL;
+        demoTimer = setTimeout(function () {
+          if (!demoLoaded) {
+            demoFailed = true;
+            demoFallback.style.display = "flex";
+          }
+        }, 10000);
+      }
+      function buildThumbs() {
+        for (var v = 1; v <= TOTAL_VIEWS; v++) {
+          (function (view) {
+            var b = document.createElement("button");
+            b.type = "button";
+            if (view === DEMO_VIEW) {
+              b.setAttribute("aria-label", "Go to the live demo");
+              var lab = document.createElement("span");
+              lab.className = "thumb-label";
+              lab.textContent = "LIVE DEMO";
+              b.appendChild(lab);
+              var s2 = document.createElement("span");
+              s2.className = "thumb-num";
+              s2.textContent = "demo";
+              b.appendChild(s2);
+              b.className = "demo-thumb";
+            } else {
+              var s = slideNumForView(view);
+              b.setAttribute("aria-label", "Go to slide " + s);
+              var im = document.createElement("img");
+              im.src = BASE + pad(s) + ".png";
+              im.alt = "";
+              im.loading = "lazy";
+              var s3 = document.createElement("span");
+              s3.className = "thumb-num";
+              s3.textContent = s;
+              b.appendChild(im);
+              b.appendChild(s3);
+            }
+            b.addEventListener("click", function () { show(view); });
+            thumbs.appendChild(b);
+          })(v);
+        }
+      }
+      prevBtn.addEventListener("click", function () { show(current - 1); });
+      nextBtn.addEventListener("click", function () { show(current + 1); });
+      zonePrev.addEventListener("click", function () { show(current - 1); });
+      zoneNext.addEventListener("click", function () { show(current + 1); });
+      document.getElementById("demo-bar-link").addEventListener("click", function (e) {
+        e.preventDefault();
+        show(DEMO_VIEW);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft") { show(current - 1); }
+        if (e.key === "ArrowRight") { show(current + 1); }
+      });
+      buildThumbs();
+      show(1);
+    })();
+  </script>
+</body>
+</html>
