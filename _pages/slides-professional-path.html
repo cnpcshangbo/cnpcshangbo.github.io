@@ -221,6 +221,7 @@ title: "Professional Path — Vaughn College Faculty Session (NotebookLM deck) |
     </div>
     <div class="topbar-right">
       <a class="tool-btn" href="https://muse.ai/s/micromouse-sample-lecture-qxj6ve0xuhk4xm/LxzeJFOtrY4tfyn6VxOM2xoamYiQc_BpIx7c2tZdLCo" target="_blank" rel="noopener">Live demo: MCE 355 sample lecture &#8599;</a>
+      <button class="tool-btn" id="btn-full" type="button">Fullscreen</button>
     </div>
   </header>
 
@@ -260,7 +261,7 @@ title: "Professional Path — Vaughn College Faculty Session (NotebookLM deck) |
         <span class="slide-indicator" id="counter">Slide 1 of 12</span>
         <button class="nav-btn" id="btn-next" type="button">Next &rarr;</button>
       </div>
-      <span class="kbd-hint">&larr; / &rarr; keys to move &middot; click left edge for previous, anywhere else for next &middot; thumbnails jump to a slide or video</span>
+      <span class="kbd-hint">&larr; / &rarr; keys to move &middot; click left edge for previous, anywhere else for next &middot; thumbnails jump to a slide or video &middot; F for fullscreen</span>
     </div>
     <audio id="narr" preload="none"></audio>
   </footer>
@@ -321,6 +322,7 @@ title: "Professional Path — Vaughn College Faculty Session (NotebookLM deck) |
       var btnPlay = document.getElementById("btn-play");
       var btnTour = document.getElementById("btn-tour");
       var btnTranscript = document.getElementById("btn-transcript");
+      var btnFull = document.getElementById("btn-full");
       var narrMsg = document.getElementById("narr-msg");
       var transcriptPanel = document.getElementById("transcript-panel");
       var transcriptTitle = document.getElementById("transcript-title");
@@ -515,7 +517,20 @@ title: "Professional Path — Vaughn College Faculty Session (NotebookLM deck) |
       document.addEventListener("keydown", function (e) {
         if (e.key === "ArrowLeft") { show(current - 1, false); }
         if (e.key === "ArrowRight") { show(current + 1, false); }
+        if (e.key === "f" || e.key === "F") { toggleFull(); }
       });
+      function toggleFull() {
+        if (document.fullscreenElement) { document.exitFullscreen(); }
+        else if (document.documentElement.requestFullscreen) {
+          var p = document.documentElement.requestFullscreen();
+          if (p && p.catch) { p.catch(function () {}); }
+        }
+      }
+      function updateFullLabel() {
+        btnFull.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
+      }
+      btnFull.addEventListener("click", toggleFull);
+      document.addEventListener("fullscreenchange", updateFullLabel);
       btnPlay.addEventListener("click", function () {
         if (audio.paused) { playTrack(); } else { audio.pause(); }
       });
