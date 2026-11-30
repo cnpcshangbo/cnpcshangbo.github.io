@@ -9,7 +9,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MCE 355 Sample Lecture: Manipulator Control with Sensory Feedback | Bo Shang, Ph.D.</title>
-  <meta name="description" content="MCE 355 sample lecture for the Vaughn College campus visit, December 1, 2026: manipulator control with sensory feedback — visual servoing, fractional-order PD control, and a proposed Kinova Gen3 lab. NotebookLM-generated image slides, checked slide by slide; the live interactive demo is embedded as its own view after slide 7.">
+  <meta name="description" content="MCE 355 sample lecture for the Vaughn College campus visit, December 1, 2026: manipulator control with sensory feedback — visual servoing, fractional-order PD control, and a proposed Kinova Gen3 lab. NotebookLM-generated image slides, checked slide by slide; 13 slides, three field videos, voice narration per slide, and the live interactive demo embedded as its own view after slide 7. An interactive NotebookLM version is also available.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -98,6 +98,38 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block;
     }
     .demo-open-btn:hover { background: var(--teal-hover); }
+    .video-wrap {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: #0b1622; display: none;
+    }
+    .video-stage {
+      position: relative; width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      background: #0b1622; overflow: hidden;
+    }
+    .video-stage img {
+      width: 100%; height: 100%; max-height: 100%; object-fit: contain; cursor: pointer;
+    }
+    .video-stage iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .video-play-btn {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: none;
+      background: rgba(15, 30, 46, 0.28); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .video-play-btn:hover { background: rgba(15, 30, 46, 0.44); }
+    .play-circle {
+      width: 58px; height: 58px; border-radius: 50%;
+      background: rgba(20, 107, 116, 0.94); border: 2px solid #ffffff;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .play-circle svg { width: 24px; height: 24px; fill: #ffffff; margin-left: 3px; }
+    .play-label {
+      font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600;
+      color: #ffffff; background: rgba(11, 22, 34, 0.82);
+      padding: 3px 10px; border-radius: 3px; letter-spacing: 0.02em;
+    }
     .demo-bar {
       display: none; width: min(1280px, 100%); align-items: center; justify-content: space-between;
       gap: 10px; flex-wrap: wrap;
@@ -134,12 +166,27 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
     .thumb-strip button.demo-thumb .thumb-label {
       font-size: 11px; font-weight: 700; color: var(--teal-bright); line-height: 1.4;
     }
+    .thumb-strip button.video-thumb .thumb-num { color: var(--teal-bright); }
     .bottombar {
       background: var(--navy-900); border-top: 1px solid rgba(203, 213, 225, 0.16);
       color: var(--light-text); flex-shrink: 0; z-index: 25;
     }
     .progress-track { width: 100%; height: 3px; background: rgba(255,255,255,0.08); }
-    .progress-fill { height: 100%; background: var(--teal-bright); width: 7.14%; transition: width 0.2s ease; }
+    .progress-fill { height: 100%; background: var(--teal-bright); width: 5.88%; transition: width 0.2s ease; }
+    .narr-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 6px 18px; border-top: 1px solid rgba(203, 213, 225, 0.08);
+    }
+    .narr-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(203,213,225,0.22);
+      color: #ffffff; padding: 4px 12px; border-radius: 4px; cursor: pointer;
+      font-family: inherit; font-size: 12px; font-weight: 600;
+    }
+    .narr-btn:hover:not(:disabled) { background: var(--navy-800); border-color: var(--teal-bright); }
+    .narr-btn:disabled { opacity: 0.35; cursor: default; }
+    .narr-btn.primary { background: var(--teal); border-color: var(--teal); }
+    .narr-btn.primary:hover:not(:disabled) { background: var(--teal-hover); }
+    .narr-msg { color: var(--light-muted); font-size: 12px; }
     .transport-row {
       display: flex; align-items: center; justify-content: space-between;
       padding: 7px 18px; font-size: 12.5px;
@@ -153,8 +200,9 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
     .nav-btn:hover:not(:disabled) { background: var(--navy-800); border-color: var(--teal-bright); }
     .nav-btn:disabled { opacity: 0.35; cursor: default; }
     .slide-indicator {
-      font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
-      color: var(--light-text); min-width: 96px; text-align: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      color: var(--light-text); min-width: 230px; text-align: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .kbd-hint { color: var(--light-muted); font-size: 11.5px; }
     .provenance {
@@ -163,11 +211,39 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
     }
     .provenance a { color: var(--teal-bright); text-decoration: none; font-weight: 600; }
     .provenance a:hover { text-decoration: underline; }
+    .video-caption {
+      display: none; width: min(1280px, 100%); color: var(--light-muted);
+      font-size: 11.5px; line-height: 1.45; flex-shrink: 0;
+    }
+    .video-caption a { color: var(--teal-bright); text-decoration: none; font-weight: 600; }
+    .video-caption a:hover { text-decoration: underline; }
+    .transcript-panel {
+      display: none; position: absolute; left: 50%; transform: translateX(-50%);
+      bottom: 10px; width: min(1280px, calc(100% - 48px)); max-height: 42%;
+      overflow-y: auto; background: rgba(15, 30, 46, 0.97);
+      border: 1px solid rgba(45, 212, 191, 0.45); border-radius: 6px;
+      padding: 12px 16px; color: var(--light-text); font-size: 13.5px;
+      line-height: 1.65; z-index: 25; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    .transcript-panel.open { display: block; }
+    .transcript-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+    }
+    .transcript-head span {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+      color: var(--teal-bright); text-transform: uppercase;
+    }
+    .transcript-head button {
+      background: transparent; border: 1px solid rgba(203, 213, 225, 0.3);
+      color: var(--light-text); border-radius: 4px; cursor: pointer;
+      font-size: 13px; padding: 2px 8px; font-family: inherit;
+    }
     @media (max-width: 960px) {
       body { overflow: auto; }
       .kbd-hint { display: none; }
       .stage-wrap { padding: 10px; overflow: visible; }
       .deck-viewport { width: 100%; aspect-ratio: 16 / 9; }
+      .slide-indicator { min-width: 150px; }
     }
   </style>
 </head>
@@ -181,6 +257,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       <span class="deck-title">MCE 355 Sample Lecture: Manipulator Control with Sensory Feedback <span>&middot; Dec 1, 2026, 10:30&ndash;11:00 AM</span></span>
     </div>
     <div class="topbar-right">
+      <a class="tool-btn" href="/slides/notebooklm-interactive/">Interactive version (NotebookLM) &#8599;</a>
       <a class="tool-btn" href="https://muse.ai/s/micromouse-sample-lecture-qxj6ve0xuhk4xm/LxzeJFOtrY4tfyn6VxOM2xoamYiQc_BpIx7c2tZdLCo" target="_blank" rel="noopener">Live demo (full page) &#8599;</a>
     </div>
   </header>
@@ -195,42 +272,100 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
           <a class="demo-open-btn" href="https://muse.ai/s/micromouse-sample-lecture-qxj6ve0xuhk4xm/LxzeJFOtrY4tfyn6VxOM2xoamYiQc_BpIx7c2tZdLCo" target="_blank" rel="noopener">Open the live demo &rarr;</a>
         </div>
       </div>
+      <div class="video-wrap" id="video-wrap">
+        <div class="video-stage" id="video-stage"></div>
+      </div>
       <div class="click-zone prev" id="zone-prev" title="Previous slide"></div>
       <div class="click-zone next" id="zone-next" title="Next slide"></div>
     </div>
     <div class="demo-bar" id="demo-bar">
       <span>Slide 7 describes the demo &mdash; try it live here, then continue to slide 8.</span>
-      <a href="#" id="demo-bar-link">Try the live demo &rarr;</a>
+      <a href="#demo" id="demo-bar-link">Try the live demo &rarr;</a>
     </div>
-    <div class="thumb-strip" id="thumbs" aria-label="Slide thumbnails"></div>
-    <p class="provenance">NotebookLM-generated image slides (13), checked slide by slide and corrected where the generation invented numbers or dropped attributions; five slides were regenerated in NotebookLM before publication. The live demo (view 8 of 14) is the upgraded interactive demo: sampled control with a live error plot and an A/B replay of integer-order vs. fractional-order PD at a slow sampling period. Full lecture notes and the 30-minute pacing are in the <a href="/teaching/mce355/">MCE 355 draft outline</a> (Week 11).</p>
+    <p class="video-caption" id="video-caption"></p>
+    <div class="thumb-strip" id="thumbs" aria-label="Slide, demo, and video thumbnails"></div>
+    <p class="provenance">NotebookLM-generated image slides (13), checked slide by slide and corrected where the generation invented numbers or dropped attributions; five slides were regenerated in NotebookLM before publication. Three field videos are added after slides 6 and 9. The live demo is the upgraded interactive demo: sampled control with a live error plot and an A/B replay of integer-order vs. fractional-order PD at a slow sampling period &mdash; it sits between slides 7 and 8. An <a href="/slides/notebooklm-interactive/">interactive version of this lecture (NotebookLM)</a> is also available. Each view has its own shareable link &mdash; copy the URL from the address bar to link a specific slide, video, or the demo. Full lecture notes and the 30-minute pacing are in the <a href="/teaching/mce355/">MCE 355 draft outline</a> (Week 11).</p>
+    <div class="transcript-panel" id="transcript-panel" role="region" aria-label="Narration transcript">
+      <div class="transcript-head">
+        <span id="transcript-title">Transcript</span>
+        <button type="button" id="transcript-close" aria-label="Close transcript">&times;</button>
+      </div>
+      <p id="transcript-text"></p>
+    </div>
   </main>
 
   <footer class="bottombar">
     <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    <div class="narr-row">
+      <button class="narr-btn primary" id="btn-play" type="button">&#9654; Listen to this slide</button>
+      <button class="narr-btn" id="btn-tour" type="button">&#9654; Play all</button>
+      <button class="narr-btn" id="btn-transcript" type="button">Transcript</button>
+      <span class="narr-msg" id="narr-msg">Voice narration is available for every slide and the demo.</span>
+    </div>
     <div class="transport-row">
       <div class="nav-controls">
         <button class="nav-btn" id="btn-prev" type="button">&larr; Prev</button>
-        <span class="slide-indicator" id="counter">1 / 14</span>
+        <span class="slide-indicator" id="counter">Slide 1 of 13</span>
         <button class="nav-btn" id="btn-next" type="button">Next &rarr;</button>
       </div>
-      <span class="kbd-hint">&larr; / &rarr; keys to move &middot; click left edge for previous, anywhere else for next &middot; thumbnails jump to a slide or the demo</span>
+      <span class="kbd-hint">&larr; / &rarr; keys to move &middot; click left edge for previous, anywhere else for next &middot; thumbnails jump to a slide, video, or the demo</span>
     </div>
+    <audio id="narr" preload="none"></audio>
   </footer>
 
   <script>
     (function () {
       var DEMO_URL = "https://muse.ai/s/micromouse-sample-lecture-qxj6ve0xuhk4xm/LxzeJFOtrY4tfyn6VxOM2xoamYiQc_BpIx7c2tZdLCo";
-      var BASE = "/assets/sample-lecture-slides/slide-";
-      var TOTAL_SLIDES = 13;
-      var TOTAL_VIEWS = 14;
-      var DEMO_VIEW = 8;
-      var current = 1;
+      var SLIDE_TOTAL = 13;
+      var SLIDE_BASE = "/assets/sample-lecture-slides/slide-";
+      var NARR_BASE = "/assets/sample-lecture-narration/";
+      var VIEWS = [
+        { kind: "slide", n: 1, hash: "slide-1" },
+        { kind: "slide", n: 2, hash: "slide-2" },
+        { kind: "slide", n: 3, hash: "slide-3" },
+        { kind: "slide", n: 4, hash: "slide-4" },
+        { kind: "slide", n: 5, hash: "slide-5" },
+        { kind: "slide", n: 6, hash: "slide-6" },
+        { kind: "video", hash: "video-flight-test", yt: "yNwVlw9zY3k", title: "Flight test: fractional-order visual servoing", poster: "/assets/portfolio/img/vid_uav_servoing.jpg", alt: "Outdoor guided-mode visual servoing flight test and live ground-station telemetry.", caption: "Outdoor guided-mode visual servoing flight test \u2014 the fractional-order law from slide 6, running on the real quadrotor." },
+        { kind: "slide", n: 7, hash: "slide-7" },
+        { kind: "demo", hash: "demo" },
+        { kind: "slide", n: 8, hash: "slide-8" },
+        { kind: "slide", n: 9, hash: "slide-9" },
+        { kind: "video", hash: "video-birds-traversing", yt: "WLU0VSCrnQs", title: "BIRDS2 Traversing", poster: "/assets/slides/img/birds_traversing.jpg", alt: "BIRDS2 clamped onto a steel I-girder executing motorized rolling traversal with rotors off.", caption: "BIRDS2 clamped onto a steel I-girder, rolling along it with its rotors off." },
+        { kind: "video", hash: "video-birds-clamping-trigger", yt: "3UXVOpv9VXg", title: "BIRDS2 Clamping trigger", poster: "/assets/portfolio/img/vid_birds_arm_trigger.jpg", alt: "Autonomous 1.3 s arm closure triggered by RGB-D distance.", caption: "Autonomous 1.3 second arm closure triggered by R G B D distance \u2014 the arm closes by itself when its depth camera detects the girder." },
+        { kind: "slide", n: 10, hash: "slide-10" },
+        { kind: "slide", n: 11, hash: "slide-11" },
+        { kind: "slide", n: 12, hash: "slide-12" },
+        { kind: "slide", n: 13, hash: "slide-13" }
+      ];
+      var DEMO_IDX = 8;
+      var TRANSCRIPTS = {
+        "1": "Good morning. This is M C E three fifty-five, Robot Mechanics and Control. Today's lecture is about manipulator control with sensory feedback. Here is the puzzle: a robot arm knows its own joint angles to a fraction of a degree. But ask it where the part on the table is, and it has no idea \u2014 until you give it eyes. In the next thirty minutes, we'll build the loop that gives it eyes, test it, break it, and turn it into a lab you could run on the arm this department already owns.",
+        "2": "Everything in this course so far starts from a comforting fact: a manipulator knows itself. Its encoders report every joint angle to a fraction of a degree. That is exact \u2014 and blind. The encoders say nothing about the world: the part placed five centimeters to the left, the workpiece someone nudged, the conveyor that stopped early. Today is about the other half of the problem: sensing the world the arm has to work in.",
+        "3": "Here is the five-centimeter story. Open loop means teach and repeat: you record the poses once and replay them forever. It works \u2014 until the target moves five centimeters. Then the arm misses by five centimeters, every cycle, forever. The cost of open loop is fixtures, jigs, and a world that must not change. Closed loop is different: measure the target, compute the error, and correct \u2014 continuously. The target moves five centimeters, the camera sees the new position, and the arm corrects on the next frame. The cost is a sensor, a calibration, and a control law. That is the trade we are making today.",
+        "4": "Visual servoing is that closed loop, running on images. It has four steps, repeating at camera rate. Step one, sense: the camera takes an image of the workspace and locates the target and the tool in pixels. Step two, compare: the error is where the target is in the image, minus where the tool is in the image. Step three, decide: a feedback law turns that image error into a motion command \u2014 in our case, the fractional-order P D law you'll meet in two slides. Step four, act: the joints move, the scene changes, and the camera takes the next frame. Sense, compare, decide, act \u2014 over and over, as fast as the camera allows.",
+        "5": "But here is the catch: a camera is different from an encoder, because a camera is slow. Encoders report at kilohertz \u2014 thousands of measurements a second. A vision pipeline delivers a new measurement every few tens of milliseconds, and the sampling period is large and time-varying: frames arrive late when the scene is busy. So a control law for vision has to stay stable on a slow, irregular clock. That is the hard problem this lecture is about \u2014 and it is exactly the problem my doctoral work attacked.",
+        "6": "Here is my doctoral work: a fractional-order P D law. The control signal is a proportional term plus a fractional derivative of the error \u2014 the derivative of order mu, with mu between zero and one. At mu equals one, this is ordinary P D. The trick is that the fractional derivative has memory: it weights a decaying history of the error, not just its instant slope. And memory is what buys stability on a slow clock. The numbers: the largest vision sampling period this law tolerates is zero point nine three three seconds, against zero point five four six for ordinary P D \u2014 and hovering precision is about twenty percent better. Published in Nonlinear Dynamics, twenty nineteen. The flight test video after this slide is the real outdoor test of that law.",
+        "7": "Time to see it run. This is a two-link arm running the fractional-order law \u2014 a teaching simulation of the real thing. With the camera feedback on, the controller reads the target and corrects. With the feedback off, the arm executes perfectly to where the target used to be \u2014 flawlessly, and wrong. And with one click, you can replay the same nudge twice: once with ordinary P D, once with the fractional-order law. At a sampling period of about zero point nine three seconds, ordinary P D does not settle within the twelve-second run, while the fractional-order law settles smoothly. At fast sampling, the two are close. Try it live on the next view \u2014 the demo is waiting there.",
+        "8": "The same loop, now in the field \u2014 hunting cracks in concrete. Out there, the robot first has to find its target: a crack in a structure nobody has mapped. And the deliverable is not a photo album. It is a map of defects \u2014 located and measured \u2014 that an engineer can act on. This is a robot I worked on at City College with Jinglun Feng and colleagues, published in the I triple E Transactions on Automation Science and Engineering in twenty twenty-five. Notice what changed from the lab: the loop is the same, but now the robot has to search before it can servo.",
+        "9": "That field robot has three modules. One: collect. An omnidirectional platform carries an R G B D camera and ground-penetrating radar over the structure. Two: see and locate. A network called InspectionNet plus plus reads the camera frames for cracks, spalls, and stains, and turns them into metric measurements. Three: see through. The radar data becomes a subsurface map of hidden defects, correlated with the visible surface anomalies. The same philosophy sits behind the bridge-inspection system BIRDS, covered by U.S. Patent twelve, two nine six, nine nine four, B two. The two videos after this slide show the real BIRDS hardware: first the system rolling along a steel girder with its rotors off, then the arm closing by itself when its depth camera detects the girder.",
+        "10": "Now, what breaks. These are my own numbers, including the zero. Two results, same agent family, opposite outcomes. On a video-game task, a learned policy scored two hundred forty-one out of two hundred fifty \u2014 ninety-six percent of the expert ceiling. On maze navigation in closed loop, the same family of policy scored zero out of ten. Zero runs reached the goal. Zero. Not 'needs tuning' \u2014 zero. I show you the zero because it is the most informative number in this lecture.",
+        "11": "The diagnosis: the bottleneck was not the control. The low-level actions executed fine. The policy was missing two organs. First, single-frame localisation \u2014 recognising places it had never been. Second, memory \u2014 no map, no visited set, so it revisited dead ends with fresh confidence. The solution is what I call the checker: a separate check on where the agent is and whether its plan makes sense, before the driver acts. The take-home: a policy can be ninety-six percent of expert at reactive skills and zero percent at navigational ones. Build the checker before you trust the driver.",
+        "12": "So here is the lab I propose for this department \u2014 the same loop, on the arm you already own. The setup is a Kinova Gen three on the bench, a camera overhead, and a target block on a marked board \u2014 nothing the department doesn't already own. Task one, open loop: teach a pose, run it, and have your partner move the block five centimeters mid-run. Measure the miss. Task two, close the loop: implement the image error and a P D law in Python, then the fractional-order law, with the same mid-run nudge. The deliverable is two error-versus-time curves, a camera calibration, and one paragraph: where did your loop lose time \u2014 the frame rate, the calibration, or the law itself?",
+        "13": "To close: the projects that work start from a real pain point, and they put perception on it. Find a problem that hurts \u2014 a task done badly by hand, a structure to inspect, a measurement nobody can currently afford. Give your robot eyes: a camera, a loop. And make it prove where it is \u2014 the checker. Thirty minutes ago, the arm knew its angles and nothing else. Now you know how to give it eyes. Questions?",
+        "demo": "Here is the live demo \u2014 a two-link arm running the fractional-order law. First, watch it run with the camera feedback on: the arm reads the target and corrects. Then turn the feedback off: the next time the target moves, the arm will execute perfectly to where the target used to be \u2014 flawlessly, and wrong. Finally, press the A slash B replay button. It runs the same nudge twice: once with ordinary P D, once with the fractional-order law at mu equals zero point three. Watch the error plot as they run. At a sampling period of about zero point nine three seconds, ordinary P D does not settle within the twelve-second run, while the fractional-order law settles smoothly. When you have seen the difference, press Next to continue to slide eight."
+      };
+      var TOTAL = VIEWS.length;
+      var current = 0;
+      var tourActive = false;
       var img = document.getElementById("slide-img");
       var demoWrap = document.getElementById("demo-wrap");
       var demoFrame = document.getElementById("demo-frame");
       var demoFallback = document.getElementById("demo-fallback");
       var demoBar = document.getElementById("demo-bar");
+      var videoWrap = document.getElementById("video-wrap");
+      var videoStage = document.getElementById("video-stage");
+      var videoCaption = document.getElementById("video-caption");
       var counter = document.getElementById("counter");
       var progress = document.getElementById("progress");
       var prevBtn = document.getElementById("btn-prev");
@@ -238,45 +373,90 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       var thumbs = document.getElementById("thumbs");
       var zonePrev = document.getElementById("zone-prev");
       var zoneNext = document.getElementById("zone-next");
+      var audio = document.getElementById("narr");
+      var btnPlay = document.getElementById("btn-play");
+      var btnTour = document.getElementById("btn-tour");
+      var btnTranscript = document.getElementById("btn-transcript");
+      var narrMsg = document.getElementById("narr-msg");
+      var transcriptPanel = document.getElementById("transcript-panel");
+      var transcriptTitle = document.getElementById("transcript-title");
+      var transcriptText = document.getElementById("transcript-text");
       var demoLoaded = false;
       var demoFailed = false;
       var demoTimer = null;
       var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-      function slideNumForView(v) { return v < DEMO_VIEW ? v : v - 1; }
-      function viewLabel(v) {
-        if (v === DEMO_VIEW) { return "Live demo"; }
-        return "Slide " + slideNumForView(v) + " of " + TOTAL_SLIDES;
+      function trackFor(v) {
+        if (v.kind === "slide") { return NARR_BASE + "slide-" + pad(v.n) + ".mp3"; }
+        if (v.kind === "demo") { return NARR_BASE + "demo-cue.mp3"; }
+        return null;
       }
-      function show(n) {
-        if (n < 1) n = 1;
-        if (n > TOTAL_VIEWS) n = TOTAL_VIEWS;
-        current = n;
-        var isDemo = (n === DEMO_VIEW);
-        demoWrap.style.display = isDemo ? "block" : "none";
-        img.style.display = isDemo ? "none" : "block";
-        zonePrev.style.display = isDemo ? "none" : "block";
-        zoneNext.style.display = isDemo ? "none" : "block";
-        demoBar.style.display = (n === 7) ? "flex" : "none";
-        if (!isDemo) {
-          var s = slideNumForView(n);
-          img.src = BASE + pad(s) + ".png";
-          img.alt = "Slide " + s + " of 13: MCE 355 sample lecture, manipulator control with sensory feedback";
-        } else {
-          loadDemo();
+      function transcriptFor(v) {
+        if (v.kind === "slide") { return TRANSCRIPTS[String(v.n)] || ""; }
+        if (v.kind === "demo") { return TRANSCRIPTS["demo"]; }
+        return v.caption + " Press play on the video to watch it, or open it on YouTube from the link under the player.";
+      }
+      function transcriptLabel(v) {
+        if (v.kind === "slide") { return "Transcript \u2014 Slide " + v.n; }
+        if (v.kind === "demo") { return "Transcript \u2014 Live demo"; }
+        return "About this video";
+      }
+      function renderVideoStage(v) {
+        videoStage.setAttribute("data-yt", v.yt);
+        videoStage.innerHTML = "<img src=\"" + v.poster + "\" alt=\"" + v.alt + "\" loading=\"lazy\">" +
+          "<button type=\"button\" class=\"video-play-btn\" aria-label=\"Play " + v.title + "\">" +
+          "<span class=\"play-circle\"><svg viewBox=\"0 0 24 24\"><path d=\"M8 5v14l11-7z\"/></svg></span>" +
+          "<span class=\"play-label\">Play " + v.title + "</span></button>";
+      }
+      function resetVideoStage() {
+        if (videoStage.querySelector("iframe")) { renderVideoStage(VIEWS[current]); }
+      }
+      function setStatus(t) { narrMsg.textContent = t; }
+      function updatePlayLabel() {
+        btnPlay.innerHTML = audio.paused ? "&#9654; Listen to this slide" : "&#10074;&#10074; Pause";
+      }
+      function stopTour() {
+        if (!tourActive) { return; }
+        tourActive = false;
+        btnTour.innerHTML = "&#9654; Play all";
+        audio.pause();
+      }
+      function firstTrackAtOrAfter(i) {
+        for (var j = i; j < TOTAL; j++) { if (trackFor(VIEWS[j])) { return j; } }
+        return -1;
+      }
+      function playTrack() {
+        var t = trackFor(VIEWS[current]);
+        if (!t) {
+          setStatus("This view has no narration track \u2014 watch the video, then press Play all to continue.");
+          return;
         }
-        counter.textContent = isDemo ? ("Demo  " + n + " / " + TOTAL_VIEWS) : (slideNumForView(n) + " / " + TOTAL_SLIDES);
-        progress.style.width = (n / TOTAL_VIEWS * 100) + "%";
-        prevBtn.disabled = (n === 1);
-        nextBtn.disabled = (n === TOTAL_VIEWS);
-        var btns = thumbs.getElementsByTagName("button");
-        for (var i = 0; i < btns.length; i++) {
-          var isDemoBtn = (i + 1 === DEMO_VIEW);
-          if (i + 1 === n) {
-            btns[i].className = isDemoBtn ? "demo-thumb current" : "current";
-          } else {
-            btns[i].className = isDemoBtn ? "demo-thumb" : "";
-          }
+        if (audio.getAttribute("data-track") !== t) {
+          audio.src = t;
+          audio.setAttribute("data-track", t);
         }
+        var pr = audio.play();
+        if (pr && pr.catch) {
+          pr.catch(function () {
+            stopTour();
+            setStatus("The browser blocked audio playback \u2014 tap Listen to play this slide.");
+          });
+        }
+      }
+      function advanceAfterTrack() {
+        var nxt = current + 1;
+        if (nxt >= TOTAL) {
+          stopTour();
+          setStatus("Guided tour finished \u2014 you are at the last view.");
+          return;
+        }
+        if (VIEWS[nxt].kind === "video") {
+          show(nxt, true);
+          stopTour();
+          setStatus("Tour paused at the video \u2014 watch it, then press Play all to continue.");
+          return;
+        }
+        show(nxt, true);
+        playTrack();
       }
       function loadDemo() {
         if (demoLoaded || demoFailed) { return; }
@@ -293,54 +473,183 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
           }
         }, 10000);
       }
+      function show(idx, fromTour) {
+        if (idx < 0) { idx = 0; }
+        if (idx > TOTAL - 1) { idx = TOTAL - 1; }
+        if (idx !== current) { resetVideoStage(); }
+        current = idx;
+        var v = VIEWS[idx];
+        var isDemo = (v.kind === "demo");
+        var isVideo = (v.kind === "video");
+        img.style.display = (isDemo || isVideo) ? "none" : "block";
+        demoWrap.style.display = isDemo ? "block" : "none";
+        videoWrap.style.display = isVideo ? "block" : "none";
+        zonePrev.style.display = (isDemo || isVideo) ? "none" : "block";
+        zoneNext.style.display = (isDemo || isVideo) ? "none" : "block";
+        demoBar.style.display = (v.kind === "slide" && v.n === 7) ? "flex" : "none";
+        if (isVideo) {
+          renderVideoStage(v);
+          videoCaption.innerHTML = v.caption + " &middot; <a href=\"https://www.youtube.com/watch?v=" + v.yt + "\" target=\"_blank\" rel=\"noopener\">YouTube &#8599;</a>";
+          videoCaption.style.display = "block";
+        } else {
+          videoCaption.style.display = "none";
+          if (!isDemo) {
+            img.src = SLIDE_BASE + pad(v.n) + ".png";
+            img.alt = "Slide " + v.n + " of 13: MCE 355 sample lecture, manipulator control with sensory feedback";
+          } else {
+            loadDemo();
+          }
+        }
+        counter.textContent = isDemo ? "Live demo" : (isVideo ? ("Video \u00b7 " + v.title) : ("Slide " + v.n + " of " + SLIDE_TOTAL));
+        progress.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        prevBtn.disabled = (idx === 0);
+        nextBtn.disabled = (idx === TOTAL - 1);
+        var btns = thumbs.getElementsByTagName("button");
+        for (var i = 0; i < btns.length; i++) {
+          var cls = "";
+          if (VIEWS[i].kind === "demo") { cls = "demo-thumb"; }
+          if (VIEWS[i].kind === "video") { cls = "video-thumb"; }
+          if (i === idx) { cls = cls ? (cls + " current") : "current"; }
+          btns[i].className = cls;
+        }
+        transcriptTitle.textContent = transcriptLabel(v);
+        transcriptText.textContent = transcriptFor(v);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, "", "#" + v.hash);
+        }
+        var t = trackFor(v);
+        btnPlay.disabled = !t;
+        if (!fromTour) {
+          stopTour();
+          audio.pause();
+          if (t) {
+            if (audio.getAttribute("data-track") !== t) {
+              audio.src = t;
+              audio.setAttribute("data-track", t);
+            }
+          } else {
+            audio.removeAttribute("src");
+            audio.setAttribute("data-track", "");
+            audio.load();
+          }
+          updatePlayLabel();
+          setStatus(t ? "Voice narration is available for this view." : "Watch the video, or press Play all to continue the tour from the next slide.");
+        }
+      }
+      function hashToIndex() {
+        var h = window.location.hash ? window.location.hash.slice(1) : "";
+        for (var i = 0; i < TOTAL; i++) { if (VIEWS[i].hash === h) { return i; } }
+        return 0;
+      }
       function buildThumbs() {
-        for (var v = 1; v <= TOTAL_VIEWS; v++) {
-          (function (view) {
+        for (var i = 0; i < TOTAL; i++) {
+          (function (idx) {
+            var v = VIEWS[idx];
             var b = document.createElement("button");
             b.type = "button";
-            if (view === DEMO_VIEW) {
+            if (v.kind === "demo") {
               b.setAttribute("aria-label", "Go to the live demo");
+              b.className = "demo-thumb";
               var lab = document.createElement("span");
               lab.className = "thumb-label";
               lab.textContent = "LIVE DEMO";
               b.appendChild(lab);
-              var s2 = document.createElement("span");
-              s2.className = "thumb-num";
-              s2.textContent = "demo";
-              b.appendChild(s2);
-              b.className = "demo-thumb";
-            } else {
-              var s = slideNumForView(view);
-              b.setAttribute("aria-label", "Go to slide " + s);
+              var s = document.createElement("span");
+              s.className = "thumb-num";
+              s.textContent = "demo";
+              b.appendChild(s);
+            } else if (v.kind === "video") {
+              b.setAttribute("aria-label", "Go to video: " + v.title);
+              b.className = "video-thumb";
               var im = document.createElement("img");
-              im.src = BASE + pad(s) + ".png";
+              im.src = v.poster;
               im.alt = "";
               im.loading = "lazy";
+              var s2 = document.createElement("span");
+              s2.className = "thumb-num";
+              s2.textContent = "\u25b6 VIDEO";
+              b.appendChild(im);
+              b.appendChild(s2);
+            } else {
+              b.setAttribute("aria-label", "Go to slide " + v.n);
+              var im2 = document.createElement("img");
+              im2.src = SLIDE_BASE + pad(v.n) + ".png";
+              im2.alt = "";
+              im2.loading = "lazy";
               var s3 = document.createElement("span");
               s3.className = "thumb-num";
-              s3.textContent = s;
-              b.appendChild(im);
+              s3.textContent = v.n;
+              b.appendChild(im2);
               b.appendChild(s3);
             }
-            b.addEventListener("click", function () { show(view); });
+            b.addEventListener("click", function () { show(idx, false); });
             thumbs.appendChild(b);
-          })(v);
+          })(i);
         }
       }
-      prevBtn.addEventListener("click", function () { show(current - 1); });
-      nextBtn.addEventListener("click", function () { show(current + 1); });
-      zonePrev.addEventListener("click", function () { show(current - 1); });
-      zoneNext.addEventListener("click", function () { show(current + 1); });
+      videoStage.addEventListener("click", function (e) {
+        if (videoStage.querySelector("iframe")) { return; }
+        var ytId = videoStage.getAttribute("data-yt");
+        if (!ytId) { return; }
+        var v = VIEWS[current];
+        var iframe = document.createElement("iframe");
+        iframe.src = "https://www.youtube.com/embed/" + encodeURIComponent(ytId) + "?autoplay=1&rel=0";
+        iframe.title = v.alt || "BIRDS experimental video";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        iframe.allowFullscreen = true;
+        videoStage.innerHTML = "";
+        videoStage.appendChild(iframe);
+      });
+      prevBtn.addEventListener("click", function () { show(current - 1, false); });
+      nextBtn.addEventListener("click", function () { show(current + 1, false); });
+      zonePrev.addEventListener("click", function () { show(current - 1, false); });
+      zoneNext.addEventListener("click", function () { show(current + 1, false); });
       document.getElementById("demo-bar-link").addEventListener("click", function (e) {
         e.preventDefault();
-        show(DEMO_VIEW);
+        show(DEMO_IDX, false);
       });
       document.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowLeft") { show(current - 1); }
-        if (e.key === "ArrowRight") { show(current + 1); }
+        if (e.key === "ArrowLeft") { show(current - 1, false); }
+        if (e.key === "ArrowRight") { show(current + 1, false); }
       });
+      btnPlay.addEventListener("click", function () {
+        if (audio.paused) { playTrack(); } else { audio.pause(); }
+      });
+      btnTour.addEventListener("click", function () {
+        if (tourActive) {
+          stopTour();
+          setStatus("Tour stopped.");
+          return;
+        }
+        tourActive = true;
+        btnTour.innerHTML = "&#9632; Stop tour";
+        var start = firstTrackAtOrAfter(current);
+        if (start === -1) {
+          stopTour();
+          setStatus("No narration from this view onward.");
+          return;
+        }
+        if (start !== current) { show(start, true); }
+        playTrack();
+      });
+      btnTranscript.addEventListener("click", function () {
+        transcriptPanel.classList.toggle("open");
+      });
+      document.getElementById("transcript-close").addEventListener("click", function () {
+        transcriptPanel.classList.remove("open");
+      });
+      audio.addEventListener("play", updatePlayLabel);
+      audio.addEventListener("pause", updatePlayLabel);
+      audio.addEventListener("ended", function () { if (tourActive) { advanceAfterTrack(); } });
+      audio.addEventListener("error", function () {
+        setStatus("Audio for this view could not be loaded \u2014 the transcript is shown below.");
+        transcriptPanel.classList.add("open");
+        if (tourActive) { advanceAfterTrack(); }
+      });
+      window.addEventListener("hashchange", function () { show(hashToIndex(), false); });
       buildThumbs();
-      show(1);
+      show(hashToIndex(), false);
     })();
   </script>
 </body>

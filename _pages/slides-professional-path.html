@@ -9,7 +9,7 @@ title: "Professional Path — Vaughn College Faculty Session (NotebookLM deck) |
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Professional Path — Vaughn College Faculty Session | Bo Shang, Ph.D.</title>
-  <meta name="description" content="Professional-path slide deck for the Vaughn College faculty session, December 1, 2026: from fractional-order flight control to fielded robots and city-scale perception. NotebookLM-generated image slides; title slide and slide 5 corrected.">
+  <meta name="description" content="Professional-path slide deck for the Vaughn College faculty session, December 1, 2026: from fractional-order flight control to fielded robots and city-scale perception. NotebookLM-generated image slides; title slide and slide 5 corrected. 12 slides, three field videos, and voice narration per slide; every view has its own shareable link.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -78,6 +78,38 @@ title: "Professional Path — Vaughn College Faculty Session (NotebookLM deck) |
     .deck-viewport img {
       width: 100%; height: 100%; object-fit: contain; display: block; background: #0b1622;
     }
+    .video-wrap {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: #0b1622; display: none;
+    }
+    .video-stage {
+      position: relative; width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      background: #0b1622; overflow: hidden;
+    }
+    .video-stage img {
+      width: 100%; height: 100%; max-height: 100%; object-fit: contain; cursor: pointer;
+    }
+    .video-stage iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .video-play-btn {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: none;
+      background: rgba(15, 30, 46, 0.28); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .video-play-btn:hover { background: rgba(15, 30, 46, 0.44); }
+    .play-circle {
+      width: 58px; height: 58px; border-radius: 50%;
+      background: rgba(20, 107, 116, 0.94); border: 2px solid #ffffff;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .play-circle svg { width: 24px; height: 24px; fill: #ffffff; margin-left: 3px; }
+    .play-label {
+      font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600;
+      color: #ffffff; background: rgba(11, 22, 34, 0.82);
+      padding: 3px 10px; border-radius: 3px; letter-spacing: 0.02em;
+    }
     .click-zone {
       position: absolute; top: 0; bottom: 0; cursor: pointer; z-index: 5;
     }
@@ -98,12 +130,27 @@ title: "Professional Path — Vaughn College Faculty Session (NotebookLM deck) |
       color: var(--light-muted); text-align: center; line-height: 1.6;
     }
     .thumb-strip button.current .thumb-num { color: var(--teal-bright); }
+    .thumb-strip button.video-thumb .thumb-num { color: var(--teal-bright); }
     .bottombar {
       background: var(--navy-900); border-top: 1px solid rgba(203, 213, 225, 0.16);
       color: var(--light-text); flex-shrink: 0; z-index: 25;
     }
     .progress-track { width: 100%; height: 3px; background: rgba(255,255,255,0.08); }
-    .progress-fill { height: 100%; background: var(--teal-bright); width: 8.33%; transition: width 0.2s ease; }
+    .progress-fill { height: 100%; background: var(--teal-bright); width: 6.67%; transition: width 0.2s ease; }
+    .narr-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 6px 18px; border-top: 1px solid rgba(203, 213, 225, 0.08);
+    }
+    .narr-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(203,213,225,0.22);
+      color: #ffffff; padding: 4px 12px; border-radius: 4px; cursor: pointer;
+      font-family: inherit; font-size: 12px; font-weight: 600;
+    }
+    .narr-btn:hover:not(:disabled) { background: var(--navy-800); border-color: var(--teal-bright); }
+    .narr-btn:disabled { opacity: 0.35; cursor: default; }
+    .narr-btn.primary { background: var(--teal); border-color: var(--teal); }
+    .narr-btn.primary:hover:not(:disabled) { background: var(--teal-hover); }
+    .narr-msg { color: var(--light-muted); font-size: 12px; }
     .transport-row {
       display: flex; align-items: center; justify-content: space-between;
       padding: 7px 18px; font-size: 12.5px;
@@ -117,8 +164,9 @@ title: "Professional Path — Vaughn College Faculty Session (NotebookLM deck) |
     .nav-btn:hover:not(:disabled) { background: var(--navy-800); border-color: var(--teal-bright); }
     .nav-btn:disabled { opacity: 0.35; cursor: default; }
     .slide-indicator {
-      font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
-      color: var(--light-text); min-width: 72px; text-align: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      color: var(--light-text); min-width: 230px; text-align: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .kbd-hint { color: var(--light-muted); font-size: 11.5px; }
     .provenance {
@@ -127,11 +175,39 @@ title: "Professional Path — Vaughn College Faculty Session (NotebookLM deck) |
     }
     .provenance a { color: var(--teal-bright); text-decoration: none; font-weight: 600; }
     .provenance a:hover { text-decoration: underline; }
+    .video-caption, .extras {
+      display: none; width: min(1280px, 100%); color: var(--light-muted);
+      font-size: 11.5px; line-height: 1.45; flex-shrink: 0;
+    }
+    .video-caption a, .extras a { color: var(--teal-bright); text-decoration: none; font-weight: 600; }
+    .video-caption a:hover, .extras a:hover { text-decoration: underline; }
+    .transcript-panel {
+      display: none; position: absolute; left: 50%; transform: translateX(-50%);
+      bottom: 10px; width: min(1280px, calc(100% - 48px)); max-height: 42%;
+      overflow-y: auto; background: rgba(15, 30, 46, 0.97);
+      border: 1px solid rgba(45, 212, 191, 0.45); border-radius: 6px;
+      padding: 12px 16px; color: var(--light-text); font-size: 13.5px;
+      line-height: 1.65; z-index: 25; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    .transcript-panel.open { display: block; }
+    .transcript-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+    }
+    .transcript-head span {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+      color: var(--teal-bright); text-transform: uppercase;
+    }
+    .transcript-head button {
+      background: transparent; border: 1px solid rgba(203, 213, 225, 0.3);
+      color: var(--light-text); border-radius: 4px; cursor: pointer;
+      font-size: 13px; padding: 2px 8px; font-family: inherit;
+    }
     @media (max-width: 960px) {
       body { overflow: auto; }
       .kbd-hint { display: none; }
       .stage-wrap { padding: 10px; overflow: visible; }
       .deck-viewport { width: 100%; aspect-ratio: 16 / 9; }
+      .slide-indicator { min-width: 150px; }
     }
   </style>
 </head>
@@ -151,82 +227,332 @@ title: "Professional Path — Vaughn College Faculty Session (NotebookLM deck) |
   <main class="stage-wrap">
     <div class="deck-viewport" id="deck">
       <img id="slide-img" src="/assets/professional-path-slides/slide-01.png" alt="Slide 1 of 12: Professional Path, Vaughn College faculty session">
+      <div class="video-wrap" id="video-wrap">
+        <div class="video-stage" id="video-stage"></div>
+      </div>
       <div class="click-zone prev" id="zone-prev" title="Previous slide"></div>
       <div class="click-zone next" id="zone-next" title="Next slide"></div>
     </div>
-    <div class="thumb-strip" id="thumbs" aria-label="Slide thumbnails"></div>
-    <p class="provenance">NotebookLM-generated image slides (12). Title slide and slide 5 corrected by hand: the title now reads &ldquo;Engineering Infrastructure That Perceives Itself&rdquo; and slide 5 lists BIRDS as bridge inspection (Missouri S&amp;T / INSPIRE-UTC). Each slide is an image &mdash; use the thumbnails to jump to any slide for review. The companion live demo is the <a href="https://muse.ai/s/micromouse-sample-lecture-qxj6ve0xuhk4xm/LxzeJFOtrY4tfyn6VxOM2xoamYiQc_BpIx7c2tZdLCo" target="_blank" rel="noopener">MCE 355 sample lecture</a>.</p>
+    <p class="video-caption" id="video-caption"></p>
+    <p class="extras" id="extras"></p>
+    <div class="thumb-strip" id="thumbs" aria-label="Slide and video thumbnails"></div>
+    <p class="provenance">NotebookLM-generated image slides (12), with three field videos added after slides 4 and 5. Title slide and slide 5 corrected by hand: the title now reads &ldquo;Engineering Infrastructure That Perceives Itself&rdquo; and slide 5 lists BIRDS as bridge inspection (Missouri S&amp;T / INSPIRE-UTC). Each view has its own shareable link &mdash; copy the URL from the address bar to link a specific slide or video. The companion live demo is the <a href="https://muse.ai/s/micromouse-sample-lecture-qxj6ve0xuhk4xm/LxzeJFOtrY4tfyn6VxOM2xoamYiQc_BpIx7c2tZdLCo" target="_blank" rel="noopener">MCE 355 sample lecture</a>.</p>
+    <div class="transcript-panel" id="transcript-panel" role="region" aria-label="Narration transcript">
+      <div class="transcript-head">
+        <span id="transcript-title">Transcript</span>
+        <button type="button" id="transcript-close" aria-label="Close transcript">&times;</button>
+      </div>
+      <p id="transcript-text"></p>
+    </div>
   </main>
 
   <footer class="bottombar">
     <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    <div class="narr-row">
+      <button class="narr-btn primary" id="btn-play" type="button">&#9654; Listen to this slide</button>
+      <button class="narr-btn" id="btn-tour" type="button">&#9654; Play all</button>
+      <button class="narr-btn" id="btn-transcript" type="button">Transcript</button>
+      <span class="narr-msg" id="narr-msg">Voice narration is available for every slide.</span>
+    </div>
     <div class="transport-row">
       <div class="nav-controls">
         <button class="nav-btn" id="btn-prev" type="button">&larr; Prev</button>
-        <span class="slide-indicator" id="counter">1 / 12</span>
+        <span class="slide-indicator" id="counter">Slide 1 of 12</span>
         <button class="nav-btn" id="btn-next" type="button">Next &rarr;</button>
       </div>
-      <span class="kbd-hint">&larr; / &rarr; keys to move &middot; click left edge for previous, anywhere else for next &middot; thumbnails jump to a slide</span>
+      <span class="kbd-hint">&larr; / &rarr; keys to move &middot; click left edge for previous, anywhere else for next &middot; thumbnails jump to a slide or video</span>
     </div>
+    <audio id="narr" preload="none"></audio>
   </footer>
 
   <script>
     (function () {
-      var TOTAL = 12;
-      var BASE = "/assets/professional-path-slides/slide-";
-      var current = 1;
+      var SLIDE_TOTAL = 12;
+      var SLIDE_BASE = "/assets/professional-path-slides/slide-";
+      var NARR_BASE = "/assets/professional-path-narration/slide-";
+      var DRIVE_TALK = "https://drive.google.com/file/d/14ORKmdBqib0uXiNXTZgQBjBfDyvl_V1w/view?usp=drivesdk";
+      var VIEWS = [
+        { kind: "slide", n: 1, hash: "slide-1" },
+        { kind: "slide", n: 2, hash: "slide-2" },
+        { kind: "slide", n: 3, hash: "slide-3" },
+        { kind: "slide", n: 4, hash: "slide-4" },
+        { kind: "video", hash: "video-flight-test", yt: "yNwVlw9zY3k", title: "Flight test: fractional-order visual servoing", poster: "/assets/portfolio/img/vid_uav_servoing.jpg", alt: "Outdoor guided-mode visual servoing flight test and live ground-station telemetry.", caption: "Outdoor guided-mode visual servoing flight test \u2014 the fractional-order law from slide 4, running on the real quadrotor." },
+        { kind: "slide", n: 5, hash: "slide-5" },
+        { kind: "video", hash: "video-birds-traversing", yt: "WLU0VSCrnQs", title: "BIRDS2 Traversing", poster: "/assets/slides/img/birds_traversing.jpg", alt: "BIRDS2 clamped onto a steel I-girder executing motorized rolling traversal with rotors off.", caption: "BIRDS2 clamped onto a steel I-girder, rolling along it with its rotors off." },
+        { kind: "video", hash: "video-birds-clamping", yt: "iuRZKcz2fZc", title: "BIRDS2 Clamping", poster: "/assets/portfolio/img/vid_birds_flight_clamp.jpg", alt: "Assisted approaching and automated overhead beam clamping.", caption: "Flight-to-clamp: assisted approach and automated overhead beam clamping." },
+        { kind: "slide", n: 6, hash: "slide-6" },
+        { kind: "slide", n: 7, hash: "slide-7" },
+        { kind: "slide", n: 8, hash: "slide-8" },
+        { kind: "slide", n: 9, hash: "slide-9" },
+        { kind: "slide", n: 10, hash: "slide-10" },
+        { kind: "slide", n: 11, hash: "slide-11" },
+        { kind: "slide", n: 12, hash: "slide-12" }
+      ];
+      var TRANSCRIPTS = {
+        "1": "Good morning. I'm Bo Shang. This is the story of my professional path \u2014 how I moved from the mathematics of flight control to robots that inspect real bridges, and then to city-scale systems that watch over the streets we all use. The thread running through all of it is one idea: engineering infrastructure that perceives itself. Over the next thirty minutes, I'll walk you through that path at four scales \u2014 micro, meso, macro, and meta \u2014 and then talk about what it means for teaching here at Vaughn.",
+        "2": "Start with the question that organizes my whole research program: how can the infrastructure around us \u2014 highways, intersections, bridges \u2014 perceive itself? The answer has two halves. On the left, fixed sensors: cameras and LiDAR mounted on poles, watching the same scene day after day. On the right, embodied robots: machines that move, touch, and report. Between them sits the built environment's working model \u2014 a live picture of the world that both sides feed. My claim is that resilient infrastructure is achieved through field deployments with public agencies, not simulation alone \u2014 and that every autonomous decision has to be one an operator can actually audit.",
+        "3": "Here's the trajectory in four stops. My doctorate at Northeastern University in China, completed in early twenty twenty, included two years of doctoral research at UC Merced, where I developed the first hands-on drone labs and taught two mechatronics courses. Then a postdoc at Missouri S and T, where the work became embodied field robotics, in partnership with the U.S. Department of Transportation and the Pipeline and Hazardous Materials Safety Administration. Then City University of New York, where the scale grew to whole intersections, with the New York City Department of Transportation, and where I taught electric circuits. And now, a postdoc at the University of Maryland, building a city-scale platform \u2014 while teaching here at Vaughn, in M C E three fifty-five.",
+        "4": "The first scale is the micro scale: one quadrotor, one camera, one control law. This is my doctoral work \u2014 a fractional-order proportional-derivative visual servoing law. The insight is that a quadrotor is the simplest machine that must both perceive and act in the physical world, and the sampling period, the sensor geometry, and the actuation margin are primary design inputs \u2014 not noise to be averaged away. The control law on this slide is one students can test on real hardware, and a control law you can test on hardware is one you truly understand. The flight footage right after this slide is the real outdoor test of that law \u2014 watch the drone hold its target while the camera feed lags.",
+        "5": "Scale two is the meso scale: robots that move, touch, and report. On the left is BIRDS, the bridge inspection system I built at Missouri S and T \u2014 a quadrotor that flies to a bridge, clamps onto a steel girder, and rolls along it with its rotors off, inspecting as it goes. I'm a co-inventor on the U.S. patent for that vehicle. On the right is a separate machine from my time at City College: a wall-climbing robot that finds cracks in concrete, with a camera system that turns what it sees into measurements an engineer can act on \u2014 published in the I triple E Transactions on Automation Science and Engineering in twenty twenty-five. The two videos after this slide show the real BIRDS system: first rolling along a girder, then flying up and clamping on.",
+        "6": "Scale three is the macro scale: fixed sensors watching an intersection. This is the P A C O framework, deployed with the New York City Department of Transportation. The numbers are the point. A driver-assistance system with a one-hundred-twenty-degree view sees thirty-seven percent of the scene. A three-hundred-sixty-degree autonomous vehicle sees sixty-one percent. A roadside LiDAR sees all of it \u2014 one hundred percent. The insight is that widening a vehicle's field of view cannot close the gap, because the binding constraint is physical occlusion: things hidden behind other things. Only a fixed sensor, looking from above, sees around the occlusion \u2014 and that matters most for the most vulnerable road users. This work was presented at the Transportation Research Board Annual Meeting.",
+        "7": "Scale four is the meta scale: the whole city as one working model. This is C E R R A, the platform I operate at the University of Maryland. A planner types a request in plain language; a language-model agent turns it into a calibrated traffic simulation in SUMO; and the output is something a city can act on. The second half of this slide is my quantum work: vehicle-routing problems written in feasibility-preserving encodings and run on real quantum hardware. The point of that work is not that quantum computers are faster today \u2014 at this scale they are not. The point is that problem structure, not raw compute, is the binding constraint.",
+        "8": "Now the synthesis \u2014 the same lesson at every scale. Physical constraints dictate the solution. Three principles carry across all four scales. First: sensor degradation and G P S denial are the normal condition, not edge cases \u2014 design for them from the start. Second: a decision an operator cannot audit is a decision that will not be deployed. And third: simulation must always be validated against field realities. If you remember one slide from this talk, remember this one: the physics of the deployment always wins.",
+        "9": "That brings me to teaching. My philosophy is simple: engineering is learned by building systems that must work outdoors. Theory becomes concrete in a small working example, then gets extended in the laboratory until the student's own system has to perform. My record: here at Vaughn in the spring of twenty twenty-four, I taught M C E three fifty-five, moving students from mechanics to working robots. At City College, I taught electric circuits, with a student evaluation of four point two out of five. And at UC Merced, I built the first hands-on labs for the drone courses. I am also dedicated to mentoring undergraduates \u2014 including students from underrepresented groups \u2014 toward co-authored publications.",
+        "10": "How does this translate into the mechatronics curriculum? I am ready to teach the core: electric circuits, control systems, mechatronics one and two, and robotics. And I propose two new courses. The first: control of mechatronic systems, from dynamic modeling to implementation on embedded hardware. The second: field robotics and perception \u2014 sensor models, calibration, and G P S denied navigation using real public datasets. My embedded practice is in R O S, the NVIDIA Jetson, and microcontroller control, and I am ready to build P L C competence with the department's lab support.",
+        "11": "For capstones and laboratories, I size the research so undergraduates can own it. Three directions. First: embodied inspection \u2014 a quadruped doing active SLAM in work zones, and drone-based rapid blood delivery, with students owning airframe control, sensor calibration, and the reporting pipeline. Second: cooperative perception \u2014 building the InfraLiDAR-Eval laboratory rig, with students measuring sensor operating envelopes and degradation. Third: auditable decisions \u2014 routing fleets on C E R R A's public datasets, with students owning dispatch under physical constraints. The goal in every case: capstones that yield publishable results and functional portfolio systems.",
+        "12": "To close: this is what fulfilling the Vaughn mission looks like to me. Bringing real-world, agency-deployed research \u2014 with the U.S. D O T, New York City D O T, and P H M S A \u2014 directly into the hands of Vaughn undergraduates. Teaching students to build systems that solve real challenges for the most vulnerable road users and underserved communities. Theory to field, hands-on pedagogy, and agency partnerships \u2014 all resting on student success and upward mobility. At Vaughn, the classroom, the laboratory, and the field deployment are one continuous place. Thank you \u2014 I look forward to your questions."
+      };
+      var TOTAL = VIEWS.length;
+      var current = 0;
+      var tourActive = false;
       var img = document.getElementById("slide-img");
+      var videoWrap = document.getElementById("video-wrap");
+      var videoStage = document.getElementById("video-stage");
+      var videoCaption = document.getElementById("video-caption");
+      var extras = document.getElementById("extras");
       var counter = document.getElementById("counter");
       var progress = document.getElementById("progress");
       var prevBtn = document.getElementById("btn-prev");
       var nextBtn = document.getElementById("btn-next");
       var thumbs = document.getElementById("thumbs");
+      var zonePrev = document.getElementById("zone-prev");
+      var zoneNext = document.getElementById("zone-next");
+      var audio = document.getElementById("narr");
+      var btnPlay = document.getElementById("btn-play");
+      var btnTour = document.getElementById("btn-tour");
+      var btnTranscript = document.getElementById("btn-transcript");
+      var narrMsg = document.getElementById("narr-msg");
+      var transcriptPanel = document.getElementById("transcript-panel");
+      var transcriptTitle = document.getElementById("transcript-title");
+      var transcriptText = document.getElementById("transcript-text");
       var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-      function show(n) {
-        if (n < 1) n = 1;
-        if (n > TOTAL) n = TOTAL;
-        current = n;
-        img.src = BASE + pad(n) + ".png";
-        img.alt = "Slide " + n + " of 12: Professional Path, Vaughn College faculty session";
-        counter.textContent = n + " / " + TOTAL;
-        progress.style.width = (n / TOTAL * 100) + "%";
-        prevBtn.disabled = (n === 1);
-        nextBtn.disabled = (n === TOTAL);
-        var btns = thumbs.getElementsByTagName("button");
-        for (var i = 0; i < btns.length; i++) {
-          if (i + 1 === n) { btns[i].className = "current"; } else { btns[i].className = ""; }
+      function trackFor(v) {
+        if (v.kind === "slide") { return NARR_BASE + pad(v.n) + ".mp3"; }
+        return null;
+      }
+      function transcriptFor(v) {
+        if (v.kind === "slide") { return TRANSCRIPTS[String(v.n)] || ""; }
+        return v.caption + " Press play on the video to watch it, or open it on YouTube from the link under the player.";
+      }
+      function transcriptLabel(v) {
+        if (v.kind === "slide") { return "Transcript \u2014 Slide " + v.n; }
+        return "About this video";
+      }
+      function renderVideoStage(v) {
+        videoStage.setAttribute("data-yt", v.yt);
+        videoStage.innerHTML = "<img src=\"" + v.poster + "\" alt=\"" + v.alt + "\" loading=\"lazy\">" +
+          "<button type=\"button\" class=\"video-play-btn\" aria-label=\"Play " + v.title + "\">" +
+          "<span class=\"play-circle\"><svg viewBox=\"0 0 24 24\"><path d=\"M8 5v14l11-7z\"/></svg></span>" +
+          "<span class=\"play-label\">Play " + v.title + "</span></button>";
+      }
+      function resetVideoStage() {
+        if (videoStage.querySelector("iframe")) { renderVideoStage(VIEWS[current]); }
+      }
+      function setStatus(t) { narrMsg.textContent = t; }
+      function updatePlayLabel() {
+        btnPlay.innerHTML = audio.paused ? "&#9654; Listen to this slide" : "&#10074;&#10074; Pause";
+      }
+      function stopTour() {
+        if (!tourActive) { return; }
+        tourActive = false;
+        btnTour.innerHTML = "&#9654; Play all";
+        audio.pause();
+      }
+      function firstTrackAtOrAfter(i) {
+        for (var j = i; j < TOTAL; j++) { if (trackFor(VIEWS[j])) { return j; } }
+        return -1;
+      }
+      function playTrack() {
+        var t = trackFor(VIEWS[current]);
+        if (!t) {
+          setStatus("This view has no narration track \u2014 watch the video, then press Play all to continue.");
+          return;
+        }
+        if (audio.getAttribute("data-track") !== t) {
+          audio.src = t;
+          audio.setAttribute("data-track", t);
+        }
+        var pr = audio.play();
+        if (pr && pr.catch) {
+          pr.catch(function () {
+            stopTour();
+            setStatus("The browser blocked audio playback \u2014 tap Listen to play this slide.");
+          });
         }
       }
+      function advanceAfterTrack() {
+        var nxt = current + 1;
+        if (nxt >= TOTAL) {
+          stopTour();
+          setStatus("Guided tour finished \u2014 you are at the last view.");
+          return;
+        }
+        if (VIEWS[nxt].kind === "video") {
+          show(nxt, true);
+          stopTour();
+          setStatus("Tour paused at the video \u2014 watch it, then press Play all to continue.");
+          return;
+        }
+        show(nxt, true);
+        playTrack();
+      }
+      function show(idx, fromTour) {
+        if (idx < 0) { idx = 0; }
+        if (idx > TOTAL - 1) { idx = TOTAL - 1; }
+        if (idx !== current) { resetVideoStage(); }
+        current = idx;
+        var v = VIEWS[idx];
+        var isVideo = (v.kind === "video");
+        img.style.display = isVideo ? "none" : "block";
+        videoWrap.style.display = isVideo ? "block" : "none";
+        zonePrev.style.display = isVideo ? "none" : "block";
+        zoneNext.style.display = isVideo ? "none" : "block";
+        if (isVideo) {
+          renderVideoStage(v);
+          videoCaption.innerHTML = v.caption + " &middot; <a href=\"https://www.youtube.com/watch?v=" + v.yt + "\" target=\"_blank\" rel=\"noopener\">YouTube &#8599;</a>";
+          videoCaption.style.display = "block";
+        } else {
+          videoCaption.style.display = "none";
+          img.src = SLIDE_BASE + pad(v.n) + ".png";
+          img.alt = "Slide " + v.n + " of 12: Professional Path, Vaughn College faculty session";
+        }
+        if (v.kind === "slide" && v.n === 5) {
+          extras.innerHTML = "<a href=\"" + DRIVE_TALK + "\" target=\"_blank\" rel=\"noopener\">Full 8WCSCM talk (recorded lecture, Google Drive) &#8599;</a>";
+          extras.style.display = "block";
+        } else {
+          extras.style.display = "none";
+        }
+        counter.textContent = isVideo ? ("Video \u00b7 " + v.title) : ("Slide " + v.n + " of " + SLIDE_TOTAL);
+        progress.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        prevBtn.disabled = (idx === 0);
+        nextBtn.disabled = (idx === TOTAL - 1);
+        var btns = thumbs.getElementsByTagName("button");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].className = (i === idx) ? ((VIEWS[i].kind === "video") ? "video-thumb current" : "current") : ((VIEWS[i].kind === "video") ? "video-thumb" : "");
+        }
+        transcriptTitle.textContent = transcriptLabel(v);
+        transcriptText.textContent = transcriptFor(v);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, "", "#" + v.hash);
+        }
+        var t = trackFor(v);
+        btnPlay.disabled = !t;
+        if (!fromTour) {
+          stopTour();
+          audio.pause();
+          if (t) {
+            if (audio.getAttribute("data-track") !== t) {
+              audio.src = t;
+              audio.setAttribute("data-track", t);
+            }
+          } else {
+            audio.removeAttribute("src");
+            audio.setAttribute("data-track", "");
+            audio.load();
+          }
+          updatePlayLabel();
+          setStatus(t ? "Voice narration is available for this slide." : "Watch the video, or press Play all to continue the tour from the next slide.");
+        }
+      }
+      function hashToIndex() {
+        var h = window.location.hash ? window.location.hash.slice(1) : "";
+        for (var i = 0; i < TOTAL; i++) { if (VIEWS[i].hash === h) { return i; } }
+        return 0;
+      }
       function buildThumbs() {
-        for (var i = 1; i <= TOTAL; i++) {
-          (function (n) {
+        for (var i = 0; i < TOTAL; i++) {
+          (function (idx) {
+            var v = VIEWS[idx];
             var b = document.createElement("button");
             b.type = "button";
-            b.setAttribute("aria-label", "Go to slide " + n);
-            var im = document.createElement("img");
-            im.src = BASE + pad(n) + ".png";
-            im.alt = "";
-            im.loading = "lazy";
-            var s = document.createElement("span");
-            s.className = "thumb-num";
-            s.textContent = n;
-            b.appendChild(im);
-            b.appendChild(s);
-            b.addEventListener("click", function () { show(n); });
+            if (v.kind === "video") {
+              b.setAttribute("aria-label", "Go to video: " + v.title);
+              b.className = "video-thumb";
+              var im = document.createElement("img");
+              im.src = v.poster;
+              im.alt = "";
+              im.loading = "lazy";
+              var s = document.createElement("span");
+              s.className = "thumb-num";
+              s.textContent = "\u25b6 VIDEO";
+              b.appendChild(im);
+              b.appendChild(s);
+            } else {
+              b.setAttribute("aria-label", "Go to slide " + v.n);
+              var im2 = document.createElement("img");
+              im2.src = SLIDE_BASE + pad(v.n) + ".png";
+              im2.alt = "";
+              im2.loading = "lazy";
+              var s2 = document.createElement("span");
+              s2.className = "thumb-num";
+              s2.textContent = v.n;
+              b.appendChild(im2);
+              b.appendChild(s2);
+            }
+            b.addEventListener("click", function () { show(idx, false); });
             thumbs.appendChild(b);
           })(i);
         }
       }
-      prevBtn.addEventListener("click", function () { show(current - 1); });
-      nextBtn.addEventListener("click", function () { show(current + 1); });
-      document.getElementById("zone-prev").addEventListener("click", function () { show(current - 1); });
-      document.getElementById("zone-next").addEventListener("click", function () { show(current + 1); });
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowLeft") { show(current - 1); }
-        if (e.key === "ArrowRight") { show(current + 1); }
+      videoStage.addEventListener("click", function (e) {
+        if (videoStage.querySelector("iframe")) { return; }
+        var ytId = videoStage.getAttribute("data-yt");
+        if (!ytId) { return; }
+        var v = VIEWS[current];
+        var iframe = document.createElement("iframe");
+        iframe.src = "https://www.youtube.com/embed/" + encodeURIComponent(ytId) + "?autoplay=1&rel=0";
+        iframe.title = v.alt || "BIRDS experimental video";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        iframe.allowFullscreen = true;
+        videoStage.innerHTML = "";
+        videoStage.appendChild(iframe);
       });
+      prevBtn.addEventListener("click", function () { show(current - 1, false); });
+      nextBtn.addEventListener("click", function () { show(current + 1, false); });
+      zonePrev.addEventListener("click", function () { show(current - 1, false); });
+      zoneNext.addEventListener("click", function () { show(current + 1, false); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft") { show(current - 1, false); }
+        if (e.key === "ArrowRight") { show(current + 1, false); }
+      });
+      btnPlay.addEventListener("click", function () {
+        if (audio.paused) { playTrack(); } else { audio.pause(); }
+      });
+      btnTour.addEventListener("click", function () {
+        if (tourActive) {
+          stopTour();
+          setStatus("Tour stopped.");
+          return;
+        }
+        tourActive = true;
+        btnTour.innerHTML = "&#9632; Stop tour";
+        var start = firstTrackAtOrAfter(current);
+        if (start === -1) {
+          stopTour();
+          setStatus("No narration from this view onward.");
+          return;
+        }
+        if (start !== current) { show(start, true); }
+        playTrack();
+      });
+      btnTranscript.addEventListener("click", function () {
+        transcriptPanel.classList.toggle("open");
+      });
+      document.getElementById("transcript-close").addEventListener("click", function () {
+        transcriptPanel.classList.remove("open");
+      });
+      audio.addEventListener("play", updatePlayLabel);
+      audio.addEventListener("pause", updatePlayLabel);
+      audio.addEventListener("ended", function () { if (tourActive) { advanceAfterTrack(); } });
+      audio.addEventListener("error", function () {
+        setStatus("Audio for this view could not be loaded \u2014 the transcript is shown below.");
+        transcriptPanel.classList.add("open");
+        if (tourActive) { advanceAfterTrack(); }
+      });
+      window.addEventListener("hashchange", function () { show(hashToIndex(), false); });
       buildThumbs();
-      show(1);
+      show(hashToIndex(), false);
     })();
   </script>
 </body>

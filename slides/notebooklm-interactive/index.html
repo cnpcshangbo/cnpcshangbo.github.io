@@ -1,0 +1,2581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>Manipulator Control with Sensory Feedback — MCE 355 Sample Lecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto+Mono:wght@100..700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Figure style) */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Semantic & focus */
+      --positive: #1b8a6b;
+      --warning: #b43c0b;
+      --focus: #1f5fa8;
+
+      /* Fonts */
+      --font-headline: 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Newsreader', serif;
+      --font-label: 'Roboto Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --ink-rule-heavy: 2px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-1) 15%, var(--background)) 60%);
+      --highlight-2: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-2) 15%, var(--background)) 60%);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.5rem, 1.4rem + 3.8vw, 4.25rem);
+      --headline-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.5rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: -0.025em;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.05;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 66ch;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      display: inline-block;
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+    .deck {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.325rem);
+      color: var(--on-surface-variant);
+      max-width: 64ch;
+      line-height: 1.5;
+    }
+    .figure-value {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 500;
+      padding: 0 var(--space-xs);
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 500;
+      padding: 0 var(--space-xs);
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover { background: var(--surface-container); border-color: var(--on-surface); }
+    .btn:active { background: var(--primary-container); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary) 84%, var(--background));
+      border-color: var(--primary);
+    }
+    .btn-story {
+      background: var(--tertiary);
+      color: var(--on-primary);
+      border-color: var(--tertiary);
+    }
+    .btn-story:hover {
+      background: color-mix(in srgb, var(--tertiary) 86%, var(--on-surface));
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.85rem;
+    }
+    .btn-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Chips / Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+    }
+    .tag-story {
+      background: color-mix(in srgb, var(--data-1) 12%, var(--background));
+      color: var(--tertiary);
+      border-color: color-mix(in srgb, var(--data-1) 35%, var(--background));
+    }
+    .tag-compare {
+      background: color-mix(in srgb, var(--data-2) 12%, var(--background));
+      color: var(--secondary);
+      border-color: color-mix(in srgb, var(--data-2) 35%, var(--background));
+    }
+
+    /* Masthead / Lecture Header */
+    .lecture-header {
+      border-bottom: var(--ink-rule-heavy);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .lecture-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .action-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .status-toast {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--positive);
+      min-height: 1.25rem;
+    }
+
+    /* Pacing Strip (30 min overview) */
+    .pacing-strip {
+      display: grid;
+      grid-template-columns: 4fr 8fr 8fr 6fr 4fr;
+      gap: 2px;
+      margin-top: var(--space-sm);
+    }
+    .pacing-seg {
+      background: var(--surface-container);
+      border-top: 3px solid var(--on-surface);
+      padding: var(--space-sm);
+      text-align: left;
+      cursor: pointer;
+      border-right: none;
+      border-bottom: none;
+      border-left: none;
+      font-family: inherit;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .pacing-seg:hover { background: var(--surface-container-high); }
+    .pacing-seg.is-live { border-top-color: var(--data-1); }
+    .pacing-seg-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      display: block;
+    }
+    .pacing-seg-time {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Quick Slide Index Rail */
+    .slide-index-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm) 0;
+      border-bottom: var(--hairline);
+    }
+    .slide-jump {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      min-height: 36px;
+      min-width: 38px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .slide-jump:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .slide-jump.is-current {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Section Dividers */
+    .lecture-section {
+      display: grid;
+      gap: var(--space-xl);
+      padding-top: var(--space-xl);
+      border-top: var(--ink-rule-heavy);
+    }
+    .section-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+
+    /* Slide Blocks */
+    .slide-block {
+      display: grid;
+      gap: var(--space-md);
+      padding: var(--space-lg) 0;
+      border-bottom: var(--hairline);
+      scroll-margin-top: var(--space-lg);
+    }
+    .slide-block:last-child { border-bottom: none; }
+    .slide-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .slide-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .slide-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .slide-layout--single {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .slide-bullets {
+      list-style: none;
+      margin: var(--space-sm) 0 0 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+      max-width: 65ch;
+    }
+    .slide-bullets li {
+      padding-left: var(--space-md);
+      border-left: 2px solid var(--outline-variant);
+    }
+    .slide-bullets li strong {
+      font-family: var(--font-headline);
+      font-weight: 600;
+    }
+
+    /* Collapsible Speaker Notes */
+    .notes-toggle {
+      margin-top: var(--space-xs);
+    }
+    .notes-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: transparent;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 36px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .notes-btn:hover { background: var(--surface-container-low); }
+    .notes-panel {
+      margin-top: var(--space-sm);
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--secondary);
+      padding: var(--space-md);
+      font-size: 0.96875rem;
+      line-height: 1.58;
+      color: var(--on-surface);
+      max-width: 68ch;
+    }
+    .notes-panel[hidden] { display: none; }
+    .notes-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Ink-ruled Stat Blocks (Figure signature) */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .stat-num {
+      font-family: var(--font-label);
+      font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      display: block;
+      margin-top: var(--space-xs);
+    }
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      display: block;
+      margin-top: var(--space-xs);
+    }
+    .stat-delta--compare { color: var(--secondary); }
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .stat-bar--compare > span { background: var(--data-2); }
+
+    /* Tables (Figure style: no vertical lines, no zebra fills) */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    .data-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--ink-rule);
+    }
+    .data-table td {
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    .data-table td.num, .data-table th.num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Interactive Figures & Panels */
+    .figure-box {
+      background: var(--background);
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .aside-panel {
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-top: var(--ink-rule);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.0625rem;
+      color: var(--on-surface);
+    }
+    .chart-sub, .source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .source { margin-top: var(--space-xs); }
+
+    /* Formula display */
+    .formula-block {
+      background: var(--surface-container-low);
+      border-top: var(--ink-rule);
+      border-bottom: var(--hairline);
+      padding: var(--space-md) var(--space-lg);
+      font-family: var(--font-label);
+      font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      overflow-x: auto;
+    }
+
+    /* Interactive Stepper Pipeline (Slide 4 & Slide 9) */
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .pipeline-step {
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: 2px solid var(--outline-variant);
+      padding: var(--space-md);
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .pipeline-step:hover { background: var(--surface-container); }
+    .pipeline-step.is-selected {
+      background: var(--background);
+      border-top: 3px solid var(--data-1);
+      border-color: var(--on-surface);
+    }
+
+    /* Live §2 Demo Bench */
+    .demo-bench {
+      background: var(--surface-container-low);
+      border-top: var(--ink-rule-heavy);
+      border-bottom: var(--ink-rule);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .demo-canvas-wrap {
+      background: var(--background);
+      border: var(--hairline);
+      padding: var(--space-sm);
+      min-height: 300px;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .demo-controls {
+      display: grid;
+      gap: var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      padding: var(--space-md);
+    }
+    .control-row {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+    }
+    .control-val {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 82px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 36px;
+      cursor: pointer;
+    }
+    input[type="number"] {
+      width: 100%;
+      height: 38px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      background: var(--background);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .ab-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      padding: var(--space-md);
+    }
+
+    /* SVG charts */
+    .series-context { stroke: var(--data-context); stroke-width: var(--context-stroke); fill: none; }
+    .series-compare { stroke: var(--data-2); stroke-width: var(--compare-stroke); fill: none; stroke-linejoin: round; }
+    .series-story { stroke: var(--data-1); stroke-width: var(--story-stroke); fill: none; stroke-linejoin: round; }
+    .series-story-end { fill: var(--data-1); }
+    .series-compare-end { fill: var(--data-2); }
+    .label-story { fill: var(--tertiary); font-family: var(--font-label); font-weight: 500; font-size: 11px; }
+    .label-compare { fill: var(--secondary); font-family: var(--font-label); font-weight: 500; font-size: 11px; }
+    .gridline { stroke: var(--outline-variant); stroke-width: 1; stroke-dasharray: var(--grid-dash); }
+    .baseline { stroke: var(--on-surface); stroke-width: 1; }
+    .axis-tick { fill: var(--on-surface-variant); font-family: var(--font-label); font-size: 11px; }
+
+    /* Lab Checklist */
+    .checklist {
+      display: grid;
+      gap: var(--space-sm);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+    }
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Container queries */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 520px) {
+      .demo-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-lg); }
+      .pacing-strip { grid-template-columns: 1fr; }
+      .slide-layout { grid-template-columns: 1fr; }
+      .demo-grid { grid-template-columns: 1fr; }
+      .slider-pair { grid-template-columns: 1fr 72px; }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Print */
+    @media print {
+      .no-print { display: none !important; }
+      .notes-panel[hidden] { display: block !important; }
+      .slide-block { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD & SLIDE 1: TITLE -->
+    <header class="lecture-header" id="slide-1">
+      <div class="lecture-meta-row">
+        <span class="kicker">Vaughn College · MCE 355 Robot Mechanics &amp; Control · Sample Lecture</span>
+        <span class="mono-label">Tuesday, December 1, 2026 · 10:30–11:00 · Bo Shang · 30 min</span>
+      </div>
+
+      <div>
+        <span class="slide-num">Slide 1 of 13 · Title</span>
+        <h1>Manipulator Control with Sensory Feedback</h1>
+      </div>
+
+      <p class="deck">
+        A robot arm knows its own joint angles to a fraction of a degree. Ask it where the part on the table is, and it has no idea — until you give it eyes.
+      </p>
+
+      <!-- Action bar: View / Download / Share -->
+      <div class="action-toolbar no-print">
+        <button type="button" class="btn btn-primary" id="btn-toggle-all-notes" onclick="toggleAllNotes()">
+          <i data-lucide="file-text" aria-hidden="true"></i>
+          <span id="toggle-all-notes-label">Show All Speaker Notes</span>
+        </button>
+        <button type="button" class="btn" onclick="downloadLectureHandout()">
+          <i data-lucide="download" aria-hidden="true"></i>
+          Download Lecture Handout
+        </button>
+        <button type="button" class="btn" onclick="copyShareSummary()">
+          <i data-lucide="share-2" aria-hidden="true"></i>
+          Copy Share Summary
+        </button>
+        <button type="button" class="btn" onclick="window.print()">
+          <i data-lucide="printer" aria-hidden="true"></i>
+          Print / Save PDF
+        </button>
+        <span class="status-toast" id="toolbar-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <!-- Slide 1 Speaker Notes -->
+      <div class="notes-toggle">
+        <button type="button" class="notes-btn no-print" aria-expanded="false" onclick="toggleSlideNotes(1, this)">
+          <i data-lucide="message-square" aria-hidden="true"></i>
+          <span>Speaker notes (Slide 1)</span>
+        </button>
+        <div class="notes-panel" id="notes-1" hidden>
+          <span class="notes-label">Speaker Notes · Opening</span>
+          30 minutes, five parts: the hook (0:00–4:00), visual servoing with a live demo (4:00–12:00), the same loop in the field (12:00–20:00), where it breaks (20:00–26:00), and the lab ahead (26:00–30:00). Audience: MCE mechatronics undergraduates plus department faculty (Rahemi, Elzawawy, Jahnke). Anchor hardware: the department's Kinova Gen3 arm, purchased 2023 for this course. One live interactive demo in §2 — no other software needed.
+        </div>
+      </div>
+
+      <!-- 30-Minute Pacing Architecture -->
+      <div class="no-print">
+        <span class="mono-label">Lecture Pacing · 4 / 8 / 8 / 6 / 4 minutes (Total 30 minutes) — Click a section to jump</span>
+        <div class="pacing-strip" role="navigation" aria-label="Lecture sections">
+          <button type="button" class="pacing-seg" onclick="jumpTo('sec-1')">
+            <span class="pacing-seg-title">§1 · The Hook</span>
+            <span class="pacing-seg-time">0:00–4:00 (4m)</span>
+          </button>
+          <button type="button" class="pacing-seg is-live" onclick="jumpTo('sec-2')">
+            <span class="pacing-seg-title">§2 · Visual Servoing &amp; Demo</span>
+            <span class="pacing-seg-time">4:00–12:00 (8m)</span>
+          </button>
+          <button type="button" class="pacing-seg" onclick="jumpTo('sec-3')">
+            <span class="pacing-seg-title">§3 · Field Inspection</span>
+            <span class="pacing-seg-time">12:00–20:00 (8m)</span>
+          </button>
+          <button type="button" class="pacing-seg" onclick="jumpTo('sec-4')">
+            <span class="pacing-seg-title">§4 · Where It Breaks</span>
+            <span class="pacing-seg-time">20:00–26:00 (6m)</span>
+          </button>
+          <button type="button" class="pacing-seg" onclick="jumpTo('sec-5')">
+            <span class="pacing-seg-title">§5 · Kinova Gen3 Lab</span>
+            <span class="pacing-seg-time">26:00–30:00 (4m)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 13-Slide Quick Jump Bar -->
+      <nav class="slide-index-bar no-print" aria-label="Jump to slide">
+        <span class="mono-label" style="margin-right: var(--space-xs);">Slides:</span>
+        <button type="button" class="slide-jump is-current" onclick="jumpToSlide(1)" data-slide="1">01</button>
+        <button type="button" class="slide-jump" onclick="jumpToSlide(2)" data-slide="2">02</button>
+        <button type="button" class="slide-jump" onclick="jumpToSlide(3)" data-slide="3">03</button>
+        <button type="button" class="slide-jump" onclick="jumpToSlide(4)" data-slide="4">04</button>
+        <button type="button" class="slide-jump" onclick="jumpToSlide(5)" data-slide="5">05</button>
+        <button type="button" class="slide-jump" onclick="jumpToSlide(6)" data-slide="6">06</button>
+        <button type="button" class="slide-jump" onclick="jumpToSlide(7)" data-slide="7">07 · Demo</button>
+        <button type="button" class="slide-jump" onclick="jumpToSlide(8)" data-slide="8">08</button>
+        <button type="button" class="slide-jump" onclick="jumpToSlide(9)" data-slide="9">09</button>
+        <button type="button" class="slide-jump" onclick="jumpToSlide(10)" data-slide="10">10</button>
+        <button type="button" class="slide-jump" onclick="jumpToSlide(11)" data-slide="11">11</button>
+        <button type="button" class="slide-jump" onclick="jumpToSlide(12)" data-slide="12">12</button>
+        <button type="button" class="slide-jump" onclick="jumpToSlide(13)" data-slide="13">13</button>
+      </nav>
+    </header>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 1: THE HOOK (0:00–4:00) -->
+    <!-- ================================================================ -->
+    <section class="lecture-section" id="sec-1">
+      <div class="section-banner">
+        <div>
+          <span class="kicker">§1 · The Hook · 0:00–4:00 (4 minutes)</span>
+          <h2>The Arm Knows Itself, Not the World</h2>
+        </div>
+        <span class="mono-label">Slides 2–3 · Proprioception vs. Exteroception</span>
+      </div>
+
+      <!-- SLIDE 2 -->
+      <article class="slide-block" id="slide-2">
+        <div class="slide-header">
+          <span class="slide-num">Slide 2 of 13</span>
+          <span class="tag">0:00–1:30</span>
+        </div>
+        <h3>The hook: the arm knows itself, not the world</h3>
+        <div class="slide-layout">
+          <div>
+            <p>
+              Everything in this course so far starts from a comforting fact: a manipulator knows itself. Encoders report every joint angle to a fraction of a degree — exact, and blind.
+            </p>
+            <ul class="slide-bullets">
+              <li><strong>Proprioception (self):</strong> joint angles, velocities, and motor currents report the state of the machine.</li>
+              <li><strong>Blind to the world:</strong> encoders say nothing about the part placed <span class="figure-value">5 cm</span> left of expectation, the workpiece a technician nudged, or the conveyor that stopped a beat early.</li>
+              <li><strong>Exteroception (world):</strong> sensing outside the machine requires a camera, a depth sensor, or a force sensor.</li>
+            </ul>
+          </div>
+          <div class="aside-panel">
+            <div class="chart-title">Two kinds of sensing</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Channel</th>
+                  <th>Measures</th>
+                  <th>Knows</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Proprioception</strong></td>
+                  <td>Encoders, tachometers, motor current</td>
+                  <td>The robot's own joints</td>
+                </tr>
+                <tr>
+                  <td><strong>Exteroception</strong></td>
+                  <td>Camera, RGB-D, force/torque sensor</td>
+                  <td>The part &amp; table outside</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="notes-toggle">
+          <button type="button" class="notes-btn no-print" aria-expanded="false" onclick="toggleSlideNotes(2, this)">
+            <i data-lucide="message-square" aria-hidden="true"></i>
+            <span>Speaker notes (0:00–1:30)</span>
+          </button>
+          <div class="notes-panel" id="notes-2" hidden>
+            <span class="notes-label">Speaker Notes · 0:00–1:30</span>
+            Open by asking the room: “This arm knows every joint angle to a fraction of a degree — does it know where the part on the table is?” Pause two seconds and let the students realise encoders report the machine, not the world. Put on the board: “The arm knows itself. It does not know the world.” Two kinds of sensing: proprioception (the sense of self — joint angles, velocities, motor currents) and exteroception (sensing the world outside the machine — a camera, a depth sensor, a force sensor). The moment the task depends on the world, proprioception alone is not enough.
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 3 -->
+      <article class="slide-block" id="slide-3">
+        <div class="slide-header">
+          <span class="slide-num">Slide 3 of 13</span>
+          <span class="tag">1:30–4:00</span>
+        </div>
+        <h3>Open loop vs closed loop: the 5 cm story</h3>
+        <div class="slide-layout">
+          <div>
+            <p>
+              Compare replaying a recorded trajectory against closing the loop through an external sensor when the target shifts by <span class="figure-value">5 cm</span>.
+            </p>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mode</th>
+                  <th>Mechanism</th>
+                  <th>Target moves 5 cm</th>
+                  <th>Engineering cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="hl-2">Open loop (teach &amp; repeat)</span></td>
+                  <td>Record the poses once, replay them forever.</td>
+                  <td class="num">Misses by 5 cm, every cycle, forever.</td>
+                  <td>Fixtures, jigs, a world that must not change.</td>
+                </tr>
+                <tr>
+                  <td><span class="hl-1">Closed loop through a sensor</span></td>
+                  <td>Measure target, compute error, correct continuously.</td>
+                  <td class="num">Sees new position and corrects on next frame.</td>
+                  <td>A sensor, a calibration, and a control law that can use them.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="figure-box">
+            <div class="chart-title">Why open loop misses stably</div>
+            <div class="chart-sub">End-effector landing error when workpiece shifts 5 cm</div>
+            <svg viewBox="0 0 360 155" width="100%" aria-label="Open loop vs closed loop 5 cm shift diagram">
+              <line x1="20" y1="125" x2="340" y2="125" class="baseline" />
+              <line x1="20" y1="65" x2="340" y2="65" class="gridline" />
+              <text x="20" y="58" class="axis-tick">5 cm target shift</text>
+              <!-- Open loop bar -->
+              <rect x="65" y="65" width="80" height="60" fill="var(--data-2)" />
+              <text x="105" y="56" text-anchor="middle" class="label-compare">5.0 cm miss</text>
+              <text x="105" y="142" text-anchor="middle" class="axis-tick">Open loop</text>
+              <!-- Closed loop bar -->
+              <rect x="215" y="121" width="80" height="4" fill="var(--data-1)" />
+              <text x="255" y="112" text-anchor="middle" class="label-story">0.0 cm (corrected)</text>
+              <text x="255" y="142" text-anchor="middle" class="axis-tick">Visual closed loop</text>
+            </svg>
+            <div class="source">Hardware anchor: department Kinova Gen3 arm, purchased 2023 for MCE 355.</div>
+          </div>
+        </div>
+        <div class="notes-toggle">
+          <button type="button" class="notes-btn no-print" aria-expanded="false" onclick="toggleSlideNotes(3, this)">
+            <i data-lucide="message-square" aria-hidden="true"></i>
+            <span>Speaker notes (1:30–4:00)</span>
+          </button>
+          <div class="notes-panel" id="notes-3" hidden>
+            <span class="notes-label">Speaker Notes · 1:30–4:00</span>
+            The key line is the middle row: with the target moved 5 cm, open loop does not “sometimes miss” — it misses stably, every cycle. The better it executes, the more stably it is wrong. Use an assembly or loading/unloading scenario students can picture; do not go into industry detail. Then pose the question for the day: how do you close a control loop through a camera — a sensor that is slow, two-dimensional, and measures the world instead of the machine? That is visual servoing, the subject of my PhD. Preview the route: the doctoral work and live demo (§2), the same loop deployed on a real robot (§3), how it breaks (§4), and the lab (§5). Mention the Kinova Gen3 was bought by the department in 2023 for this course.
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 2: VISUAL SERVOING & LIVE DEMO (4:00–12:00) -->
+    <!-- ================================================================ -->
+    <section class="lecture-section" id="sec-2">
+      <div class="section-banner">
+        <div>
+          <span class="kicker">§2 · Visual Servoing &amp; Fractional-Order PD · 4:00–12:00 (8 minutes)</span>
+          <h2>Closing the Loop Through a Slow Camera</h2>
+        </div>
+        <span class="mono-label">Slides 4–7 · IBVS + FOPD + Interactive Two-Link Arm Demo</span>
+      </div>
+
+      <!-- SLIDE 4 -->
+      <article class="slide-block" id="slide-4">
+        <div class="slide-header">
+          <span class="slide-num">Slide 4 of 13</span>
+          <span class="tag">4:00–5:30</span>
+        </div>
+        <h3>Visual servoing: four steps, repeating at camera rate</h3>
+        <p>
+          Visual servoing uses image measurements as the feedback signal in a motion-control loop. Click any step below to inspect its role in Image-Based Visual Servoing (IBVS).
+        </p>
+        <div class="pipeline-steps" role="tablist" aria-label="Visual servoing 4-step loop">
+          <button type="button" class="pipeline-step is-selected" onclick="selectVsStep(1, this)">
+            <span class="kicker">Step 1 · Sense</span>
+            <h4>Camera</h4>
+            <p class="mono-label" style="margin-top: var(--space-xs);">Workspace image in pixels</p>
+          </button>
+          <button type="button" class="pipeline-step" onclick="selectVsStep(2, this)">
+            <span class="kicker">Step 2 · Compare</span>
+            <h4>Image error</h4>
+            <p class="mono-label" style="margin-top: var(--space-xs);">e = target − tool (px)</p>
+          </button>
+          <button type="button" class="pipeline-step" onclick="selectVsStep(3, this)">
+            <span class="kicker">Step 3 · Decide</span>
+            <h4>Control law</h4>
+            <p class="mono-label" style="margin-top: var(--space-xs);">Image error → motion</p>
+          </button>
+          <button type="button" class="pipeline-step" onclick="selectVsStep(4, this)">
+            <span class="kicker">Step 4 · Act</span>
+            <h4>Joints</h4>
+            <p class="mono-label" style="margin-top: var(--space-xs);">Move, then next frame</p>
+          </button>
+        </div>
+        <div class="aside-panel" id="vs-step-detail">
+          <span class="kicker" id="vs-detail-kicker">Step 1 · SENSE (Camera)</span>
+          <p id="vs-detail-body" style="margin: 0;">
+            An overhead or eye-in-hand camera captures an image of the workspace; both the target and the tool are located directly in pixel coordinates.
+          </p>
+        </div>
+        <div class="notes-toggle">
+          <button type="button" class="notes-btn no-print" aria-expanded="false" onclick="toggleSlideNotes(4, this)">
+            <i data-lucide="message-square" aria-hidden="true"></i>
+            <span>Speaker notes (4:00–5:30)</span>
+          </button>
+          <div class="notes-panel" id="notes-4" hidden>
+            <span class="notes-label">Speaker Notes · 4:00–5:30</span>
+            Walk the four steps along the pipeline: camera → error → control law → joints. Stress that the error is defined in image coordinates (image-based visual servoing, IBVS — what the demo uses). Mention the alternative in one line only: position-based visual servoing (PBVS) reconstructs the target's 3-D pose first and servos in Cartesian space; IBVS is robust to calibration error but can take curved paths, PBVS gives straight Cartesian paths but trusts the calibration completely. Do not derive the image Jacobian — undergraduates should take away the structure, not the derivation.
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 5 -->
+      <article class="slide-block" id="slide-5">
+        <div class="slide-header">
+          <span class="slide-num">Slide 5 of 13</span>
+          <span class="tag">7:30–9:30</span>
+        </div>
+        <h3>Why a camera is different: it is slow</h3>
+        <div class="slide-layout">
+          <div>
+            <p>
+              Encoders report at kilohertz. A vision pipeline delivers a new measurement every few tens of milliseconds — and that sampling period is large and time-varying: frames arrive late when the scene is busy.
+            </p>
+            <ul class="slide-bullets">
+              <li><strong>Large sampling period:</strong> vision runs orders of magnitude slower than joint encoder loops.</li>
+              <li><strong>Time-varying jitter:</strong> busy scenes delay frame delivery, starving standard derivative feedback.</li>
+              <li><strong>Design mandate:</strong> a control law for vision has to stay stable on a slow, irregular clock.</li>
+            </ul>
+          </div>
+          <div class="figure-box">
+            <div class="chart-title">Clock gap: joint encoders vs. vision loop</div>
+            <div class="chart-sub">Update rate order-of-magnitude comparison</div>
+            <div class="stat-grid">
+              <div class="stat">
+                <span class="stat-label">Joint encoders</span>
+                <span class="stat-num">kHz</span>
+                <span class="stat-delta stat-delta--compare">Sub-millisecond internal clock</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Vision pipeline</span>
+                <span class="stat-num">10s of ms – ~1 s</span>
+                <span class="stat-delta">Slow &amp; time-varying frame arrival</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="notes-toggle">
+          <button type="button" class="notes-btn no-print" aria-expanded="false" onclick="toggleSlideNotes(5, this)">
+            <i data-lucide="message-square" aria-hidden="true"></i>
+            <span>Speaker notes (7:30–9:30)</span>
+          </button>
+          <div class="notes-panel" id="notes-5" hidden>
+            <span class="notes-label">Speaker Notes · 7:30–9:30</span>
+            This is why the problem needs its own control law. A camera is slow and its sampling period varies. Give the two hard numbers from the doctoral work (next slide) and say plainly that the platform was a quadrotor, not an arm — what transfers is the loop structure and the slow-sampling lesson. Keep the wording honest.
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 6 -->
+      <article class="slide-block" id="slide-6">
+        <div class="slide-header">
+          <span class="slide-num">Slide 6 of 13</span>
+          <span class="tag tag-story">5:30–7:30 · PhD Research</span>
+        </div>
+        <h3>My doctoral work: a fractional-order PD law</h3>
+
+        <div class="formula-block" aria-label="Fractional-order PD control law">
+          <em>u</em>(<em>t</em>) = <em>K</em><sub>p</sub> · <em>e</em>(<em>t</em>) + <em>K</em><sub>d</sub> · <em>D</em><sup>μ</sup> <em>e</em>(<em>t</em>), &nbsp; 0 &lt; μ &lt; 1
+        </div>
+
+        <div class="slide-layout">
+          <div>
+            <ul class="slide-bullets">
+              <li><strong>At μ = 1:</strong> this reduces to the ordinary integer-order PD controller from your controls course.</li>
+              <li><strong>Memory in <em>D</em><sup>μ</sup>:</strong> unlike an ordinary derivative that checks only the last two samples, the fractional derivative weights a decaying history of the error.</li>
+              <li><strong>Result on the same aircraft &amp; camera:</strong> the fractional-order law stays stable on a clock roughly 70% slower and improves hovering precision by ≈ 20%.</li>
+            </ul>
+            <p class="source" style="margin-top: var(--space-md);">
+              Source: B. Shang, J. Liu, Y. Zhang, C. Wu &amp; Y.Q. Chen, “Fractional-order flight control of quadrotor UAS on vision-based precision hovering with larger sampling period,” <em>Nonlinear Dynamics</em> 97, 1735–1746 (2019). DOI: 10.1007/s11071-019-05103-5.
+            </p>
+          </div>
+          <div class="figure-box">
+            <div class="chart-title">Maximum stable vision sampling period (Ts)</div>
+            <div class="chart-sub">Locked experimental limits · Nonlinear Dynamics (2019)</div>
+            <div class="stat-grid">
+              <div class="stat">
+                <span class="stat-label">Fractional-order PD (0 &lt; μ &lt; 1)</span>
+                <span class="stat-num" style="color: var(--tertiary);">0.933 s</span>
+                <span class="stat-delta">Stays stable ~70% slower</span>
+                <div class="stat-bar"><span style="width: 100%;"></span></div>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Integer-order PD (μ = 1)</span>
+                <span class="stat-num" style="color: var(--secondary);">0.546 s</span>
+                <span class="stat-delta stat-delta--compare">Instability threshold</span>
+                <div class="stat-bar stat-bar--compare"><span style="width: 58.5%;"></span></div>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Hovering precision gain</span>
+                <span class="stat-num">≈ 20% better</span>
+                <span class="stat-delta">Same aircraft, same camera</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="notes-toggle">
+          <button type="button" class="notes-btn no-print" aria-expanded="false" onclick="toggleSlideNotes(6, this)">
+            <i data-lucide="message-square" aria-hidden="true"></i>
+            <span>Speaker notes (5:30–7:30)</span>
+          </button>
+          <div class="notes-panel" id="notes-6" hidden>
+            <span class="notes-label">Speaker Notes · 5:30–7:30</span>
+            Write the FOPD formula. Ask first: “At μ = 1, what is this?” — it is the PD they already know. Then explain the memory: an ordinary derivative looks at only the last two samples; a fractional derivative looks at a decaying weighted history of the error, so the law reacts to where the error has been heading, not just its latest twitch. Do not derive the Grünwald–Letnikov series — one line: in implementation it is a weighted sum over the error history, and that is exactly how the demo computes it. Context: my PhD (Northeastern University, China, 2020) was visual servoing for a quadrotor UAV holding a precision hover over a target using only its camera — the extreme case of the slow-camera problem, because the onboard computer made the vision sampling period large and variable.
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 7 + INTERACTIVE LIVE DEMO BENCH -->
+      <article class="slide-block" id="slide-7">
+        <div class="slide-header">
+          <span class="slide-num">Slide 7 of 13 · Live Demo</span>
+          <span class="tag tag-story">9:30–12:00 · Interactive Web Simulation</span>
+        </div>
+        <h3>Live demo: a two-link arm, with and without eyes</h3>
+        <div class="slide-layout slide-layout--single">
+          <div>
+            <p>
+              Below is the live interactive simulation referenced on Slide 7: a simplified planar two-link-arm teaching simulation (not the paper's flight code) running the discrete Grünwald–Letnikov FOPD law.
+            </p>
+            <ul class="slide-bullets">
+              <li><strong>Camera feedback ON vs. OFF:</strong> ON reads the nudged target and corrects mid-move; OFF executes flawlessly to where the target used to be — and misses.</li>
+              <li><strong>Live knobs:</strong> fractional order <span class="figure-value">μ (0.2–1.0)</span>, vision sampling period <span class="figure-value">Ts</span>, and measurement delay.</li>
+              <li><strong>One-click A/B replay:</strong> runs the exact same 12 s nudge under <span class="figure-value">μ = 1.0</span> vs <span class="figure-value">μ = 0.3</span> side by side, computing settling time and overshoot live per run.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- LIVE INTERACTIVE SIMULATION BENCH -->
+        <div class="demo-bench card-wrapper" id="live-demo">
+          <div class="section-banner" style="border-bottom-color: var(--on-surface);">
+            <div>
+              <span class="kicker">Interactive §2 Teaching Simulation</span>
+              <h4 style="font-size: 1.25rem; margin-top: var(--space-xs);">Planar Two-Link Arm · Visual Servoing &amp; FOPD Bench</h4>
+            </div>
+            <span class="tag">Simplified teaching simulation · 12 s run</span>
+          </div>
+
+          <div class="demo-grid">
+            <!-- Left: Arm + Live Error Chart -->
+            <div style="display: grid; gap: var(--space-md);">
+              <div class="demo-canvas-wrap">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span class="chart-title">Workspace view (x–y plane, meters)</span>
+                  <span class="mono-label" id="sim-status-readout">Ready · Feedback ON</span>
+                </div>
+                <canvas id="arm-canvas" width="480" height="270" style="width: 100%; height: 270px; display: block;"></canvas>
+                <div class="source">Target shifts 5 cm on Nudge. Gray ghost = previous target position.</div>
+              </div>
+
+              <div class="demo-canvas-wrap" style="min-height: 230px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span class="chart-title">Position error ||e(t)|| over 12 s</span>
+                  <span class="mono-label">cm vs. seconds</span>
+                </div>
+                <canvas id="error-canvas" width="480" height="200" style="width: 100%; height: 200px; display: block;"></canvas>
+                <div class="source">
+                  <span class="hl-1">Orange: μ = 0.3 (FOPD)</span> &nbsp; <span class="hl-2">Blue: μ = 1.0 (Ordinary PD)</span> &nbsp; Active trace follows current μ.
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Knobs & Actions -->
+            <div class="demo-controls">
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="btn-feedback" onclick="toggleFeedback()">
+                  <i data-lucide="eye" aria-hidden="true"></i>
+                  <span id="feedback-label">Camera Feedback: ON</span>
+                </button>
+                <button type="button" class="btn" onclick="simExecute()">
+                  <i data-lucide="play" aria-hidden="true"></i>
+                  Execute
+                </button>
+                <button type="button" class="btn btn-story" onclick="simNudge()">
+                  <i data-lucide="move" aria-hidden="true"></i>
+                  Nudge (+5 cm)
+                </button>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" onclick="runABReplay()">
+                  <i data-lucide="git-compare" aria-hidden="true"></i>
+                  A/B Replay (μ = 1.0 vs μ = 0.3)
+                </button>
+                <button type="button" class="btn btn-sm" onclick="presetSlowTs()">Preset: Ts = 0.93 s</button>
+                <button type="button" class="btn btn-sm" onclick="presetFastTs()">Preset: Ts = 0.10 s</button>
+                <button type="button" class="btn btn-sm" onclick="resetSim()">Reset</button>
+              </div>
+
+              <!-- Slider 1: Fractional Order mu -->
+              <div class="control-row">
+                <div class="control-head">
+                  <label class="control-label" for="slider-mu">Fractional order μ (0.20 – 1.00)</label>
+                  <span class="control-val" id="readout-mu">0.30</span>
+                </div>
+                <div class="slider-pair">
+                  <input type="range" id="slider-mu" min="0.20" max="1.00" step="0.05" value="0.30" oninput="syncMuFromSlider(this.value)">
+                  <input type="number" id="input-mu" min="0.20" max="1.00" step="0.05" value="0.30" aria-label="Fractional order mu numeric" oninput="syncMuFromNumber(this.value)">
+                </div>
+              </div>
+
+              <!-- Slider 2: Sampling period Ts -->
+              <div class="control-row">
+                <div class="control-head">
+                  <label class="control-label" for="slider-ts">Vision sampling period Ts (0.05 – 1.05 s)</label>
+                  <span class="control-val" id="readout-ts">0.20 s</span>
+                </div>
+                <div class="slider-pair">
+                  <input type="range" id="slider-ts" min="0.05" max="1.05" step="0.01" value="0.20" oninput="syncTsFromSlider(this.value)">
+                  <input type="number" id="input-ts" min="0.05" max="1.05" step="0.01" value="0.20" aria-label="Vision sampling period Ts numeric" oninput="syncTsFromNumber(this.value)">
+                </div>
+              </div>
+
+              <!-- Slider 3: Measurement delay -->
+              <div class="control-row">
+                <div class="control-head">
+                  <label class="control-label" for="slider-delay">Measurement delay (0 – 300 ms)</label>
+                  <span class="control-val" id="readout-delay">80 ms</span>
+                </div>
+                <div class="slider-pair">
+                  <input type="range" id="slider-delay" min="0" max="300" step="10" value="80" oninput="syncDelayFromSlider(this.value)">
+                  <input type="number" id="input-delay" min="0" max="300" step="10" value="80" aria-label="Measurement delay numeric" oninput="syncDelayFromNumber(this.value)">
+                </div>
+              </div>
+
+              <!-- Live Computed A/B Readout -->
+              <div class="ab-results" id="ab-results-box" aria-live="polite">
+                <div>
+                  <span class="stat-label">Ordinary PD (μ = 1.0)</span>
+                  <div class="figure-value" id="ab-pd-metrics" style="color: var(--secondary); margin-top: var(--space-xs);">Press A/B Replay to compute</div>
+                </div>
+                <div>
+                  <span class="stat-label">Fractional PD (μ = 0.3)</span>
+                  <div class="figure-value" id="ab-fopd-metrics" style="color: var(--tertiary); margin-top: var(--space-xs);">Press A/B Replay to compute</div>
+                </div>
+                <div style="grid-column: 1 / -1; border-top: var(--hairline); padding-top: var(--space-sm);">
+                  <span class="stat-label">Live Run Verdict</span>
+                  <p id="ab-verdict" style="margin: var(--space-xs) 0 0 0; font-size: 0.95rem;">
+                    Run A/B Replay at Ts ≈ 0.93 s or fast Ts ≈ 0.10 s to compare live computed stability and settling behavior.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="notes-toggle">
+          <button type="button" class="notes-btn no-print" aria-expanded="false" onclick="toggleSlideNotes(7, this)">
+            <i data-lucide="message-square" aria-hidden="true"></i>
+            <span>Speaker notes (9:30–12:00 · Demo script)</span>
+          </button>
+          <div class="notes-panel" id="notes-7" hidden>
+            <span class="notes-label">Speaker Notes · 9:30–12:00 (Demo script in exact order)</span>
+            (1) Feedback on: press Nudge and watch the arm correct mid-move and the error curve return to zero. (2) Drag μ to 1, then to 0.3, nudge once each, and let the students describe the difference themselves. (3) Drag the sampling period Ts to about 0.93 s and press A/B replay — the same nudge runs twice; the verdict is printed side by side. Qualitative verdict only: at Ts ≈ 0.93 s the ordinary PD does not settle inside the 12 s run while the fractional-order PD settles; at fast sampling the two are close, and the difference opens up as Ts grows. Say clearly this is a simplified two-link-arm teaching simulation, not the paper's flight code. (4) Turn feedback OFF, press Execute, wait until it arrives, then Nudge — stop on the frame where the arm is in place but at the old position. Say nothing; wait for the students to realise it arrived — at the wrong place. Closing line: that is §1's table, alive.
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 3: IN THE FIELD (12:00–20:00) -->
+    <!-- ================================================================ -->
+    <section class="lecture-section" id="sec-3">
+      <div class="section-banner">
+        <div>
+          <span class="kicker">§3 · In the Field · 12:00–20:00 (8 minutes)</span>
+          <h2>The Same Loop, Hunting Cracks in Concrete</h2>
+        </div>
+        <span class="mono-label">Slides 8–9 · CCNY Concrete-Inspection Robot &amp; BIRDS</span>
+      </div>
+
+      <!-- SLIDE 8 -->
+      <article class="slide-block" id="slide-8">
+        <div class="slide-header">
+          <span class="slide-num">Slide 8 of 13</span>
+          <span class="tag">12:00–14:00</span>
+        </div>
+        <h3>In the field: the same loop, hunting cracks in concrete</h3>
+        <div class="slide-layout">
+          <div>
+            <p>
+              In the field, the robot first has to find its target — a crack in a concrete structure nobody has mapped.
+            </p>
+            <ul class="slide-bullets">
+              <li><strong>The pain point:</strong> manual concrete inspection relies on a human climbing up, taking photos, and marking locations from memory without precise coordinates or defect sizes.</li>
+              <li><strong>CCNY collaboration:</strong> work with Jinglun Feng and colleagues on robotic concrete infrastructure inspection.</li>
+              <li><strong>Deliverable:</strong> not a photo album, but an actionable metric map of defects — located and measured for an engineer.</li>
+            </ul>
+          </div>
+          <div class="aside-panel">
+            <span class="kicker">Publication · Field Robotics</span>
+            <p style="font-size: 0.95rem; margin: 0;">
+              J. Feng et al., “Robotic Inspection and Data Analytics to Localize and Visualize the Structural Defects of Concrete Infrastructure,” <em>IEEE Transactions on Automation Science and Engineering</em> 22, 22324–22336 (2025).
+            </p>
+            <span class="mono-label">DOI: 10.1109/TASE.2025.3535227</span>
+          </div>
+        </div>
+        <div class="notes-toggle">
+          <button type="button" class="notes-btn no-print" aria-expanded="false" onclick="toggleSlideNotes(8, this)">
+            <i data-lucide="message-square" aria-hidden="true"></i>
+            <span>Speaker notes (12:00–14:00)</span>
+          </button>
+          <div class="notes-panel" id="notes-8" hidden>
+            <span class="notes-label">Speaker Notes · 12:00–14:00</span>
+            Start from the pain, not the solution: concrete inspection today relies on human eyes — a person climbs up, photographs, comes back and marks positions from memory, with no precise coordinates or sizes for the defects. The robot must deliver a map: where each defect is and how big it is. Let the students feel this is worth doing before explaining how.
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 9 -->
+      <article class="slide-block" id="slide-9">
+        <div class="slide-header">
+          <span class="slide-num">Slide 9 of 13</span>
+          <span class="tag">14:00–20:00</span>
+        </div>
+        <h3>Three modules: collect, see and locate, see through</h3>
+        <p>
+          Perception becomes the feedback signal: instead of servoing onto a pre-glued fiducial marker, the robot servos onto detected evidence. Select a module to inspect its role.
+        </p>
+
+        <div class="pipeline-steps" role="tablist" aria-label="Concrete inspection modules">
+          <button type="button" class="pipeline-step is-selected" onclick="selectFieldMod(1, this)">
+            <span class="kicker">1 · Collect</span>
+            <h4>Omnidirectional + RGB-D + GPR</h4>
+            <p class="mono-label" style="margin-top: var(--space-xs);">Systematic coverage without turning</p>
+          </button>
+          <button type="button" class="pipeline-step" onclick="selectFieldMod(2, this)">
+            <span class="kicker">2 · See and locate</span>
+            <h4>InspectionNet++</h4>
+            <p class="mono-label" style="margin-top: var(--space-xs);">Cracks, spalls, stains → metric map</p>
+          </button>
+          <button type="button" class="pipeline-step" onclick="selectFieldMod(3, this)">
+            <span class="kicker">3 · See through</span>
+            <h4>Subsurface GPR Map</h4>
+            <p class="mono-label" style="margin-top: var(--space-xs);">Correlated with surface defects</p>
+          </button>
+        </div>
+
+        <div class="aside-panel" id="field-mod-detail">
+          <span class="kicker" id="field-detail-kicker">Module 1 · Collect</span>
+          <p id="field-detail-body" style="margin: 0;">
+            An omnidirectional platform (able to translate sideways without turning) carries an RGB-D camera and ground-penetrating radar (GPR) systematically across the concrete structure.
+          </p>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat">
+            <span class="stat-label">Bridge-inspection analogue</span>
+            <span class="stat-num" style="font-size: 1.35rem;">BIRDS · Missouri S&amp;T</span>
+            <span class="stat-delta stat-delta--compare">U.S. Patent 12,296,994 B2</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Key control shift</span>
+            <span class="stat-num" style="font-size: 1.35rem;">Servoing onto evidence</span>
+            <span class="stat-delta">Targets extracted from raw images, not fiducials</span>
+          </div>
+        </div>
+
+        <div class="notes-toggle">
+          <button type="button" class="notes-btn no-print" aria-expanded="false" onclick="toggleSlideNotes(9, this)">
+            <i data-lucide="message-square" aria-hidden="true"></i>
+            <span>Speaker notes (14:00–20:00)</span>
+          </button>
+          <div class="notes-panel" id="notes-9" hidden>
+            <span class="notes-label">Speaker Notes · 14:00–20:00</span>
+            Explain the three modules: the omnidirectional platform collects systematically instead of wherever a person happened to stand; InspectionNet++ finds surface defects and measures them; GPR maps what is below the surface and aligns it with the surface defects. Stress that module 2 is §2's loop wearing work boots — perception is the feedback signal. One line on the bridge version: the same philosophy is behind BIRDS, a bridge-inspection robot system from Missouri S&amp;T (U.S. Patent 12,296,994 B2). One line only; the point is the pattern, not the catalogue. (17:00–19:00) The key shift: the robot does not servo onto a fiducial marker someone glued down. It servos onto evidence — it positions itself so a defect it detected is properly in view, measured, and pinned to a location. If asked about accuracy numbers, only say what the paper states (qualitative high precision plus metric measurement); do not invent percentages on the spot. (19:00–20:00) End by asking the room: “In §2 the target was a marker we placed. Here the robot picks its own targets out of raw images. What new ways does that give it to be wrong?” Hold the answers — §4 answers that question with my own data.
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 4: WHERE IT BREAKS (20:00–26:00) -->
+    <!-- ================================================================ -->
+    <section class="lecture-section" id="sec-4">
+      <div class="section-banner">
+        <div>
+          <span class="kicker">§4 · Where It Breaks · 20:00–26:00 (6 minutes)</span>
+          <h2>High Reactive Skill, Zero Closed-Loop Navigation</h2>
+        </div>
+        <span class="mono-label">Slides 10–11 · Lecturer's Own VLA Measurements</span>
+      </div>
+
+      <!-- SLIDE 10 -->
+      <article class="slide-block" id="slide-10">
+        <div class="slide-header">
+          <span class="slide-num">Slide 10 of 13</span>
+          <span class="tag">20:00–23:30</span>
+        </div>
+        <h3>What breaks: my own numbers, including the zero</h3>
+        <div class="slide-layout">
+          <div>
+            <p>
+              Two results, same agent family, opposite outcomes — measured directly in the lecturer's own Vision-Language-Action (VLA) experiments, not external benchmarks.
+            </p>
+            <div class="stat-grid" style="margin-top: var(--space-md);">
+              <div class="stat">
+                <span class="stat-label">Agent Arcade game-policy score</span>
+                <span class="stat-num" style="color: var(--secondary);">241 / 250</span>
+                <span class="stat-delta stat-delta--compare">96% of expert ceiling</span>
+                <div class="stat-bar stat-bar--compare"><span style="width: 96.4%;"></span></div>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Maze navigation (closed loop)</span>
+                <span class="stat-num" style="color: var(--tertiary);">0 / 10</span>
+                <span class="stat-delta">0 out of 10 runs reached goal — not “needs tuning,” zero</span>
+                <div class="stat-bar"><span style="width: 2%;"></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="figure-box">
+            <div class="chart-title">Same agent family, 96% vs. 0% success</div>
+            <div class="chart-sub">Lecturer's own VLA measurements (sample size: 10 closed-loop maze runs)</div>
+            <svg viewBox="0 0 360 165" width="100%" aria-label="Comparison bar chart showing 96% Agent Arcade vs 0% Maze navigation">
+              <line x1="24" y1="130" x2="340" y2="130" class="baseline" />
+              <line x1="24" y1="30" x2="340" y2="30" class="gridline" />
+              <line x1="24" y1="80" x2="340" y2="80" class="gridline" />
+              <text x="18" y="34" text-anchor="end" class="axis-tick">100%</text>
+              <text x="18" y="84" text-anchor="end" class="axis-tick">50%</text>
+              <text x="18" y="134" text-anchor="end" class="axis-tick">0%</text>
+
+              <!-- 241/250 bar -->
+              <rect x="65" y="34" width="84" height="96" fill="var(--data-2)" />
+              <text x="107" y="25" text-anchor="middle" class="label-compare">241 / 250 (96%)</text>
+              <text x="107" y="148" text-anchor="middle" class="axis-tick">Agent Arcade</text>
+
+              <!-- 0/10 bar -->
+              <rect x="215" y="128" width="84" height="2" fill="var(--data-1)" />
+              <text x="257" y="118" text-anchor="middle" class="label-story">0 / 10 (0%)</text>
+              <text x="257" y="148" text-anchor="middle" class="axis-tick">Maze Closed Loop</text>
+            </svg>
+            <div class="source">Reported as measured by lecturer; not external benchmarks.</div>
+          </div>
+        </div>
+        <div class="notes-toggle">
+          <button type="button" class="notes-btn no-print" aria-expanded="false" onclick="toggleSlideNotes(10, this)">
+            <i data-lucide="message-square" aria-hidden="true"></i>
+            <span>Speaker notes (20:00–23:30)</span>
+          </button>
+          <div class="notes-panel" id="notes-10" hidden>
+            <span class="notes-label">Speaker Notes · 20:00–23:30</span>
+            Let the 241 stand first: it is a real number, the learned policy is near the expert ceiling on the game task. Do not rush the reversal — the students must first believe the learned policy is strong, or the reversal has no force. Then cut to 0/10. Pause. Stress this is not “needs tuning”: ten closed-loop runs, none reached the goal. This is the answer to the question left open at the end of §3 — the new ways a robot that picks its own targets can be wrong.
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 11 -->
+      <article class="slide-block" id="slide-11">
+        <div class="slide-header">
+          <span class="slide-num">Slide 11 of 13</span>
+          <span class="tag tag-story">23:30–26:00 · Diagnosis</span>
+        </div>
+        <h3>The diagnosis: two missing organs, and the checker</h3>
+        <div class="slide-layout">
+          <div>
+            <p>
+              The bottleneck was not low-level control — the actions executed fine. Two missing architectural organs caused all 10 failures:
+            </p>
+            <ul class="slide-bullets">
+              <li><strong>Single-frame localisation:</strong> one frame of a corridor looks like every other frame, so the policy repeatedly “recognised” places it had never been.</li>
+              <li><strong>No memory:</strong> nothing kept a map or a visited-set, so the robot revisited the same dead end with fresh confidence.</li>
+              <li><strong>Take-home rule:</strong> build the checker before you trust the driver — a policy can be 96% of expert at a reactive skill and 0% at navigation.</li>
+            </ul>
+          </div>
+          <div class="aside-panel">
+            <div class="chart-title">Driver vs. Checker</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Architecture</th>
+                  <th>Explicit error</th>
+                  <th>State / memory</th>
+                  <th>Verification</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="hl-1">Classical visual servo (§2)</span></td>
+                  <td>Measured each cycle</td>
+                  <td>Weighted error history</td>
+                  <td>Loop closes on world</td>
+                </tr>
+                <tr>
+                  <td><span class="hl-2">Unchecked learned policy (§4)</span></td>
+                  <td>None</td>
+                  <td>Single frame only</td>
+                  <td>Confidence without checker</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="notes-toggle">
+          <button type="button" class="notes-btn no-print" aria-expanded="false" onclick="toggleSlideNotes(11, this)">
+            <i data-lucide="message-square" aria-hidden="true"></i>
+            <span>Speaker notes (23:30–26:00)</span>
+          </button>
+          <div class="notes-panel" id="notes-11" hidden>
+            <span class="notes-label">Speaker Notes · 23:30–26:00</span>
+            Say the diagnosis precisely: I dissected the failed runs; the bottleneck is single-frame localisation plus no memory — not the control itself. Contrast with §2: the classical loop keeps an explicit error and an explicit state, measured against the world on every cycle; the learned policy had neither. Do not present this as “AI does not work” — present it as “which two organs are missing.” Define the checker: anything that independently verifies where the robot is and whether the action worked — a sensor loop, a map, a second measurement. If a system has a driver and no checker, it does not have autonomy; it has confidence. Then bridge to §5: that is why the lab in this course starts by giving students a loop they can verify.
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 5: THE LAB AHEAD & CLOSING (26:00–30:00) -->
+    <!-- ================================================================ -->
+    <section class="lecture-section" id="sec-5">
+      <div class="section-banner">
+        <div>
+          <span class="kicker">§5 · The Lab Ahead · 26:00–30:00 (4 minutes)</span>
+          <h2>Proposed Kinova Gen3 Lab &amp; Undergraduate Research</h2>
+        </div>
+        <span class="mono-label">Slides 12–13 · Kinova Gen3 (Purchased 2023) · Sources</span>
+      </div>
+
+      <!-- SLIDE 12 -->
+      <article class="slide-block" id="slide-12">
+        <div class="slide-header">
+          <span class="slide-num">Slide 12 of 13</span>
+          <span class="tag">26:00–28:30 · Lab Proposal</span>
+        </div>
+        <h3>The lab ahead: this loop, on this department's arm</h3>
+        <div class="slide-layout">
+          <div>
+            <p>
+              A proposed MCE 355 visual-servoing lab built on hardware the department already owns — the Kinova Gen3 manipulator purchased in 2023 for this course, plus one overhead camera.
+            </p>
+            <ul class="slide-bullets">
+              <li><strong>Setup:</strong> Gen3 on the bench, overhead camera over workspace, target block on marked board; students calibrate camera-to-workspace mapping.</li>
+              <li><strong>Task 1 (Open loop):</strong> teach a pose, run it, have a partner move the block <span class="figure-value">5 cm</span> mid-run; measure the miss.</li>
+              <li><strong>Task 2 (Close the loop):</strong> implement image error + PD law in Python, then the FOPD law; repeat the mid-run nudge; plot error-vs-time for both.</li>
+              <li><strong>Deliverable:</strong> the two error curves plus one paragraph attributing where the loop lost time — frame rate, calibration, or the law itself.</li>
+            </ul>
+          </div>
+          <div class="aside-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="chart-title">Lab readiness checklist</span>
+              <span class="mono-label" id="lab-progress-label">0 / 4 checked</span>
+            </div>
+            <ul class="checklist" id="lab-checklist">
+              <li class="check-item">
+                <input type="checkbox" id="chk-1" onchange="updateLabChecklist()">
+                <label for="chk-1"><strong>Setup:</strong> Calibrate overhead camera to Kinova Gen3 (2023) workspace board.</label>
+              </li>
+              <li class="check-item">
+                <input type="checkbox" id="chk-2" onchange="updateLabChecklist()">
+                <label for="chk-2"><strong>Task 1:</strong> Run teach-and-repeat open loop; partner nudges block 5 cm; record miss.</label>
+              </li>
+              <li class="check-item">
+                <input type="checkbox" id="chk-3" onchange="updateLabChecklist()">
+                <label for="chk-3"><strong>Task 2:</strong> Implement Python image error, integer PD, and FOPD; repeat 5 cm nudge.</label>
+              </li>
+              <li class="check-item">
+                <input type="checkbox" id="chk-4" onchange="updateLabChecklist()">
+                <label for="chk-4"><strong>Deliverable:</strong> Submit both error-vs-time curves + 1-paragraph time-loss attribution.</label>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="notes-toggle">
+          <button type="button" class="notes-btn no-print" aria-expanded="false" onclick="toggleSlideNotes(12, this)">
+            <i data-lucide="message-square" aria-hidden="true"></i>
+            <span>Speaker notes (26:00–28:30)</span>
+          </button>
+          <div class="notes-panel" id="notes-12" hidden>
+            <span class="notes-label">Speaker Notes · 26:00–28:30</span>
+            Stress “nothing new to buy”: the Gen3 was bought by the department in 2023 for this course; add one overhead camera. The two tasks are the hardware version of the §2 demo — first miss on purpose (open loop, partner moves the block 5 cm), then correct (closed loop), with the deliverable being two error curves plus one paragraph of attribution. The same build — arm, camera, a loop that verifies itself — is a capstone waiting to be scoped: a bench-top inspection cell, a pick-and-place station that tolerates parts arriving out of place, an assistive arm that finds the object instead of assuming it. One line each, no list of topics.
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 13 -->
+      <article class="slide-block" id="slide-13">
+        <div class="slide-header">
+          <span class="slide-num">Slide 13 of 13</span>
+          <span class="tag">28:30–30:00 · Closing</span>
+        </div>
+        <h3>Research direction and closing</h3>
+        <div class="slide-layout slide-layout--single">
+          <div>
+            <p>
+              <strong>On undergraduate research, plainly:</strong> the projects that work start from a real pain point — a structure someone must inspect, a task someone does badly by hand, a measurement nobody can currently afford — and they put perception on it: a camera, a loop, a checker. Find a problem that hurts, give your robot eyes, and make it prove where it is.
+            </p>
+            <div class="aside-panel" style="margin-top: var(--space-md); border-left: 3px solid var(--data-1); border-top: none;">
+              <span class="kicker">Closing Line</span>
+              <p style="margin: 0;">
+                Thirty minutes ago the arm knew its angles and nothing else. Now you have the loop that teaches it the world — camera, error, law, joints — the field robot that runs on it, the zero that keeps us honest, and the bench in this building where you can build it yourselves. Questions.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="notes-toggle">
+          <button type="button" class="notes-btn no-print" aria-expanded="false" onclick="toggleSlideNotes(13, this)">
+            <i data-lucide="message-square" aria-hidden="true"></i>
+            <span>Speaker notes (28:30–30:00)</span>
+          </button>
+          <div class="notes-panel" id="notes-13" hidden>
+            <span class="notes-label">Speaker Notes · 28:30–30:00</span>
+            Keep the research-direction advice short: real pain point plus perception is a better compass than chasing a faster lap on a fixed kit whose rules were frozen years ago. Do not name or disparage any specific competition. After the closing line, leave time for questions; faculty questions will most likely land on §2's fractional order and §4's diagnosis, and the answers are already in these notes.
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SOURCES & PROVENANCE -->
+    <!-- ================================================================ -->
+    <footer class="lecture-section" id="sources">
+      <div class="section-banner">
+        <div>
+          <span class="kicker">Sources &amp; Verification</span>
+          <h2>Primary Sources &amp; Locked Experimental Basis</h2>
+        </div>
+        <span class="mono-label">MCE 355 · Bo Shang · Vaughn College</span>
+      </div>
+      <ul class="slide-bullets" style="max-width: 78ch;">
+        <li><strong>Fractional-order visual servoing (§2):</strong> B. Shang, J. Liu, Y. Zhang, C. Wu, Y.Q. Chen, “Fractional-order flight control of quadrotor UAS on vision-based precision hovering with larger sampling period,” <em>Nonlinear Dynamics</em> 97, 1735–1746 (2019). DOI: 10.1007/s11071-019-05103-5. The 0.933 s vs 0.546 s limits and ≈ 20% precision improvement come from that paper's analysis and flight tests. The §2 demo is a simplified two-link-arm teaching simulation of the same loop structure.</li>
+        <li><strong>Concrete-inspection robot (§3):</strong> J. Feng et al., “Robotic Inspection and Data Analytics to Localize and Visualize the Structural Defects of Concrete Infrastructure,” <em>IEEE Transactions on Automation Science and Engineering</em> 22, 22324–22336 (2025). DOI: 10.1109/TASE.2025.3535227.</li>
+        <li><strong>BIRDS (§3):</strong> Bridge-inspection robot system, Missouri S&amp;T; U.S. Patent 12,296,994 B2.</li>
+        <li><strong>VLA experiment numbers (§4):</strong> Lecturer's own measurements — Agent Arcade 241 against expert ceiling 250 (96%); maze navigation 0 of 10 closed-loop runs (sample size: 10 runs). Not external benchmarks.</li>
+        <li><strong>Kinova Gen3 (§5):</strong> Department's manipulator, purchased in 2023 for MCE 355. The §5 lab is a proposal for this course.</li>
+      </ul>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // GLOBAL LECTURE STATE & NAVIGATION
+    // =========================================================================
+    const appState = {
+      allNotesOpen: false,
+      openSlides: {},
+      checkedLab: { 'chk-1': false, 'chk-2': false, 'chk-3': false, 'chk-4': false },
+      mu: 0.30,
+      ts: 0.20,
+      delayMs: 80
+    };
+
+    function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        window.notebookAppApi.setAppState(appState).catch(function() {});
+      }
+    }
+
+    function jumpTo(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function jumpToSlide(num) {
+      const btns = document.querySelectorAll('.slide-jump');
+      btns.forEach(function(b) {
+        if (Number(b.dataset.slide) === num) b.classList.add('is-current');
+        else b.classList.remove('is-current');
+      });
+      jumpTo('slide-' + num);
+    }
+
+    function toggleSlideNotes(num, btn) {
+      const panel = document.getElementById('notes-' + num);
+      if (!panel) return;
+      const isHidden = panel.hasAttribute('hidden');
+      if (isHidden) {
+        panel.removeAttribute('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+        appState.openSlides[num] = true;
+      } else {
+        panel.setAttribute('hidden', '');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+        appState.openSlides[num] = false;
+      }
+      persistState();
+    }
+
+    function toggleAllNotes() {
+      appState.allNotesOpen = !appState.allNotesOpen;
+      const label = document.getElementById('toggle-all-notes-label');
+      if (label) label.textContent = appState.allNotesOpen ? 'Hide All Speaker Notes' : 'Show All Speaker Notes';
+      for (let i = 1; i <= 13; i++) {
+        const panel = document.getElementById('notes-' + i);
+        const btn = panel ? panel.previousElementSibling : null;
+        if (!panel) continue;
+        if (appState.allNotesOpen) {
+          panel.removeAttribute('hidden');
+          if (btn) btn.setAttribute('aria-expanded', 'true');
+          appState.openSlides[i] = true;
+        } else {
+          panel.setAttribute('hidden', '');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+          appState.openSlides[i] = false;
+        }
+      }
+      persistState();
+    }
+
+    // Slide 4 interactive stepper
+    const vsSteps = {
+      1: {
+        kicker: `Step 1 · SENSE (Camera)`,
+        body: `An image of the workspace is captured; both the target and the robot tool are located directly in pixel coordinates.`
+      },
+      2: {
+        kicker: `Step 2 · COMPARE (Image error)`,
+        body: `error = where the target is in the image minus where the tool is in the image. Defined in image coordinates (IBVS), avoiding full 3-D pose reconstruction error.`
+      },
+      3: {
+        kicker: `Step 3 · DECIDE (Control law)`,
+        body: `A feedback law turns the image error into a motion command. Because vision is slow and time-varying, fractional-order PD keeps phase margin intact.`
+      },
+      4: {
+        kicker: `Step 4 · ACT (Joints)`,
+        body: `The joints move, the scene changes, and the camera captures the next frame — repeating continuously at camera rate.`
+      }
+    };
+
+    function selectVsStep(stepNum, btn) {
+      const parent = btn ? btn.parentElement : null;
+      if (parent) {
+        parent.querySelectorAll('.pipeline-step').forEach(function(el) {
+          el.classList.remove('is-selected');
+        });
+      }
+      if (btn) btn.classList.add('is-selected');
+      const info = vsSteps[stepNum];
+      const kEl = document.getElementById('vs-detail-kicker');
+      const bEl = document.getElementById('vs-detail-body');
+      if (info && kEl && bEl) {
+        kEl.textContent = info.kicker;
+        bEl.textContent = info.body;
+      }
+    }
+
+    // Slide 9 interactive stepper
+    const fieldMods = {
+      1: {
+        kicker: `Module 1 · Collect`,
+        body: `An omnidirectional platform (it can translate sideways without turning) carries an RGB-D camera and ground-penetrating radar (GPR) systematically over the concrete structure.`
+      },
+      2: {
+        kicker: `Module 2 · See and locate (InspectionNet++)`,
+        body: `InspectionNet++ analyses camera frames for cracks, spalls, and stains — producing metric measurements: a defect at a position, with a size. This is §2's loop wearing work boots.`
+      },
+      3: {
+        kicker: `Module 3 · See through (GPR & BIRDS)`,
+        body: `GPR data becomes a subsurface map of hidden defects, correlated with visible surface anomalies. The same philosophy powers BIRDS, a bridge-inspection robot system from Missouri S&T (U.S. Patent 12,296,994 B2).`
+      }
+    };
+
+    function selectFieldMod(modNum, btn) {
+      const parent = btn ? btn.parentElement : null;
+      if (parent) {
+        parent.querySelectorAll('.pipeline-step').forEach(function(el) {
+          el.classList.remove('is-selected');
+        });
+      }
+      if (btn) btn.classList.add('is-selected');
+      const info = fieldMods[modNum];
+      const kEl = document.getElementById('field-detail-kicker');
+      const bEl = document.getElementById('field-detail-body');
+      if (info && kEl && bEl) {
+        kEl.textContent = info.kicker;
+        bEl.textContent = info.body;
+      }
+    }
+
+    // Slide 12 Lab Checklist
+    function updateLabChecklist() {
+      let count = 0;
+      for (let i = 1; i <= 4; i++) {
+        const id = 'chk-' + i;
+        const box = document.getElementById(id);
+        const checked = box ? box.checked : false;
+        appState.checkedLab[id] = checked;
+        if (checked) count++;
+      }
+      const lbl = document.getElementById('lab-progress-label');
+      if (lbl) lbl.textContent = count + ' / 4 checked';
+      persistState();
+    }
+
+    // =========================================================================
+    // DOWNLOAD & SHARE ACTIONS
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById('toolbar-status');
+      if (!el) return;
+      el.textContent = msg;
+      setTimeout(function() {
+        if (el.textContent === msg) el.textContent = '';
+      }, 3500);
+    }
+
+    function buildHandoutText() {
+      return [
+        `MCE 355 Robot Mechanics & Control — Sample Lecture`,
+        `Manipulator Control with Sensory Feedback`,
+        `Bo Shang · Vaughn College · Tuesday, December 1, 2026, 10:30–11:00 (30 minutes)`,
+        `Pacing: §1 0:00–4:00 (4m) | §2 4:00–12:00 (8m) | §3 12:00–20:00 (8m) | §4 20:00–26:00 (6m) | §5 26:00–30:00 (4m)`,
+        ``,
+        `KEY TAKEAWAYS & LOCKED NUMBERS`,
+        `- §1 Hook: Encoders report joint angles (proprioception), not the 5 cm target shift in the world (exteroception).`,
+        `- §2 Visual Servoing & FOPD: u(t) = Kp*e(t) + Kd*D^mu e(t), 0 < mu < 1.`,
+        `  Sampling-period tolerance: 0.933 s (fractional-order PD) vs 0.546 s (integer-order PD) (~70% slower clock).`,
+        `  Hovering precision: approx. 20% better (same aircraft, same camera).`,
+        `  Paper: Shang, Liu, Zhang, Wu & Chen, Nonlinear Dynamics 97, 1735–1746 (2019). DOI: 10.1007/s11071-019-05103-5.`,
+        `- §3 Field Concrete Inspection: 1. Collect (omnidirectional RGB-D + GPR), 2. See & locate (InspectionNet++), 3. See through (subsurface GPR).`,
+        `  Paper: J. Feng et al., IEEE TASE 22, 22324–22336 (2025). DOI: 10.1109/TASE.2025.3535227.`,
+        `  Bridge-inspection system BIRDS: Missouri S&T, U.S. Patent 12,296,994 B2.`,
+        `- §4 VLA Failure Diagnosis (lecturer's measurements): Agent Arcade 241 / 250 (96% of expert) vs Maze closed loop 0 / 10 runs.`,
+        `  Missing organs: single-frame localisation + no memory. Build the checker before you trust the driver.`,
+        `- §5 Proposed MCE 355 Lab: Department Kinova Gen3 manipulator (purchased 2023) + overhead camera.`,
+        `  Task 1 open loop (5 cm mid-run nudge -> miss); Task 2 closed loop Python PD & FOPD -> error-vs-time curves + attribution.`
+      ].join('\n');
+    }
+
+    function downloadLectureHandout() {
+      const content = buildHandoutText();
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'mce355-visual-servoing-handout.txt'
+        });
+        showToast('Downloaded mce355-visual-servoing-handout.txt');
+        return;
+      }
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mce355-visual-servoing-handout.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Downloaded mce355-visual-servoing-handout.txt');
+    }
+
+    function copyShareSummary() {
+      const summary = buildHandoutText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary).then(function() {
+          showToast('Lecture summary copied to clipboard');
+        }).catch(function() {
+          showToast('Use Download Lecture Handout to save text');
+        });
+      } else {
+        showToast('Use Download Lecture Handout to save text');
+      }
+    }
+
+    // =========================================================================
+    // §2 LIVE INTERACTIVE TWO-LINK ARM & FOPD SIMULATION
+    // =========================================================================
+    const sim = {
+      L1: 0.35,
+      L2: 0.30,
+      feedbackOn: true,
+      mu: 0.30,
+      ts: 0.20,
+      delayMs: 80,
+      baseTarget: { x: 0.38, y: 0.22 },
+      nudgedTarget: { x: 0.43, y: 0.22 }, // +5 cm shift
+      activeTarget: { x: 0.38, y: 0.22 },
+      ee: { x: 0.24, y: 0.14 },
+      vel: { x: 0, y: 0 },
+      q: { q1: 0.2, q2: 1.4 },
+      running: false,
+      simTime: 0,
+      maxTime: 12.0,
+      animId: null,
+      liveTrace: [],
+      abPdTrace: [],
+      abFopdTrace: [],
+      // Discrete controller internals for live loop
+      lastSampleTime: -999,
+      errHistX: [],
+      errHistY: [],
+      stateHistory: [],
+      heldU: { x: 0, y: 0 }
+    };
+
+    function glWeights(mu, maxLen) {
+      const w = [1.0];
+      for (let j = 1; j < maxLen; j++) {
+        w.push(w[j - 1] * (1.0 - (mu + 1.0) / j));
+      }
+      return w;
+    }
+
+    // Inverse kinematics for 2-link planar arm (elbow-down/up smooth choice)
+    function solveIK(x, y) {
+      const L1 = sim.L1, L2 = sim.L2;
+      let r2 = x * x + y * y;
+      const maxR = (L1 + L2) * 0.98;
+      const minR = Math.abs(L1 - L2) + 0.04;
+      let r = Math.sqrt(r2);
+      if (r > maxR) {
+        x *= maxR / r;
+        y *= maxR / r;
+        r = maxR;
+      } else if (r < minR) {
+        x *= minR / (r || 1);
+        y *= minR / (r || 1);
+        r = minR;
+      }
+      const cosQ2 = Math.max(-1, Math.min(1, (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2)));
+      const q2 = Math.acos(cosQ2);
+      const k1 = L1 + L2 * Math.cos(q2);
+      const k2 = L2 * Math.sin(q2);
+      const q1 = Math.atan2(y, x) - Math.atan2(k2, k1);
+      return { q1: q1, q2: q2 };
+    }
+
+    // Run a deterministic 12 s closed-loop trajectory (used by A/B replay & metrics)
+    function simulateRun(muVal, tsVal, delayMsVal, feedbackOnVal, startPos, targetPos) {
+      const dt = 0.01;
+      const steps = Math.round(sim.maxTime / dt);
+      const tauNorm = 2.8; // characteristic closed-loop time scale
+      const h = tsVal / tauNorm;
+      const kp = 2.20;
+      const kd = 1.05;
+      const damping = 2.40;
+      const maxMem = 28;
+      const w = glWeights(muVal, maxMem);
+      const invHMu = 1.0 / Math.pow(h, muVal);
+      const delaySteps = Math.round((delayMsVal / 1000) / dt);
+      const sampleEvery = Math.max(1, Math.round(tsVal / dt));
+
+      let px = startPos.x, py = startPos.y;
+      let vx = 0, vy = 0;
+      let ux = 0, uy = 0;
+      const posHist = [];
+      const errHistX = [];
+      const errHistY = [];
+      const trace = [];
+
+      // Reference used if feedback is OFF (open-loop encoder pose)
+      const openLoopTarget = { x: startPos.x, y: startPos.y };
+
+      for (let k = 0; k <= steps; k++) {
+        const t = k * dt;
+        posHist.push({ x: px, y: py });
+
+        const trueErrX = targetPos.x - px;
+        const trueErrY = targetPos.y - py;
+        const trueErrCm = Math.hypot(trueErrX, trueErrY) * 100;
+        trace.push({ t: t, errCm: trueErrCm, x: px, y: py });
+
+        if (k % sampleEvery === 0) {
+          const dIdx = Math.max(0, k - delaySteps);
+          const obs = posHist[dIdx];
+          const ref = feedbackOnVal ? targetPos : openLoopTarget;
+          const ex = ref.x - obs.x;
+          const ey = ref.y - obs.y;
+          errHistX.unshift(ex);
+          errHistY.unshift(ey);
+          if (errHistX.length > maxMem) errHistX.pop();
+          if (errHistY.length > maxMem) errHistY.pop();
+
+          let dux = 0, duy = 0;
+          for (let j = 0; j < errHistX.length; j++) {
+            dux += w[j] * errHistX[j];
+            duy += w[j] * errHistY[j];
+          }
+          ux = kp * ex + kd * invHMu * dux;
+          uy = kp * ey + kd * invHMu * duy;
+        }
+
+        // Physical velocity-damped workspace dynamics
+        const ax = ux - damping * vx;
+        const ay = uy - damping * vy;
+        vx += ax * dt;
+        vy += ay * dt;
+        px += vx * dt;
+        py += vy * dt;
+      }
+      return trace;
+    }
+
+    function analyzeTrace(trace, stepCm) {
+      const tolCm = Math.max(0.25, stepCm * 0.04); // 4% settling band (~2 mm on 5 cm nudge)
+      let settleTime = null;
+      // Find last time error exits settling band
+      let lastOutsideIdx = -1;
+      for (let i = 0; i < trace.length; i++) {
+        if (trace[i].errCm > tolCm) lastOutsideIdx = i;
+      }
+      if (lastOutsideIdx < trace.length - 10) {
+        settleTime = trace[Math.max(0, lastOutsideIdx + 1)].t;
+      }
+
+      // Compute overshoot along primary step direction (signed crossing)
+      let maxOvershootCm = 0;
+      const startX = trace[0].x;
+      const endTargetX = sim.nudgedTarget.x;
+      const dir = endTargetX - startX;
+      if (Math.abs(dir) > 1e-4) {
+        for (let i = 0; i < trace.length; i++) {
+          const past = ((trace[i].x - endTargetX) * Math.sign(dir)) * 100;
+          if (past > maxOvershootCm) maxOvershootCm = past;
+        }
+      }
+      const finalErrCm = trace[trace.length - 1].errCm;
+      return {
+        settled: settleTime !== null,
+        settleTime: settleTime,
+        overshootPct: stepCm > 0 ? Math.max(0, (maxOvershootCm / stepCm) * 100) : 0,
+        finalErrCm: finalErrCm
+      };
+    }
+
+    // Live interactive runner
+    function startLiveLoop(targetObj) {
+      if (sim.animId) cancelAnimationFrame(sim.animId);
+      sim.activeTarget = { x: targetObj.x, y: targetObj.y };
+      sim.running = true;
+      sim.simTime = 0;
+      sim.liveTrace = [];
+      sim.lastSampleTime = -999;
+      sim.errHistX = [];
+      sim.errHistY = [];
+      sim.stateHistory = [];
+      sim.heldU = { x: 0, y: 0 };
+
+      const dt = 0.01;
+      const tauNorm = 2.8;
+      const kp = 2.20;
+      const kd = 1.05;
+      const damping = 2.40;
+      const maxMem = 28;
+      let lastFrameTs = performance.now();
+
+      function tick(now) {
+        const elapsedSec = Math.min(0.05, (now - lastFrameTs) / 1000);
+        lastFrameTs = now;
+        const subSteps = Math.max(1, Math.round((elapsedSec * 1.4) / dt));
+
+        for (let s = 0; s < subSteps; s++) {
+          if (sim.simTime > sim.maxTime) {
+            sim.running = false;
+            break;
+          }
+          sim.stateHistory.push({ t: sim.simTime, x: sim.ee.x, y: sim.ee.y });
+          if (sim.stateHistory.length > 400) sim.stateHistory.shift();
+
+          const errCm = Math.hypot(sim.activeTarget.x - sim.ee.x, sim.activeTarget.y - sim.ee.y) * 100;
+          sim.liveTrace.push({ t: sim.simTime, errCm: errCm, x: sim.ee.x, y: sim.ee.y });
+
+          if (sim.simTime - sim.lastSampleTime >= sim.ts - 1e-6) {
+            sim.lastSampleTime = sim.simTime;
+            const targetSampleT = sim.simTime - sim.delayMs / 1000;
+            let obs = sim.stateHistory[0];
+            for (let i = sim.stateHistory.length - 1; i >= 0; i--) {
+              if (sim.stateHistory[i].t <= targetSampleT) {
+                obs = sim.stateHistory[i];
+                break;
+              }
+            }
+            const ref = sim.feedbackOn ? sim.activeTarget : sim.baseTarget;
+            const ex = ref.x - obs.x;
+            const ey = ref.y - obs.y;
+            sim.errHistX.unshift(ex);
+            sim.errHistY.unshift(ey);
+            if (sim.errHistX.length > maxMem) sim.errHistX.pop();
+            if (sim.errHistY.length > maxMem) sim.errHistY.pop();
+
+            const w = glWeights(sim.mu, maxMem);
+            const h = sim.ts / tauNorm;
+            const invHMu = 1.0 / Math.pow(h, sim.mu);
+            let dux = 0, duy = 0;
+            for (let j = 0; j < sim.errHistX.length; j++) {
+              dux += w[j] * sim.errHistX[j];
+              duy += w[j] * sim.errHistY[j];
+            }
+            sim.heldU.x = kp * ex + kd * invHMu * dux;
+            sim.heldU.y = kp * ey + kd * invHMu * duy;
+          }
+
+          const ax = sim.heldU.x - damping * sim.vel.x;
+          const ay = sim.heldU.y - damping * sim.vel.y;
+          sim.vel.x += ax * dt;
+          sim.vel.y += ay * dt;
+          sim.ee.x += sim.vel.x * dt;
+          sim.ee.y += sim.vel.y * dt;
+          sim.q = solveIK(sim.ee.x, sim.ee.y);
+          sim.simTime += dt;
+        }
+
+        drawArmCanvas();
+        drawErrorCanvas();
+        updateSimStatus();
+
+        if (sim.running) {
+          sim.animId = requestAnimationFrame(tick);
+        }
+      }
+      sim.animId = requestAnimationFrame(tick);
+    }
+
+    function simExecute() {
+      sim.abPdTrace = [];
+      sim.abFopdTrace = [];
+      sim.ee = { x: 0.24, y: 0.14 };
+      sim.vel = { x: 0, y: 0 };
+      sim.q = solveIK(sim.ee.x, sim.ee.y);
+      startLiveLoop(sim.baseTarget);
+    }
+
+    function simNudge() {
+      sim.abPdTrace = [];
+      sim.abFopdTrace = [];
+      // Start from baseTarget (resting pose) and nudge target +5 cm
+      sim.ee = { x: sim.baseTarget.x, y: sim.baseTarget.y };
+      sim.vel = { x: 0, y: 0 };
+      sim.q = solveIK(sim.ee.x, sim.ee.y);
+      startLiveLoop(sim.nudgedTarget);
+    }
+
+    function runABReplay() {
+      if (sim.animId) cancelAnimationFrame(sim.animId);
+      sim.running = false;
+      sim.feedbackOn = true;
+      updateFeedbackBtn();
+      sim.activeTarget = { x: sim.nudgedTarget.x, y: sim.nudgedTarget.y };
+
+      // Compute both runs live per run
+      sim.abPdTrace = simulateRun(1.0, sim.ts, sim.delayMs, true, sim.baseTarget, sim.nudgedTarget);
+      sim.abFopdTrace = simulateRun(0.3, sim.ts, sim.delayMs, true, sim.baseTarget, sim.nudgedTarget);
+      sim.liveTrace = [];
+
+      const pdStats = analyzeTrace(sim.abPdTrace, 5.0);
+      const fopdStats = analyzeTrace(sim.abFopdTrace, 5.0);
+
+      const pdEl = document.getElementById('ab-pd-metrics');
+      const fopdEl = document.getElementById('ab-fopd-metrics');
+      const verdEl = document.getElementById('ab-verdict');
+
+      if (pdEl) {
+        pdEl.textContent = pdStats.settled
+          ? `Settled in ${pdStats.settleTime.toFixed(2)} s · Overshoot ${pdStats.overshootPct.toFixed(0)}%`
+          : `Did not settle in 12 s · Overshoot ${pdStats.overshootPct.toFixed(0)}%`;
+      }
+      if (fopdEl) {
+        fopdEl.textContent = fopdStats.settled
+          ? `Settled in ${fopdStats.settleTime.toFixed(2)} s · Overshoot ${fopdStats.overshootPct.toFixed(0)}%`
+          : `Did not settle in 12 s · Overshoot ${fopdStats.overshootPct.toFixed(0)}%`;
+      }
+      if (verdEl) {
+        if (!pdStats.settled && fopdStats.settled) {
+          verdEl.textContent = `At Ts = ${sim.ts.toFixed(2)} s, ordinary PD (μ = 1.0) does not settle within the 12 s run while fractional-order PD (μ = 0.3) settles.`;
+        } else if (pdStats.settled && fopdStats.settled) {
+          verdEl.textContent = `At Ts = ${sim.ts.toFixed(2)} s, both ordinary PD and fractional-order PD settle within 12 s; at fast sampling the two are close, and the gap opens as Ts grows.`;
+        } else {
+          verdEl.textContent = `At Ts = ${sim.ts.toFixed(2)} s with ${sim.delayMs} ms delay, neither law settles cleanly inside 12 s; reduce Ts or delay to recover stability.`;
+        }
+      }
+
+      // Animate visual arm along FOPD final pose
+      const endPt = sim.abFopdTrace[sim.abFopdTrace.length - 1];
+      sim.ee = { x: endPt.x, y: endPt.y };
+      sim.q = solveIK(sim.ee.x, sim.ee.y);
+      drawArmCanvas();
+      drawErrorCanvas();
+      updateSimStatus();
+    }
+
+    function toggleFeedback() {
+      sim.feedbackOn = !sim.feedbackOn;
+      updateFeedbackBtn();
+      updateSimStatus();
+    }
+
+    function updateFeedbackBtn() {
+      const btn = document.getElementById('btn-feedback');
+      const lbl = document.getElementById('feedback-label');
+      if (lbl) lbl.textContent = sim.feedbackOn ? 'Camera Feedback: ON' : 'Camera Feedback: OFF';
+      if (btn) {
+        if (sim.feedbackOn) {
+          btn.classList.add('btn-primary');
+        } else {
+          btn.classList.remove('btn-primary');
+        }
+      }
+    }
+
+    function presetSlowTs() {
+      syncTsFromSlider('0.93');
+      const s = document.getElementById('slider-ts');
+      if (s) s.value = '0.93';
+      runABReplay();
+    }
+
+    function presetFastTs() {
+      syncTsFromSlider('0.10');
+      const s = document.getElementById('slider-ts');
+      if (s) s.value = '0.10';
+      runABReplay();
+    }
+
+    function resetSim() {
+      if (sim.animId) cancelAnimationFrame(sim.animId);
+      sim.running = false;
+      sim.feedbackOn = true;
+      updateFeedbackBtn();
+      sim.activeTarget = { x: sim.baseTarget.x, y: sim.baseTarget.y };
+      sim.ee = { x: sim.baseTarget.x, y: sim.baseTarget.y };
+      sim.vel = { x: 0, y: 0 };
+      sim.q = solveIK(sim.ee.x, sim.ee.y);
+      sim.liveTrace = [];
+      sim.abPdTrace = [];
+      sim.abFopdTrace = [];
+      drawArmCanvas();
+      drawErrorCanvas();
+      updateSimStatus();
+    }
+
+    // Dedicated dual-input sync handlers
+    function syncMuFromSlider(val) {
+      const n = Number(val);
+      sim.mu = n;
+      appState.mu = n;
+      const inp = document.getElementById('input-mu');
+      const r = document.getElementById('readout-mu');
+      if (inp) inp.value = n.toFixed(2);
+      if (r) r.textContent = n.toFixed(2);
+      persistState();
+    }
+    function syncMuFromNumber(val) {
+      const n = Math.max(0.2, Math.min(1.0, Number(val) || 0.3));
+      sim.mu = n;
+      appState.mu = n;
+      const s = document.getElementById('slider-mu');
+      const r = document.getElementById('readout-mu');
+      if (s) s.value = n;
+      if (r) r.textContent = n.toFixed(2);
+      persistState();
+    }
+
+    function syncTsFromSlider(val) {
+      const n = Number(val);
+      sim.ts = n;
+      appState.ts = n;
+      const inp = document.getElementById('input-ts');
+      const r = document.getElementById('readout-ts');
+      if (inp) inp.value = n.toFixed(2);
+      if (r) r.textContent = n.toFixed(2) + ' s';
+      persistState();
+    }
+    function syncTsFromNumber(val) {
+      const n = Math.max(0.05, Math.min(1.05, Number(val) || 0.2));
+      sim.ts = n;
+      appState.ts = n;
+      const s = document.getElementById('slider-ts');
+      const r = document.getElementById('readout-ts');
+      if (s) s.value = n;
+      if (r) r.textContent = n.toFixed(2) + ' s';
+      persistState();
+    }
+
+    function syncDelayFromSlider(val) {
+      const n = Number(val);
+      sim.delayMs = n;
+      appState.delayMs = n;
+      const inp = document.getElementById('input-delay');
+      const r = document.getElementById('readout-delay');
+      if (inp) inp.value = n;
+      if (r) r.textContent = n + ' ms';
+      persistState();
+    }
+    function syncDelayFromNumber(val) {
+      const n = Math.max(0, Math.min(300, Number(val) || 0));
+      sim.delayMs = n;
+      appState.delayMs = n;
+      const s = document.getElementById('slider-delay');
+      const r = document.getElementById('readout-delay');
+      if (s) s.value = n;
+      if (r) r.textContent = n + ' ms';
+      persistState();
+    }
+
+    function updateSimStatus() {
+      const el = document.getElementById('sim-status-readout');
+      if (!el) return;
+      const errCm = Math.hypot(sim.activeTarget.x - sim.ee.x, sim.activeTarget.y - sim.ee.y) * 100;
+      const fb = sim.feedbackOn ? 'Feedback ON' : 'Feedback OFF (blind)';
+      el.textContent = `${fb} · Error ${errCm.toFixed(1)} cm · t = ${sim.simTime.toFixed(1)} s`;
+    }
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function drawArmCanvas() {
+      const canvas = document.getElementById('arm-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const tokGrid = getCssToken('--outline-variant');
+      const tokContext = getCssToken('--data-context');
+      const tokStory = getCssToken('--data-1');
+      const tokTertiary = getCssToken('--tertiary');
+      const tokInk = getCssToken('--on-surface');
+      const tokBg = getCssToken('--background');
+      const tokSecondary = getCssToken('--secondary');
+      const tokMuted = getCssToken('--on-surface-variant');
+
+      // Coordinate transform: base at (95, 215), scale 460 px/m
+      const ox = 95, oy = 215, sc = 460;
+      function toPx(pt) {
+        return { x: ox + pt.x * sc, y: oy - pt.y * sc };
+      }
+
+      // Workspace grid
+      ctx.strokeStyle = tokGrid;
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx <= 0.65; gx += 0.1) {
+        const px = ox + gx * sc;
+        ctx.beginPath(); ctx.moveTo(px, 16); ctx.lineTo(px, H - 16); ctx.stroke();
+      }
+      for (let gy = 0; gy <= 0.45; gy += 0.1) {
+        const py = oy - gy * sc;
+        ctx.beginPath(); ctx.moveTo(20, py); ctx.lineTo(W - 16, py); ctx.stroke();
+      }
+
+      // Ghost of old target
+      const oldP = toPx(sim.baseTarget);
+      ctx.strokeStyle = tokContext;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.arc(oldP.x, oldP.y, 10, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Active target
+      const tgtP = toPx(sim.activeTarget);
+      ctx.fillStyle = tokStory;
+      ctx.beginPath(); ctx.arc(tgtP.x, tgtP.y, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = tokTertiary;
+      ctx.font = '500 11px "Roboto Mono", monospace';
+      ctx.fillText('Target', tgtP.x + 12, tgtP.y + 4);
+
+      // Two-link arm forward kinematics from sim.q
+      const j1 = {
+        x: sim.L1 * Math.cos(sim.q.q1),
+        y: sim.L1 * Math.sin(sim.q.q1)
+      };
+      const p0 = toPx({ x: 0, y: 0 });
+      const p1 = toPx(j1);
+      const p2 = toPx(sim.ee);
+
+      // Links
+      ctx.strokeStyle = tokInk;
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+      ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+
+      // Joints
+      [p0, p1].forEach(function(pt) {
+        ctx.fillStyle = tokBg;
+        ctx.strokeStyle = tokInk;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+
+      // End effector
+      ctx.fillStyle = sim.feedbackOn ? tokSecondary : tokMuted;
+      ctx.beginPath(); ctx.arc(p2.x, p2.y, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = tokInk;
+      ctx.fillText('Tool', p2.x - 14, p2.y - 12);
+    }
+
+    function drawErrorCanvas() {
+      const canvas = document.getElementById('error-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const tokGrid = getCssToken('--outline-variant');
+      const tokMuted = getCssToken('--on-surface-variant');
+      const tokInk = getCssToken('--on-surface');
+      const tokStory = getCssToken('--data-1');
+      const tokCompare = getCssToken('--data-2');
+
+      const padL = 42, padR = 16, padT = 16, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxErr = 8.0; // cm
+
+      // Gridlines
+      ctx.strokeStyle = tokGrid;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 3]);
+      [2, 4, 6, 8].forEach(function(v) {
+        const y = padT + plotH - (v / maxErr) * plotH;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillStyle = tokMuted;
+        ctx.font = '400 10px "Roboto Mono", monospace';
+        ctx.fillText(v + 'cm', 6, y + 3);
+      });
+      ctx.setLineDash([]);
+
+      // Baseline
+      ctx.strokeStyle = tokInk;
+      ctx.beginPath(); ctx.moveTo(padL, padT + plotH); ctx.lineTo(W - padR, padT + plotH); ctx.stroke();
+
+      // Time axis ticks
+      ctx.fillStyle = tokMuted;
+      ctx.font = '400 10px "Roboto Mono", monospace';
+      [0, 3, 6, 9, 12].forEach(function(t) {
+        const x = padL + (t / sim.maxTime) * plotW;
+        ctx.fillText(t + 's', x - 6, H - 8);
+      });
+
+      function plotSeries(trace, color, width) {
+        if (!trace || trace.length < 2) return;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (let i = 0; i < trace.length; i++) {
+          const x = padL + (trace[i].t / sim.maxTime) * plotW;
+          const clamped = Math.min(maxErr, trace[i].errCm);
+          const y = padT + plotH - (clamped / maxErr) * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      if (sim.abPdTrace.length > 0 || sim.abFopdTrace.length > 0) {
+        plotSeries(sim.abPdTrace, tokCompare, 2);
+        plotSeries(sim.abFopdTrace, tokStory, 3);
+      } else if (sim.liveTrace.length > 1) {
+        const col = sim.mu >= 0.85 ? tokCompare : tokStory;
+        plotSeries(sim.liveTrace, col, 2.5);
+      }
+    }
+
+    // =========================================================================
+    // INIT & STATE RESTORE
+    // =========================================================================
+    async function initApp() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            if (typeof saved.mu === 'number') syncMuFromNumber(saved.mu);
+            if (typeof saved.ts === 'number') syncTsFromNumber(saved.ts);
+            if (typeof saved.delayMs === 'number') syncDelayFromNumber(saved.delayMs);
+            if (saved.checkedLab) {
+              Object.keys(saved.checkedLab).forEach(function(k) {
+                const box = document.getElementById(k);
+                if (box) box.checked = Boolean(saved.checkedLab[k]);
+              });
+              updateLabChecklist();
+            }
+            if (saved.openSlides) {
+              Object.keys(saved.openSlides).forEach(function(num) {
+                if (saved.openSlides[num]) {
+                  const p = document.getElementById('notes-' + num);
+                  const b = p ? p.previousElementSibling : null;
+                  if (p) p.removeAttribute('hidden');
+                  if (b) b.setAttribute('aria-expanded', 'true');
+                }
+              });
+            }
+          }
+        } catch (e) {
+          // Ignore state restore error
+        }
+      }
+
+      // Initial canvas render
+      sim.q = solveIK(sim.ee.x, sim.ee.y);
+      drawArmCanvas();
+      drawErrorCanvas();
+      updateSimStatus();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
