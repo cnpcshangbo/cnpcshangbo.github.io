@@ -1,0 +1,164 @@
+---
+permalink: /teaching/mce355/
+title: "MCE 355 — Robot Mechanics and Control (Draft Course Outline)"
+excerpt: "Reconstructed draft outline for MCE 355 Robot Mechanics and Control, Vaughn College — rebuilt from Prof. Jizhong Xiao's I5500 structure. Not the official Vaughn syllabus."
+author_profile: true
+---
+<p><strong>Please note: this is a reconstructed draft outline, not the official Vaughn College syllabus.</strong> The original MCE 355 syllabus is not publicly available. This draft was rebuilt from Prof. Jizhong Xiao&rsquo;s I5500 (CCNY, Fall 2026) structure and adapted to a 4th-year undergraduate mechatronics course. Credit hours, prerequisites, and the grading split below are proposals, not Vaughn policy; items that could not be verified are marked <strong>UNVERIFIED</strong> throughout.</p>
+<h2 id="status">Status</h2>
+<p><strong>DRAFT</strong> — rebuilt from Prof. Jizhong Xiao&rsquo;s I5500 (CCNY, Fall 2026) structure, adapted from graduate/senior-undergraduate level to a 4th-year undergraduate mechatronics course. Prepared November 30, 2026, for Bo Shang (taught MCE 355 as adjunct, Spring 2024, Vaughn College).</p>
+<p><strong>Course:</strong> MCE 355 Robot Mechanics and Control — Vaughn College, B.S. Mechatronic Engineering (4th-year advanced robotics course)<br>
+<strong>Audience:</strong> 4th-year mechatronics undergraduates (juniors/seniors in the program&rsquo;s robotics thread)<br>
+<strong>Term:</strong> 15 teaching weeks + final-exam week (<strong>UNVERIFIED</strong> — Vaughn&rsquo;s exact semester calendar not confirmed; adjust week numbers to the published academic calendar)</p>
+<h2 id="1-course-description">1. Course description</h2>
+<p>A manipulator knows its own joint angles to a fraction of a degree — and nothing about the world. This course is about closing that gap. Starting from the kinematics students already met in earlier mechanics courses, we build the full working stack of a robot arm: how to describe where it is (frames, rotations, homogeneous transforms), how to compute where its hand goes (forward kinematics with Denavit–Hartenberg parameters), how to command it to a target (inverse kinematics), how fast it moves and where it loses control (Jacobian, singularities), how to move it smoothly (trajectory generation), what makes it heavy and hard to push (dynamics), and how to make it do what it is told (PID, computed torque, force control). Sensing and motion planning complete the stack, and the course closes with a modular current-topics unit and a unifying view of the whole subject. Every concept is exercised on real hardware: the department&rsquo;s Kinova Gen3 arm and VEX V5 kits.</p>
+<p><strong>Learning outcomes — by the end of the course, a student can:</strong></p>
+<ol>
+<li>Assign frames and a Denavit–Hartenberg table to a serial manipulator and compute its forward kinematics by hand and in code.</li>
+<li>Solve inverse kinematics for common arm geometries, recognise multiple solutions, and explain when no closed-form solution exists.</li>
+<li>Build the manipulator Jacobian, use it for velocity and static-force mapping, and identify singular configurations.</li>
+<li>Generate smooth joint-space and Cartesian trajectories that respect velocity and acceleration limits.</li>
+<li>Derive the dynamic model of a 2-link arm (Newton–Euler / Lagrange) and explain the roles of inertia, Coriolis, and gravity terms.</li>
+<li>Design, tune, and evaluate joint-space PID and computed-torque controllers on real hardware.</li>
+<li>Select and characterise sensors (encoders, IMU, force/torque, range, vision) and explain proprioception vs. exteroception.</li>
+<li>Plan a collision-free path in configuration space and execute it on the Gen3 arm.</li>
+<li>Scope, build, and demonstrate a complete manipulator task (perception → plan → control → verification) as a team.</li>
+</ol>
+<h2 id="2-textbooks-and-references">2. Textbooks and references</h2>
+<h3 id="primary-text">Primary text (verified — see §9)</h3>
+<p><strong>John J. Craig, <em>Introduction to Robotics: Mechanics and Control</em>, 4th edition, Pearson, 2018</strong> (ISBN 9780133489798, hardcover; digital edition 2022/2023, ISBN 9780137848744).</p>
+<p>This is the book the lecturer remembers as &ldquo;Robotics Mechanics and Control&rdquo; — the remembered title is Craig&rsquo;s title with &ldquo;Introduction to&rdquo; dropped. Verified against Pearson&rsquo;s catalog (November 30, 2026): the full title is <em>Introduction to Robotics: Mechanics and Control</em>, 4th edition, John J. Craig, &ldquo;for senior-year undergraduate and first-year graduate courses in robotics.&rdquo; It is the primary reference throughout this outline; every theory week below cites its chapters.</p>
+<p>Craig 4th-ed. chapter map (from the published contents): Ch 1 Introduction · Ch 2 Spatial Descriptions and Transformations · Ch 3 Manipulator Kinematics · Ch 4 Inverse Manipulator Kinematics · Ch 5 Jacobians: Velocities and Static Forces · Ch 6 Manipulator Dynamics · Ch 7 Trajectory Generation · Ch 8 Manipulator-Mechanism Design · Ch 9 Linear Control of Manipulators · Ch 10 Nonlinear Control of Manipulators · Ch 11 Force Control of Manipulators · Ch 12 Robot Programming Languages and Systems · Ch 13 Off-Line Programming Systems</p>
+<h3 id="secondary-text">Secondary text</h3>
+<p><strong>Mark W. Spong, Seth Hutchinson, and M. Vidyasagar, <em>Robot Modeling and Control</em>, 2nd edition, Wiley, 2020.</strong></p>
+<p>Used where Craig is thin: vision (Ch 10 Computer Vision, Ch 11 Vision-Based Control — the basis for the §5 visual-servoing lab), and as a second voice on kinematics, Jacobian, trajectory planning, and multivariable/force control. Chapter map used below: Ch 2 Rigid Motions and Homogeneous Transformations · Ch 3 Forward and Inverse Kinematics · Ch 4 Velocity Kinematics — The Jacobian · Ch 5 Path and Trajectory Planning · Ch 6 Independent Joint Control · Ch 7 Multivariable Control · Ch 8 Force Control · Ch 10 Computer Vision · Ch 11 Vision-Based Control. (The dynamic model in Spong is developed inside the control chapters, Ch 6–7, rather than in a standalone dynamics chapter; dynamics in this course is therefore taught primarily from Craig Ch 6 and the I5500 Dynamics deck.)</p>
+<h3 id="supplementary-reference">Supplementary reference (free online)</h3>
+<p><strong>Kevin M. Lynch and Frank C. Park, <em>Modern Robotics: Mechanics, Planning, and Control</em>, Cambridge University Press, 2017 — free preprint and lecture slides at <a href="https://modernrobotics.org">modernrobotics.org</a>.</strong></p>
+<p>Used for: the screw-theory / product-of-exponentials view (Ch 4–5), motion planning (Ch 10), and DH in its Appendix C. Its classroom slides (PPT + PDF) are the only directly projectable slide set among the public sources surveyed; they are a teaching reference, not the course text. Note the similar title — <em>Modern Robotics: Mechanics, Planning, and Control</em> is a <strong>different book</strong> from Craig&rsquo;s; the two are not to be confused (see §9).</p>
+<h3 id="other-public-references">Other public references consulted</h3>
+<ul>
+<li>Stanford CS223A, <em>Introduction to Robotics</em> (O. Khatib), <a href="https://see.stanford.edu/Course/CS223A/34">see.stanford.edu/Course/CS223A/34</a> — topic order adopted here: spatial descriptions → DH and forward kinematics → Jacobian → trajectory planning → dynamics → control. Its reference texts are Craig and Spong, the same as this course.</li>
+<li>MIT 2.12, <em>Introduction to Robotics</em> (Asada &amp; Leonard), MIT OpenCourseWare, CC BY-NC-SA — lecture notes and problem sets used as a source of homework-style problems.</li>
+<li>Prof. Jizhong Xiao, EE I5500 <em>Introduction to Robotics</em>, CCNY, Fall 2026 — the structural source for this outline (schedule and the four reference decks below).</li>
+</ul>
+<h3 id="i5500-source-decks">I5500 source decks (lecturer&rsquo;s copies)</h3>
+<ul>
+<li><em>I5501-kinematics.pdf</em> (45 pp.) — frames, rotations, homogeneous transforms, Euler angles</li>
+<li><em>I5501-Jacobian.pdf</em> (34 pp.) — DH review, inverse kinematics, Jacobian, trajectory planning</li>
+<li><em>I5501-control.pdf</em> (30 pp.) — dynamics revisit, PID, computed torque, nonlinear control</li>
+<li><em>I5501-sensor.pdf</em> (79 pp.) — mobile-robot locomotion (first 15 pp.), sensing and sensors</li>
+<li><em>I5500-F26-schedule.html</em> — I5500 Fall 2026 week-by-week schedule and grading</li>
+</ul>
+<h2 id="3-prerequisites">3. Prerequisites — UNVERIFIED</h2>
+<p><strong>UNVERIFIED:</strong> Vaughn&rsquo;s official prerequisites and credit hours for MCE 355 were not found in any public source checked (the 2020 syllabus is not public; the Vaughn Catalog description was not retrievable). The following is a <strong>proposal to confirm against the catalog</strong>, not a statement of fact:</p>
+<ul>
+<li>Likely prerequisites: rigid-body dynamics, linear algebra, differential equations, and a first control-systems course (I5500, the graduate parent course, requires EE371 Linear Feedback Systems; the Vaughn equivalents are the MCE program&rsquo;s dynamics and controls courses).</li>
+<li>Credit hours: <strong>UNVERIFIED</strong> (I5500 is a 3-credit graduate course; do not assume the same for MCE 355 — confirm whether MCE 355 carries a separate lab credit).</li>
+<li>Assumed background: matrix algebra, basic C/Python or MATLAB, and the kinematics met earlier in the MCE program. Week 2 includes a short linear-algebra refresher for exactly this reason.</li>
+</ul>
+<h2 id="4-the-dh--screw-theory-split">4. The DH / screw-theory split (course design decision)</h2>
+<p><strong>Decision (settled): keep Denavit–Hartenberg matrices as the working tool for forward kinematics; introduce screw theory (product of exponentials) at the Jacobian and as a unifying capstone view. Do NOT make the course screw-theory-first.</strong></p>
+<p>Why DH stays:</p>
+<ul>
+<li>It is the industry standard. DH tables are what students will meet in robot datasheets, vendor documentation, URDF files, and ROS — and in Craig, Spong, I5500, and Stanford CS223A alike.</li>
+<li>It is procedural and checkable: assign frames by four rules, fill in a table, multiply four matrices per joint. Undergraduates can do it correctly on paper and in code in one week, and every later topic (IK, Jacobian, dynamics) builds on the frames they already assigned.</li>
+<li>DH is not &ldquo;outdated&rdquo; — it is a <em>convention for assigning frames</em>, and the physics it encodes (rigid-body transforms) does not change.</li>
+</ul>
+<p>Where screw theory enters:</p>
+<ul>
+<li><strong>Week 6 (Jacobian):</strong> a Jacobian column is introduced as the geometric meaning it already has — the twist (screw axis) of that joint, expressed in the base frame. Same Jacobian, same numbers; the screw language names what the column <em>is</em>.</li>
+<li><strong>Week 14 (capstone view):</strong> the product of exponentials is presented as the second, equivalent formulation of everything the course already did — forward kinematics as a product of exponentials, the Jacobian as the collection of joint screws. Students re-derive one familiar arm (the 2-link planar arm from Week 3) both ways and verify the answers agree. Modern Robotics Ch 4–5 is the reference; its Appendix C gives DH in the same notation, so the equivalence is visible on the page.</li>
+<li>Screw theory is never the <em>only</em> route to an answer in this course, and no exam question requires it. It is the unifying lens at the end, not the foundation at the start.</li>
+</ul>
+<h2 id="5-how-this-syllabus-stays-current">5. How this syllabus stays current (stable core + swappable edge)</h2>
+<p>Robotics moves fast and book content goes stale quickly, so the course is built in three layers that age at different speeds:</p>
+<ol>
+<li><strong>Stable theory core (Weeks 1–13)</strong> — frames, DH, inverse kinematics, Jacobian, trajectory generation, dynamics, PID and computed-torque control, sensing, and motion planning. This mathematics has not changed in decades and is taught from Craig, which is why the core does not need rewriting year to year.</li>
+<li><strong>Modular current-topics unit (Week 14)</strong> — one week, replaced wholesale each year. This year it is learning-based perception and vision-language-action policies, taught through the lecturer&rsquo;s own measured results (see Week 14). Next year it could be a different topic; swapping it touches one week of lectures and one lab session, not the course.</li>
+<li><strong>Tool-specific content lives in the labs, not the lectures.</strong> ROS 2 versions, the Gen3 SDK, simulator choice, VEX firmware, and the Python/MATLAB tooling are lab-handout decisions. When a tool changes, the lab handout is rewritten; the lecture slides, the theory core, and the assessments are untouched. Research vignettes (e.g. the fractional-order visual-servoing demo from the lecturer&rsquo;s PhD, the concrete-inspection robot) are also confined to clearly labelled vignette slots, so a new result can be dropped in without restructuring a week.</li>
+</ol>
+<h2 id="6-week-by-week-plan">6. Week-by-week plan (15 weeks)</h2>
+<table>
+<thead>
+<tr><th>Week</th><th>Topic</th><th>I5500 source</th><th>Readings</th><th>Lab</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td><strong>Introduction.</strong> What is a robot; manipulators vs. mobile robots; a brief history; the course roadmap: perception → plan → control → verify.</td><td>I5500 Wk 1 Introduction</td><td>Craig Ch 1; Spong Ch 1</td><td>Lab 0: Safety, tools, VEX V5 and Gen3 tour.</td></tr>
+<tr><td>2</td><td><strong>Spatial descriptions.</strong> Rotations, rotation matrices, composition; homogeneous transforms; frames and frame assignment. Short linear-algebra refresher.</td><td><em>I5501-kinematics.pdf</em> pp. 12–36 (Preliminary; coordinate transformation; homogeneous representation)</td><td>Craig Ch 2; Spong Ch 2</td><td>Lab 1: Assign frames on the VEX arm; measure and record a transform by hand.</td></tr>
+<tr><td>3</td><td><strong>Forward kinematics I — the DH convention.</strong> The four DH rules; the DH table; A-matrices; chaining transforms.</td><td><em>I5501-kinematics.pdf</em> (kinematics chain); <em>I5501-Jacobian.pdf</em> pp. 4–8 (DH convention review)</td><td>Craig Ch 3; Spong Ch 3</td><td>Lab 2: Build the DH table for the VEX arm; compute FK in Python and check one pose by measurement.</td></tr>
+<tr><td>4</td><td><strong>Forward kinematics II — worked examples.</strong> 2-link planar arm end to end; Stanford-arm / PUMA-style example; orientation: Euler angles, roll-pitch-yaw.</td><td><em>I5501-kinematics.pdf</em> pp. 37–44 (orientation representation, Euler angles)</td><td>Craig Ch 3; Spong Ch 3; Modern Robotics App. C (DH)</td><td>Lab 2 (cont.): verify FK against measured end-effector poses; orientation exercise.</td></tr>
+<tr><td>5</td><td><strong>Inverse kinematics.</strong> Geometric and algebraic solutions; the Stanford-arm example; multiple solutions and how to choose among them.</td><td><em>I5501-Jacobian.pdf</em> pp. 11–15 (inverse kinematics)</td><td>Craig Ch 4; Spong Ch 3; Modern Robotics Ch 6</td><td>Lab 3: IK — drive the VEX arm to a commanded target pose; report position error.</td></tr>
+<tr><td>6</td><td><strong>Differential kinematics — the Jacobian.</strong> Velocity propagation; the Jacobian matrix; singularities; inverse Jacobian and pseudoinverse. <strong>Screw theory enters here:</strong> a Jacobian column is the twist (screw axis) of its joint — same Jacobian, geometric meaning named.</td><td><em>I5501-Jacobian.pdf</em> pp. 16–24 (Jacobian matrix, physical interpretation, inverse Jacobian, pseudoinverse)</td><td>Craig Ch 5; Spong Ch 4; Modern Robotics Ch 5</td><td>Lab 4: Jog the arm in Cartesian space; deliberately find a singular configuration and record what happens.</td></tr>
+<tr><td>7</td><td><strong>Trajectory planning.</strong> Joint-space polynomials (cubic/quintic), Cartesian straight-line motion, via points, boundary conditions.</td><td><em>I5501-Jacobian.pdf</em> pp. 25–33 (trajectory planning)</td><td>Craig Ch 7; Spong Ch 5; Modern Robotics Ch 9</td><td>Lab 5: Smooth pick-and-place trajectory on the VEX arm; plot joint position/velocity.</td></tr>
+<tr><td>8</td><td><strong>Midterm exam + review.</strong></td><td>I5500 Wk 10 midterm (scope in <em>I5501-control.pdf</em> p. 29)</td><td>—</td><td>Lab catch-up; final-project scoping.</td></tr>
+<tr><td>9</td><td><strong>Manipulator dynamics.</strong> Newton–Euler and Lagrange formulations; inertia, Coriolis, gravity terms; the 2-link arm worked end to end.</td><td>I5500 Wk 6 Dynamics deck; <em>I5501-control.pdf</em> pp. 7–12 (dynamics revisit, 1-link example)</td><td>Craig Ch 6; Spong Ch 6–7 (dynamic model as developed for control); Modern Robotics Ch 8</td><td>Lab 6: Gravity compensation / payload estimation on the Gen3 (or in simulation if hardware is busy).</td></tr>
+<tr><td>10</td><td><strong>Manipulator control I.</strong> PID joint-space control; step response, overshoot, steady-state error; computed torque; choosing gains.</td><td><em>I5501-control.pdf</em> pp. 12–26 (control methods, PID review, joint-level PID, computed torque)</td><td>Craig Ch 9; Spong Ch 6–7; Modern Robotics Ch 11</td><td>Lab 7: Tune PID on a Gen3/VEX joint; record step response and steady-state error.</td></tr>
+<tr><td>11</td><td><strong>Manipulator control II.</strong> Nonlinear control, feedback linearization, force control; visual servoing and the fractional-order research vignette.</td><td><em>I5501-control.pdf</em> pp. 27–28 (nonlinear feedback control)</td><td>Craig Ch 10–11; Spong Ch 8, Ch 11 (vision-based control)</td><td>Lab 8: <strong>Visual-servoing lab</strong> — Gen3 + overhead camera; Task 1 open loop (partner moves the block 5 cm mid-run, measure the miss); Task 2 close the loop (image error + PD, then FOPD); deliverable: two error curves and one paragraph of attribution. (From the Dec 1, 2026 sample lecture, §5.)</td></tr>
+<tr><td>12</td><td><strong>Sensors and perception.</strong> Encoders, IMU, force/torque, sonar/IR/laser, cameras and RGB-D; proprioception vs. exteroception; sensor fusion basics; why real sensors are noisy.</td><td><em>I5501-sensor.pdf</em> (selected: sensor classification, encoders, range finders, inertial sensors; the first 15 pp. on wheeled-robot locomotion are background only)</td><td>Spong Ch 10; I5500 sensor deck</td><td>Lab 9: Characterise a sensor (encoder calibration, range-finder noise); one hour of camera calibration.</td></tr>
+<tr><td>13</td><td><strong>Motion planning.</strong> Configuration space; sampling-based planning (RRT, PRM); collision checking; planning vs. trajectory generation.</td><td>I5500 Wk 13 Motion Planning deck</td><td>Modern Robotics Ch 10; Stanford CS223A Lec 10</td><td>Lab 10: Plan a collision-free path for the Gen3 in simulation, then run it on the arm.</td></tr>
+<tr><td>14</td><td><strong>Current topics (modular — replaced yearly) + screw-theory capstone.</strong> This year: learning-based perception and VLA policies — what a learned policy can and cannot do, taught from the lecturer&rsquo;s own measured results (game policy 241/250, maze navigation 0/10: single-frame localisation, no memory; &ldquo;build the checker before you trust the driver&rdquo;). Modern tools: ROS 2, simulation, foundation models. <strong>Capstone view:</strong> the product of exponentials as the unifying formulation — re-derive the 2-link arm&rsquo;s FK and Jacobian in screw form and verify the answers agree with the DH route.</td><td>I5500 Wk 13–15 (motion planning, mapping, localisation) as background; Modern Robotics Ch 4–5</td><td>Modern Robotics Ch 4–5, App. C; lecturer&rsquo;s VLA experiment notes</td><td>Final-project work session.</td></tr>
+<tr><td>15</td><td><strong>Final-project presentations + course wrap-up.</strong> Team demos on the Gen3/VEX hardware; what the course did not cover and where to go next.</td><td>—</td><td>—</td><td>Final project demos.</td></tr>
+<tr><td>Exam week</td><td><strong>Final exam</strong> (timing <strong>UNVERIFIED</strong> — see §3).</td><td>I5500 Wk 16 final (closed-book, one cheat sheet allowed)</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+<p><strong>Notes on the week plan:</strong></p>
+<ul>
+<li>The I5500 order is preserved in spirit (kinematics → Jacobian → dynamics → control → sensing → planning) but re-sequenced for undergraduates: trajectory planning moves up to Week 7 (immediately after the Jacobian, while the arm model is fresh), the midterm moves to Week 8 (I5500 places it at Week 10), and mobile-robot locomotion/mapping/localisation — a graduate half of I5500 (Weeks 11, 14, 15) — is reduced to background: sensing keeps its week, mapping/localisation become one lecture inside Week 14&rsquo;s capstone context rather than standalone weeks. This is deliberate: MCE 355 is a <em>manipulator</em> course for mechatronics undergraduates, not a mobile-robotics survey.</li>
+<li>The four I5500 decks are graduate/senior-undergraduate level and math-heavy. The MCE 355 adaptation keeps their topic order and worked examples (2-link planar arm, Stanford arm) but teaches each derivation once, with numbers, before generalising — and leans on Craig&rsquo;s worked examples rather than the decks&rsquo; densest slides.</li>
+<li>Homework in I5500 is weekly (HWK1–HWK10) with a one-week turnaround; the MCE 355 homework below follows the same rhythm at undergraduate depth.</li>
+</ul>
+<h2 id="7-lab-thread">7. Lab thread (tool-specific content lives here)</h2>
+<p>Labs run in parallel with the lectures; each lab is a handout that can be rewritten when a tool changes without touching the lecture plan. Hardware: Kinova Gen3 arm (purchased 2023 for MCE 355) and VEX V5 bundles (purchased August 2024). Software/tooling (Python, MATLAB, ROS 2, VEXcode, Gen3 SDK, simulator) is a lab-handout decision, not a syllabus commitment — see §5.</p>
+<table>
+<thead>
+<tr><th>Lab</th><th>Week</th><th>Task</th><th>Hardware</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>1</td><td>Safety, tools, tour; first moves.</td><td>VEX V5, Gen3</td></tr>
+<tr><td>1</td><td>2</td><td>Frames: assign and measure transforms on the arm.</td><td>VEX V5</td></tr>
+<tr><td>2</td><td>3–4</td><td>DH table → FK in code; verify against measured poses.</td><td>VEX V5</td></tr>
+<tr><td>3</td><td>5</td><td>IK: drive the arm to a commanded pose; report error.</td><td>VEX V5</td></tr>
+<tr><td>4</td><td>6</td><td>Cartesian jogging; find a singularity.</td><td>VEX V5 / Gen3</td></tr>
+<tr><td>5</td><td>7</td><td>Smooth pick-and-place trajectory; plot joint profiles.</td><td>VEX V5</td></tr>
+<tr><td>6</td><td>9</td><td>Gravity compensation / payload estimation.</td><td>Gen3 (or sim)</td></tr>
+<tr><td>7</td><td>10</td><td>PID tuning on a real joint; step response.</td><td>Gen3 / VEX</td></tr>
+<tr><td>8</td><td>11</td><td><strong>Visual-servoing lab</strong> (see Week 11).</td><td>Gen3 + camera</td></tr>
+<tr><td>9</td><td>12</td><td>Sensor characterisation; camera calibration.</td><td>Bench sensors + camera</td></tr>
+<tr><td>10</td><td>13</td><td>Collision-free planning in simulation, then on the arm.</td><td>Sim + Gen3</td></tr>
+<tr><td>—</td><td>14–15</td><td>Final project: perception → plan → control → verification, demonstrated on hardware.</td><td>Gen3 / VEX</td></tr>
+</tbody>
+</table>
+<h2 id="8-assessments">8. Assessments — PROPOSED, UNVERIFIED</h2>
+<p><strong>UNVERIFIED:</strong> this split is a proposal, not Vaughn policy. I5500 (the parent course) grades Homework 30% / Midterm 30% / Final exam 40% with letter bands A 90–100, A− 85–90, B+ 80–85, B 75–80, B− 70–75, C 60–70, F under 60. MCE 355 has a lab thread and a final project, which I5500 does not, so a straight copy would leave the labs ungraded. Proposed split for an undergraduate lab course (to be confirmed against the Vaughn catalog and department norms):</p>
+<table>
+<thead>
+<tr><th>Component</th><th>Weight (proposed)</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td>Homework (weekly problem sets, I5500 style: DH table, IK, Jacobian, dynamics, control)</td><td>25%</td><td>Undergraduate depth; one-week turnaround, as in I5500.</td></tr>
+<tr><td>Labs (Lab 0–10 reports + code)</td><td>20%</td><td>Each lab graded on the report and a working demo, not on the write-up alone.</td></tr>
+<tr><td>Midterm exam (Week 8)</td><td>20%</td><td>Weeks 1–7: frames, DH, FK/IK, Jacobian, trajectory planning.</td></tr>
+<tr><td>Final project (team; build + demo + report)</td><td>20%</td><td>Scoped in Week 8; demonstrated Weeks 14–15. Suggested scopes: a bench-top inspection cell, a pick-and-place station that tolerates parts arriving out of place, or an assistive arm that finds the object instead of assuming it.</td></tr>
+<tr><td>Final exam (exam week)</td><td>15%</td><td>Cumulative; I5500&rsquo;s format is closed-book with one cheat sheet allowed — proposed here, not confirmed.</td></tr>
+</tbody>
+</table>
+<p>Letter bands, late policy, and academic-integrity rules: <strong>UNVERIFIED</strong> — adopt the department&rsquo;s standard policy; do not copy I5500&rsquo;s bands without checking.</p>
+<h2 id="9-how-this-draft-was-built">9. How this draft was built (sources and verification status)</h2>
+<ul>
+<li><strong>I5500 structure:</strong> EE I5500 <em>Introduction to Robotics</em>, CCNY, Fall 2026, Prof. Jizhong Xiao — schedule (<em>I5500-F26-schedule.html</em>) and four lecture decks (kinematics 45 pp., Jacobian 34 pp., control 30 pp., sensor 79 pp.) read in full; week topics, homework rhythm, and grading in §8 are taken from them.</li>
+<li><strong>Textbooks:</strong> Craig 4th ed. and Spong 2nd ed., as settled for the course. Craig&rsquo;s chapter contents verified against the published 4th-edition contents (Pearson, November 30, 2026).</li>
+<li><strong>Public-course references:</strong> Stanford CS223A topic order and Modern Robotics chapters, as verified in the November 30, 2026 survey of public robotics courses.</li>
+<li><strong>Hardware:</strong> Kinova Gen3 purchased spring 2023 for MCE 355 and VEX V5 bundles purchased August 2024, per Vaughn&rsquo;s own journal (VCJET) reporting.</li>
+<li><strong>Design decisions applied:</strong> DH as the working tool for forward kinematics, screw theory introduced at the Jacobian and as the capstone view (not screw-theory-first); stable core + modular Week 14 + tool-specific labs (§5).</li>
+</ul>
+<h3 id="book-title-check">Book-title check (user query, November 30, 2026)</h3>
+<p>The lecturer remembers referencing a book called &ldquo;Robotics Mechanics and Control&rdquo; when teaching MCE 355. <strong>That is Craig&rsquo;s <em>Introduction to Robotics: Mechanics and Control</em>, 4th edition</strong> — verified against Pearson&rsquo;s catalog: the full title is <em>Introduction to Robotics: Mechanics and Control</em>, John J. Craig, 4th edition (hardcover ISBN 9780133489798, 2018; digital edition 2022/2023, ISBN 9780137848744), described by Pearson as &ldquo;for senior-year undergraduate and first-year graduate courses in robotics.&rdquo; The remembered title is Craig&rsquo;s title with &ldquo;Introduction to&rdquo; dropped — a common shorthand. <strong>No distinct book with the exact title &ldquo;Robotics Mechanics and Control&rdquo; was found.</strong> The only nearby title that could cause confusion is Lynch &amp; Park&rsquo;s <em>Modern Robotics: Mechanics, Planning, and Control</em> (a different book, used here only as a supplementary reference for screw theory and motion planning). No ambiguity remains for the primary text: it is Craig, and it is used as the primary reference throughout this outline.</p>
+<h3 id="items-marked-unverified">Items marked UNVERIFIED (do not treat as fact)</h3>
+<ol>
+<li>Vaughn credit hours for MCE 355.</li>
+<li>Official prerequisites and co-requisites (plausible candidates listed in §3 are proposals only).</li>
+<li>Exact semester calendar (week numbers assume a 15-week term + final-exam week).</li>
+<li>Grading split, letter bands, late and academic-integrity policies (§8 is a proposal).</li>
+<li>Lab/lecture contact hours per week and whether the lab carries separate credit.</li>
+<li>Whether the MCE 355 syllabus on file with the department (updated by the MCE coordinator in 2020) matches this outline — it is not public and was not retrievable; this draft is a rebuild, not a copy of it.</li>
+</ol>
