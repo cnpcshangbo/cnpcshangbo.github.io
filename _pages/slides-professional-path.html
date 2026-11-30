@@ -1,0 +1,233 @@
+---
+layout: null
+permalink: /slides/professional-path/
+title: "Professional Path — Vaughn College Faculty Session (NotebookLM deck) | Bo Shang"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Professional Path — Vaughn College Faculty Session | Bo Shang, Ph.D.</title>
+  <meta name="description" content="Professional-path slide deck for the Vaughn College faculty session, December 1, 2026: from fractional-order flight control to fielded robots and city-scale perception. NotebookLM-generated image slides; title slide and slide 5 corrected.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-950: #0b1622;
+      --navy-900: #0f1e2e;
+      --navy-800: #17354b;
+      --paper: #f8fafc;
+      --teal: #146b74;
+      --teal-hover: #0f545c;
+      --teal-bright: #2dd4bf;
+      --ink: #0f1e2e;
+      --body: #334155;
+      --muted: #64748b;
+      --light-text: #e2e8f0;
+      --light-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--navy-950);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    body { display: flex; flex-direction: column; overflow: hidden; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 16px; background: var(--navy-900);
+      border-bottom: 1px solid rgba(203, 213, 225, 0.16);
+      color: var(--light-text); flex-shrink: 0; z-index: 30; flex-wrap: wrap;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .back-link {
+      color: var(--light-text); text-decoration: none; font-size: 13px; font-weight: 600;
+      padding: 6px 10px; border: 1px solid rgba(203, 213, 225, 0.24); border-radius: 4px;
+      transition: background 0.15s, border-color 0.15s; white-space: nowrap;
+    }
+    .back-link:hover { background: var(--navy-800); border-color: var(--teal-bright); color: #ffffff; }
+    .deck-title { font-size: 13px; font-weight: 600; color: var(--light-text); }
+    .deck-title span { color: var(--light-muted); font-weight: 400; }
+    .tool-btn, .dl-btn {
+      font-family: inherit; font-size: 12px; font-weight: 600; padding: 6px 10px;
+      border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-flex;
+      align-items: center; gap: 5px; white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.05); color: var(--light-text);
+      border: 1px solid rgba(203, 213, 225, 0.2);
+    }
+    .tool-btn:hover { background: var(--navy-800); border-color: var(--teal-bright); color: #ffffff; }
+    .dl-btn { background: var(--teal); color: #ffffff; border: 1px solid var(--teal); }
+    .dl-btn:hover { background: var(--teal-hover); }
+    .stage-wrap {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 14px 24px 8px; overflow: hidden; position: relative; gap: 10px;
+    }
+    .deck-viewport {
+      width: min(1280px, 100%, calc((100vh - 250px) * 16 / 9));
+      aspect-ratio: 16 / 9; background: #000;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55); border-radius: 4px;
+      overflow: hidden; position: relative;
+    }
+    .deck-viewport img {
+      width: 100%; height: 100%; object-fit: contain; display: block; background: #0b1622;
+    }
+    .click-zone {
+      position: absolute; top: 0; bottom: 0; cursor: pointer; z-index: 5;
+    }
+    .click-zone.prev { left: 0; width: 22%; }
+    .click-zone.next { right: 0; width: 78%; }
+    .thumb-strip {
+      display: flex; gap: 6px; width: min(1280px, 100%);
+      overflow-x: auto; padding-bottom: 2px; flex-shrink: 0;
+    }
+    .thumb-strip button {
+      flex: 0 0 auto; width: 96px; padding: 0; border: 2px solid transparent;
+      border-radius: 3px; background: transparent; cursor: pointer; line-height: 0;
+    }
+    .thumb-strip button img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 2px; }
+    .thumb-strip button.current { border-color: var(--teal-bright); }
+    .thumb-strip button .thumb-num {
+      display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      color: var(--light-muted); text-align: center; line-height: 1.6;
+    }
+    .thumb-strip button.current .thumb-num { color: var(--teal-bright); }
+    .bottombar {
+      background: var(--navy-900); border-top: 1px solid rgba(203, 213, 225, 0.16);
+      color: var(--light-text); flex-shrink: 0; z-index: 25;
+    }
+    .progress-track { width: 100%; height: 3px; background: rgba(255,255,255,0.08); }
+    .progress-fill { height: 100%; background: var(--teal-bright); width: 8.33%; transition: width 0.2s ease; }
+    .transport-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 18px; font-size: 12.5px;
+    }
+    .nav-controls { display: flex; align-items: center; gap: 10px; }
+    .nav-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(203,213,225,0.22);
+      color: #ffffff; padding: 4px 12px; border-radius: 4px; cursor: pointer;
+      font-family: inherit; font-size: 12px; font-weight: 600;
+    }
+    .nav-btn:hover:not(:disabled) { background: var(--navy-800); border-color: var(--teal-bright); }
+    .nav-btn:disabled { opacity: 0.35; cursor: default; }
+    .slide-indicator {
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+      color: var(--light-text); min-width: 72px; text-align: center;
+    }
+    .kbd-hint { color: var(--light-muted); font-size: 11.5px; }
+    .provenance {
+      width: min(1280px, 100%); color: var(--light-muted); font-size: 11.5px;
+      line-height: 1.45; flex-shrink: 0;
+    }
+    .provenance a { color: var(--teal-bright); text-decoration: none; font-weight: 600; }
+    .provenance a:hover { text-decoration: underline; }
+    @media (max-width: 960px) {
+      body { overflow: auto; }
+      .kbd-hint { display: none; }
+      .stage-wrap { padding: 10px; overflow: visible; }
+      .deck-viewport { width: 100%; aspect-ratio: 16 / 9; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/" class="back-link">&larr; Bo Shang CV</a>
+      <a href="/presentations/" class="back-link">Presentations</a>
+      <span class="deck-title">Professional Path &mdash; Vaughn College Faculty Session <span>&middot; Dec 1, 2026, 11:00&ndash;11:30 AM</span></span>
+    </div>
+    <div class="topbar-right">
+      <a class="tool-btn" href="https://muse.ai/s/micromouse-sample-lecture-qxj6ve0xuhk4xm/LxzeJFOtrY4tfyn6VxOM2xoamYiQc_BpIx7c2tZdLCo" target="_blank" rel="noopener">Live demo: MCE 355 sample lecture &#8599;</a>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="deck-viewport" id="deck">
+      <img id="slide-img" src="/assets/professional-path-slides/slide-01.png" alt="Slide 1 of 12: Professional Path, Vaughn College faculty session">
+      <div class="click-zone prev" id="zone-prev" title="Previous slide"></div>
+      <div class="click-zone next" id="zone-next" title="Next slide"></div>
+    </div>
+    <div class="thumb-strip" id="thumbs" aria-label="Slide thumbnails"></div>
+    <p class="provenance">NotebookLM-generated image slides (12). Title slide and slide 5 corrected by hand: the title now reads &ldquo;Engineering Infrastructure That Perceives Itself&rdquo; and slide 5 lists BIRDS as bridge inspection (Missouri S&amp;T / INSPIRE-UTC). Each slide is an image &mdash; use the thumbnails to jump to any slide for review. The companion live demo is the <a href="https://muse.ai/s/micromouse-sample-lecture-qxj6ve0xuhk4xm/LxzeJFOtrY4tfyn6VxOM2xoamYiQc_BpIx7c2tZdLCo" target="_blank" rel="noopener">MCE 355 sample lecture</a>.</p>
+  </main>
+
+  <footer class="bottombar">
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    <div class="transport-row">
+      <div class="nav-controls">
+        <button class="nav-btn" id="btn-prev" type="button">&larr; Prev</button>
+        <span class="slide-indicator" id="counter">1 / 12</span>
+        <button class="nav-btn" id="btn-next" type="button">Next &rarr;</button>
+      </div>
+      <span class="kbd-hint">&larr; / &rarr; keys to move &middot; click left edge for previous, anywhere else for next &middot; thumbnails jump to a slide</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var TOTAL = 12;
+      var BASE = "/assets/professional-path-slides/slide-";
+      var current = 1;
+      var img = document.getElementById("slide-img");
+      var counter = document.getElementById("counter");
+      var progress = document.getElementById("progress");
+      var prevBtn = document.getElementById("btn-prev");
+      var nextBtn = document.getElementById("btn-next");
+      var thumbs = document.getElementById("thumbs");
+      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+      function show(n) {
+        if (n < 1) n = 1;
+        if (n > TOTAL) n = TOTAL;
+        current = n;
+        img.src = BASE + pad(n) + ".png";
+        img.alt = "Slide " + n + " of 12: Professional Path, Vaughn College faculty session";
+        counter.textContent = n + " / " + TOTAL;
+        progress.style.width = (n / TOTAL * 100) + "%";
+        prevBtn.disabled = (n === 1);
+        nextBtn.disabled = (n === TOTAL);
+        var btns = thumbs.getElementsByTagName("button");
+        for (var i = 0; i < btns.length; i++) {
+          if (i + 1 === n) { btns[i].className = "current"; } else { btns[i].className = ""; }
+        }
+      }
+      function buildThumbs() {
+        for (var i = 1; i <= TOTAL; i++) {
+          (function (n) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.setAttribute("aria-label", "Go to slide " + n);
+            var im = document.createElement("img");
+            im.src = BASE + pad(n) + ".png";
+            im.alt = "";
+            im.loading = "lazy";
+            var s = document.createElement("span");
+            s.className = "thumb-num";
+            s.textContent = n;
+            b.appendChild(im);
+            b.appendChild(s);
+            b.addEventListener("click", function () { show(n); });
+            thumbs.appendChild(b);
+          })(i);
+        }
+      }
+      prevBtn.addEventListener("click", function () { show(current - 1); });
+      nextBtn.addEventListener("click", function () { show(current + 1); });
+      document.getElementById("zone-prev").addEventListener("click", function () { show(current - 1); });
+      document.getElementById("zone-next").addEventListener("click", function () { show(current + 1); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft") { show(current - 1); }
+        if (e.key === "ArrowRight") { show(current + 1); }
+      });
+      buildThumbs();
+      show(1);
+    })();
+  </script>
+</body>
+</html>
