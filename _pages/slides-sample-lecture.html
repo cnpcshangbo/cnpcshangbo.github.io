@@ -9,7 +9,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MCE 355 Sample Lecture: Manipulator Control with Sensory Feedback | Bo Shang, Ph.D.</title>
-  <meta name="description" content="MCE 355 sample lecture for the Vaughn College campus visit, December 1, 2026: manipulator control with sensory feedback — visual servoing, fractional-order PD control, and a proposed Kinova Gen3 lab. NotebookLM-generated image slides, checked slide by slide; 13 slides, three field videos, voice narration per slide, and the live interactive demo embedded as its own view after slide 7. An interactive NotebookLM version is also available.">
+  <meta name="description" content="MCE 355 sample lecture for the Vaughn College campus visit, December 1, 2026: manipulator control with sensory feedback — visual servoing, fractional-order PD control, and a proposed Kinova Gen3 lab. NotebookLM-generated image slides, checked slide by slide; 13 slides, three field videos, voice narration per slide, and the live interactive demo linked from its own view after slide 7. An interactive NotebookLM version is also available.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -80,18 +80,18 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
     }
     .demo-frame-wrap {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      background: #ffffff; display: none;
+      background: var(--navy-900); display: none;
     }
-    .demo-frame-wrap iframe {
-      width: 100%; height: 100%; border: 0; display: block; background: #ffffff;
-    }
-    .demo-fallback {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      display: none; flex-direction: column; align-items: center; justify-content: center;
+    .demo-card {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 14px; background: var(--navy-900); color: var(--light-text);
-      text-align: center; padding: 24px; z-index: 6;
+      text-align: center; padding: 24px;
     }
-    .demo-fallback p { font-size: 14px; line-height: 1.6; max-width: 520px; }
+    .demo-card h2 { font-size: 20px; font-weight: 700; color: #ffffff; }
+    .demo-card p { font-size: 14px; line-height: 1.6; max-width: 560px; }
+    .demo-card ul { font-size: 14px; line-height: 1.7; max-width: 560px; text-align: left; color: var(--light-text); }
+    .demo-card .demo-note { font-size: 12.5px; color: var(--light-muted); }
     .demo-open-btn {
       background: var(--teal); color: #ffffff; border: 1px solid var(--teal);
       font-family: inherit; font-size: 14px; font-weight: 600; padding: 10px 18px;
@@ -266,10 +266,16 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
     <div class="deck-viewport" id="deck">
       <img id="slide-img" src="/assets/sample-lecture-slides/slide-01.png" alt="Slide 1 of 13: MCE 355 sample lecture, manipulator control with sensory feedback">
       <div class="demo-frame-wrap" id="demo-wrap">
-        <iframe id="demo-frame" title="Live demo: fractional-order visual servoing" allow="fullscreen"></iframe>
-        <div class="demo-fallback" id="demo-fallback">
-          <p>The live demo could not be embedded on this page (the demo site refused to load inside a frame). You can still run it in its own tab.</p>
+        <div class="demo-card" id="demo-card">
+          <h2>Live demo: fractional-order visual servoing</h2>
+          <p>A two-link arm under the fractional-order law, with a live error plot and an A/B replay of integer-order vs. fractional-order PD. The demo opens in its own tab.</p>
+          <ul>
+            <li>Camera feedback on: the arm reads the target and corrects.</li>
+            <li>Camera feedback off: the arm executes perfectly to where the target used to be &mdash; flawlessly, and wrong.</li>
+            <li>A/B replay: the same nudge twice, ordinary PD vs. fractional-order PD at a slow sampling period.</li>
+          </ul>
           <a class="demo-open-btn" href="https://muse.ai/s/micromouse-sample-lecture-qxj6ve0xuhk4xm/LxzeJFOtrY4tfyn6VxOM2xoamYiQc_BpIx7c2tZdLCo" target="_blank" rel="noopener">Open the live demo &rarr;</a>
+          <p class="demo-note">When you have seen the difference, come back here and press Next to continue to slide 8.</p>
         </div>
       </div>
       <div class="video-wrap" id="video-wrap">
@@ -284,7 +290,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
     </div>
     <p class="video-caption" id="video-caption"></p>
     <div class="thumb-strip" id="thumbs" aria-label="Slide, demo, and video thumbnails"></div>
-    <p class="provenance">NotebookLM-generated image slides (13), checked slide by slide and corrected where the generation invented numbers or dropped attributions; five slides were regenerated in NotebookLM before publication. Three field videos are added after slides 6 and 9. The live demo is the upgraded interactive demo: sampled control with a live error plot and an A/B replay of integer-order vs. fractional-order PD at a slow sampling period &mdash; it sits between slides 7 and 8. An <a href="/slides/notebooklm-interactive/">interactive version of this lecture (NotebookLM)</a> is also available. Each view has its own shareable link &mdash; copy the URL from the address bar to link a specific slide, video, or the demo. Full lecture notes and the 30-minute pacing are in the <a href="/teaching/mce355/">MCE 355 draft outline</a> (Week 11).</p>
+    <p class="provenance">NotebookLM-generated image slides (13), checked slide by slide and corrected where the generation invented numbers or dropped attributions; five slides were regenerated in NotebookLM before publication. Three field videos are added after slides 6 and 9. The live demo is the upgraded interactive demo: sampled control with a live error plot and an A/B replay of integer-order vs. fractional-order PD at a slow sampling period &mdash; it opens in its own tab from a view between slides 7 and 8. An <a href="/slides/notebooklm-interactive/">interactive version of this lecture (NotebookLM)</a> is also available. Each view has its own shareable link &mdash; copy the URL from the address bar to link a specific slide, video, or the demo. Full lecture notes and the 30-minute pacing are in the <a href="/teaching/mce355/">MCE 355 draft outline</a> (Week 11).</p>
     <div class="transcript-panel" id="transcript-panel" role="region" aria-label="Narration transcript">
       <div class="transcript-head">
         <span id="transcript-title">Transcript</span>
@@ -315,7 +321,6 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
 
   <script>
     (function () {
-      var DEMO_URL = "https://muse.ai/s/micromouse-sample-lecture-qxj6ve0xuhk4xm/LxzeJFOtrY4tfyn6VxOM2xoamYiQc_BpIx7c2tZdLCo";
       var SLIDE_TOTAL = 13;
       var SLIDE_BASE = "/assets/sample-lecture-slides/slide-";
       var NARR_BASE = "/assets/sample-lecture-narration/";
@@ -360,8 +365,6 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       var tourActive = false;
       var img = document.getElementById("slide-img");
       var demoWrap = document.getElementById("demo-wrap");
-      var demoFrame = document.getElementById("demo-frame");
-      var demoFallback = document.getElementById("demo-fallback");
       var demoBar = document.getElementById("demo-bar");
       var videoWrap = document.getElementById("video-wrap");
       var videoStage = document.getElementById("video-stage");
@@ -381,9 +384,6 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       var transcriptPanel = document.getElementById("transcript-panel");
       var transcriptTitle = document.getElementById("transcript-title");
       var transcriptText = document.getElementById("transcript-text");
-      var demoLoaded = false;
-      var demoFailed = false;
-      var demoTimer = null;
       var pad = function (n) { return (n < 10 ? "0" : "") + n; };
       function trackFor(v) {
         if (v.kind === "slide") { return NARR_BASE + "slide-" + pad(v.n) + ".mp3"; }
@@ -458,21 +458,6 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
         show(nxt, true);
         playTrack();
       }
-      function loadDemo() {
-        if (demoLoaded || demoFailed) { return; }
-        demoFrame.addEventListener("load", function () {
-          demoLoaded = true;
-          if (demoTimer) { clearTimeout(demoTimer); demoTimer = null; }
-          demoFallback.style.display = "none";
-        });
-        demoFrame.src = DEMO_URL;
-        demoTimer = setTimeout(function () {
-          if (!demoLoaded) {
-            demoFailed = true;
-            demoFallback.style.display = "flex";
-          }
-        }, 10000);
-      }
       function show(idx, fromTour) {
         if (idx < 0) { idx = 0; }
         if (idx > TOTAL - 1) { idx = TOTAL - 1; }
@@ -496,8 +481,6 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
           if (!isDemo) {
             img.src = SLIDE_BASE + pad(v.n) + ".png";
             img.alt = "Slide " + v.n + " of 13: MCE 355 sample lecture, manipulator control with sensory feedback";
-          } else {
-            loadDemo();
           }
         }
         counter.textContent = isDemo ? "Live demo" : (isVideo ? ("Video \u00b7 " + v.title) : ("Slide " + v.n + " of " + SLIDE_TOTAL));
