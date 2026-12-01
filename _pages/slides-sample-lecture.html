@@ -376,6 +376,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       <a href="#demo" id="demo-bar-link">Try the live demo &rarr;</a>
     </div>
     <p class="video-caption" id="video-caption"></p>
+    <p class="video-caption" id="slide-caption" style="display:none">Agent Arcade workshop &middot; <a href="https://academic.hopeembark.org/watch?lesson=a2887270f71ca88560f43d5b" target="_blank" rel="noopener">academic.hopeembark.org/watch?lesson=a2887270f71ca88560f43d5b &#8599;</a></p>
     <div class="thumb-strip" id="thumbs" aria-label="Slide, demo, and video thumbnails"></div>
     <div class="transcript-panel" id="transcript-panel" role="region" aria-label="Narration transcript">
       <div class="transcript-head">
@@ -482,6 +483,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       var videoWrap = document.getElementById("video-wrap");
       var videoStage = document.getElementById("video-stage");
       var videoCaption = document.getElementById("video-caption");
+      var slideCaption = document.getElementById("slide-caption");
       var cardsWrap = document.getElementById("cards-wrap");
       var cardsInner = document.getElementById("cards-inner");
       var counter = document.getElementById("counter");
@@ -607,6 +609,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
           }
         }
         counter.textContent = isDemo ? "Live demo" : (isVideo ? ("Video \u00b7 " + v.title) : ("Slide " + v.n + " of " + SLIDE_TOTAL));
+        slideCaption.style.display = (v.kind === "slide" && v.n === 10) ? "block" : "none";
         kbdHint.textContent = isCards ? "\u2190 / \u2192 keys to move \u00b7 click a company name to open its site \u00b7 thumbnails jump to a slide, video, or the demo \u00b7 F for fullscreen" : "\u2190 / \u2192 keys to move \u00b7 click left edge for previous, anywhere else for next \u00b7 thumbnails jump to a slide, video, or the demo \u00b7 F for fullscreen";
         progress.style.width = ((idx + 1) / TOTAL * 100) + "%";
         prevBtn.disabled = (idx === 0);
