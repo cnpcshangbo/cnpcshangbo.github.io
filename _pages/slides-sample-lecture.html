@@ -113,6 +113,31 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       width: 100%; height: 100%; max-height: 100%; object-fit: contain; cursor: pointer;
     }
     .video-stage iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .cards-wrap {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: var(--navy-900); display: none; overflow: hidden;
+    }
+    .cards-inner {
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      padding: 22px 30px 18px; gap: 14px;
+    }
+    .cards-head h2 { font-size: 26px; font-weight: 700; color: #ffffff; letter-spacing: -0.01em; }
+    .cards-head p { font-size: 14px; color: var(--light-muted); margin-top: 4px; }
+    .cards-grid {
+      flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; min-height: 0;
+    }
+    .co-card {
+      background: var(--navy-800); border: 1px solid rgba(203, 213, 225, 0.18);
+      border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; min-width: 0;
+    }
+    .co-media { aspect-ratio: 16 / 9; background: #000; flex-shrink: 0; }
+    .co-media iframe, .co-media video { width: 100%; height: 100%; border: 0; display: block; }
+    .co-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .co-name { font-size: 17px; font-weight: 700; }
+    .co-name a { color: #ffffff; text-decoration: none; }
+    .co-name a:hover { color: var(--teal-bright); text-decoration: underline; }
+    .co-funding { font-size: 13px; font-weight: 600; color: var(--teal-bright); }
+    .co-what { font-size: 13px; line-height: 1.55; color: var(--light-text); }
     .video-play-btn {
       position: absolute; inset: 0; width: 100%; height: 100%; border: none;
       background: rgba(15, 30, 46, 0.28); display: flex; flex-direction: column;
@@ -246,6 +271,9 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       .stage-wrap { padding: 10px; overflow: visible; }
       .deck-viewport { width: 100%; aspect-ratio: 16 / 9; }
       .slide-indicator { min-width: 150px; }
+      .cards-inner { overflow-y: auto; padding: 14px 16px 12px; }
+      .cards-head h2 { font-size: 18px; }
+      .cards-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -285,6 +313,9 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       <div class="video-wrap" id="video-wrap">
         <div class="video-stage" id="video-stage"></div>
       </div>
+      <div class="cards-wrap" id="cards-wrap">
+        <div class="cards-inner" id="cards-inner"></div>
+      </div>
       <div class="click-zone prev" id="zone-prev" title="Previous slide"></div>
       <div class="click-zone next" id="zone-next" title="Next slide"></div>
     </div>
@@ -294,7 +325,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
     </div>
     <p class="video-caption" id="video-caption"></p>
     <div class="thumb-strip" id="thumbs" aria-label="Slide, demo, and video thumbnails"></div>
-    <p class="provenance">NotebookLM-generated image slides (9) plus five hand-built slides — the opening, the game score, the checker, the summary table, and the closing — checked slide by slide and corrected where the generation invented numbers or dropped attributions; five slides were regenerated in NotebookLM before publication. Four videos are added after slides 6 and 9. The live demo is the upgraded interactive demo: two arms side by side under different laws, taking the same nudge at the same time, with a shared live error plot &mdash; it opens in its own tab from a view between slides 7 and 8. An <a href="/slides/notebooklm-interactive/">interactive version of this lecture (NotebookLM)</a> is also available. Each view has its own shareable link &mdash; copy the URL from the address bar to link a specific slide, video, or the demo. Full lecture notes and the 30-minute pacing are in the <a href="/teaching/mce355/">MCE 355 draft outline</a> (Week 11).</p>
+    <p class="provenance">NotebookLM-generated image slides (9) plus four hand-built slides — the game score, the checker, the summary table, and the closing — and a live opening view with one video per company, checked slide by slide and corrected where the generation invented numbers or dropped attributions; five slides were regenerated in NotebookLM before publication. Four videos are added after slides 6 and 9. The live demo is the upgraded interactive demo: two arms side by side under different laws, taking the same nudge at the same time, with a shared live error plot &mdash; it opens in its own tab from a view between slides 7 and 8. An <a href="/slides/notebooklm-interactive/">interactive version of this lecture (NotebookLM)</a> is also available. Each view has its own shareable link &mdash; copy the URL from the address bar to link a specific slide, video, or the demo. Full lecture notes and the 30-minute pacing are in the <a href="/teaching/mce355/">MCE 355 draft outline</a> (Week 11).</p>
     <div class="transcript-panel" id="transcript-panel" role="region" aria-label="Narration transcript">
       <div class="transcript-head">
         <span id="transcript-title">Transcript</span>
@@ -329,7 +360,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       var SLIDE_BASE = "/assets/sample-lecture-slides/slide-";
       var NARR_BASE = "/assets/sample-lecture-narration/";
       var VIEWS = [
-        { kind: "slide", n: 1, hash: "slide-1" },
+        { kind: "cards", n: 1, hash: "slide-1" },
         { kind: "slide", n: 2, hash: "slide-2" },
         { kind: "slide", n: 3, hash: "slide-3" },
         { kind: "slide", n: 4, hash: "slide-4" },
@@ -350,6 +381,29 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
         { kind: "slide", n: 14, hash: "slide-14" }
       ];
       var DEMO_IDX = 8;
+      var CARDS = [
+        { name: "Generalist AI", site: "https://generalistai.com", funding: "$400M Series B \u00b7 $2B valuation", when: "Jun 2026", what: "Sells the model that drives other people's arms.", yt: "7OwU19Bs0Zw", ytTitle: "Generalist AI \u2014 GEN-1.5 fitting an O-ring" },
+        { name: "Sunday Robotics", site: "https://sunday.ai", funding: "$165M Series B \u00b7 $1.15B valuation", when: "Mar 2026", what: "A home robot called Memo.", yt: "QfBw0gMuhaI", start: 249, end: 295, ytTitle: "Sunday Memo loading a dishwasher" },
+        { name: "Starpilot", site: "https://starpilot.ai", funding: "$14M raised", when: "Seed \u00b7 Sep 2026 \u00b7 per CEO John Chirikjian", what: "Teaches robots by recording humans.", mp4: "/assets/sample-lecture-videos/starpilot-dishwasher.mp4", mp4Title: "Starpilot mobile UMI \u2014 loading a dishwasher" }
+      ];
+      function renderCards() {
+        var h = "<div class=\"cards-head\"><h2>Three companies, one bet: robots that see</h2><p>Generalist AI \u00b7 Sunday Robotics \u00b7 Starpilot \u2014 three businesses, one shared assumption.</p></div><div class=\"cards-grid\">";
+        for (var i = 0; i < CARDS.length; i++) {
+          var c = CARDS[i];
+          var media = "";
+          if (c.yt) {
+            var src = "https://www.youtube.com/embed/" + c.yt + "?autoplay=1&mute=1&loop=1&playlist=" + c.yt + "&controls=0&playsinline=1&rel=0";
+            if (c.start) { src += "&start=" + c.start + "&end=" + c.end; }
+            media = "<iframe src=\"" + src + "\" title=\"" + c.ytTitle + "\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>";
+          } else {
+            media = "<video src=\"" + c.mp4 + "\" title=\"" + c.mp4Title + "\" autoplay muted loop playsinline></video>";
+          }
+          h += "<article class=\"co-card\"><div class=\"co-media\">" + media + "</div><div class=\"co-body\"><div class=\"co-name\"><a href=\"" + c.site + "\" target=\"_blank\" rel=\"noopener\">" + c.name + " &#8599;</a></div><div class=\"co-funding\">" + c.funding + " \u00b7 " + c.when + "</div><p class=\"co-what\">" + c.what + "</p></div></article>";
+        }
+        h += "</div>";
+        cardsInner.innerHTML = h;
+      }
+      function clearCards() { cardsInner.innerHTML = ""; }
       var TRANSCRIPTS = {
         "1": "Good morning. This is M C E three fifty-five, Robot Mechanics and Control. Before the control theory, look at where the money is going. Three companies, one bet: robots that see. Generalist A I \u2014 four hundred million dollars, a two-billion-dollar valuation \u2014 sells the model that drives other people's arms. Sunday \u2014 a hundred sixty-five million, one point one five billion \u2014 builds a home robot called Memo. And Starpilot \u2014 fourteen million dollars raised, according to its C E O, John Chirikjian \u2014 teaches robots by recording humans. Three different businesses, one shared assumption: the robot's eyes are the product. So the question for this lecture is simple: what does it actually take to give a robot eyes? In the next thirty minutes, we'll build that loop, test it, break it, and turn it into a lab you could run on the arm this department already owns.",
         "2": "Everything in this course so far starts from a comforting fact: a manipulator knows itself. Its encoders report every joint angle to a fraction of a degree. That is exact \u2014 and blind. The encoders say nothing about the world: the part placed five centimeters to the left, the workpiece someone nudged, the conveyor that stopped early. Today is about the other half of the problem: sensing the world the arm has to work in.",
@@ -376,6 +430,8 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       var videoWrap = document.getElementById("video-wrap");
       var videoStage = document.getElementById("video-stage");
       var videoCaption = document.getElementById("video-caption");
+      var cardsWrap = document.getElementById("cards-wrap");
+      var cardsInner = document.getElementById("cards-inner");
       var counter = document.getElementById("counter");
       var progress = document.getElementById("progress");
       var prevBtn = document.getElementById("btn-prev");
@@ -394,17 +450,17 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       var transcriptText = document.getElementById("transcript-text");
       var pad = function (n) { return (n < 10 ? "0" : "") + n; };
       function trackFor(v) {
-        if (v.kind === "slide") { return NARR_BASE + "slide-" + pad(v.n) + ".mp3"; }
+        if (v.kind === "slide" || v.kind === "cards") { return NARR_BASE + "slide-" + pad(v.n) + ".mp3"; }
         if (v.kind === "demo") { return NARR_BASE + "demo-cue.mp3"; }
         return null;
       }
       function transcriptFor(v) {
-        if (v.kind === "slide") { return TRANSCRIPTS[String(v.n)] || ""; }
+        if (v.kind === "slide" || v.kind === "cards") { return TRANSCRIPTS[String(v.n)] || ""; }
         if (v.kind === "demo") { return TRANSCRIPTS["demo"]; }
         return v.caption + " Press play on the video to watch it, or open it on YouTube from the link under the player.";
       }
       function transcriptLabel(v) {
-        if (v.kind === "slide") { return "Transcript \u2014 Slide " + v.n; }
+        if (v.kind === "slide" || v.kind === "cards") { return "Transcript \u2014 Slide " + v.n; }
         if (v.kind === "demo") { return "Transcript \u2014 Live demo"; }
         return "About this video";
       }
@@ -474,11 +530,14 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
         var v = VIEWS[idx];
         var isDemo = (v.kind === "demo");
         var isVideo = (v.kind === "video");
-        img.style.display = (isDemo || isVideo) ? "none" : "block";
+        var isCards = (v.kind === "cards");
+        img.style.display = (isDemo || isVideo || isCards) ? "none" : "block";
         demoWrap.style.display = isDemo ? "block" : "none";
         videoWrap.style.display = isVideo ? "block" : "none";
-        zonePrev.style.display = (isDemo || isVideo) ? "none" : "block";
-        zoneNext.style.display = (isDemo || isVideo) ? "none" : "block";
+        cardsWrap.style.display = isCards ? "block" : "none";
+        zonePrev.style.display = (isDemo || isVideo || isCards) ? "none" : "block";
+        zoneNext.style.display = (isDemo || isVideo || isCards) ? "none" : "block";
+        if (isCards) { renderCards(); } else { clearCards(); }
         demoBar.style.display = (v.kind === "slide" && v.n === 7) ? "flex" : "none";
         if (isVideo) {
           renderVideoStage(v);
@@ -486,7 +545,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
           videoCaption.style.display = "block";
         } else {
           videoCaption.style.display = "none";
-          if (!isDemo) {
+          if (!isDemo && !isCards) {
             img.src = SLIDE_BASE + pad(v.n) + ".png";
             img.alt = "Slide " + v.n + " of 14: MCE 355 sample lecture, manipulator control with sensory feedback";
           }
