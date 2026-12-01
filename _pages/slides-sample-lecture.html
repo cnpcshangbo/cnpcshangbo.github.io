@@ -622,6 +622,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
           if (i === idx) { cls = cls ? (cls + " current") : "current"; }
           btns[i].className = cls;
         }
+        if (btns[idx] && btns[idx].scrollIntoView) { btns[idx].scrollIntoView({ block: "nearest", inline: "nearest" }); }
         transcriptTitle.textContent = transcriptLabel(v);
         transcriptText.textContent = transcriptFor(v);
         if (window.history && window.history.replaceState) {
