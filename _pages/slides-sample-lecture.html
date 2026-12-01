@@ -377,6 +377,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
     </div>
     <p class="video-caption" id="video-caption"></p>
     <p class="video-caption" id="slide-caption" style="display:none">Agent Arcade workshop &middot; <a href="https://academic.hopeembark.org/watch?lesson=a2887270f71ca88560f43d5b" target="_blank" rel="noopener">academic.hopeembark.org/watch?lesson=a2887270f71ca88560f43d5b &#8599;</a></p>
+    <p class="video-caption" id="slide14-caption" style="display:none">Datasets behind this slide &middot; <a href="https://huggingface.co/datasets/starpilot-ai/umiSample" target="_blank" rel="noopener">umiSample</a> (31 episodes, 119,267 frames; episode 7 has a 5-second tracking loss human review missed) &middot; <a href="https://huggingface.co/datasets/starpilot-ai/egosample" target="_blank" rel="noopener">egosample</a> (222 segments, 687 GB) &middot; <a href="https://huggingface.co/starpilot-ai" target="_blank" rel="noopener">all 29 Starpilot datasets &#8599;</a></p>
     <div class="thumb-strip" id="thumbs" aria-label="Slide, demo, and video thumbnails"></div>
     <div class="transcript-panel" id="transcript-panel" role="region" aria-label="Narration transcript">
       <div class="transcript-head">
@@ -484,6 +485,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       var videoStage = document.getElementById("video-stage");
       var videoCaption = document.getElementById("video-caption");
       var slideCaption = document.getElementById("slide-caption");
+      var slide14Caption = document.getElementById("slide14-caption");
       var cardsWrap = document.getElementById("cards-wrap");
       var cardsInner = document.getElementById("cards-inner");
       var counter = document.getElementById("counter");
@@ -610,6 +612,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
         }
         counter.textContent = isDemo ? "Live demo" : (isVideo ? ("Video \u00b7 " + v.title) : ("Slide " + v.n + " of " + SLIDE_TOTAL));
         slideCaption.style.display = (v.kind === "slide" && v.n === 10) ? "block" : "none";
+        slide14Caption.style.display = (v.kind === "slide" && v.n === 14) ? "block" : "none";
         kbdHint.textContent = isCards ? "\u2190 / \u2192 keys to move \u00b7 click a company name to open its site \u00b7 thumbnails jump to a slide, video, or the demo \u00b7 F for fullscreen" : "\u2190 / \u2192 keys to move \u00b7 click left edge for previous, anywhere else for next \u00b7 thumbnails jump to a slide, video, or the demo \u00b7 F for fullscreen";
         progress.style.width = ((idx + 1) / TOTAL * 100) + "%";
         prevBtn.disabled = (idx === 0);
@@ -622,7 +625,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
           if (i === idx) { cls = cls ? (cls + " current") : "current"; }
           btns[i].className = cls;
         }
-        if (btns[idx] && btns[idx].scrollIntoView) { btns[idx].scrollIntoView({ block: "nearest", inline: "nearest" }); }
+        scrollActiveThumb();
         transcriptTitle.textContent = transcriptLabel(v);
         transcriptText.textContent = transcriptFor(v);
         if (window.history && window.history.replaceState) {
@@ -647,6 +650,10 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
           updatePlayLabel();
           setStatus(t ? "Voice narration is available for this view." : "Watch the video, or press Play all to continue the tour from the next slide.");
         }
+      }
+      function scrollActiveThumb() {
+        var btns = thumbs.getElementsByTagName("button");
+        if (btns[current] && btns[current].scrollIntoView) { btns[current].scrollIntoView({ block: "nearest", inline: "nearest" }); }
       }
       function hashToIndex() {
         var h = window.location.hash ? window.location.hash.slice(1) : "";
@@ -786,6 +793,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       window.addEventListener("hashchange", function () { show(hashToIndex(), false); });
       buildThumbs();
       show(hashToIndex(), false);
+      if (document.readyState === "complete") { scrollActiveThumb(); } else { window.addEventListener("load", scrollActiveThumb); }
     })();
   </script>
 </body>
