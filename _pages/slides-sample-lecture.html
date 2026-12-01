@@ -9,7 +9,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MCE 355 Sample Lecture: Manipulator Control with Sensory Feedback | Bo Shang, Ph.D.</title>
-  <meta name="description" content="MCE 355 sample lecture for the Vaughn College campus visit, December 1, 2026: manipulator control with sensory feedback — visual servoing, fractional-order PD control, and a proposed Kinova Gen3 lab. NotebookLM-generated image slides, checked slide by slide; 13 slides, four videos, voice narration per slide, and the live interactive demo linked from its own view after slide 7. An interactive NotebookLM version is also available.">
+  <meta name="description" content="MCE 355 sample lecture for the Vaughn College campus visit, December 1, 2026: manipulator control with sensory feedback — visual servoing, fractional-order PD control, and a proposed Kinova Gen3 lab. NotebookLM-generated image slides, checked slide by slide; 14 slides, four videos, voice narration per slide, and the live interactive demo linked from its own view after slide 7. An interactive NotebookLM version is also available.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -267,7 +267,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
 
   <main class="stage-wrap">
     <div class="deck-viewport" id="deck">
-      <img id="slide-img" src="/assets/sample-lecture-slides/slide-01.png" alt="Slide 1 of 13: MCE 355 sample lecture, manipulator control with sensory feedback">
+      <img id="slide-img" src="/assets/sample-lecture-slides/slide-01.png" alt="Slide 1 of 14: MCE 355 sample lecture, manipulator control with sensory feedback">
       <div class="demo-frame-wrap" id="demo-wrap">
         <div class="demo-card" id="demo-card">
           <h2>Live demo: fractional-order visual servoing</h2>
@@ -294,7 +294,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
     </div>
     <p class="video-caption" id="video-caption"></p>
     <div class="thumb-strip" id="thumbs" aria-label="Slide, demo, and video thumbnails"></div>
-    <p class="provenance">NotebookLM-generated image slides (13), checked slide by slide and corrected where the generation invented numbers or dropped attributions; five slides were regenerated in NotebookLM before publication. Four videos are added after slides 6 and 9. The live demo is the upgraded interactive demo: two arms side by side under different laws, taking the same nudge at the same time, with a shared live error plot &mdash; it opens in its own tab from a view between slides 7 and 8. An <a href="/slides/notebooklm-interactive/">interactive version of this lecture (NotebookLM)</a> is also available. Each view has its own shareable link &mdash; copy the URL from the address bar to link a specific slide, video, or the demo. Full lecture notes and the 30-minute pacing are in the <a href="/teaching/mce355/">MCE 355 draft outline</a> (Week 11).</p>
+    <p class="provenance">NotebookLM-generated image slides (13) plus one hand-built summary table, checked slide by slide and corrected where the generation invented numbers or dropped attributions; five slides were regenerated in NotebookLM before publication. Four videos are added after slides 6 and 9. The live demo is the upgraded interactive demo: two arms side by side under different laws, taking the same nudge at the same time, with a shared live error plot &mdash; it opens in its own tab from a view between slides 7 and 8. An <a href="/slides/notebooklm-interactive/">interactive version of this lecture (NotebookLM)</a> is also available. Each view has its own shareable link &mdash; copy the URL from the address bar to link a specific slide, video, or the demo. Full lecture notes and the 30-minute pacing are in the <a href="/teaching/mce355/">MCE 355 draft outline</a> (Week 11).</p>
     <div class="transcript-panel" id="transcript-panel" role="region" aria-label="Narration transcript">
       <div class="transcript-head">
         <span id="transcript-title">Transcript</span>
@@ -315,7 +315,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
     <div class="transport-row">
       <div class="nav-controls">
         <button class="nav-btn" id="btn-prev" type="button">&larr; Prev</button>
-        <span class="slide-indicator" id="counter">Slide 1 of 13</span>
+        <span class="slide-indicator" id="counter">Slide 1 of 14</span>
         <button class="nav-btn" id="btn-next" type="button">Next &rarr;</button>
       </div>
       <span class="kbd-hint">&larr; / &rarr; keys to move &middot; click left edge for previous, anywhere else for next &middot; thumbnails jump to a slide, video, or the demo &middot; F for fullscreen</span>
@@ -346,7 +346,8 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
         { kind: "slide", n: 10, hash: "slide-10" },
         { kind: "slide", n: 11, hash: "slide-11" },
         { kind: "slide", n: 12, hash: "slide-12" },
-        { kind: "slide", n: 13, hash: "slide-13" }
+        { kind: "slide", n: 13, hash: "slide-13" },
+        { kind: "slide", n: 14, hash: "slide-14" }
       ];
       var DEMO_IDX = 8;
       var TRANSCRIPTS = {
@@ -359,10 +360,11 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
         "7": "Time to see it run. This is a two-link arm running the fractional-order law \u2014 a teaching simulation of the real thing. With the camera feedback on, the controller reads the target and corrects. With the feedback off, the arm executes perfectly to where the target used to be \u2014 flawlessly, and wrong. And on the next view, two arms run side by side and take the same nudge at the same time: the left arm runs ordinary P D, the right arm runs the fractional-order law. At a sampling period of about zero point nine three seconds, the ordinary P D arm does not settle within the twelve-second run, while the fractional-order arm settles smoothly. At fast sampling, the two are close. Try it live on the next view \u2014 the demo is waiting there.",
         "8": "The same loop, now in the field \u2014 hunting cracks in concrete. Out there, the robot first has to find its target: a crack in a structure nobody has mapped. And the deliverable is not a photo album. It is a map of defects \u2014 located and measured \u2014 that an engineer can act on. This is a robot I worked on at City College with Jinglun Feng and colleagues, published in the I triple E Transactions on Automation Science and Engineering in twenty twenty-five. Notice what changed from the lab: the loop is the same, but now the robot has to search before it can servo.",
         "9": "That field robot has three modules. One: collect. An omnidirectional platform carries an R G B D camera and ground-penetrating radar over the structure. Two: see and locate. A network called InspectionNet plus plus reads the camera frames for cracks, spalls, and stains, and turns them into metric measurements. Three: see through. The radar data becomes a subsurface map of hidden defects, correlated with the visible surface anomalies. The same philosophy sits behind the bridge-inspection system BIRDS, covered by U.S. Patent twelve, two nine six, nine nine four, B two. The three videos after this slide show the real BIRDS hardware: first the hard part \u2014 in flight, the system approaches the girder, reaches its position, and closes the clamping arm; then the system rolling along a steel girder with its rotors off; then the arm closing by itself when its depth camera detects the girder.",
-        "10": "Now, what breaks. These are my own numbers, including the zero. Two results, same agent family, opposite outcomes. On a video-game task, a learned policy scored two hundred forty-one out of two hundred fifty \u2014 ninety-six percent of the expert ceiling. On maze navigation in closed loop, the same family of policy scored zero out of ten. Zero runs reached the goal. Zero. Not 'needs tuning' \u2014 zero. I show you the zero because it is the most informative number in this lecture.",
+        "10": "Now, what breaks. These are my own numbers, including the zero. Two results, same agent family, opposite outcomes. On a video-game task \u2014 the game is Agent Arcade, from the Hope Embark AI Toolbox workshop: a three-lane arcade game where the agent sees only the screen pixels and chooses left, stay, or right. The link is on the slide. A learned policy scored two hundred forty-one out of two hundred fifty \u2014 ninety-six percent of the expert ceiling. On maze navigation in closed loop, the same family of policy scored zero out of ten. Zero runs reached the goal. Zero. Not 'needs tuning' \u2014 zero. I show you the zero because it is the most informative number in this lecture.",
         "11": "The diagnosis: the bottleneck was not the control. The low-level actions executed fine. The policy was missing two organs. First, single-frame localisation \u2014 recognising places it had never been. Second, memory \u2014 no map, no visited set, so it revisited dead ends with fresh confidence. The solution is what I call the checker: a separate check on where the agent is and whether its plan makes sense, before the driver acts. The take-home: a policy can be ninety-six percent of expert at reactive skills and zero percent at navigational ones. Build the checker before you trust the driver.",
         "12": "So here is the lab I propose for this department \u2014 the same loop, on the arm you already own. The setup is a Kinova Gen three on the bench, a camera overhead, and a target block on a marked board \u2014 nothing the department doesn't already own. Task one, open loop: teach a pose, run it, and have your partner move the block five centimeters mid-run. Measure the miss. Task two, close the loop: implement the image error and a P D law in Python, then the fractional-order law, with the same mid-run nudge. The deliverable is two error-versus-time curves, a camera calibration, and one paragraph: where did your loop lose time \u2014 the frame rate, the calibration, or the law itself?",
-        "13": "To close: the projects that work start from a real pain point, and they put perception on it. Find a problem that hurts \u2014 a task done badly by hand, a structure to inspect, a measurement nobody can currently afford. Give your robot eyes: a camera, a loop. And make it prove where it is \u2014 the checker. Thirty minutes ago, the arm knew its angles and nothing else. Now you know how to give it eyes. Questions?",
+        "13": "Here is the whole lecture in one picture: one idea, five cases. A quadrotor that holds its hover on a slow camera clock. A ground robot that maps cracks you cannot see. A bridge inspector that flies up, clamps on, and rolls along a girder with its rotors off. A game agent that sees only screen pixels \u2014 and five ways to build it, from a rule that needs no training to a V L A that needs hours. And a maze navigator that scored zero \u2014 the same family of policy, missing localisation and memory. The thread is vision-based control: a camera measures, a law decides, a mechanism moves. The table is the lecture in one picture.",
+        "14": "To close: the projects that work start from a real pain point, and they put perception on it. Find a problem that hurts \u2014 a task done badly by hand, a structure to inspect, a measurement nobody can currently afford. Give your robot eyes: a camera, a loop. And make it prove where it is \u2014 the checker. Thirty minutes ago, the arm knew its angles and nothing else. Now you know how to give it eyes. Questions?",
         "demo": "Here is the live demo \u2014 two arms, side by side, taking the same nudge at the same time. The left arm runs ordinary P D, the right arm runs the fractional-order law. First, watch them run with the camera feedback on: each arm reads the target and corrects. Then turn one arm's feedback off: the next time the target moves, that arm will execute perfectly to where the target used to be \u2014 flawlessly, and wrong. Finally, press the Race button. It resets both arms and applies the same nudge to both at once. Watch the two traces on the shared error plot. At a sampling period of about zero point nine three seconds, the ordinary P D arm does not settle within the twelve-second run, while the fractional-order arm settles smoothly. When you have seen the difference, press Next to continue to slide eight."
       };
       var TOTAL = VIEWS.length;
@@ -486,7 +488,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
           videoCaption.style.display = "none";
           if (!isDemo) {
             img.src = SLIDE_BASE + pad(v.n) + ".png";
-            img.alt = "Slide " + v.n + " of 13: MCE 355 sample lecture, manipulator control with sensory feedback";
+            img.alt = "Slide " + v.n + " of 14: MCE 355 sample lecture, manipulator control with sensory feedback";
           }
         }
         counter.textContent = isDemo ? "Live demo" : (isVideo ? ("Video \u00b7 " + v.title) : ("Slide " + v.n + " of " + SLIDE_TOTAL));
