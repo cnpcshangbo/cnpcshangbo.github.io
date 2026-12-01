@@ -293,6 +293,24 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
     :-webkit-full-screen .co-what { font-size: 17px; line-height: 1.6; }
     :fullscreen .co-body,
     :-webkit-full-screen .co-body { padding: 16px 20px 18px; gap: 8px; }
+    .fs-narr {
+      display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 60; gap: 8px; align-items: center;
+      background: rgba(11, 22, 34, 0.88); border: 1px solid rgba(45, 212, 191, 0.45);
+      border-radius: 6px; padding: 6px 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    :fullscreen .fs-narr,
+    :-webkit-full-screen .fs-narr { display: flex; }
+    .fs-narr button {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(203,213,225,0.22);
+      color: #ffffff; padding: 4px 12px; border-radius: 4px; cursor: pointer;
+      font-family: inherit; font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .fs-narr button:hover:not(:disabled) { background: var(--navy-800); border-color: var(--teal-bright); }
+    .fs-narr button:disabled { opacity: 0.35; cursor: default; }
+    .fs-narr button.primary { background: var(--teal); border-color: var(--teal); }
+    .fs-narr button.primary:hover:not(:disabled) { background: var(--teal-hover); }
+    .fs-narr span { color: var(--light-muted); font-size: 11.5px; white-space: nowrap; }
     @media (max-width: 960px) {
       body { overflow: auto; }
       .kbd-hint { display: none; }
@@ -381,6 +399,12 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
     <audio id="narr" preload="none"></audio>
   </footer>
 
+  <div class="fs-narr" id="fs-narr">
+    <button class="primary" id="fs-play" type="button">&#9654; Listen</button>
+    <button id="fs-transcript" type="button">Transcript</button>
+    <span>Press P to play / pause</span>
+  </div>
+
   <script>
     (function () {
       var SLIDE_TOTAL = 14;
@@ -465,6 +489,8 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       var btnTranscript = document.getElementById("btn-transcript");
       var btnFull = document.getElementById("btn-full");
       var kbdHint = document.querySelector(".kbd-hint");
+      var fsPlay = document.getElementById("fs-play");
+      var fsTranscript = document.getElementById("fs-transcript");
       var narrMsg = document.getElementById("narr-msg");
       var transcriptPanel = document.getElementById("transcript-panel");
       var transcriptTitle = document.getElementById("transcript-title");
@@ -498,6 +524,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       function setStatus(t) { narrMsg.textContent = t; }
       function updatePlayLabel() {
         btnPlay.innerHTML = audio.paused ? "&#9654; Listen to this slide" : "&#10074;&#10074; Pause";
+        fsPlay.innerHTML = audio.paused ? "&#9654; Listen" : "&#10074;&#10074; Pause";
       }
       function stopTour() {
         if (!tourActive) { return; }
@@ -591,6 +618,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
         }
         var t = trackFor(v);
         btnPlay.disabled = !t;
+        fsPlay.disabled = !t;
         if (!fromTour) {
           stopTour();
           audio.pause();
@@ -685,6 +713,11 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
         if (e.key === "ArrowLeft") { show(current - 1, false); }
         if (e.key === "ArrowRight") { show(current + 1, false); }
         if (e.key === "f" || e.key === "F") { toggleFull(); }
+        if (e.key === "p" || e.key === "P") {
+          if (!btnPlay.disabled) {
+            if (audio.paused) { playTrack(); } else { audio.pause(); }
+          }
+        }
       });
       function toggleFull() {
         if (document.fullscreenElement) { document.exitFullscreen(); }
@@ -700,6 +733,12 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       document.addEventListener("fullscreenchange", updateFullLabel);
       btnPlay.addEventListener("click", function () {
         if (audio.paused) { playTrack(); } else { audio.pause(); }
+      });
+      fsPlay.addEventListener("click", function () {
+        if (audio.paused) { playTrack(); } else { audio.pause(); }
+      });
+      fsTranscript.addEventListener("click", function () {
+        transcriptPanel.classList.toggle("open");
       });
       btnTour.addEventListener("click", function () {
         if (tourActive) {
