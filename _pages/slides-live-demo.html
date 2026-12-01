@@ -77,7 +77,7 @@ input[type="range"]{width:100%;accent-color:#f0a832}
 .seq b{color:#fff}
 .plotrow{grid-column:1 / -1;grid-row:2;background:#101216;border:1px solid #2b3038;border-radius:14px;padding:12px 14px 14px}
 .plotlabel{font-size:.85rem;color:#c9cdd4;margin:0 0 6px}
-#errPlot{display:block;width:100%;height:auto;background:#000;border-radius:8px}
+#errPlot{display:block;width:100%;max-width:1100px;height:auto;background:#000;border-radius:8px;margin:0 auto}
 .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .stat{background:#1d2126;border:1px solid #2b3038;border-radius:9px;padding:7px 12px;font-size:.83rem;color:#c9cdd4}
 .stat b{color:#fff;font-family:"IBM Plex Mono",monospace}
@@ -165,14 +165,14 @@ input[type="range"]{width:100%;accent-color:#f0a832}
       <button class="btn mini" id="btnTsSlow" type="button">T<sub>s</sub> = 0.93 s</button></span>
     </label>
     <input type="range" id="tsRange" min="0.02" max="1" step="0.01" value="0.05">
-    <p class="note">Both arms share one camera, so they share one clock: the controller measures and re-decides only once per T<sub>s</sub> — the amber flash on each camera frame is an update — and holds its last command in between.</p>
+    <p class="note">One camera, one clock: each controller measures and re-decides only once per T<sub>s</sub> — watch the amber flash on each camera frame — and holds its last command between updates.</p>
     <label class="ctl" for="delayRange">Measurement delay: <b id="delayVal">0.00 s</b></label>
     <input type="range" id="delayRange" min="0" max="0.6" step="0.05" value="0">
-    <p class="note">How stale the camera measurement is when the controller uses it — the vision pipeline's latency, charged against whichever law is running.</p>
+    <p class="note">How stale the camera measurement is when the controller uses it.</p>
     <p class="note" id="clockNote">Controller clock — updates every 0.05 s · measurement delay 0.00 s.</p>
     <div class="law">u(t) = K<sub>p</sub> · e(t) + K<sub>d</sub> · D<sup>&mu;</sup> e(t),&nbsp;&nbsp;0 &lt; &mu; &lt; 1</div>
-    <p class="paper">Paper (<i>Nonlinear Dynamics</i>, 2019): the FOPD stayed stable to <b>T<sub>s</sub> = 0.933 s</b> vs <b>0.546 s</b> for integer-order PD, with &asymp;20% better hover precision. This is a simplified two-link teaching simulation of the same loop, not the paper's flight code.</p>
-    <p class="seq"><b>Try it:</b> ① Nudge both — watch both arms chase the same target &middot; ② set T<sub>s</sub> &asymp; 0.93 s &rarr; Race — same nudge, both arms, settling times side by side &middot; ③ Arm A feedback OFF, Arm B ON &rarr; Nudge both: one finishes flawlessly at the old spot &middot; ④ drag each arm's &mu; to any pair and race again.</p>
+    <p class="paper">Paper (<i>Nonlinear Dynamics</i>, 2019): FOPD stayed stable to <b>T<sub>s</sub> = 0.933 s</b> vs <b>0.546 s</b> for integer-order PD, with &asymp;20% better hover precision. A simplified two-link teaching simulation of the same loop, not the paper's flight code.</p>
+    <p class="seq"><b>Try it:</b> ① Nudge both — same target, two laws &middot; ② T<sub>s</sub> &asymp; 0.93 s &rarr; Race: settling times side by side &middot; ③ Arm A feedback OFF, Arm B ON &rarr; Nudge both &middot; ④ drag each arm's &mu; and race again.</p>
   </aside>
   <section class="plotrow" aria-label="Shared error plot and comparison">
     <p class="plotlabel" id="plotLabel">Tip error vs. time — live, last 12 s (dashed line: the ±0.5 cm “settled” band)</p>
@@ -348,9 +348,9 @@ function makeArm(cfg){
     }
     /* target */
     ctx.strokeStyle="#f0a832";ctx.lineWidth=2.4;
-    ctx.beginPath();ctx.arc(arm.target.x,arm.target.y,11,0,Math.PI*2);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(arm.target.x-16,arm.target.y);ctx.lineTo(arm.target.x+16,arm.target.y);
-    ctx.moveTo(arm.target.x,arm.target.y-16);ctx.lineTo(arm.target.x,arm.target.y+16);ctx.stroke();
+    ctx.beginPath();ctx.arc(arm.target.x,arm.target.y,13,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(arm.target.x-20,arm.target.y);ctx.lineTo(arm.target.x+20,arm.target.y);
+    ctx.moveTo(arm.target.x,arm.target.y-20);ctx.lineTo(arm.target.x,arm.target.y+20);ctx.stroke();
     ctx.fillStyle="#f0a832";ctx.beginPath();ctx.arc(arm.target.x,arm.target.y,3,0,Math.PI*2);ctx.fill();
     /* arm */
     ctx.lineCap="round";
@@ -624,7 +624,7 @@ var armB=makeArm({key:"B",label:"Arm B",color:"#3ec9a7",mu0:0.3,
     }
     arm.cv.addEventListener("pointerdown",function(e){
       var p=evtPos(e);
-      if(Math.hypot(p.x-arm.target.x,p.y-arm.target.y)<30){
+      if(Math.hypot(p.x-arm.target.x,p.y-arm.target.y)<45){
         cancelRuns();arm.dragging=true;arm.cv.setPointerCapture(e.pointerId);
       }
     });
