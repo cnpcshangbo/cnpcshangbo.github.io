@@ -52,6 +52,7 @@ items:
     links:
       doi: "https://doi.org/10.1109/OJITS.2026.3730800"
       url: "https://ieeexplore.ieee.org/document/11679128"
+      pdf: "https://cnpcshangbo.github.io/assets/papers/shang-li-ojits-2026-drive-by-urban-freight-sensing.pdf"
       pdf: "https://ieeexplore.ieee.org/iel8/8784355/11300375/11679128.pdf"
 
   - title: "Investigation of Emerging Sensing and AI/ML Technologies to Enhance the Safety of Vulnerable Roadway Users at Signalized Intersection"
