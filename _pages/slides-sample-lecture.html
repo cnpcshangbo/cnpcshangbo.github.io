@@ -356,7 +356,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
 
   <script>
     (function () {
-      var SLIDE_TOTAL = 13;
+      var SLIDE_TOTAL = 14;
       var SLIDE_BASE = "/assets/sample-lecture-slides/slide-";
       var NARR_BASE = "/assets/sample-lecture-narration/";
       var VIEWS = [
@@ -383,7 +383,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       var DEMO_IDX = 8;
       var CARDS = [
         { name: "Generalist AI", site: "https://generalistai.com", funding: "$400M Series B \u00b7 $2B valuation", when: "Jun 2026", what: "Sells the model that drives other people's arms.", yt: "7OwU19Bs0Zw", ytTitle: "Generalist AI \u2014 GEN-1.5 fitting an O-ring" },
-        { name: "Sunday Robotics", site: "https://sunday.ai", funding: "$165M Series B \u00b7 $1.15B valuation", when: "Mar 2026", what: "A home robot called Memo.", yt: "QfBw0gMuhaI", start: 249, end: 295, ytTitle: "Sunday Memo loading a dishwasher" },
+        { name: "Sunday Robotics", site: "https://sunday.ai", funding: "$165M Series B \u00b7 $1.15B valuation", when: "Mar 2026", what: "A home robot called Memo.", yt: "ERH-tMUHV1E", ytTitle: "Sunday \u2014 Introducing Memo" },
         { name: "Starpilot", site: "https://starpilot.ai", funding: "$14M raised", when: "Seed \u00b7 Sep 2026 \u00b7 per CEO John Chirikjian", what: "Teaches robots by recording humans.", mp4: "/assets/sample-lecture-videos/starpilot-dishwasher.mp4", mp4Title: "Starpilot mobile UMI \u2014 loading a dishwasher" }
       ];
       function renderCards() {
@@ -444,6 +444,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       var btnTour = document.getElementById("btn-tour");
       var btnTranscript = document.getElementById("btn-transcript");
       var btnFull = document.getElementById("btn-full");
+      var kbdHint = document.querySelector(".kbd-hint");
       var narrMsg = document.getElementById("narr-msg");
       var transcriptPanel = document.getElementById("transcript-panel");
       var transcriptTitle = document.getElementById("transcript-title");
@@ -551,6 +552,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
           }
         }
         counter.textContent = isDemo ? "Live demo" : (isVideo ? ("Video \u00b7 " + v.title) : ("Slide " + v.n + " of " + SLIDE_TOTAL));
+        kbdHint.textContent = isCards ? "\u2190 / \u2192 keys to move \u00b7 click a company name to open its site \u00b7 thumbnails jump to a slide, video, or the demo \u00b7 F for fullscreen" : "\u2190 / \u2192 keys to move \u00b7 click left edge for previous, anywhere else for next \u00b7 thumbnails jump to a slide, video, or the demo \u00b7 F for fullscreen";
         progress.style.width = ((idx + 1) / TOTAL * 100) + "%";
         prevBtn.disabled = (idx === 0);
         nextBtn.disabled = (idx === TOTAL - 1);
