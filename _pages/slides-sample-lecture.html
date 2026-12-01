@@ -70,7 +70,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       padding: 14px 24px 8px; overflow: hidden; position: relative; gap: 10px;
     }
     .deck-viewport {
-      width: min(1280px, 100%, calc((100vh - 250px) * 16 / 9));
+      width: min(1280px, 100%, calc((100vh - 200px) * 16 / 9));
       aspect-ratio: 16 / 9; background: #000;
       box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55); border-radius: 4px;
       overflow: hidden; position: relative;
@@ -125,6 +125,7 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
     .cards-head p { font-size: 14px; color: var(--light-muted); margin-top: 4px; }
     .cards-grid {
       flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; min-height: 0;
+      align-content: center;
     }
     .co-card {
       background: var(--navy-800); border: 1px solid rgba(203, 213, 225, 0.18);
@@ -232,12 +233,6 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .kbd-hint { color: var(--light-muted); font-size: 11.5px; }
-    .provenance {
-      width: min(1280px, 100%); color: var(--light-muted); font-size: 11.5px;
-      line-height: 1.45; flex-shrink: 0;
-    }
-    .provenance a { color: var(--teal-bright); text-decoration: none; font-weight: 600; }
-    .provenance a:hover { text-decoration: underline; }
     .video-caption {
       display: none; width: min(1280px, 100%); color: var(--light-muted);
       font-size: 11.5px; line-height: 1.45; flex-shrink: 0;
@@ -265,6 +260,39 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       color: var(--light-text); border-radius: 4px; cursor: pointer;
       font-size: 13px; padding: 2px 8px; font-family: inherit;
     }
+    :fullscreen .topbar,
+    :fullscreen .thumb-strip,
+    :fullscreen .bottombar,
+    :fullscreen .demo-bar,
+    :fullscreen .video-caption { display: none; }
+    :-webkit-full-screen .topbar,
+    :-webkit-full-screen .thumb-strip,
+    :-webkit-full-screen .bottombar,
+    :-webkit-full-screen .demo-bar,
+    :-webkit-full-screen .video-caption { display: none; }
+    :fullscreen .stage-wrap,
+    :-webkit-full-screen .stage-wrap { padding: 0; gap: 0; }
+    :fullscreen .deck-viewport,
+    :-webkit-full-screen .deck-viewport {
+      width: 100%; height: 100%; max-width: none; aspect-ratio: auto;
+      border-radius: 0; box-shadow: none;
+    }
+    :fullscreen .cards-inner,
+    :-webkit-full-screen .cards-inner { padding: 40px 48px 32px; gap: 24px; }
+    :fullscreen .cards-head h2,
+    :-webkit-full-screen .cards-head h2 { font-size: 40px; }
+    :fullscreen .cards-head p,
+    :-webkit-full-screen .cards-head p { font-size: 19px; }
+    :fullscreen .cards-grid,
+    :-webkit-full-screen .cards-grid { gap: 24px; }
+    :fullscreen .co-name,
+    :-webkit-full-screen .co-name { font-size: 25px; }
+    :fullscreen .co-funding,
+    :-webkit-full-screen .co-funding { font-size: 18px; }
+    :fullscreen .co-what,
+    :-webkit-full-screen .co-what { font-size: 17px; line-height: 1.6; }
+    :fullscreen .co-body,
+    :-webkit-full-screen .co-body { padding: 16px 20px 18px; gap: 8px; }
     @media (max-width: 960px) {
       body { overflow: auto; }
       .kbd-hint { display: none; }
@@ -325,7 +353,6 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
     </div>
     <p class="video-caption" id="video-caption"></p>
     <div class="thumb-strip" id="thumbs" aria-label="Slide, demo, and video thumbnails"></div>
-    <p class="provenance">NotebookLM-generated image slides (9) plus four hand-built slides — the game score, the checker, the summary table, and the closing — and a live opening view with one video per company, checked slide by slide and corrected where the generation invented numbers or dropped attributions; five slides were regenerated in NotebookLM before publication. Four videos are added after slides 6 and 9. The live demo is the upgraded interactive demo: two arms side by side under different laws, taking the same nudge at the same time, with a shared live error plot &mdash; it opens in its own tab from a view between slides 7 and 8. An <a href="/slides/notebooklm-interactive/">interactive version of this lecture (NotebookLM)</a> is also available. Each view has its own shareable link &mdash; copy the URL from the address bar to link a specific slide, video, or the demo. Full lecture notes and the 30-minute pacing are in the <a href="/teaching/mce355/">MCE 355 draft outline</a> (Week 11).</p>
     <div class="transcript-panel" id="transcript-panel" role="region" aria-label="Narration transcript">
       <div class="transcript-head">
         <span id="transcript-title">Transcript</span>
@@ -382,22 +409,15 @@ title: "MCE 355 Sample Lecture — Manipulator Control with Sensory Feedback (sl
       ];
       var DEMO_IDX = 8;
       var CARDS = [
-        { name: "Generalist AI", site: "https://generalistai.com", funding: "$400M Series B \u00b7 $2B valuation", when: "Jun 2026", what: "Sells the model that drives other people's arms.", yt: "7OwU19Bs0Zw", ytTitle: "Generalist AI \u2014 GEN-1.5 fitting an O-ring" },
-        { name: "Sunday Robotics", site: "https://sunday.ai", funding: "$165M Series B \u00b7 $1.15B valuation", when: "Mar 2026", what: "A home robot called Memo.", yt: "ERH-tMUHV1E", ytTitle: "Sunday \u2014 Introducing Memo" },
+        { name: "Generalist AI", site: "https://generalistai.com", funding: "$400M Series B \u00b7 $2B valuation", when: "Jun 2026", what: "Sells the model that drives other people's arms.", mp4: "/assets/sample-lecture-videos/generalist-ring.mp4", mp4Title: "Generalist AI \u2014 GEN-1.5 fitting an O-ring" },
+        { name: "Sunday Robotics", site: "https://sunday.ai", funding: "$165M Series B \u00b7 $1.15B valuation", when: "Mar 2026", what: "A home robot called Memo.", mp4: "/assets/sample-lecture-videos/sunday-memo-720.mp4", mp4Title: "Sunday \u2014 Introducing Memo" },
         { name: "Starpilot", site: "https://starpilot.ai", funding: "$14M raised", when: "Seed \u00b7 Sep 2026 \u00b7 per CEO John Chirikjian", what: "Teaches robots by recording humans.", mp4: "/assets/sample-lecture-videos/starpilot-dishwasher.mp4", mp4Title: "Starpilot mobile UMI \u2014 loading a dishwasher" }
       ];
       function renderCards() {
         var h = "<div class=\"cards-head\"><h2>Three companies, one bet: robots that see</h2><p>Generalist AI \u00b7 Sunday Robotics \u00b7 Starpilot \u2014 three businesses, one shared assumption.</p></div><div class=\"cards-grid\">";
         for (var i = 0; i < CARDS.length; i++) {
           var c = CARDS[i];
-          var media = "";
-          if (c.yt) {
-            var src = "https://www.youtube.com/embed/" + c.yt + "?autoplay=1&mute=1&loop=1&playlist=" + c.yt + "&controls=0&playsinline=1&rel=0";
-            if (c.start) { src += "&start=" + c.start + "&end=" + c.end; }
-            media = "<iframe src=\"" + src + "\" title=\"" + c.ytTitle + "\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>";
-          } else {
-            media = "<video src=\"" + c.mp4 + "\" title=\"" + c.mp4Title + "\" autoplay muted loop playsinline></video>";
-          }
+          var media = "<video src=\"" + c.mp4 + "\" title=\"" + c.mp4Title + "\" autoplay muted loop playsinline></video>";
           h += "<article class=\"co-card\"><div class=\"co-media\">" + media + "</div><div class=\"co-body\"><div class=\"co-name\"><a href=\"" + c.site + "\" target=\"_blank\" rel=\"noopener\">" + c.name + " &#8599;</a></div><div class=\"co-funding\">" + c.funding + " \u00b7 " + c.when + "</div><p class=\"co-what\">" + c.what + "</p></div></article>";
         }
         h += "</div>";
