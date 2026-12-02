@@ -1,0 +1,728 @@
+---
+layout: null
+permalink: /slides/starpilot-onsite/
+title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo Shang"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Founding Head of Data Engineering: Starpilot onsite walkthrough | Bo Shang, Ph.D.</title>
+  <meta name="description" content="Starpilot onsite interview walkthrough, December 3, 2026, 11:00-12:00, Brooklyn: who Bo Shang is, what his physics-informed quality gate found in Starpilot's own public data (episode 7), the gate design, the four-phase roadmap, resources, ownership, and the questions he will ask. 12 slides, voice narration per slide.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-950: #0b1622;
+      --navy-900: #0f1e2e;
+      --navy-800: #17354b;
+      --paper: #f8fafc;
+      --teal: #146b74;
+      --teal-hover: #0f545c;
+      --teal-bright: #2dd4bf;
+      --ink: #0f1e2e;
+      --body: #334155;
+      --muted: #64748b;
+      --light-text: #e2e8f0;
+      --light-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--navy-950);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    body { display: flex; flex-direction: column; overflow: hidden; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 16px; background: var(--navy-900);
+      border-bottom: 1px solid rgba(203, 213, 225, 0.16);
+      color: var(--light-text); flex-shrink: 0; z-index: 30; flex-wrap: wrap;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .back-link {
+      color: var(--light-text); text-decoration: none; font-size: 13px; font-weight: 600;
+      padding: 6px 10px; border: 1px solid rgba(203, 213, 225, 0.24); border-radius: 4px;
+      transition: background 0.15s, border-color 0.15s; white-space: nowrap;
+    }
+    .back-link:hover { background: var(--navy-800); border-color: var(--teal-bright); color: #ffffff; }
+    .deck-title { font-size: 13px; font-weight: 600; color: var(--light-text); }
+    .deck-title span { color: var(--light-muted); font-weight: 400; }
+    .tool-btn {
+      font-family: inherit; font-size: 12px; font-weight: 600; padding: 6px 10px;
+      border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-flex;
+      align-items: center; gap: 5px; white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      background: rgba(255, 255, 255, 0.05); color: var(--light-text);
+      border: 1px solid rgba(203, 213, 225, 0.2);
+    }
+    .tool-btn:hover { background: var(--navy-800); border-color: var(--teal-bright); color: #ffffff; }
+    .stage-wrap {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 14px 24px 8px; overflow: hidden; position: relative; gap: 10px;
+    }
+    .deck-viewport {
+      width: min(1280px, 100%, calc((100vh - 200px) * 16 / 9));
+      aspect-ratio: 16 / 9; background: #000;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55); border-radius: 4px;
+      overflow: hidden; position: relative;
+    }
+    .text-wrap {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: var(--navy-900); display: none; overflow: hidden;
+    }
+    .text-slide {
+      width: 100%; height: 100%; overflow-y: auto;
+      padding: 30px 44px 26px; color: var(--light-text);
+    }
+    .ts-kicker {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--teal-bright);
+    }
+    .ts-title {
+      font-size: 31px; font-weight: 700; color: #ffffff;
+      margin: 8px 0 14px; letter-spacing: -0.01em; line-height: 1.15;
+    }
+    .ts-sub { font-size: 17px; color: var(--light-muted); }
+    .ts-list { list-style: none; }
+    .ts-list li {
+      font-size: 16px; line-height: 1.55; margin-bottom: 11px;
+      padding-left: 18px; position: relative;
+    }
+    .ts-list li:before {
+      content: ""; position: absolute; left: 0; top: 10px;
+      width: 7px; height: 7px; border-radius: 50%; background: var(--teal-bright);
+    }
+    .ts-list li b { color: #ffffff; }
+    .ts-thesis {
+      font-size: 19px; font-weight: 700; color: #ffffff;
+      border-left: 3px solid var(--teal-bright); padding-left: 12px; margin-top: 16px; line-height: 1.4;
+    }
+    .ts-foot, .ts-caveat, .ts-rule {
+      font-size: 12.5px; color: var(--light-muted); margin-top: 14px; line-height: 1.5;
+    }
+    .ts-rule { color: var(--light-text); font-size: 13.5px; }
+    .ts-rule b { color: #ffffff; }
+    .ts-arc { list-style: none; margin-top: 12px; }
+    .ts-arc li { font-size: 16.5px; line-height: 1.65; color: var(--light-text); }
+    .ts-arc li b { color: #ffffff; }
+    .ts-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 4px 0 12px; }
+    .ts-col {
+      background: var(--navy-800); border: 1px solid rgba(203, 213, 225, 0.18);
+      border-radius: 6px; padding: 12px 14px;
+    }
+    .ts-col h3 { font-size: 15px; color: #ffffff; margin-bottom: 6px; }
+    .ts-col p { font-size: 13.5px; line-height: 1.55; color: var(--light-text); }
+    .ts-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 6px 0 4px; }
+    .ts-stat {
+      background: var(--navy-800); border: 1px solid rgba(203, 213, 225, 0.18);
+      border-radius: 6px; padding: 10px 8px; text-align: center;
+    }
+    .ts-stat b { display: block; font-size: 22px; color: var(--teal-bright); }
+    .ts-stat span { font-size: 11.5px; line-height: 1.4; color: var(--light-text); display: block; margin-top: 4px; }
+    .ts-phases { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .ts-phase {
+      background: var(--navy-800); border: 1px solid rgba(203, 213, 225, 0.18);
+      border-radius: 6px; padding: 12px 14px;
+    }
+    .ts-phase b { display: block; font-size: 15px; color: #ffffff; margin-bottom: 5px; }
+    .ts-phase span { font-size: 13.5px; line-height: 1.55; color: var(--light-text); }
+    .ts-qs p { font-size: 16.5px; line-height: 1.55; margin-bottom: 13px; color: var(--light-text); }
+    .ts-qs p b { color: var(--teal-bright); }
+    .fig-wrap {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: #0b1622; display: none;
+    }
+    .fig-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .click-zone {
+      position: absolute; top: 0; bottom: 0; cursor: pointer; z-index: 5;
+    }
+    .click-zone.prev { left: 0; width: 22%; }
+    .click-zone.next { right: 0; width: 78%; }
+    .thumb-strip {
+      display: flex; gap: 6px; width: min(1280px, 100%);
+      overflow-x: auto; padding-bottom: 2px; flex-shrink: 0;
+    }
+    .thumb-strip button {
+      flex: 0 0 auto; width: 110px; padding: 7px 8px; border: 2px solid transparent;
+      border-radius: 3px; background: var(--navy-800); cursor: pointer;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      min-height: 52px;
+    }
+    .thumb-strip button.current { border-color: var(--teal-bright); }
+    .thumb-strip button .thumb-num {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      color: var(--light-muted); line-height: 1.4;
+    }
+    .thumb-strip button.current .thumb-num { color: var(--teal-bright); }
+    .thumb-strip button .thumb-title {
+      font-size: 11.5px; font-weight: 600; color: var(--light-text);
+      line-height: 1.3; text-align: left;
+    }
+    .bottombar {
+      background: var(--navy-900); border-top: 1px solid rgba(203, 213, 225, 0.16);
+      color: var(--light-text); flex-shrink: 0; z-index: 25;
+    }
+    .progress-track { width: 100%; height: 3px; background: rgba(255,255,255,0.08); }
+    .progress-fill { height: 100%; background: var(--teal-bright); width: 8.33%; transition: width 0.2s ease; }
+    .narr-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 6px 18px; border-top: 1px solid rgba(203, 213, 225, 0.08);
+    }
+    .narr-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(203,213,225,0.22);
+      color: #ffffff; padding: 4px 12px; border-radius: 4px; cursor: pointer;
+      font-family: inherit; font-size: 12px; font-weight: 600;
+    }
+    .narr-btn:hover:not(:disabled) { background: var(--navy-800); border-color: var(--teal-bright); }
+    .narr-btn:disabled { opacity: 0.35; cursor: default; }
+    .narr-btn.primary { background: var(--teal); border-color: var(--teal); }
+    .narr-btn.primary:hover:not(:disabled) { background: var(--teal-hover); }
+    .narr-msg { color: var(--light-muted); font-size: 12px; }
+    .transport-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 18px; font-size: 12.5px;
+    }
+    .nav-controls { display: flex; align-items: center; gap: 10px; }
+    .nav-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(203,213,225,0.22);
+      color: #ffffff; padding: 4px 12px; border-radius: 4px; cursor: pointer;
+      font-family: inherit; font-size: 12px; font-weight: 600;
+    }
+    .nav-btn:hover:not(:disabled) { background: var(--navy-800); border-color: var(--teal-bright); }
+    .nav-btn:disabled { opacity: 0.35; cursor: default; }
+    .slide-indicator {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      color: var(--light-text); min-width: 230px; text-align: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .kbd-hint { color: var(--light-muted); font-size: 11.5px; }
+    .video-caption {
+      display: none; width: min(1280px, 100%); color: var(--light-muted);
+      font-size: 11.5px; line-height: 1.45; flex-shrink: 0;
+    }
+    .video-caption a { color: var(--teal-bright); text-decoration: none; font-weight: 600; }
+    .video-caption a:hover { text-decoration: underline; }
+    .transcript-panel {
+      display: none; position: absolute; left: 50%; transform: translateX(-50%);
+      bottom: 10px; width: min(1280px, calc(100% - 48px)); max-height: 42%;
+      overflow-y: auto; background: rgba(15, 30, 46, 0.97);
+      border: 1px solid rgba(45, 212, 191, 0.45); border-radius: 6px;
+      padding: 12px 16px; color: var(--light-text); font-size: 13.5px;
+      line-height: 1.65; z-index: 25; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    .transcript-panel.open { display: block; }
+    .transcript-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+    }
+    .transcript-head span {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+      color: var(--teal-bright); text-transform: uppercase;
+    }
+    .transcript-head button {
+      background: transparent; border: 1px solid rgba(203, 213, 225, 0.3);
+      color: var(--light-text); border-radius: 4px; cursor: pointer;
+      font-size: 13px; padding: 2px 8px; font-family: inherit;
+    }
+    :fullscreen .topbar,
+    :fullscreen .thumb-strip,
+    :fullscreen .bottombar,
+    :fullscreen .video-caption { display: none; }
+    :-webkit-full-screen .topbar,
+    :-webkit-full-screen .thumb-strip,
+    :-webkit-full-screen .bottombar,
+    :-webkit-full-screen .video-caption { display: none; }
+    :fullscreen .stage-wrap,
+    :-webkit-full-screen .stage-wrap { padding: 0; gap: 0; }
+    :fullscreen .deck-viewport,
+    :-webkit-full-screen .deck-viewport {
+      width: 100%; height: 100%; max-width: none; aspect-ratio: auto;
+      border-radius: 0; box-shadow: none;
+    }
+    :fullscreen .text-slide,
+    :-webkit-full-screen .text-slide { padding: 48px 64px 40px; }
+    :fullscreen .ts-title,
+    :-webkit-full-screen .ts-title { font-size: 40px; }
+    :fullscreen .ts-list li,
+    :-webkit-full-screen .ts-list li { font-size: 20px; }
+    :fullscreen .ts-arc li,
+    :-webkit-full-screen .ts-arc li { font-size: 21px; }
+    :fullscreen .ts-thesis,
+    :-webkit-full-screen .ts-thesis { font-size: 24px; }
+    :fullscreen .ts-qs p,
+    :-webkit-full-screen .ts-qs p { font-size: 20px; }
+    :fullscreen .ts-col p,
+    :-webkit-full-screen .ts-col p,
+    :fullscreen .ts-phase span,
+    :-webkit-full-screen .ts-phase span { font-size: 16px; }
+    .fs-narr {
+      display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 60; gap: 8px; align-items: center;
+      background: rgba(11, 22, 34, 0.88); border: 1px solid rgba(45, 212, 191, 0.45);
+      border-radius: 6px; padding: 6px 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    :fullscreen .fs-narr,
+    :-webkit-full-screen .fs-narr { display: flex; }
+    .fs-narr button {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(203,213,225,0.22);
+      color: #ffffff; padding: 4px 12px; border-radius: 4px; cursor: pointer;
+      font-family: inherit; font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .fs-narr button:hover:not(:disabled) { background: var(--navy-800); border-color: var(--teal-bright); }
+    .fs-narr button:disabled { opacity: 0.35; cursor: default; }
+    .fs-narr button.primary { background: var(--teal); border-color: var(--teal); }
+    .fs-narr button.primary:hover:not(:disabled) { background: var(--teal-hover); }
+    .fs-narr span { color: var(--light-muted); font-size: 11.5px; white-space: nowrap; }
+    @media (max-width: 960px) {
+      body { overflow: auto; }
+      .kbd-hint { display: none; }
+      .stage-wrap { padding: 10px; overflow: visible; }
+      .deck-viewport { width: 100%; aspect-ratio: 16 / 9; }
+      .slide-indicator { min-width: 150px; }
+      .text-slide { padding: 16px 18px 14px; }
+      .ts-title { font-size: 20px; }
+      .ts-list li, .ts-arc li, .ts-qs p { font-size: 13.5px; }
+      .ts-cols, .ts-phases { grid-template-columns: 1fr; }
+      .ts-stats { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/" class="back-link">&larr; Bo Shang CV</a>
+      <span class="deck-title">Founding Head of Data Engineering: Starpilot onsite walkthrough <span>&middot; Dec 3, 2026, 11:00&ndash;12:00, Brooklyn</span></span>
+    </div>
+    <div class="topbar-right">
+      <button class="tool-btn" id="btn-full" type="button">Fullscreen</button>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="deck-viewport" id="deck">
+      <div class="text-wrap" id="text-wrap"><div class="text-slide" id="text-slide"></div></div>
+      <div class="fig-wrap" id="fig-wrap"><img id="fig-img" src="/assets/starpilot-onsite/claim_episode7.png" alt="Episode 7 claim figure: three video frames next to the gripper speed and height traces, with the two verdicts side by side"></div>
+      <div class="click-zone prev" id="zone-prev" title="Previous slide"></div>
+      <div class="click-zone next" id="zone-next" title="Next slide"></div>
+    </div>
+    <p class="video-caption" id="fig-caption">Episode 7 &middot; &ldquo;Set up the phone&rdquo; &middot; operator_06 &middot; Cell-02 &middot; 2026-07-16 &middot; t &asymp; 39.5&ndash;45.0 s (~5 s) &middot; arm2 up to 42.9 m/s &middot; z to &minus;3.08 m &middot; 214 of 297 flagged frames &middot; innovation peak 1.43 m &middot; video cross-check: measurement failure, not motion. Human QA passed it &mdash; the gate quarantined it. &middot; Data: <a href="https://huggingface.co/datasets/starpilot-ai/umiSample" target="_blank" rel="noopener">umiSample</a> (31 episodes, 119,267 frames) &middot; <a href="https://huggingface.co/datasets/starpilot-ai/egosample" target="_blank" rel="noopener">egosample</a> (222 segments, 687 GB)</p>
+    <div class="thumb-strip" id="thumbs" aria-label="Slide thumbnails"></div>
+    <div class="transcript-panel" id="transcript-panel" role="region" aria-label="Narration transcript">
+      <div class="transcript-head">
+        <span id="transcript-title">Transcript</span>
+        <button type="button" id="transcript-close" aria-label="Close transcript">&times;</button>
+      </div>
+      <p id="transcript-text"></p>
+    </div>
+  </main>
+
+  <footer class="bottombar">
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    <div class="narr-row">
+      <button class="narr-btn primary" id="btn-play" type="button">&#9654; Listen to this slide</button>
+      <button class="narr-btn" id="btn-tour" type="button">&#9654; Play all</button>
+      <button class="narr-btn" id="btn-transcript" type="button">Transcript</button>
+      <span class="narr-msg" id="narr-msg">Voice narration is available for every slide.</span>
+    </div>
+    <div class="transport-row">
+      <div class="nav-controls">
+        <button class="nav-btn" id="btn-prev" type="button">&larr; Prev</button>
+        <span class="slide-indicator" id="counter">Slide 1 of 12</span>
+        <button class="nav-btn" id="btn-next" type="button">Next &rarr;</button>
+      </div>
+      <span class="kbd-hint">&larr; / &rarr; keys to move &middot; click left edge for previous, anywhere else for next &middot; thumbnails jump to a slide &middot; F for fullscreen</span>
+    </div>
+    <audio id="narr" preload="none"></audio>
+  </footer>
+
+  <div class="fs-narr" id="fs-narr">
+    <button class="primary" id="fs-play" type="button">&#9654; Listen</button>
+    <button id="fs-transcript" type="button">Transcript</button>
+    <span>Press P to play / pause</span>
+  </div>
+
+  <div style="display:none" aria-hidden="true">
+    <div id="src-1">
+      <div class="ts-kicker">Starpilot &middot; Onsite interview &middot; Thursday, December 3, 2026 &middot; 11:00&ndash;12:00 &middot; Brooklyn</div>
+      <h2 class="ts-title">Founding Head of Data Engineering</h2>
+      <p class="ts-sub">A walkthrough of the hour, in order</p>
+      <ol class="ts-arc">
+        <li><b>1. Who I am</b> &mdash; data engineering at scale</li>
+        <li><b>2. What I found in your data</b> &mdash; the validation, run on your own sample</li>
+        <li><b>3. The proposal</b> &mdash; the gate, the roadmap, the resources</li>
+        <li><b>4. My questions for you</b> &mdash; what only you can answer</li>
+      </ol>
+      <p class="ts-thesis">I build data platforms that have to survive the field, not the lab.</p>
+      <p class="ts-foot">Bo Shang &middot; Postdoctoral Associate, University of Maryland (M-TRAIL) &middot; cnpcshangbo.github.io</p>
+    </div>
+    <div id="src-2">
+      <div class="ts-kicker">1 &middot; Who I am</div>
+      <h2 class="ts-title">Data engineering at scale</h2>
+      <ul class="ts-list">
+        <li><b>CERRA, University of Maryland</b> &mdash; continuous ingestion + QC pipelines for roadside LiDAR and other sensor data. I operate the platform.</li>
+        <li><b>61.9-hour continuous I-95 capture &rarr; InfraLiDAR-Eval:</b> recovered 90.1% of 3,995 crossings, vs 72.9% for an ego-centric detector.</li>
+        <li><b>Intersection cameras measured flow + near-miss for infrastructure design</b> &mdash; not enforcement. Filter for signal, not volume; know what the data is <i>for</i>.</li>
+        <li><b>Simulation judged against measured reality:</b> LLM-SUMO &mdash; Jihoon Kim&rsquo;s system; I ported it to Linux, built the CERRA module and protected bridge, and operate it &mdash; is calibrated against real traffic, never trusted on its own.</li>
+        <li><b>Field data systems fail on sync, calibration drift, and QA</b> &mdash; the same failure modes as robot data cells.</li>
+      </ul>
+    </div>
+    <div id="src-3">
+      <div class="ts-kicker">2 &middot; What I found in your data</div>
+      <h2 class="ts-title">The validation, run on your own sample</h2>
+      <div class="ts-cols">
+        <div class="ts-col"><h3>umiSample &mdash; the flagship sample</h3><p>31 episodes &middot; 119,267 frames &middot; 30 fps &middot; CC-BY-4.0</p><p>Gates run: speed, acceleration, angular velocity, innovation, IMU zero-fill.</p></div>
+        <div class="ts-col"><h3>egosample &mdash; the full corpus</h3><p>222 segments &middot; 687.3 GB &middot; mirrored to the server NAS</p><p>Gate run: frame-clock monotonicity + provenance, over every segment.</p></div>
+      </div>
+      <div class="ts-stats">
+        <div class="ts-stat"><b>297</b><span>teleport-flagged frames (0.12%)</span></div>
+        <div class="ts-stat"><b>18 / 31</b><span>episodes carry flags</span></div>
+        <div class="ts-stat"><b>99.88%</b><span>of frames clean</span></div>
+        <div class="ts-stat"><b>58%</b><span>of frames: IMU accel reads exactly zero</span></div>
+        <div class="ts-stat"><b>221 / 222</b><span>egosample segments pass the sync gate</span></div>
+      </div>
+      <p class="ts-caveat">Caveats, stated out loud: no ground truth, so gate precision / recall is unmeasured. The sample is the curated best case. Only 19 of 31 episodes carry a label a reviewer checked against footage (1 corrected); 12 carry an unverified positional inference.</p>
+    </div>
+    <div id="src-4">
+      <div class="ts-kicker">2 &middot; What I found in your data</div>
+      <h2 class="ts-title">Episode 7: the demo</h2>
+      <p class="ts-sub">Systematization, not discovery: the mobile README already documents this glitch and flags it invalid. The cell data has no such flag &mdash; episode 7 is the proof.</p>
+    </div>
+    <div id="src-5">
+      <div class="ts-kicker">3 &middot; The proposal</div>
+      <h2 class="ts-title">The gate: four stages, one rule</h2>
+      <ul class="ts-list">
+        <li><b>Stage 0 &mdash; per-frame quality metadata.</b> Reprojection error, tag count, inlier ratio, sync residual, stored with the episode. Bookkeeping on outputs that already exist; near-zero cost.</li>
+        <li><b>Stage 1 &mdash; filter pass at ingest.</b> CV/CA motion model, Mahalanobis innovation gating: soft &chi;&sup2; &gt; 16 down-weight; hard &chi;&sup2; &gt; 100 or 3+ consecutive outliers reject / re-initialise.</li>
+        <li><b>Stage 2 &mdash; offline verdict.</b> Factor-graph smoothing over the whole trajectory; per-chunk score vector at the policy&rsquo;s chunk length &mdash; so a reviewer sees <i>why</i> it failed.</li>
+        <li><b>Stage 3 &mdash; keep / quarantine / drop.</b> Flagged chunks go to a human-review queue, worst first, evidence attached. Quarantine, not delete: a flagged chunk may be novel but valid.</li>
+        <li><b>Stage 4 &mdash; feedback.</b> Flags by cell / operator / task: a drifting cell is a calibration problem; an outlier operator is a coaching need.</li>
+      </ul>
+      <p class="ts-rule"><b>One rule:</b> score the state trajectory &mdash; poses, velocities, feasibility &mdash; not just the actions. Gate on the smoothed trajectory; raw finite differences are triage only.</p>
+      <p class="ts-caveat">A proposal for the first 90 days, not existing work.</p>
+    </div>
+    <div id="src-6">
+      <div class="ts-kicker">3 &middot; The proposal</div>
+      <h2 class="ts-title">The roadmap: four phases</h2>
+      <div class="ts-phases">
+        <div class="ts-phase"><b>Phase 0 &middot; weeks 1&ndash;2</b><span>Full corpus + data dictionary (frames, IMU semantics, independent vs derived channels) + defect taxonomy + versioning from day one.</span></div>
+        <div class="ts-phase"><b>Phase 1 &middot; weeks 2&ndash;6</b><span>Ingest gate + quarantine queue + thresholds calibrated against human QA + first weekly metric: episode pass rate by task / cell / operator.</span></div>
+        <div class="ts-phase"><b>Phase 2 &middot; weeks 4&ndash;10</b><span>Offline curation: factor-graph smoothing, chunk-level scores, cross-view consensus across 6 streams, marker-vs-IMU consistency &rarr; curated, versioned dataset.</span></div>
+        <div class="ts-phase"><b>Phase 3 &middot; weeks 8&ndash;16</b><span>Lineage (every policy version records its training chunks) + dashboard + weekly report + the A/B: gated vs unfiltered at matched hours on a held-out eval set. If the gate doesn&rsquo;t move eval success, say so and rebuild it.</span></div>
+      </div>
+    </div>
+    <div id="src-7">
+      <div class="ts-kicker">3 &middot; The proposal</div>
+      <h2 class="ts-title">Resources: what it costs</h2>
+      <ul class="ts-list">
+        <li><b>Phase 1:</b> one engineer (me) + review time from whoever does QA today.</li>
+        <li><b>Phase 2:</b> a second pair of hands on the smoother &mdash; or a contractor for the factor-graph piece.</li>
+        <li><b>Phase 3:</b> my time + a standing weekly hour with the VLA hire and Hisham, to keep the interface honest.</li>
+        <li><b>No new hardware:</b> everything on these slides ran on a 6&nbsp;GB VM against public data.</li>
+      </ul>
+      <p class="ts-thesis">The constraint is not compute. It is one person&rsquo;s time &mdash; and one hour a week of two other people&rsquo;s.</p>
+    </div>
+    <div id="src-8">
+      <div class="ts-kicker">3 &middot; The proposal</div>
+      <h2 class="ts-title">The hierarchy: the interface is the architecture</h2>
+      <ul class="ts-list">
+        <li><b>Split by timescale, not org chart:</b> Helix runs its VLM at 7&ndash;9 Hz and its visuomotor policy at 200 Hz; GR00T N1 runs its VLM at 10 Hz and its action transformer at 120 Hz.</li>
+        <li><b>Two load-bearing interfaces:</b> (a) the subtask boundary &mdash; a &plusmn;3-step timing mismatch degrades the low-level policy; (b) chunk feasibility &mdash; a Diffusion Policy predicts short chunks, so an infeasible reach costs a few seconds, not the whole episode.</li>
+        <li><b>One pipeline, two customers:</b> clean chunks for the flat Diffusion Policy; subtask-labelled episodes for the VLA hire.</li>
+      </ul>
+      <p class="ts-thesis">&ldquo;I build the data contracts between your layers, and the gates that enforce them.&rdquo;</p>
+      <p class="ts-caveat">Not mine: the VLA model (the other hire), the rigs (Hisham), the grippers (Sharfin).</p>
+    </div>
+    <div id="src-9">
+      <div class="ts-kicker">3 &middot; The proposal</div>
+      <h2 class="ts-title">Ownership: the turf line, out loud</h2>
+      <ul class="ts-list">
+        <li><b>Mine:</b> the platform, the gates, versioning, lineage, the dashboard, and the feedback loop back to collection.</li>
+        <li><b>Hisham&rsquo;s:</b> the rigs, stereo VO, ArUco, LeRobot conversion, HF publishing. The gate consumes his outputs; it does not rebuild them.</li>
+        <li><b>Sharfin&rsquo;s:</b> the gripper and its sensing. The gate treats the gripper as a rigid body with limits; it does not redesign it.</li>
+        <li><b>The VLA hire&rsquo;s:</b> the model. The gate decides what the model sees, not what the model is.</li>
+      </ul>
+      <p class="ts-thesis">The platform serves the whole operation &mdash; Brooklyn, Cairo, Vietnam &mdash; not one lab.</p>
+    </div>
+    <div id="src-10">
+      <div class="ts-kicker">3 &middot; The proposal</div>
+      <h2 class="ts-title">The offer: two weeks</h2>
+      <ul class="ts-list">
+        <li><b>Give me two weeks:</b> I reproduce this on the full corpus; calibrate the thresholds against your QA; hand you the defect taxonomy and the first weekly quality report.</li>
+        <li><b>Already done &mdash; a credential, not a promise:</b> the egosample full-corpus sync gate is finished: 222 segments mirrored to the server NAS, 221/222 pass, one frozen-clock segment found.</li>
+        <li><b>The gate gets its own evaluation:</b> precision / recall against human review + a downstream policy delta at matched hours &mdash; or it becomes Goodhart bait.</li>
+      </ul>
+    </div>
+    <div id="src-11">
+      <div class="ts-kicker">4 &middot; My questions for you</div>
+      <h2 class="ts-title">Questions &mdash; the data</h2>
+      <div class="ts-qs">
+        <p><b>Q1.</b> What fraction of episodes passes QC today, and where do failures come from &mdash; tracking loss, kinematic infeasibility, operator error, blank segments?</p>
+        <p><b>Q2.</b> What frame is the action in &mdash; and is the IMU accel gravity-compensated?</p>
+        <p><b>Q3.</b> When visual tracking is lost and comes back, do you run a global optimization over the outage &mdash; treat the re-acquisition as a loop closure and distribute the drift &mdash; or is the flagged segment just dropped?</p>
+        <p><b>Q4.</b> When a marker track is lost mid-grasp, what happens to that episode today &mdash; drop, interpolate, or train on it?</p>
+      </div>
+    </div>
+    <div id="src-12">
+      <div class="ts-kicker">4 &middot; My questions for you</div>
+      <h2 class="ts-title">Questions &mdash; the role</h2>
+      <div class="ts-qs">
+        <p><b>Q1.</b> What does the data platform need to deliver in six months &mdash; ingest volume, QC bar, annotation throughput &mdash; and how will you measure data quality, not just hours?</p>
+        <p><b>Q2.</b> How is the harness-cell simulator validated against real data &mdash; what metric closes the sim-to-real loop per task?</p>
+        <p><b>Q3.</b> Who owns the data format and schema &mdash; LeRobot v3.0 today &mdash; and how do you version it as grippers and cells change?</p>
+        <p><b>Q4.</b> What does success look like in the first six months, who would report to this role, and what is the band / founding-equity range?</p>
+      </div>
+      <p class="ts-thesis">What I value is building something that ships &mdash; with strong people, on meaningful work. Thank you.</p>
+    </div>
+    <div id="tr-1">Good morning, and thank you for the hour. I want to use it in order. First, who I am, and why data engineering at scale is my lane. Second, what I actually did with your public data. I ran it through the quality gate I sketched on our call, and I will show you what it caught. Third, the proposal: the gate, the roadmap, and the resources it takes. And finally, my questions for you, because the quality system I would build depends on answers only you have. One sentence frames the whole hour: I build data platforms that have to survive the field, not the lab.</div>
+    <div id="tr-2">My proof for this role is not a model I trained. It is the data systems I built and operated. At the University of Maryland I operate CERRA, a platform that ingests roadside LiDAR and other sensor data continuously, with quality control built in. One capture ran sixty-one point nine hours on I-95, and the benchmark we built on it recovered ninety point one percent of pedestrian crossings, against seventy-two point nine for an ego-centric detector. The intersection cameras I worked with at City College were never about enforcement. They measured traffic flow and near misses so engineers could redesign the infrastructure. And the simulation discipline: a language-model agent turns a plain-language request into a traffic simulation in SUMO. That system is Jihoon Kim's. I ported it to Linux, built the module and the protected bridge, and I operate it. The simulation is calibrated against measured traffic, never trusted on its own. Field data systems fail on sync, calibration drift, and quality control. Those are the same failure modes as your robot data cells.</div>
+    <div id="tr-3">Before this interview I ran your own public data through the gate I proposed. The flagship sample, umiSample, is thirty-one episodes, a hundred and nineteen thousand frames, at thirty frames per second. I also mirrored the full ego corpus, two hundred twenty-two segments, six hundred eighty-seven gigabytes, and ran a sync and provenance gate over all of it. The headline: the sample is ninety-nine point eight eight percent clean. Two hundred ninety-seven teleport-flagged frames, zero point one two percent, spread over eighteen of thirty-one episodes. But the accelerometer reads exactly zero on fifty-eight percent of frames, a pipeline zero-fill, or a gravity convention that is undocumented. And the ego corpus gate passed two hundred twenty-one of two hundred twenty-two segments. One segment failed: its frame clock froze for the last thirteen seconds. Two caveats, stated plainly. There is no ground truth here, so the gate's precision and recall are unmeasured. And the sample is your curated best case.</div>
+    <div id="tr-4">Here is the one that matters. Episode seven: setting up a phone, operator zero six, cell zero two. Between thirty-nine point five and forty-five seconds, the gripper's reported position jumps. Arm two peaks at forty-two point nine metres per second, and its height drops to three metres under the floor. Two hundred fourteen of the two hundred ninety-seven flagged frames in the whole sample sit in this one episode. The model-innovation peak is one point four three metres. I checked it against the video: the hand never moved like that. This is a measurement failure, not motion. Human review passed this episode. The gate quarantined it. And I want to be precise about what this proves. Your mobile dataset card already documents this kind of glitch and flags it invalid. What is new is that the cell data has no such flag. Episode seven is the proof. The pitch is systematization, not discovery.</div>
+    <div id="tr-5">The gate has four stages. Stage zero is bookkeeping: per-frame quality metadata, reprojection error, tag count, inlier ratio, sync residual, stored with the episode. It costs almost nothing, because it is bookkeeping on outputs that already exist. Stage one is the filter pass at ingest: a constant-velocity motion model with innovation gating. A soft gate down-weights a suspicious frame. A hard gate rejects it and re-initialises the track. Stage two is the offline verdict: factor-graph smoothing over the whole trajectory, scored per chunk, the same chunk length the policy trains on, with a score vector, not a single number, so a reviewer can see why it failed. Stage three is keep, quarantine, or drop: flagged chunks go to a human-review queue, worst first, with the evidence attached, the trace, the video timestamp, the innovation plot. Quarantine, not delete: a flagged chunk may be novel but valid. And stage four is feedback: aggregate the flags by cell, operator, and task, so a drifting cell reads as a calibration problem and an outlier operator reads as a coaching need. One rule throughout: score the state trajectory, poses, velocities, feasibility, not just the actions.</div>
+    <div id="tr-6">The roadmap is four phases. Phase zero, weeks one and two: reproduce this validation on the full corpus, write the data dictionary, what frame the action is in, what the IMU means, build the defect taxonomy from what the corpus actually contains, and version every dataset release from day one. Phase one, weeks two to six: the ingest gate, the quarantine queue, thresholds calibrated against your human QA, and the first weekly metric, episode pass rate by task, cell, and operator. Phase two, weeks four to ten: the offline curation pass, factor-graph smoothing, chunk-level scores, cross-view consensus across the six streams, and marker-versus-IMU consistency. Phase three, weeks eight to sixteen: lineage, every policy version records exactly which chunks trained it, the quality dashboard and weekly report, and the experiment that proves the gate: same policy, same budget, gated versus unfiltered data, on a held-out eval set. If the gate does not move eval success, I say so and rebuild it.</div>
+    <div id="tr-7">What does this cost? Phase one is one engineer, me, plus review time from whoever does QA today. Phase two wants a second pair of hands on the smoother, or a contractor for the factor-graph piece. Phase three is mostly my time, plus a standing weekly hour with the VLA hire and with Hisham, to keep the interface honest. No new hardware: everything I showed you today ran on a six-gigabyte virtual machine against your public data. The constraint is not compute. It is one person's time, and one hour a week of two other people's time.</div>
+    <div id="tr-8">One more lens on the same job. Every frontier system is hierarchical now, but the split is by timescale, not by org chart. Helix runs its vision-language model at seven to nine hertz and its visuomotor policy at two hundred. GR00T N1 runs its vision-language model at ten hertz and its action transformer at a hundred and twenty. The question is not whether to layer. It is what passes between layers, and at what rate. In your stack, the two load-bearing interfaces are the subtask boundary, where one subtask ends and the next begins, and chunk feasibility: whether a predicted action chunk is physically executable. A Diffusion Policy never sees a whole episode; it predicts a short chunk. So an infeasible reach should cost those few seconds, not the whole episode. My pitch in one line: I build the data contracts between your layers, and the gates that enforce them. One pipeline, two customers: clean chunks for the flat policy, subtask-labelled episodes for the VLA hire.</div>
+    <div id="tr-9">The turf line, said out loud so there is no ambiguity. Mine: the platform, the gates, versioning, lineage, the dashboard, and the feedback loop back to collection. Hisham's: the rigs, the stereo visual odometry, the ArUco tracking, the LeRobot conversion, and the Hugging Face publishing. The gate consumes his outputs; it does not rebuild them. Sharfin's: the gripper and its sensing. The gate treats the gripper as a rigid body with limits; it does not redesign it. The VLA hire's: the model. The gate decides what the model sees, not what the model is. And one more scope point: the platform has to work for the whole operation, Brooklyn, Cairo, Vietnam, not just one lab. A quality dashboard by cell and operator is only meaningful if the cells and operators include every site.</div>
+    <div id="tr-10">Here is my offer for the first two weeks. I reproduce this validation on the full corpus. I calibrate the thresholds against your QA. I hand you the defect taxonomy and the first weekly quality report. And part of that offer is already done: the ego-sample full-corpus sync gate is finished, two hundred twenty-two segments mirrored to the server, two hundred twenty-one passing, one frozen-clock segment found. That is a credential now, not just a promise. Two honest caveats. First, the gate gets its own evaluation, precision and recall against human review, and a downstream policy delta at matched hours, or it becomes Goodhart bait. Second, if the gated data does not beat ungated data on the eval set, I will tell you, and rebuild the gate.</div>
+    <div id="tr-11">Now my questions for you, the data ones first. What fraction of episodes passes QC today, and where do failures come from: tracking loss, kinematic infeasibility, operator error, blank segments? If you cannot answer that, the quality system does not exist yet, which is the job. Two small questions with concrete consequences for the filter: what frame is the action in, and is the IMU acceleration gravity-compensated? When visual tracking is lost and comes back, do you run a global optimization over the outage, treat the re-acquisition as a loop closure and distribute the drift, or is the flagged segment just dropped? And when a marker track is lost mid-grasp, what happens to that episode today: do you drop it, interpolate it, or train on it?</div>
+    <div id="tr-12">Four more, on the role itself. What does the data platform need to deliver in six months: ingest volume, QC bar, annotation throughput, and how will you measure data quality, not just hours? How is the harness-cell simulator validated against real data: what metric closes the sim-to-real loop per task? Who owns the data format and schema, LeRobot version three today, and how do you version it as grippers and cells change? And what does success look like in the first six months, who would report to this role, and what is the band and founding-equity range? That is the hour. What I value is building something that ships, with strong people, on meaningful work. Thank you. I look forward to your questions.</div>
+  </div>
+
+  <script>
+    (function () {
+      var SLIDE_TOTAL = 12;
+      var NARR_BASE = "/assets/starpilot-onsite-narration/";
+      var VIEWS = [
+        { kind: "text", n: 1, hash: "slide-1", thumb: "Opening" },
+        { kind: "text", n: 2, hash: "slide-2", thumb: "Who I am" },
+        { kind: "text", n: 3, hash: "slide-3", thumb: "Your data" },
+        { kind: "figure", n: 4, hash: "slide-4", thumb: "Episode 7" },
+        { kind: "text", n: 5, hash: "slide-5", thumb: "The gate" },
+        { kind: "text", n: 6, hash: "slide-6", thumb: "Roadmap" },
+        { kind: "text", n: 7, hash: "slide-7", thumb: "Resources" },
+        { kind: "text", n: 8, hash: "slide-8", thumb: "Hierarchy" },
+        { kind: "text", n: 9, hash: "slide-9", thumb: "Ownership" },
+        { kind: "text", n: 10, hash: "slide-10", thumb: "The offer" },
+        { kind: "text", n: 11, hash: "slide-11", thumb: "Questions: data" },
+        { kind: "text", n: 12, hash: "slide-12", thumb: "Questions: role" }
+      ];
+      var TOTAL = VIEWS.length;
+      var current = 0;
+      var tourActive = false;
+      var textWrap = document.getElementById("text-wrap");
+      var textSlide = document.getElementById("text-slide");
+      var figWrap = document.getElementById("fig-wrap");
+      var figCaption = document.getElementById("fig-caption");
+      var counter = document.getElementById("counter");
+      var progress = document.getElementById("progress");
+      var prevBtn = document.getElementById("btn-prev");
+      var nextBtn = document.getElementById("btn-next");
+      var thumbs = document.getElementById("thumbs");
+      var zonePrev = document.getElementById("zone-prev");
+      var zoneNext = document.getElementById("zone-next");
+      var audio = document.getElementById("narr");
+      var btnPlay = document.getElementById("btn-play");
+      var btnTour = document.getElementById("btn-tour");
+      var btnTranscript = document.getElementById("btn-transcript");
+      var btnFull = document.getElementById("btn-full");
+      var fsPlay = document.getElementById("fs-play");
+      var fsTranscript = document.getElementById("fs-transcript");
+      var narrMsg = document.getElementById("narr-msg");
+      var transcriptPanel = document.getElementById("transcript-panel");
+      var transcriptTitle = document.getElementById("transcript-title");
+      var transcriptText = document.getElementById("transcript-text");
+      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+      function trackFor(v) { return NARR_BASE + "slide-" + pad(v.n) + ".mp3"; }
+      function transcriptFor(v) {
+        var el = document.getElementById("tr-" + v.n);
+        return el ? el.textContent : "";
+      }
+      function setStatus(t) { narrMsg.textContent = t; }
+      function updatePlayLabel() {
+        btnPlay.innerHTML = audio.paused ? "&#9654; Listen to this slide" : "&#10074;&#10074; Pause";
+        fsPlay.innerHTML = audio.paused ? "&#9654; Listen" : "&#10074;&#10074; Pause";
+      }
+      function stopTour() {
+        if (!tourActive) { return; }
+        tourActive = false;
+        btnTour.innerHTML = "&#9654; Play all";
+        audio.pause();
+      }
+      function firstTrackAtOrAfter(i) {
+        for (var j = i; j < TOTAL; j++) { if (trackFor(VIEWS[j])) { return j; } }
+        return -1;
+      }
+      function playTrack() {
+        var t = trackFor(VIEWS[current]);
+        if (!t) { return; }
+        if (audio.getAttribute("data-track") !== t) {
+          audio.src = t;
+          audio.setAttribute("data-track", t);
+        }
+        var pr = audio.play();
+        if (pr && pr.catch) {
+          pr.catch(function () {
+            stopTour();
+            setStatus("The browser blocked audio playback \u2014 tap Listen to play this slide.");
+          });
+        }
+      }
+      function advanceAfterTrack() {
+        var nxt = current + 1;
+        if (nxt >= TOTAL) {
+          stopTour();
+          setStatus("Guided tour finished \u2014 you are at the last slide.");
+          return;
+        }
+        show(nxt, true);
+        playTrack();
+      }
+      function show(idx, fromTour) {
+        if (idx < 0) { idx = 0; }
+        if (idx > TOTAL - 1) { idx = TOTAL - 1; }
+        current = idx;
+        var v = VIEWS[idx];
+        var isFig = (v.kind === "figure");
+        textWrap.style.display = isFig ? "none" : "block";
+        figWrap.style.display = isFig ? "block" : "none";
+        if (!isFig) {
+          var src = document.getElementById("src-" + v.n);
+          if (src) { textSlide.innerHTML = src.innerHTML; }
+          textSlide.scrollTop = 0;
+        }
+        figCaption.style.display = isFig ? "block" : "none";
+        counter.textContent = "Slide " + v.n + " of " + SLIDE_TOTAL;
+        progress.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        prevBtn.disabled = (idx === 0);
+        nextBtn.disabled = (idx === TOTAL - 1);
+        var btns = thumbs.getElementsByTagName("button");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].className = (i === idx) ? "current" : "";
+        }
+        scrollActiveThumb();
+        transcriptTitle.textContent = "Transcript \u2014 Slide " + v.n;
+        transcriptText.textContent = transcriptFor(v);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, "", "#" + v.hash);
+        }
+        var t = trackFor(v);
+        btnPlay.disabled = !t;
+        fsPlay.disabled = !t;
+        if (!fromTour) {
+          stopTour();
+          audio.pause();
+          if (audio.getAttribute("data-track") !== t) {
+            audio.src = t;
+            audio.setAttribute("data-track", t);
+          }
+          updatePlayLabel();
+          setStatus("Voice narration is available for this slide.");
+        }
+      }
+      function scrollActiveThumb() {
+        var btns = thumbs.getElementsByTagName("button");
+        if (btns[current] && btns[current].scrollIntoView) { btns[current].scrollIntoView({ block: "nearest", inline: "nearest" }); }
+      }
+      function hashToIndex() {
+        var h = window.location.hash ? window.location.hash.slice(1) : "";
+        for (var i = 0; i < TOTAL; i++) { if (VIEWS[i].hash === h) { return i; } }
+        return 0;
+      }
+      function buildThumbs() {
+        for (var i = 0; i < TOTAL; i++) {
+          (function (idx) {
+            var v = VIEWS[idx];
+            var b = document.createElement("button");
+            b.type = "button";
+            b.setAttribute("aria-label", "Go to slide " + v.n + ": " + v.thumb);
+            var num = document.createElement("span");
+            num.className = "thumb-num";
+            num.textContent = v.n;
+            var tit = document.createElement("span");
+            tit.className = "thumb-title";
+            tit.textContent = v.thumb;
+            b.appendChild(num);
+            b.appendChild(tit);
+            b.addEventListener("click", function () { show(idx, false); });
+            thumbs.appendChild(b);
+          })(i);
+        }
+      }
+      prevBtn.addEventListener("click", function () { show(current - 1, false); });
+      nextBtn.addEventListener("click", function () { show(current + 1, false); });
+      zonePrev.addEventListener("click", function () { show(current - 1, false); });
+      zoneNext.addEventListener("click", function () { show(current + 1, false); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft") { show(current - 1, false); }
+        if (e.key === "ArrowRight") { show(current + 1, false); }
+        if (e.key === "f" || e.key === "F") { toggleFull(); }
+        if (e.key === "p" || e.key === "P") {
+          if (!btnPlay.disabled) {
+            if (audio.paused) { playTrack(); } else { audio.pause(); }
+          }
+        }
+      });
+      function toggleFull() {
+        if (document.fullscreenElement) { document.exitFullscreen(); }
+        else if (document.documentElement.requestFullscreen) {
+          var p = document.documentElement.requestFullscreen();
+          if (p && p.catch) { p.catch(function () {}); }
+        }
+      }
+      function updateFullLabel() {
+        btnFull.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
+      }
+      btnFull.addEventListener("click", toggleFull);
+      document.addEventListener("fullscreenchange", updateFullLabel);
+      btnPlay.addEventListener("click", function () {
+        if (audio.paused) { playTrack(); } else { audio.pause(); }
+      });
+      fsPlay.addEventListener("click", function () {
+        if (audio.paused) { playTrack(); } else { audio.pause(); }
+      });
+      fsTranscript.addEventListener("click", function () {
+        transcriptPanel.classList.toggle("open");
+      });
+      btnTour.addEventListener("click", function () {
+        if (tourActive) {
+          stopTour();
+          setStatus("Tour stopped.");
+          return;
+        }
+        tourActive = true;
+        btnTour.innerHTML = "&#9632; Stop tour";
+        var start = firstTrackAtOrAfter(current);
+        if (start === -1) {
+          stopTour();
+          setStatus("No narration from this slide onward.");
+          return;
+        }
+        if (start !== current) { show(start, true); }
+        playTrack();
+      });
+      btnTranscript.addEventListener("click", function () {
+        transcriptPanel.classList.toggle("open");
+      });
+      document.getElementById("transcript-close").addEventListener("click", function () {
+        transcriptPanel.classList.remove("open");
+      });
+      audio.addEventListener("play", updatePlayLabel);
+      audio.addEventListener("pause", updatePlayLabel);
+      audio.addEventListener("ended", function () { if (tourActive) { advanceAfterTrack(); } });
+      audio.addEventListener("error", function () {
+        setStatus("Audio for this slide could not be loaded \u2014 the transcript is shown below.");
+        transcriptPanel.classList.add("open");
+        if (tourActive) { advanceAfterTrack(); }
+      });
+      window.addEventListener("hashchange", function () { show(hashToIndex(), false); });
+      buildThumbs();
+      show(hashToIndex(), false);
+      if (document.readyState === "complete") { scrollActiveThumb(); } else { window.addEventListener("load", scrollActiveThumb); }
+    })();
+  </script>
+</body>
+</html>
