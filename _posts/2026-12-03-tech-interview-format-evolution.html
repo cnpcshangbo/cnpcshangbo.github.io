@@ -1,0 +1,251 @@
+---
+title: '技术面试形式变迁：从脑筋急转弯、LeetCode 到 AI 辅助轮'
+date: 2026-12-03
+permalink: /posts/2026/12/tech-interview-format-evolution/
+excerpt: "技术面试从微软脑筋急转弯、Google 白板算法轮走到 LeetCode 标准化，再到 AI 辅助轮与线下面试回潮：历史、2025–2026 年现状分类、AI 冲击与未来 2–3 年预测。有数字给数字，查不到的明说查不到。"
+tags:
+  - 技术面试
+  - LeetCode
+  - AI 辅助面试
+  - 系统设计
+  - 求职
+toc: true
+---
+<p><em>调查日期：2026 年 12 月 3 日。读者：学生与求职者。范围以软件/算法岗为主，兼及 AI、数据、机器人岗。</em></p>
+<p><strong>方法说明。</strong>优先一手来源（公司工程博客、平台官方报告、主流媒体对内部文件的报道）；备考网站、候选人报告汇编只作“候选人报告口径”，并在文中注明。凡标注<strong>直接打开核实</strong>为本次直接打开并阅读的页面；标注<strong>检索摘要</strong>为本次以检索到的摘要/转述，未逐页打开全文。所有数字均注明样本与口径；凡是“查不到”的统计，本 note 明说查不到，不做插值或编造。</p>
+<p><strong>重要口径提醒。</strong>平台商（HackerRank、CoderPad、Karat、CodeSignal、Fabric 等）既卖测评/反作弊产品，又发布行业调查，其数字反映的是自家平台或样本，不能当作全行业普查。</p>
+
+<h2 id="summary">摘要</h2>
+<h3 id="summary-history">一、历史：从脑筋急转弯到 LeetCode，再到分化</h3>
+<p>技术面试大致经历了四段演变。<strong>1990 年代—2000 年代初是微软式脑筋急转弯时代</strong>：以原始认知能力为筛选标准，代表题为“井盖为什么是圆的”“高尔夫球装满校车”等，William Poundstone 2003 年的《How Would You Move Mount Fuji?》将其推向大众。<strong>2013 年 6 月 19 日</strong>，Google 时任人力高级副总裁 Laszlo Bock 在《纽约时报》访谈中公开称脑筋急转弯是“complete waste of time”（完全浪费时间）、“don't predict anything”（预测不了任何事），Google 内部数据发现其与在职表现近乎零相关；此后该题型在软件岗基本绝迹。<strong>2000 年代—2010 年代中期是 Google 式白板算法时代</strong>：2000 年代末 Google 的“五轮×45 分钟算法轮”成为微软、Amazon、Meta 等大厂效仿的模板；Gayle Laakmann McDowell 的《Cracking the Coding Interview》<strong>2008 年首版</strong>将这一格式 codify（成书定型）。<strong>2015 年 8 月 7 日 LeetCode 平台上线</strong>（创始人 Winston Tang，曾在 Amazon、Google 任职），几年内成为主流备考路径；到 2020 年，典型 FAANG 面试题已是 LeetCode 原题或近亲。需要纠正一个常见误解：<strong>没有哪一家公司是“LeetCode 风格”的单一发明者</strong>——它是微软白板传统 + Google 标准化 + CTCI 成书 + LeetCode 平台四者叠加的结果。系统设计轮在 2010 年代初进入主流（Facebook 于 <strong>2012 年</strong>将其加入面试流程），在线评测（OA）在 <strong>2010 年代中期</strong>随 HackerRank、Codility 等平台成为大厂海量筛选的标准配置。2020 年前后，Stripe 式 take-home、真实代码库调试、结对编程等替代形式开始分化，但均未取代大厂的 LeetCode 轮。</p>
+<p>三个时间点的可比统计<strong>查不到</strong>：没有任何公开来源提供“2015 / 2020 / 2025 年多少比例公司用算法题”的同一口径时间序列。能给出的最接近的横截面数字是：CoderPad 2026 年调查（约 650 人）中 <strong>43%</strong> 的招聘团队称其技术测试 / live coding 含算法题（2025 年调查为 44%，但样本不同，不可当作趋势）；InterviewQuery 对 59,738 份技术面试报告的统计显示，提及 LeetCode/算法题的占比在 <strong>2025 年 Q1 为 30.2%，2026 年 Q3 为 30.5%，基本持平</strong>。候选人刷题量方面，interviewing.io（近 700 名用户调查 + 100,000+ 场真实/mock 面试）发现：每多做 50 道 medium 约提升面试通过分 <strong>3 个百分点</strong>，每多做 50 道 hard 约 <strong>7 个百分点</strong>；题量与面试 percentile 的相关系数仅 <strong>0.27</strong>，与拿到 FAANG offer 的相关系数仅 <strong>0.17</strong>，顶尖选手多在约 <strong>500 题</strong>止步，此后边际收益很小。</p>
+<h3 id="summary-current">二、现状（2025–2026）：算法轮仍是主流，但已不是唯一格式</h3>
+<p>当前主流形式可分八类（详见 §2 表格）：（1）LeetCode 风格算法轮——仍是最常见的单一题型，大厂 onsite 通常保留 1–2 轮；（2）系统设计——资深岗的决定性轮次，热度上升最快，HackerRank 平台数据显示 2025 年系统设计测评邀请同比 <strong>+82%</strong>；（3）行为面试——最 durable 的格式，Amazon 自 1999 年的 Bar Raiser 制度 + 16 条领导力原则是代表；（4）take-home 作业——Stripe、LangChain、Hugging Face 等的代表形式，Karat 2026 年调查中美国公司使用率为 <strong>45%</strong>；（5）真实代码库任务——在既有代码库上修 bug、加功能，Stripe 的多段递进式长题、LangChain 的 50 万行代码库任务是代表；（6）作品集/项目演示——Hugging Face（候选人报告口径）与 Anthropic 个别团队（2026 年 10 月）在用，权重上升但无统一评分标准；（7）数据审计/案例式面试——数据岗的 take-home 数据集分析（通常 4–7 天 + 45–60 分钟 panel 汇报），用过该形式的公司包括 Shopify、Capital One、Uber、Dropbox（备考指南口径）；“拿公司公开数据做分析”作为固定名称或标准形式<strong>查不到</strong>，实际多为给定或模拟数据集；（8）AI 辅助面试——2025 年 6 月 Canva 率先官宣、2025 年 10 月 Meta 上线、2026 年 Google 试点，是增长最快的类别，但 InterviewQuery 数据显示 2026 年 Q3 仅占技术面试报告的 <strong>1.1%</strong>（2025 年 Q1 为 0.04%），仍是少数。</p>
+<p>大厂与初创的差异是明确的：大厂（尤其 FAANG）保留至少一轮经典算法题作为可比性筛选（interviewing.io 2025 年调查中 <strong>52 名 FAANG 面试官无人称公司已放弃算法题</strong>，n=52，小样本）；初创与 AI 公司更早、更彻底地转向真实任务与 AI 辅助形式。AI、数据、机器人岗与纯软件岗的区别也明确：数据岗以 SQL、统计、A/B 测试、ML 系统设计和 take-home 案例为主，算法题权重较低；AI/ML 岗在经典算法之外加 LLM 系统设计、模型评测与 agent 相关题；机器人岗则在编程轮之外加领域轮（控制、感知、规划、学习）与 sim-to-real、硬件安全考察，典型流程见 §2.4。</p>
+<h3 id="summary-ai">三、AI 冲击（2024–2026）：作弊数字真实但口径各异，公司分裂为“允许派”与“禁止/线下派”</h3>
+<p>候选人用 AI 作弊的普遍程度，取决于量的是什么：<strong>平台 flag 率</strong>——CodeSignal 称其监考测评的作弊/欺诈企图率从 <strong>16%（2024 年）升至 35%（2025 年）</strong>，入门级从 15% 升至 40%；<strong>候选人自认</strong>——HackerRank 2025 年调查中 <strong>56%</strong> 的开发者承认在 coding assessment 中用过 AI；<strong>雇主“抓到过”</strong>——Greenhouse 2025 年报告（n=4,136）中 <strong>65%</strong> 的美国 hiring manager 称抓到过申请人欺骗性用 AI（读 AI 稿 32%、简历藏 prompt injection 22%、deepfake 出镜 18%）。这些数字不可直接相加或互相印证，且发布方多为卖反作弊产品的厂商。公司应对分裂为三派：<strong>允许派</strong>——Canva（2025 年 6 月 11 日官宣，以 AI-Assisted Coding 取代 CS Fundamentals 筛选）、Meta（2025 年 7 月内部帖曝光、10 月上线 60 分钟 CoderPad AI 轮，取代两轮传统编程轮之一）、Shopify（2025 年 7 月工程负责人称“拥抱 AI，不用 copilot 会被碾压”）、Google 试点（2026 年 5 月，Gemini 辅助的 code comprehension 轮，初/中级、部分美国团队）；<strong>禁止/线下派</strong>——Amazon（2025 年 2 月内部指南：面试禁用 GenAI，违者可能 disqualify；但 2026 年 1 月其 SDE 测评又引入内置 AI 助手，政策分裂）、Google 同时回归线下（2025 年 6 月 Pichai 称至少增加一轮线下面试）、Anthropic 默认 live 面试与 take-home 不用 AI（除非另行允许）；<strong>改题派</strong>——Anthropic 性能团队 2026 年 1 月公开承认 Claude Opus 4 已胜过绝大多数人类候选人、Opus 4.5 追平最强人类，遂把 take-home 改为分布外的 Zachtronics 式受限谜题。</p>
+<p>关于“公开放弃 LeetCode”的核实结论是：<strong>没有一家公司被证实以官方名义“宣布放弃 LeetCode”</strong>。Anthropic 的 Felix Rieseberg 于 <strong>2026 年 10 月 27 日</strong>在个人博客宣布<strong>其团队</strong>取消传统编程面试（称小 React 题“与考汇编一样无意义”），并明确暂无替代方案——这是个人/团队决定，不是全公司政策，个别聚合器所谓“Anthropic 全公司 2025 年 12 月 1 日起取消算法测试”的说法与此冲突且无一手来源，<strong>不采信</strong>。Hugging Face 与 LangChain 均未找到官方声明；候选人报告称二者以真实代码库任务/take-home + 开源记录为主，但关于 Hugging Face 是否仍考 medium 难度算法题，二手来源互相矛盾，<strong>只能写“候选人报告称不以 LeetCode 为主”，不能写“官方宣布放弃”</strong>。“Vibe coding 面试”作为<strong>正式轮次名称查不到</strong>；真实存在的是“AI-assisted / AI-enabled coding interview”，而“vibe coding”一词本义（Karpathy 2025 年 2 月 2 日首创，指不读代码、全盘接受 AI 输出的一次性项目玩法）与面试要求的“验证、纠错、解释”正好相反，Canva 博客原文也只是在转述内部担忧时提到该词。</p>
+<h3 id="summary-forecast">四、预测（未来 2–3 年）：已有证据的趋势与推测要分开</h3>
+<p><strong>已有证据的趋势</strong>（有数字支撑）：算法题占比持平而非崩塌（InterviewQuery 30.2%→30.5%）；AI 相关面试内容快速增长但基数仍小（提 AI 的报告 1.6%→7.2%，AI 辅助编程轮 0.04%→1.1%，AI 面试官报告 14 倍）；系统设计占比上升（CoderPad 25.5%→38%，样本不同需谨慎；HackerRank 系统设计邀请 +82%）；政策分裂持续（CoderPad：46% 允许 AI、34% 禁止、20% 视情况；Karat：62% 组织仍禁）；线下面试回潮（Greenhouse：39% 美国 hiring manager 称在做更多线下面试）。<strong>推测</strong>（无硬数字，仅为专家与从业者的判断，需在 note 中标明为推测）：算法题将从“面试本身”降格为“面试的一个组件”，其权重下降但 2–3 年内不会消失；上升的形式是 AI 辅助编程轮（读/调试/优化既有代码 + 解释 AI 输出）、系统设计（含 LLM/向量检索等 AI 系统设计）与行为/判断类轮次；AI 在面试中的角色将从“被禁的作弊工具”分化为“被考的协作能力”（CoderPad：允许 AI 时最看重的信号是“发现并修正 AI 错误”，占 66%）。ZipRecruiter 2026 年 10 月雇主调查提供了一个反向证据：信息行业 <strong>62.5%</strong> 的雇主仍要求在初筛中做正式技能测试，说明“技能测评被广泛抛弃”的说法目前不成立。</p>
+
+<h2 id="history">1. 历史演变（带时间点和统计）</h2>
+<h3 id="history-brainteasers">1.1 从脑筋急转弯到白板：谁是原型</h3>
+<ul>
+<li><strong>1990 年代，微软是脑筋急转弯的原型。</strong>techinterview.org 的 30 年回顾（直接打开核实）写道，微软在 1990 年代的招聘哲学极度看重原始认知能力，脑筋急转弯是“能否攻击从未见过的问题”的操作化测试；代表题包括井盖、高尔夫球装满校车、芝加哥钢琴调音师、燃烧的绳子、过桥问题，这些题被 William Poundstone 2003 年的《How Would You Move Mount Fuji?》收录，该书的流行反过来让题目泄漏、失效。来源：<a href="https://www.techinterview.org/post/3233474771/brainteasers-leetcode-takehomes-30-year-arc/">techinterview.org《From Brainteasers to LeetCode to Take-Homes: The 30-Year Arc of Tech Interviews》</a></li>
+<li><strong>2013 年 6 月 19 日，Google 公开否定脑筋急转弯。</strong>Laszlo Bock（时任 Google 人力高级副总裁）在《纽约时报》访谈中称：“On the hiring side, we found that brainteasers are a complete waste of time. How many golf balls can you fit into an airplane? How many gas stations in Manhattan? A complete waste of time. They don't predict anything. They serve primarily to make the interviewer feel smart.”（招聘方面，我们发现脑筋急转弯完全是浪费时间……预测不了任何事，主要作用是让面试官自我感觉聪明。）Google 内部数据发现脑筋急转弯表现与在职表现近乎零相关，而结构化行为面试与工作样本测试的预测力更好。来源（检索摘要）：<a href="https://io9.gizmodo.com/why-google-banned-brainteasers-from-their-interview-pro-576334070">Gizmodo 转述</a>；<a href="https://www.techinterview.org/post/3233474759/laszlo-bock-2013-google-brainteaser-mea-culpa/">techinterview.org</a></li>
+<li><strong>2000 年代末，Google 白板算法轮成为模板。</strong>同一回顾文章称，Google 当时的格式是“五轮×45 分钟编程轮，每轮一位面试官，从小算法题递进到更难的变体”，微软、Amazon、Meta 等大厂在几年内效仿；Gayle Laakmann McDowell 的《Cracking the Coding Interview》<strong>2008 年首版</strong>（Goodreads 记录首版日期 2008 年 10 月 14 日，第 6 版 2015 年，189 题）将这一格式 codify。来源：<a href="https://www.techinterview.org/post/3233474771/brainteasers-leetcode-takehomes-30-year-arc/">techinterview.org</a>；<a href="https://www.goodreads.com/work/editions/17531766-cracking-the-coding-interview">Goodreads</a></li>
+<li>白板时代终结的标志性事件之一是 <strong>2015 年 6 月</strong> Homebrew 创始人 Max Howell 发推称自己因“翻转二叉树”被 Google 拒绝，该推文将候选人对格式任意性的抱怨推向公众（techinterview.org 同文，直接打开核实）。</li>
+</ul>
+<h3 id="history-leetcode">1.2 LeetCode：2015 年上线前后</h3>
+<ul>
+<li><strong>LeetCode 创立于 2015 年 8 月 7 日，创始人 Winston Tang</strong>，此前在 Amazon 与 Google 工作，称创办灵感源自自身求职经历；2018 年拓展中国市场（中文站“力扣”Likou）；2021 年获 Lightspeed China Partners 首轮 <strong>1,000 万美元</strong>投资；2017 年底用户超 <strong>100 万</strong>。来源（检索摘要）：<a href="https://en.wikipedia.org/wiki/LeetCode">Wikipedia “LeetCode”</a></li>
+<li><strong>LeetCode 不是面试题的发明者，而是备考标准化的完成者。</strong>techinterview.org（直接打开核实）指出其成功是自我强化的：越多候选人在 LeetCode 上备考，面试官越从 LeetCode 出题，备考就越有用；到 2020 年，典型 FAANG 面试题已是 LeetCode 原题或近亲；社区精简清单（Blind 75、Neetcode 150、Top Interview 150）进一步把数千道题压缩为可管理的子集。</li>
+<li><strong>“从哪家公司开始成为行业标准”这个问法本身需要修正。</strong>没有证据表明某一家公司在某一年“颁布”了 LeetCode 标准；更准确的表述是：微软（1990 年代白板/脑筋急转弯）→ Google（2000 年代白板算法轮标准化）→ CTCI（2008 年成书）→ LeetCode（2015 年平台化备考），四段接力完成标准化。若 note 中写“Google 率先确立算法面试标准”，应注明这是“模板扩散”而非“官方标准发布”。</li>
+</ul>
+<h3 id="history-formats">1.3 白板、OA、系统设计分别何时普及</h3>
+<table>
+<thead><tr><th>形式</th><th>普及时间点（可核实）</th><th>依据</th></tr></thead>
+<tbody>
+<tr><td>白板面试</td><td>1990 年代微软脑筋急转弯白板；2000 年代 Google 白板算法轮成大厂模板</td><td>techinterview.org（直接打开核实），见 §1.1</td></tr>
+<tr><td>在线评测（OA）</td><td><strong>2010 年代中期</strong>成为大厂标准配置</td><td>leakcode glossary（检索摘要，弱来源）称 OA 在 2010 年代中期成为大厂处理海量申请的标准方式，通常为 HackerRank/Codility/自研平台，60–120 分钟：<a href="https://www.leakcode.dev/glossary/oa">leakcode.dev</a>；佐证：2016 年 10 月 Markets Media 报道华尔街已用 HackerRank 筛选程序员，Goldman Sachs、BlackRock、Two Sigma、Bloomberg 为其客户：<a href="https://www.marketsmedia.com/wall-streets-frantic-push-hire-coders/">Markets Media</a></td></tr>
+<tr><td>系统设计轮</td><td>2000 年代中期随大规模分布式系统兴起；<strong>Facebook 2012 年</strong>将其加入面试流程</td><td>Educative 2022 年指南（检索摘要）：“Facebook added ‘System Design’ to their interview cycles in 2012”：<a href="https://dev.to/educative/the-complete-guide-to-the-system-design-interview-in-2022-2m11">dev.to</a>；另见 <a href="https://www.educative.io/blog/25-years-of-developer-interviews">Educative《25 years of developer interviews》</a></td></tr>
+</tbody>
+</table>
+<h3 id="history-stats">1.4 逐年统计：2015 / 2020 / 2025 三个时间点</h3>
+<p><strong>结论先行：同一口径的“用算法题的公司比例”时间序列查不到。</strong>以下分三档说明：查到了什么、查到了但不可比、查不到什么。</p>
+<p><strong>（a）2015 年前后——只有定性描述，没有比例统计。</strong>2015 年是 LeetCode 上线年，也是 Max Howell 推文年；当时大厂面试已是白板算法轮为主，但没有任何公开调查给出当年“多少公司用算法题”的数字。本次检索未找到 HackerRank、Glassdoor 或学术来源在 2015 年发布的此类比例。</p>
+<p><strong>（b）2020 年——HackerRank 2020 年报告不含该指标。</strong>HackerRank《2020 Developer Skills Report》（检索摘要）是当年最大规模的开发者调查之一：<strong>n=116,648，162 个国家</strong>，为第三届年报；内容侧重最紧缺角色（全栈 38% 的 hiring manager 列为第一优先）、语言/框架与 bootcamp（32% 的 hiring manager 招过 bootcamp 毕业生），<strong>未报告“用算法题的公司比例”或“候选人刷题时长”</strong>。来源：<a href="https://www.hackerrank.com/research/developer-skills/2020-full">HackerRank 2020 Developer Skills Report</a></p>
+<p><strong>（c）2025 年——有横截面数字，但各家口径不同，不可拼成趋势线。</strong></p>
+<ul>
+<li><strong>HackerRank 2025 年报告</strong>（直接打开核实）：调查 <strong>n=13,732，102 国，2024 年 Q4–2025 年初</strong>，平台社区 2,600 万开发者、每年 300 万+ assessments。关键数字：74% 开发者称找工作仍难；66% 更愿被真实工作技能评估；78% 称测评与真实工作不对齐；56% 称算法题与工作无关；96% 称解题应重于记忆；73% 称输给 AI 辅助候选人不公平；97% 用 AI 助手，AI 平均生成 29% 的代码。来源：<a href="https://webflow.hackerrank.com/reports/developer-skills-report-2025">HackerRank 2025 Developer Skills Report</a></li>
+<li><strong>CoderPad《State of Tech Hiring 2026》</strong>（检索摘要，多源二手汇总一致）：约 650 名开发者/招聘者/hiring leader，2026 年 2 月 12 日发布。<strong>43%</strong> 称其技术测试/live coding 含算法题（仍为最常见的单一题型），38% 用真实场景模拟，38% 用系统设计；2025 年调查（约 1,500 人）算法题为 44%、系统设计为 25.52%。<strong>注意：两年样本不同（650 vs 约 1,500），且 2025 年的 25.52% 这一带小数点的数字本身来自二手转述，因此“系统设计从 25.5% 升至 38%”只能当作方向性提示，不能当作精确趋势。</strong></li>
+<li><strong>InterviewQuery 2026 年分析</strong>（检索摘要）：59,738 份技术面试报告（639 家公司固定 panel，2023 年 1 月–2026 年 9 月）。LeetCode/算法题占比 <strong>2025 年 Q1 30.2% → 2026 年 Q3 30.5%</strong>，基本持平；提 AI 的技术面试报告占比 1.6%（2025 年 Q1）→ 7.2%（2026 年 Q3）。这是本次调查中找到的<strong>唯一一个对同一 panel 做时间序列</strong>的数据源，其结论是“算法题未退潮，AI 内容是叠加而非替代”。来源：<a href="https://www.interviewquery.com/p/ai-in-technical-interviews-2026-data">InterviewQuery《AI in Technical Interviews 2026》</a></li>
+<li><strong>interviewing.io 的刷题效用数据</strong>（检索摘要）：近 700 名用户调查 + 100,000+ 场真实/mock 面试。每多做 50 道 medium 约 +3 个百分点面试通过分，每多做 50 道 hard 约 +7 个百分点；100 道 hard ≈ 233 道 medium；顶尖选手多在约 500 题止步，此后边际收益很小；题量与面试 percentile 相关 <strong>0.27</strong>，与拿到 FAANG offer 相关 <strong>0.17</strong>；LeetCode 竞赛 rating 与面试表现<strong>无相关</strong>。来源：<a href="https://www.mikemroczka.com/blog/how-well-do-leetcode-ratings-predict-interview-performance-heres-the-data">mikemroczka.com</a></li>
+<li><strong>Glassdoor / InterviewQuery / Karat 的“逐年”数据</strong>：本次检索未找到 Glassdoor 发布过的“用算法题的公司比例”年度序列；Karat、Codility 的公开材料多为单年横截面（见 §2、§3），不能拼成 2015/2020/2025 三点折线。<strong>查不到的应写查不到</strong>，不要用不同年份、不同样本的数字拼图。</li>
+</ul>
+
+<h2 id="current">2. 现状分类（2025–2026 年）</h2>
+<h3 id="current-table">2.1 分类总表（每类 2–3 个代表公司与流程要点）</h3>
+<table>
+<thead><tr><th>#</th><th>类别</th><th>代表公司（2025–2026 年报告口径）</th><th>流程要点</th><th>流行程度（有统计支撑的才写数字）</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>LeetCode 风格算法轮</td><td>Google、Amazon、Meta、Apple、Microsoft</td><td>通常 45 分钟/轮，1–2 道题，现场写代码 + 复杂度分析；onsite 常 2 轮；初级岗常先有 OA（60–120 分钟，2–4 题）</td><td>CoderPad 2026：43% 团队的技术测试含算法题（最常见单一题型）；InterviewQuery：30.5% 的技术面试报告提及 LeetCode/算法题（2026 年 Q3）；interviewing.io 2025：52 名 FAANG 面试官中 0 人称公司已放弃算法题（n=52）</td></tr>
+<tr><td>2</td><td>系统设计</td><td>Google、Amazon、Meta、Apple（Final Round AI Q1 2026 数据中四家占系统设计 session 的 54.7%）；Stripe、Netflix 等亦重</td><td>资深岗（L5+）必考，通常 45–60 分钟开放式设计（如设计短链、聊天、推荐流）；2025–2026 年新增 LLM/向量检索/模型服务等 AI 系统设计题</td><td>HackerRank 平台数据（经 SkillFlow 转述）：系统设计测评邀请 2025 年同比 <strong>+82%</strong>，排名从第 16 升至第 8；CoderPad：含系统设计的团队占比 2025 年 25.52% → 2026 年 38%（样本不同，谨慎引用）；Final Round AI Q1 2026：系统设计占全部面试活动的 3.0%（585,100 场 session，7,000+ 公司）</td></tr>
+<tr><td>3</td><td>行为面试（behavioral）</td><td>Amazon（Bar Raiser + 16 条领导力原则）、Google（Googleyness + 领导力）、Meta</td><td>STAR 结构讲过去事例；Amazon 每轮均嵌入领导力原则，且有“先讲具体事例、再讲假设”的两段式问法；Google 2026 年试点在 Googleyness/领导力轮中加入基于过往项目的技术设计讨论（BI 报道）</td><td>无“多少公司用行为面试”的全行业比例统计，查不到；但 techinterview.org 称其为“跨越全部五个时代、最 durable 的格式”（直接打开核实）</td></tr>
+<tr><td>4</td><td>take-home 作业</td><td>Stripe（早期采用者）、LangChain、Hugging Face（候选人报告口径）、Anthropic 性能团队</td><td>数小时至一周的异步项目，提交后常有 30–45 分钟 live 答辩/复盘；Stripe 为多段递进式长题（每段在前段代码上加规则）；LangChain 为在约 50 万行真实代码库上实现功能（异步一周 8–15 小时或 onsite 一天）</td><td>Karat 2026：美国公司使用率 <strong>45%</strong>，中国 20%；Karat 同时指出 take-home 的 hiring signal 在 AI 下“退化最快”；CoderPad 2025 年调查中 68% 用 take-home 的说法见于个别二手转述，未能核实原始问卷，<strong>本 note 不采用</strong></td></tr>
+<tr><td>5</td><td>真实代码库任务</td><td>Stripe、LangChain、Shopify（AI 结对编程轮）、Meta（AI 轮亦为多文件项目）</td><td>给定既有代码库：修 bug、加功能、重构；考察读代码、调试、测试与代码评审能力，而非从零写算法；Shopify 约 75 分钟，自带 IDE 与 AI 工具</td><td>无全行业占比统计，查不到；InterviewQuery 的 AI 辅助轮数据（1.1%）与 TrueInterview 的 16 家大厂 63 道 AI 辅助题统计可作旁证，见 §3</td></tr>
+<tr><td>6</td><td>作品集/项目演示</td><td>Hugging Face（公开开源记录）、Anthropic 个别团队（2026 年 10 月，Rieseberg 团队）、Apollo Research（招聘页明确写“无 LeetCode 式通用编程面试”）</td><td>审 GitHub/PR/已上线原型，面试围绕“你做过什么、为什么这样做”展开；Rieseberg 团队暂以“周末原型所体现的 taste、empathy、principled thinking”为筛选信号，承认尚无统一评分标准</td><td>无占比统计，查不到；属于上升中的小众形式，不宜写成主流</td></tr>
+<tr><td>7</td><td>数据审计/案例式面试（数据岗）</td><td>Uber、Shopify、Capital One、Dropbox（数据分析 case）；Stripe（数据工程：SQL + 管道设计 + 故障模拟）</td><td>给定数据集 + 业务问题，take-home 通常 4–7 天，45–60 分钟向 2–4 人 panel 汇报并答辩；考察指标定义、假设、分析严谨性与沟通，而非单纯写 SQL</td><td>无全行业占比统计，查不到；“拿公司公开数据做分析”作为固定名称/标准形式<strong>查不到</strong>（见 §2.3）</td></tr>
+<tr><td>8</td><td>AI 辅助面试（允许用 AI 编程工具）</td><td>Canva、Meta、Shopify、Google（试点）、Stripe、Amazon（仅 SDE 测评内置助手）</td><td>见 §3.2；共同点是“在既有代码库上工作 + 可用 AI 助手 + 考察验证与解释”，而非“用 AI 写 LeetCode”</td><td>InterviewQuery：AI 辅助编程轮占技术面试报告 0.04%（2025 年 Q1）→ <strong>1.1%</strong>（2026 年 Q3）；CoderPad 2026：46% 团队允许 AI（29% 有约束 +17% 广泛允许），34% 禁止，20% 视情况而定</td></tr>
+</tbody>
+</table>
+<p><strong>代表公司的证据等级说明。</strong>上表中 Google/Amazon/Meta/Apple 的算法轮与系统设计轮有多个独立来源佐证；Stripe、LangChain、Hugging Face、Shopify 的具体流程主要来自候选人报告汇编与备考指南，流程细节可能因团队、级别、年份而异，note 中应写“据候选人报告”而非“公司官方流程”。</p>
+<h3 id="current-popularity">2.2 每类的流行程度：能支撑什么、不能支撑什么</h3>
+<ul>
+<li><strong>最扎实的两个横截面</strong>是 CoderPad 2026（算法 43%、真实场景 38%、系统设计 38%）与 InterviewQuery（算法题报告占比 30.5%）。两者量的是不同东西（前者问招聘团队“测什么”，后者统计候选人报告“提到了什么”），数字不可直接比较，但结论一致：<strong>算法题仍是第一，但不是压倒性多数</strong>。</li>
+<li><strong>系统设计是唯一有多个来源指向“上升”的类别</strong>：HackerRank 平台邀请 +82%、CoderPad 占比上升、Final Round AI 的 session 数据均指向同一方向；但三者的样本与口径均不同，上升幅度不可精确量化。</li>
+<li><strong>行为面试、作品集、真实代码库任务均无全行业占比统计，查不到。</strong>不要引用备考网站自行拼凑的“XX% 公司用 take-home”作为行业数字。</li>
+</ul>
+<h3 id="current-data-audit">2.3 “数据审计式面试”需要澄清</h3>
+<p>任务书中的“数据审计式面试（拿公司公开数据做分析当面试）”在公开资料中<strong>没有对应的固定名称或标准形式</strong>。最接近的真实形式是数据分析/数据科学岗的 <strong>take-home case study</strong>：给一个业务问题（通常附数据集），候选人用 SQL/Python/Excel 分析，4–7 天后做 45–60 分钟 panel 汇报。Exponent 的数据分析 case 指南（经 Miami 大学转载，作者为 Uber 前全球分析负责人 Celine Liu）称 Shopify、Capital One、Uber、Dropbox 等公司使用 take-home case study，且该轮常是“决定 offer 的一轮”。来源：<a href="https://customcareer.miami.edu/blog/2026/01/28/data-analyst-case-study-interview-2026-guide/">Miami 大学转载的 Exponent 数据分析 case 指南</a>。InterviewQuery 的 2026 年数据分析 case 指南亦称该形式“常见且在扩大”，并举例有候选人在大型银行面试中遇到受监考的 CSV/Excel 测评 + SQL 题。来源：<a href="https://www.interviewquery.com/p/data-analyst-case-study-interview-questions">InterviewQuery 数据分析 case 指南</a>。建议 note 中的处理：<strong>不要发明“数据审计式面试”这个术语</strong>；改写为“数据岗的 take-home 案例分析（常被误称为数据审计）”，并注明所用数据多为给定或模拟数据集，未见以“公司公开数据”为卖点的通用定义。</p>
+<h3 id="current-big-vs-startup">2.4 大厂 vs 初创；AI/数据/机器人岗 vs 纯软件岗</h3>
+<ul>
+<li><strong>大厂 vs 初创。</strong>大厂保留至少一轮经典算法题作为跨候选人可比的筛选器（interviewing.io 2025 年调查：52 名 FAANG 面试官中 0 人称公司已放弃算法题；来源：<a href="https://www.interviewcopilot.co/blog/leetcode-senior-staff-engineers-2026">interviewcopilot.co</a>）。初创与 AI 公司更早转向真实任务：LangChain（真实代码库功能实现）、Hugging Face（开源记录 + take-home，候选人报告口径）、Anthropic 个别团队（2026 年 10 月取消其团队的传统编程面试）。Karat 2026 年调查亦显示中美差异：美国公司自动化代码测试使用率 63%、take-home 45%，中国分别为 49%、20%，而中国公司在 live 面试中允许 AI 的比例（68%）远高于美国（38%）。来源：<a href="https://karat.com/engineering-interview-trends-2026/">Karat《Engineering Interview Trends in 2026》</a>（直接打开核实）</li>
+<li><strong>数据岗。</strong>典型 loop 为：recruiter 屏 → SQL/Python 技术屏 → take-home 案例（4–8 小时）→ onsite 4–6 轮（SQL、统计、ML 理论、产品 sense、行为）。与纯软件岗的关键区别是：SQL 与实验设计（A/B 测试、功效、p 值、偏差-方差权衡）是必考项，算法题权重较低；take-home 的“答辩”权重与分析本身相当。来源：<a href="https://talenttuner.app/interview-questions/data-scientist">TalentTuner 数据科学家面试指南</a>；<a href="https://www.careertestprep.com/knowledge/data-scientist-interview-questions">CareerTestPrep 数据科学家面试指南</a></li>
+<li><strong>AI/ML 岗。</strong>在经典算法之外，增加 ML 系统设计（特征、训练/ serving、评测、向量检索/RAG）、模型失败诊断与 agent 相关题；Anthropic 性能团队的 take-home（优化模拟加速器）与 Meta 的 ML 系统设计轮（候选人报告中出现“设计 LLM 编程助手”等题）是代表。InterviewQuery 2026 年数据显示，2026 年一手报告中 <strong>15% 的数据科学家面试提及 AI/LLM</strong>（54/352）。来源：<a href="https://www.interviewquery.com/p/ai-in-technical-interviews-2026-data">InterviewQuery《AI in Technical Interviews 2026》</a></li>
+<li><strong>机器人岗。</strong>与纯软件岗区别最大。techinterview.org 2026 年 AI 机器人求职指南（检索摘要）总结的典型流程为：recruiter 技术深挖 → Python/NumPy/PyTorch 编程轮 → 领域轮（控制/感知/规划/学习，按岗位选）→ 机器人风味系统设计（如“设计人形机器人从货架取物的全流程”“设计 teleoperation 数据采集系统”）→ 项目 walkthrough → 行为轮（mission-fit 视角）。考察重点包括运动学/动力学、PID 与 MPC 控制、SLAM、传感器融合（卡尔曼滤波）、运动规划（RRT、A*、轨迹优化）、强化学习（PPO、SAC），以及 <strong>sim-to-real 差距与硬件安全</strong>（看门狗、急停、学习策略的失效边界）。来源：<a href="https://www.techinterview.org/post/3233475397/interviewing-ai-robotics-companies-2026-figure-1x-boston-dynamics/">techinterview.org《Interviewing at AI Robotics Companies 2026》</a>。<strong>机器人岗面试形式的全行业占比统计查不到</strong>，上述为备考指南对 Figure、1X、Boston Dynamics、Tesla Optimus 等公司的流程归纳，不宜写成行业普查。</li>
+</ul>
+
+<h2 id="ai-impact">3. AI 冲击（2024–2026）</h2>
+<h3 id="ai-cheating">3.1 候选人用 AI 作弊：有多普遍（分口径给数字）</h3>
+<table>
+<thead><tr><th>口径</th><th>数字</th><th>来源与样本</th><th>注意</th></tr></thead>
+<tbody>
+<tr><td>平台 flag 率（监考测评）</td><td>作弊/欺诈企图率 <strong>16%（2024）→ 35%（2025）</strong>；入门级 <strong>15% → 40%</strong>；亚太 48% vs 北美 27%</td><td>CodeSignal 2026 年 2 月 25 日新闻稿（检索摘要，多源转述一致）</td><td>“企图率”指被系统 flag 的 session，不是“成功作弊率”；被 flag 的 session 中 35% 频繁看屏外、23% 异常线性打字、15% 与已知答案高度相似；无监考的分数涨幅约为有监考的 4 倍以上</td></tr>
+<tr><td>候选人自认（coding assessment）</td><td><strong>56%</strong> 承认在 coding assessment 中用过 AI</td><td>HackerRank 2025 年开发者技能调查（检索摘要，HackerRank 危机页自述）；其内部抄袭检测称 flag <strong>6/10</strong> 候选人为“potential plagiarism”</td><td>“potential”不是定罪；该 56% 未出现在本次直接打开的 2025 报告正文页中，引用时应注明出处为 HackerRank 危机页对调查的转述：<a href="https://www.hackerrank.com/solutions/ai-hiring-crisis">HackerRank AI hiring crisis 页</a></td></tr>
+<tr><td>雇主“抓到过”</td><td><strong>65%</strong> 的美国 hiring manager 称抓到过申请人欺骗性用 AI；其中读 AI 稿 32%、简历藏 prompt injection 22%、deepfake 出镜 18%</td><td>Greenhouse 2025 AI in Hiring Report（检索摘要），n=4,136（求职者 2,900 + 招聘/hiring manager 1,236），美/英/爱/德，2025 年 11 月 19 日发布</td><td>同报告：91% 的招聘者见过候选人欺骗；41% 的美国求职者承认用 prompt injection：<a href="https://www.greenhouse.com/newsroom/an-ai-trust-crisis-70-of-hiring-managers-trust-ai-to-make-faster-and-better-hiring-decisions-only-8-of-job-seekers-call-it-fair">Greenhouse 新闻稿</a></td></tr>
+<tr><td>候选人自认（面试欺诈）</td><td><strong>6%</strong> 承认参与面试欺诈（替考或被替考）</td><td>Gartner 2025 年调查，n=3,000 候选人（检索摘要，经 Joveo 等多源转述）</td><td>口径最窄（仅身份欺诈），不可与上列数字比较：<a href="https://www.joveo.com/blog/ai-interview-cheating-interview-integrity/">Joveo</a></td></tr>
+<tr><td>雇主估计（被禁仍用）</td><td>超半数候选人被禁仍用 AI</td><td>Karat 2026 年调查，400 名工程 leader（直接打开核实）</td><td>这是 leader 的“估计”，不是实测：<a href="https://karat.com/engineering-interview-trends-2026/">Karat 2026</a></td></tr>
+<tr><td>供应商平台数据</td><td>38.5% 被 flag AI 作弊；技术岗 48% vs 销售 12%；被 flag 者 61% 仍过分数线</td><td>Fabric，19,368 场 AI 面试，2025 年 7 月–2026 年 1 月（检索摘要）</td><td>Fabric 本身卖 AI 面试产品，数字需谨慎引用；作弊率 2025 年 7 月 9% → 9 月 45%：<a href="https://blog.theinterviewguys.com/the-state-of-hiring-fraud-2026-when-38-5-of-candidates-are-cheating/">The Interview Guys</a></td></tr>
+</tbody>
+</table>
+<p>背景数字：Stack Overflow 2025 年开发者调查（n&gt;49,000，177 国）显示 <strong>84%</strong> 的受访者正在用或计划用 AI 工具（2024 年 76%），51% 的专业开发者每日使用；但 <strong>72%</strong> 称自己不在 vibe coding。来源：<a href="https://survey.stackoverflow.co/2025/ai">Stack Overflow 2025 开发者调查 AI 部分</a></p>
+<h3 id="ai-response">3.2 公司应对：允许派、禁止/线下派、改题派</h3>
+<p><strong>（a）允许派——把 AI 写进面试。</strong></p>
+<ul>
+<li><strong>Canva，2025 年 6 月 11 日，官宣（直接打开核实）。</strong>工程博客《Yes, You Can Use AI in Our Interviews. In fact, we insist》称，Backend、ML、Frontend 候选人“now expect … to use AI tools like Copilot, Cursor, and Claude”；以“AI-Assisted Coding”能力取代传统的 Computer Science Fundamentals 筛选（后端与前端；ML 亦在列）；近半前后端工程师已是 AI 编程工具的日活用户；公司实测发现 AI 工具“can trivially solve traditional coding interview questions”，数秒内给出正确且文档完备的解；新题改为复杂、模糊、真实的产品挑战，例题为“为繁忙机场设计起降控制系统”（Build a control system for managing aircraft takeoffs and landings at a busy airport）；评估点包括何时/如何有效利用 AI、拆解模糊需求、技术决策、发现并修正 AI 生成代码的问题、确保达到生产标准。内部曾有人担心沦为“vibe-coding sessions”，公司回应称仍在新流程中考 CS 基础。<strong>该文未公布通过率、样本量或 hiring outcome，不可据此写“新格式更有效”。</strong>来源：<a href="https://www.canva.dev/blog/engineering/yes-you-can-use-ai-in-our-interviews/">Canva 工程博客</a></li>
+<li><strong>Meta，2025 年 7 月曝光、10 月上线（检索摘要，404 Media/BI 报道 + 候选人报告）。</strong>2025 年 7 月 29 日 404 Media 据内部通讯报道，Meta 正在开发“a new type of coding interview in which candidates have access to an AI assistant”，内部帖称该格式“more representative of the developer environment that our future employees will work in, and also makes LLM-based cheating less effective”；Meta 向 Business Insider 确认在探索该可能性。2025 年 10 月起 rollout：约 60 分钟 CoderPad 三栏布局（文件浏览/编辑器/AI 聊天），多文件项目分三阶段（修 bug → 实现核心逻辑 → 针对更大输入优化），<strong>取代两轮传统编程轮之一，另一轮仍为无 AI 的经典轮</strong>；候选人报告的可选模型包括 GPT-4o mini、GPT-5、Claude Haiku/Sonnet/Opus、Gemini 2.5 Pro、Llama 4 Maverick。注意：Meta 未发布该轮次的官方指南，细节来自备考网站对候选人报告的汇总；个别 2026 年 11 月的二手文章称 Meta 官网招聘页已写“expected to use”内置助手、禁外部工具，该说法未经本次直接打开核实，引用时应注明二手。来源：<a href="https://www.hellointerview.com/blog/meta-ai-enabled-coding">HelloInterview《Meta AI-enabled coding》</a></li>
+<li><strong>Shopify，2025 年 7 月（检索摘要）。</strong>工程负责人 Farhan Thawar 在 Pragmatic Engineer 播客中称：“We're embracing it… If they don't use a copilot, they usually get creamed by someone who does.”（我们拥抱它……不用 copilot 的人通常会被用的人碾压。）他希望候选人 90–95% 的工作用 AI 完成，其余自己做；面试为约 75 分钟结对编程，候选人自带 IDE 与 AI 工具、屏幕共享。来源：<a href="https://interviewlegend.com/guides/companies/shopify/coding/ai-pair-programming">InterviewLegend Shopify 指南</a></li>
+<li><strong>Google，2026 年 5 月试点（检索摘要）。</strong>Business Insider 2026 年 5 月 7 日据内部文件报道，Google 将从 2026 年下半年起，在“code comprehension”轮中允许初/中级 SWE、部分美国团队的候选人使用经批准的 AI 助手，任务是读、调试、优化既有代码库，评估“AI fluency”（提示、输出验证、调试）；Google 发言人确认助手为 Gemini；招聘副总裁 Brian Ong 确认正在“rolling out a pilot for software engineering interviews”；2026 年 10 月报道称试点扩大，但发言人仍称处于 pilot 阶段。来源：<a href="https://thita.ai/blog/interview/google-ai-debugging-ai-system-design-rounds">Thita《Google AI debugging》</a></li>
+</ul>
+<p><strong>（b）禁止/线下派——禁 AI，或把面试搬回线下。</strong></p>
+<ul>
+<li><strong>Amazon（分裂政策，检索摘要）。</strong>2025 年 2 月 Business Insider 报道的内部招聘指南要求候选人面试中勿用 GenAI 工具，“unless explicitly permitted”（除非明确允许），违者“may result in disqualification”（可能取消资格）（经 ITPro 2025 年 3 月 14 日转述）。但 2026 年 1 月 22 日 About Amazon 文章称，公司重做了 SDE 技术测评，候选人在真实编程平台上与交互式 AI 助手合作，<strong>87% 的候选人称题目与岗位相关</strong>。即：live 面试禁 AI，测评环节引入内置 AI 助手——同一家公司、不同环节、相反政策，note 中必须分开写。来源：<a href="https://copilotinterview.com/blog/does-amazon-allow-ai-in-interviews">CopilotInterview《Does Amazon allow AI in interviews》</a></li>
+<li><strong>Google 回归线下（检索摘要）。</strong>2025 年 6 月 5 日 Lex Fridman 播客中，CEO Sundar Pichai 称：“we are making sure we'll introduce at least one round of in-person interviews for people, just to make sure the fundamentals are there.”（我们将确保至少引入一轮线下面试，以确认基本功。）2025 年 8 月《华尔街日报》报道 Google、思科、麦肯锡等公司因 AI 作弊回归线下面试；一家 IT 招聘公司的负责人称，约三分之一的企业客户现要求线下面试，而一年前约为 5%（招聘公司口径，非普查）。Greenhouse 2025 年报告亦称 39% 的美国 hiring manager 在做更多线下面试以核验真实性。来源：<a href="https://verifiedcall.app/blog/are-in-person-interviews-coming-back">VerifiedCall《Are in-person interviews coming back》</a></li>
+<li><strong>Anthropic 默认禁（检索摘要，多源二手一致）。</strong>其候选人指引默认 live 面试与 take-home 不用 AI，除非另行允许；但性能团队的 take-home 明确允许 AI（见 §3.2c），政策按团队/轮次而异。</li>
+</ul>
+<p><strong>（c）改题派——不禁也不放，改题目本身。</strong></p>
+<ul>
+<li><strong>Anthropic 性能团队，2026 年 1 月 21 日工程博客（经 TechCrunch 报道直接打开核实）。</strong>团队负责人 Tristan Hume 在《Designing AI-resistant technical evaluations》中写道：“Each new Claude model has forced us to redesign the test.”（每一代新 Claude 都迫使我们重新设计测试。）该 take-home 自 2024 年起使用：优化模拟加速器（TPU-like）上的并行树遍历代码，4 小时（后缩至 2 小时），<strong>明确允许 AI</strong>；Claude Opus 4 在 4 小时内“outperformed most human applicants”（胜过绝大多数人类申请人），Opus 4.5 在 2 小时内“matched even those”（追平了最强者）；Hume 写道：“Under the constraints of the take-home test, we no longer had a way to distinguish between the output of our top candidates and our most capable model.”（在该 take-home 的约束下，我们已无法区分最强候选人的输出与最强模型的输出。）第三版遂改为 Zachtronics 式受限谜题，以分布外的新颖性换取信号，并承认这是以真实性换取可区分性。超 1,000 名候选人做过该测试。来源：<a href="https://techcrunch.com/2026/01/22/anthropic-has-to-keep-revising-its-technical-interview-test-so-you-cant-cheat-on-it-with-claude/">TechCrunch 2026-01-22</a></li>
+<li><strong>反作弊工具。</strong>HackerRank、CodeSignal、CoderPad 等平台均提供监考、抄袭检测、tab 切换/多显示器/复制粘贴监控与“suspicion score”；HackerRank 称其 AI 抄袭检测结合数十种信号，并称 Atlassian 引入后误报率从 10% 降至 4%（35,000 名申请人，HackerRank 自述，未经独立核实）。CodeSignal 的数据本身说明检测的局限：无监考测评的分数涨幅约为有监考的 4 倍以上。来源：<a href="https://www.hackerrank.com/writing/real-world-repo-assessments-evaluation-software-for-ai-skills">HackerRank《Real-world repo assessments》</a>；CodeSignal 数据见 §3.1。</li>
+<li><strong>Karat 的判断（直接打开核实）。</strong>Karat 2026 年调查的结论是：代码测试与 take-home 的 hiring signal 在 AI 下“退化最快”，而 live 面试的价值上升，因为面试官能观察候选人如何解题、做决策与使用 AI；中国公司允许 AI 的比例（68%）近为美国（38%）的两倍，可作“允许派”的参照。来源：<a href="https://karat.com/engineering-interview-trends-2026/">Karat 2026</a></li>
+</ul>
+<h3 id="ai-abandon-leetcode">3.3 有没有公司因此公开放弃 LeetCode：逐家核实</h3>
+<table>
+<thead><tr><th>公司</th><th>核实结论</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>Anthropic</td><td><strong>仅一名工程经理取消其团队的传统编程面试，不是全公司政策；无“放弃 LeetCode”的公司官宣</strong></td><td>Felix Rieseberg（Claude.ai、Cowork、Claude Code Desktop 工程负责人）2026 年 10 月 27 日在个人博客《Hunger beats tenure: Advice for junior engineers》中写道：“This month, I laid the traditional coding interview to rest.”（本月，我让传统编程面试寿终正寝。）“There's no more point in giving you a little React challenge than there is in quizzing people about assembly; Claude is now better at both.”（再给你一道小 React 题，与考汇编一样没有意义；Claude 在这两项上都更强。）他同时承认暂无替代方案，先看简历/作品集里能体现 taste、empathy、principled thinking 的周末原型。多家二手梳理一致强调：这是其团队的决定，Anthropic 的公开候选人指引当时仍描述有编程测评。来源（检索摘要）：<a href="https://www.macmyths.com/anthropic-manager-says-claude-has-made-his-teams-coding-interviews-obsolete-and-tells-junior-engineers-hunger-beats-tenure/">MacMyths</a>；<a href="https://blog.shakersworks.com/en/coding-interview-is-dead">ShakersWorks</a></td></tr>
+<tr><td>Hugging Face</td><td><strong>未找到官方声明；二手说法分裂，只能写“候选人报告称不以 LeetCode 为主”</strong></td><td>一方（Final Round AI、techinterview.org）称其“不设 LeetCode 关卡”，以公开开源记录 + 角色相关 take-home 为主，offer 在 take-home 定；另一方（InterviewGuides、Scoutify）称仍有 45–60 分钟技术轮、建议练 LeetCode、含 medium 难度 DSA。两者均为备考类二手来源，互相矛盾。来源：<a href="https://www.finalroundai.com/blog/hugging-face-interview-process">Final Round AI</a>；<a href="https://interviewguides.in/hugging-face/">InterviewGuides</a></td></tr>
+<tr><td>LangChain</td><td><strong>未找到官方声明；候选人报告称以真实代码库任务为主</strong></td><td>候选人报告汇编（landedjobs GitHub、PMLesson）描述的流程：创始人先聊 30–45 分钟 → 在约 50 万行真实代码库上实现功能（异步一周 8–15 小时，或 onsite 一天），无方向、无文档 → 架构批判 + 新功能设计 60 分钟 → 行为轮；Glassdoor 正面评价率 20%、难度 2.2/5（该 Glassdoor 数字为汇编引用，未经核实）。来源：<a href="https://github.com/landedjobs/ai-interview-guides/blob/HEAD/guides/langchain.md">landedjobs GitHub</a>；<a href="https://PMLesson.com/guides/langchain-software-engineer-interview">PMLesson</a></td></tr>
+<tr><td>HackerRank（平台商，非雇主）</td><td><strong>自我批评式营销表态，不是雇主放弃 LeetCode</strong></td><td>2026 年 10 月 11 日旧金山广告牌“Sorry, we made you grind LeetCode”，CEO Vivek Ravisankar 称公司“didn't invent algorithmic interviews, but we helped normalize a version of technical hiring that turned into months of grinding questions with little connection to the actual job”，并推出 Chakra agentic interviewer（任务：算法题 → 真实仓库工作；评估：代码正确 → AI fluency 与判断）。来源：<a href="https://sandbox.hackerrank.com/writing/why-were-sorry">HackerRank《Why we're sorry》</a></td></tr>
+</tbody>
+</table>
+<p><strong>不采信的说法（需在 note 中排除或标注为谣言）：</strong>个别聚合器（gate.com、longbridge、4004.fyi）称 Anthropic“2025 年 12 月 1 日起全公司取消算法与手写编程测试”、由平台工程负责人 Katelyn Lesse 宣布等，与 Rieseberg 本人所述的范围（仅其团队）直接冲突，且无一手来源，本 note 不采信。另有短视频/自媒体称“Google 已杀死 LeetCode”“LeetCode 已死”，与 InterviewQuery（算法题占比持平）、interviewing.io（52 名 FAANG 面试官无人称放弃算法题）的数据直接冲突，不采信。</p>
+<h3 id="ai-vibe-coding">3.4 “Vibe coding 面试”是否真实存在</h3>
+<ul>
+<li><strong>词源真实。</strong>“Vibe coding”由 Andrej Karpathy 于 <strong>2025 年 2 月 2 日</strong>在 X 上首创：“There's a new kind of coding I call 'vibe coding', where you fully give in to the vibes, embrace exponentials, and forget that the code even exists.”（有一种新的编程方式，我称之为 vibe coding：完全顺从感觉，拥抱指数级增长，忘记代码本身的存在。）其原意是接受 AI 的一切改动、不读 diff，用于一次性周末项目；2025 年 11 月 6 日 Collins 词典将其选为年度词。来源（检索摘要）：<a href="https://thenewstack.io/vibe-coding-where-everyone-can-speak-computer-programming/">The New Stack</a>；<a href="https://arxiv.org/html/2509.12491v1/">arXiv 2509.12491</a></li>
+<li><strong>作为正式面试名称，查不到。</strong>没有公司以“vibe coding 面试”作为官方轮次名称。真实存在的是 <strong>AI-assisted / AI-enabled coding interview</strong>（Canva、Meta、Google、Shopify 等，见 §3.2a），其考察点恰与 Karpathy 原意相反：要求候选人<strong>验证、纠错、解释</strong> AI 输出，而非不读代码。Canva 博客原文提到内部担忧时写道，有工程师担心新格式沦为“vibe-coding sessions”，公司回应称仍在新流程中考 CS 基础——说明该词在公司内部讨论中出现过，但不是官方轮次名。来源：<a href="https://www.canva.dev/blog/engineering/yes-you-can-use-ai-in-our-interviews/">Canva 工程博客</a>（直接打开核实）</li>
+<li><strong>使用情况。</strong>Stack Overflow 2025 年调查显示 <strong>72%</strong> 的开发者称自己不在 vibe coding；TrueInterview 统计截至 2026 年 11 月 2 日，候选人在 16 家大厂报告了 63 道 AI 辅助编程轮题目（Meta 11 道、Stripe 10 道、Anthropic 7 道居前），其中多文件仓库任务占比从 2026 年 Q1 的 83% 降至 Q3 的 59%，算法题占比从 13% 升至 29%——说明 AI 辅助轮内部也在向“算法 + 仓库任务”混合演变。来源：<a href="https://survey.stackoverflow.co/2025/ai">Stack Overflow 2025</a>；<a href="https://trueinterview.io/study/ai-assisted-coding-round-trend-2026">TrueInterview</a></li>
+<li><strong>建议 note 中的表述：</strong>“‘Vibe coding 面试’不是官方术语；媒体与备考圈用它指代‘允许用 AI 编程工具的 live 编程轮’，其本义（不读代码）与面试实际要求（验证与解释）相反，使用时需说明这一语义漂移。”</li>
+</ul>
+
+<h2 id="forecast">4. 趋势预测</h2>
+<h3 id="forecast-evidence">4.1 已有证据的趋势（有数字支撑，可写入 note 的事实部分）</h3>
+<ol>
+<li><strong>算法题未退潮，但不再是唯一叙事。</strong>InterviewQuery 同一 panel 数据：LeetCode/算法题占比 30.2%（2025 年 Q1）→ 30.5%（2026 年 Q3）；interviewing.io 2025 年调查：52 名 FAANG 面试官中 0 人称公司已放弃算法题。来源：<a href="https://www.interviewquery.com/p/ai-in-technical-interviews-2026-data">InterviewQuery</a>；<a href="https://www.interviewcopilot.co/blog/leetcode-senior-staff-engineers-2026">interviewcopilot.co</a></li>
+<li><strong>AI 相关面试内容从几乎为零起步快速增长，但基数仍小。</strong>提 AI 的技术面试报告占比 0.4%（2023 年 Q1）→ 1.6%（2025 年 Q1）→ 7.2%（2026 年 Q3）；AI 辅助编程轮 0.04%（2025 年 Q1）→ 1.1%（2026 年 Q3）；AI 面试官报告 0.5/千份（2024 年 Q1）→ 7.0/千份（2026 年 Q3），14 倍。来源：同上。</li>
+<li><strong>系统设计权重上升。</strong>HackerRank 平台数据（经 SkillFlow 转述）：系统设计测评邀请 2025 年同比 +82%；CoderPad 调查中含系统设计的团队占比 25.52%（2025 年）→ 38%（2026 年，样本不同，谨慎引用）。来源：<a href="https://skillflow.dev/blog/leetcode-vs-real-interviews-2026">SkillFlow</a></li>
+<li><strong>政策分裂将持续，而非迅速收敛。</strong>CoderPad 2026：46% 允许 AI（29% 有约束 +17% 广泛允许）、34% 禁止、20% 视情况而定；Karat 2026：62% 的组织仍禁面试用 AI。同一行为（用 AI）在 Canva 是必备技能、在 Amazon live 面试中可能导致 disqualify，候选人必须按公司逐一确认。来源：<a href="https://karat.com/engineering-interview-trends-2026/">Karat 2026</a>（直接打开核实）</li>
+<li><strong>线下面试回潮是真实动作，但多为“加一轮线下”而非全面回归。</strong>Google（2025 年 6 月，至少一轮线下）、思科、麦肯锡、德勤英国（研究生终面回归线下）均为“在仍以远程为主的流程中加一轮线下”。Greenhouse：39% 的美国 hiring manager 称在做更多线下面试。来源：<a href="https://verifiedcall.app/blog/are-in-person-interviews-coming-back">VerifiedCall</a></li>
+<li><strong>技能测评并未被广泛抛弃（反向证据）。</strong>ZipRecruiter 2026 年 10 月雇主调查（n=1,500，据 The Register 2026 年 10 月 28 日报道转述）：信息行业 <strong>62.5%</strong> 的雇主仍要求在初筛中做正式技能测试，为各行业最高；该报同时引述 ZipRecruiter 劳动经济学家 Nicole Bachaud 称“未见科技公司广泛放弃技能测评——至少目前没有”。来源：<a href="https://www.theregister.com/ai-and-ml/2026/10/28/anthropic-engineer-declares-the-coding-interview-dead/5306115">The Register 2026-10-28</a></li>
+</ol>
+<h3 id="forecast-speculation">4.2 推测（无硬数字，仅为专家与从业者的判断，note 中必须标注为推测）</h3>
+<p>以下每条都应以“推测”或“据 XX 判断”开头，不可写成事实：</p>
+<ul>
+<li><strong>推测：算法题将从“面试本身”降格为“面试的一个组件”。</strong>techinterview.org（直接打开核实）的判断是：LeetCode 不会消失，但其相对权重将随备考饱和与新格式的发展而下降；到 2030 年，典型技术面试将与 2020 年明显不同。同一作者亦承认“下一时代的完整形态在 2026 年尚不清楚”。来源：<a href="https://www.techinterview.org/post/3233474771/brainteasers-leetcode-takehomes-30-year-arc/">techinterview.org</a></li>
+<li><strong>推测：上升的形式将是三类：</strong>（i）AI 辅助编程轮（在既有代码库上读/调试/优化 + 解释 AI 输出）；（ii）系统设计（含 LLM/向量检索/模型服务等 AI 系统设计）；（iii）行为与判断类轮次（AI 难以直接代答的叙事、权衡与沟通）。Karat 的判断与此一致：live 面试的价值上升，因为能观察候选人如何解题、做决策与使用 AI。来源：<a href="https://karat.com/engineering-interview-trends-2026/">Karat 2026</a>（直接打开核实）</li>
+<li><strong>推测：AI 在面试中的角色将分化为“被考的协作能力”。</strong>CoderPad 2026 年调查中，允许 AI 时最看重的信号是“发现并修正 AI 错误”（66%），其次是“解释 trade-off 与正确性”（56%）；Canva 与 Anthropic 的实践均指向同一结论：考的不是“会不会用 AI”，而是“能不能判断 AI 何时错了”。来源：CoderPad 数据见 §2.1；Canva 见 §3.2a。</li>
+<li><strong>推测：“LeetCode 将在 2027 年 10 月前消失”的说法不成立。</strong>一位独立分析师（Shubham Khakha，2026 年）对 2027 年 10 月的判断是“不会消失，但失去垄断地位；纯算法轮将与 AI 辅助轮并存或被其替代一轮；大厂仍保留至少一轮经典轮”。该判断本身标注为个人估计，非调查数字。来源：<a href="https://khakha.vercel.app/blog/after-leetcode-interviews">Khakha《After LeetCode Interviews》</a></li>
+<li><strong>对求职者的实践含义（推测性建议，非事实）：</strong>未来 2–3 年最稳妥的准备组合仍是“算法基础（Blind 75 量级）+ 系统设计 + 行为叙事 + 在既有代码库上用 AI 调试/重构的练习”，四者缺一不可；只押注其中一端（只刷题，或只练 vibe coding）都是高风险策略。此为基于上述证据的建议，不是数据结论。</li>
+</ul>
+
+<h2 id="could-not-verify">查不到（明说查不到的清单）</h2>
+<ol>
+<li><strong>“2015 / 2020 / 2025 年多少比例的公司用算法题”的同一口径时间序列——查不到。</strong>HackerRank 2020 年报告、CoderPad 各年调查、InterviewQuery 的 panel 数据口径均不同，不能拼成三点折线。CoderPad 2025（44%）与 2026（43%）的算法题占比因样本不同（约 1,500 vs 约 650）不可当作趋势。</li>
+<li><strong>候选人平均刷题时长（小时数）的可靠统计——查不到。</strong>只有 interviewing.io 的“题量—通过分”关系（50 道 medium +3 个百分点等），没有“平均刷 X 小时”的普查数字。</li>
+<li><strong>Glassdoor 发布的算法题使用率年度统计——查不到。</strong>本次检索未找到 Glassdoor 发布过此类指标；Glassdoor 上的公司面试评价（如 LangChain 正面率 20%、难度 2.2/5）均为汇编引用，未经核实。</li>
+<li><strong>HackerRank / Codility 的创立年份——来源冲突，不采用。</strong>不同来源对 HackerRank 称 2009 年与 2012 年，Codility 亦无本次核实的一手来源；本 note 不写这两个年份。</li>
+<li><strong>各面试形式（行为面试、作品集、真实代码库任务、机器人岗各轮次）的全行业占比——查不到。</strong>只有 CoderPad/Karat/InterviewQuery 对算法、系统设计、take-home、AI 政策等少数指标的横截面数字。</li>
+<li><strong>“数据审计式面试（拿公司公开数据做分析）”作为固定名称/标准形式——查不到。</strong>最接近的真实形式是数据岗 take-home 案例分析，所用数据多为给定或模拟数据集。</li>
+<li><strong>Hugging Face、LangChain“公开宣布放弃 LeetCode”的官方声明——查不到。</strong>只有候选人报告称其流程不以 LeetCode 为主，且关于 Hugging Face 是否仍考 medium 难度算法题，二手来源互相矛盾。</li>
+<li><strong>Anthropic“全公司取消算法/手写编程测试”的说法——与一手范围冲突，不采信。</strong>可核实的是 Rieseberg 个人团队 2026 年 10 月 27 日的决定与 Hume 团队 2026 年 1 月的改题实践。</li>
+<li><strong>“Vibe coding 面试”作为官方轮次名称——查不到。</strong>只有“AI-assisted / AI-enabled coding interview”这一官方/半官方名称，以及 Canva 内部讨论中出现过的“vibe-coding sessions”一词。</li>
+<li><strong>Canva 新格式的通过率、样本量、hiring outcome——查不到。</strong>Canva 博客未公布这些数字，个别二手文章称其试点“有数字”亦未提供可核实的样本量，不可引用。</li>
+<li><strong>CodeSignal 35% 等数字的假阳性率——查不到。</strong>CodeSignal 新闻稿称其为“detected and flagged attempts”，未公布假阳性率；Fabric、HackerRank 的 flag 率亦然。引用时必须写“被 flag 的比例”，不可写“作弊成功的比例”。</li>
+</ol>
+
+<h2 id="sources">来源（按首次出现顺序；“直接打开核实”与“检索摘要”见各节标注）</h2>
+<h3 id="sources-history">历史</h3>
+<ul>
+<li><a href="https://www.techinterview.org/post/3233474771/brainteasers-leetcode-takehomes-30-year-arc/">techinterview.org《From Brainteasers to LeetCode to Take-Homes: The 30-Year Arc of Tech Interviews》</a>，2026-05-01 发表/2026-07-13 更新，直接打开核实。</li>
+<li><a href="https://en.wikipedia.org/wiki/LeetCode">Wikipedia “LeetCode”</a>——LeetCode 创立 2015-08-07、Winston Tang、2018 中国、2021 年 $10M 融资，检索摘要。</li>
+<li><a href="https://www.goodreads.com/work/editions/17531766-cracking-the-coding-interview">Goodreads《Cracking the Coding Interview》各版</a>——CTCI 首版 2008-10-14，检索摘要。</li>
+<li><a href="https://io9.gizmodo.com/why-google-banned-brainteasers-from-their-interview-pro-576334070">Gizmodo：Google 2013 年脑筋急转弯禁令</a>，检索摘要。</li>
+<li><a href="https://www.techinterview.org/post/3233474759/laszlo-bock-2013-google-brainteaser-mea-culpa/">techinterview.org：Laszlo Bock 2013 年脑筋急转弯 mea culpa</a>，检索摘要。</li>
+<li><a href="https://dev.to/educative/the-complete-guide-to-the-system-design-interview-in-2022-2m11">Educative：系统设计面试完整指南 2022</a>——Facebook 2012 年加入系统设计，检索摘要。</li>
+<li><a href="https://www.educative.io/blog/25-years-of-developer-interviews">Educative《25 years of developer interviews》</a>，检索摘要。</li>
+<li><a href="https://aws.amazon.com/careers/life-at-aws-amazons-bar-raiser-program-hiring-for-long-term-growth-and-innovation/">AWS：Amazon Bar Raiser 项目</a>——Bar Raiser 1999 年创立，检索摘要。</li>
+<li><a href="https://www.aboutamazon.com/news/workplace/how-amazon-hires?ref=underscore.blog">About Amazon：How Amazon hires</a>——Bar Raiser 3,600+（2019 年），检索摘要。</li>
+<li><a href="https://www.leakcode.dev/glossary/oa">leakcode.dev glossary “OA”</a>——OA 2010 年代中期成为大厂标准，检索摘要（弱来源）。</li>
+<li><a href="https://www.marketsmedia.com/wall-streets-frantic-push-hire-coders/">Markets Media：华尔街用 HackerRank 招聘（2016 年）</a>，检索摘要。</li>
+<li><a href="https://www.hackerrank.com/research/developer-skills/2020-full">HackerRank 2020 Developer Skills Report</a>，n=116,648，检索摘要。</li>
+</ul>
+<h3 id="sources-current">现状与统计</h3>
+<ul>
+<li><a href="https://webflow.hackerrank.com/reports/developer-skills-report-2025">HackerRank 2025 Developer Skills Report</a>，n=13,732，直接打开核实。</li>
+<li><a href="https://www.hackerrank.com/solutions/ai-hiring-crisis">HackerRank AI hiring crisis 页</a>：56% 承认 assessment 用 AI、6/10 被 flag，检索摘要。</li>
+<li><a href="https://karat.com/engineering-interview-trends-2026/">Karat《Engineering Interview Trends in 2026》</a>，400 名工程 leader，2026-01-07，直接打开核实。</li>
+<li><a href="https://www.codility.com/ai-talent-assessment/">Codility：转述 Karat“信心 68%→47%”</a>，检索摘要。</li>
+<li><a href="https://www.interviewquery.com/p/ai-in-technical-interviews-2026-data">InterviewQuery 2026 年 AI 访谈分析</a>，59,738 份报告，检索摘要。</li>
+<li><a href="https://www.interviewquery.com/p/technical-interviews-2026-ai-shift">InterviewQuery《Technical Interviews 2026: AI Shift》</a>（内含 CoderPad 转述），检索摘要。</li>
+<li><a href="https://skillflow.dev/blog/leetcode-vs-real-interviews-2026">SkillFlow：汇总 HackerRank/CoderPad/interviewing.io</a>，检索摘要。</li>
+<li><a href="https://www.mikemroczka.com/blog/how-well-do-leetcode-ratings-predict-interview-performance-heres-the-data">mikemroczka.com：interviewing.io LeetCode 效用数据</a>，检索摘要。</li>
+<li><a href="https://www.interviewcopilot.co/blog/leetcode-senior-staff-engineers-2026">interviewcopilot.co：interviewing.io 2025 年 FAANG 调查</a>（52 人中 0 人称放弃算法题），检索摘要。</li>
+<li><a href="https://alunno.ai/blog/are-coding-interviews-still-algorithms">Alunno：CoderPad/InterviewQuery/interviewing.io 数字的二次梳理</a>，检索摘要。</li>
+<li><a href="https://www.finalroundai.com/blog/system-design-interview-trends">Final Round AI Q1 2026 系统设计趋势</a>，585,100 场 session，检索摘要。</li>
+<li><a href="https://talenttuner.app/interview-questions/data-scientist">TalentTuner：数据科学家典型 loop</a>，检索摘要。</li>
+<li><a href="https://www.careertestprep.com/knowledge/data-scientist-interview-questions">CareerTestPrep：数据科学家面试指南</a>，检索摘要。</li>
+<li><a href="https://customcareer.miami.edu/blog/2026/01/28/data-analyst-case-study-interview-2026-guide/">Miami 大学转载：数据分析 case study（Shopify/Capital One/Uber/Dropbox）</a>，检索摘要。</li>
+<li><a href="https://www.interviewquery.com/p/data-analyst-case-study-interview-questions">InterviewQuery 数据分析 case 指南</a>，检索摘要。</li>
+<li><a href="https://www.techinterview.org/post/3233475397/interviewing-ai-robotics-companies-2026-figure-1x-boston-dynamics/">techinterview.org：AI 机器人公司面试指南（Figure/1X/Boston Dynamics）</a>，检索摘要。</li>
+</ul>
+<h3 id="sources-ai">AI 冲击</h3>
+<ul>
+<li><a href="https://www.canva.dev/blog/engineering/yes-you-can-use-ai-in-our-interviews/">Canva 工程博客《Yes, You Can Use AI in Our Interviews》</a>，2025-06-11，直接打开核实。</li>
+<li><a href="https://www.hellointerview.com/blog/meta-ai-enabled-coding">HelloInterview：Meta AI-enabled 编程轮（2025 年 10 月 rollout）</a>，检索摘要。</li>
+<li><a href="https://thita.ai/blog/interview/google-ai-debugging-ai-system-design-rounds">Thita：Google Gemini code comprehension 试点（2026 年 5 月）</a>，检索摘要。</li>
+<li><a href="https://interviewlegend.com/guides/companies/shopify/coding/ai-pair-programming">InterviewLegend：Shopify AI 结对编程（Thawar 2025 年 7 月表态）</a>，检索摘要。</li>
+<li><a href="https://copilotinterview.com/blog/does-amazon-allow-ai-in-interviews">CopilotInterview：Amazon AI 政策分裂（2025 年 2 月禁令 vs 2026 年 1 月测评内置助手）</a>，检索摘要。</li>
+<li><a href="https://techcrunch.com/2026/01/22/anthropic-has-to-keep-revising-its-technical-interview-test-so-you-cant-cheat-on-it-with-claude/">TechCrunch 2026-01-22：Anthropic Hume 2026 年 1 月 21 日改题博客</a>，直接打开核实。</li>
+<li><a href="https://www.macmyths.com/anthropic-manager-says-claude-has-made-his-teams-coding-interviews-obsolete-and-tells-junior-engineers-hunger-beats-tenure/">MacMyths：Rieseberg 2026 年 10 月 27 日个人团队决定</a>，检索摘要。</li>
+<li><a href="https://blog.shakersworks.com/en/coding-interview-is-dead">ShakersWorks：同上</a>，检索摘要。</li>
+<li><a href="https://www.greenhouse.com/newsroom/an-ai-trust-crisis-70-of-hiring-managers-trust-ai-to-make-faster-and-better-hiring-decisions-only-8-of-job-seekers-call-it-fair">Greenhouse 2025 AI in Hiring Report</a>，n=4,136，检索摘要。</li>
+<li><a href="https://www.tendent.ai/blog/the-candidate-cheating-toolkit-what-job-seekers-actually-use-in-2026-and-how-much-of-it-is-happening">Tendent：CodeSignal 16%→35% 等作弊数据的梳理（含 PR Newswire 原文链接）</a>，检索摘要。</li>
+<li><a href="https://blog.theinterviewguys.com/the-state-of-hiring-fraud-2026-when-38-5-of-candidates-are-cheating/">The Interview Guys：Fabric 38.5% 数据</a>，检索摘要。</li>
+<li><a href="https://www.joveo.com/blog/ai-interview-cheating-interview-integrity/">Joveo：Gartner 6% 面试欺诈等</a>，检索摘要。</li>
+<li><a href="https://survey.stackoverflow.co/2025/ai">Stack Overflow 2025 开发者调查 AI 部分</a>（84% 用/计划用 AI），检索摘要。</li>
+<li><a href="https://www.finalroundai.com/blog/hugging-face-interview-process">Final Round AI：Hugging Face 流程（称无 LeetCode 关卡）</a>，检索摘要。</li>
+<li><a href="https://interviewguides.in/hugging-face/">InterviewGuides：Hugging Face 指南（称仍有 medium DSA）</a>，检索摘要（与上条矛盾，见 §3.3）。</li>
+<li><a href="https://github.com/landedjobs/ai-interview-guides/blob/HEAD/guides/langchain.md">landedjobs GitHub：LangChain 候选人报告汇编</a>，检索摘要。</li>
+<li><a href="https://PMLesson.com/guides/langchain-software-engineer-interview">PMLesson：LangChain 面试指南</a>，检索摘要。</li>
+<li><a href="https://sandbox.hackerrank.com/writing/why-were-sorry">HackerRank《Why we're sorry》</a>——“Sorry, we made you grind LeetCode”广告牌，检索摘要。</li>
+<li><a href="https://thenewstack.io/vibe-coding-where-everyone-can-speak-computer-programming/">The New Stack：Karpathy 2025-02-02 首创 vibe coding</a>，检索摘要。</li>
+<li><a href="https://arxiv.org/html/2509.12491v1/">arXiv 2509.12491：vibe coding 定性研究（含 Karpathy 原帖引用）</a>，检索摘要。</li>
+<li><a href="https://verifiedcall.app/blog/are-in-person-interviews-coming-back">VerifiedCall：Google/思科/麦肯锡回归线下</a>，检索摘要。</li>
+<li><a href="https://trueinterview.io/study/ai-assisted-coding-round-trend-2026">TrueInterview：AI 辅助轮统计（16 家大厂、63 题）</a>，检索摘要。</li>
+</ul>
+<h3 id="sources-forecast">预测</h3>
+<ul>
+<li><a href="https://khakha.vercel.app/blog/after-leetcode-interviews">Khakha《After LeetCode Interviews》</a>——“LeetCode 2027 年 10 月前不会消失”个人估计，检索摘要。</li>
+<li><a href="https://www.theregister.com/ai-and-ml/2026/10/28/anthropic-engineer-declares-the-coding-interview-dead/5306115">The Register 2026-10-28：ZipRecruiter 2026 年 10 月调查</a>（信息行业 62.5% 雇主仍要求正式技能测试），检索摘要。</li>
+</ul>
