@@ -9,7 +9,7 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Founding Head of Data Engineering: Starpilot onsite walkthrough | Bo Shang, Ph.D.</title>
-  <meta name="description" content="Starpilot onsite interview walkthrough, December 3, 2026, 11:00-12:00, Brooklyn: who Bo Shang is, what his physics-informed quality gate found in Starpilot's own public data (episode 7), the gate design, the four-phase roadmap, resources, ownership, and the questions he will ask. 12 slides, voice narration per slide.">
+  <meta name="description" content="Starpilot onsite interview walkthrough, December 3, 2026, 11:00-12:00, Brooklyn: who Bo Shang is, what his physics-informed quality gate found in Starpilot's own public data (episode 7), the gate design, the four-phase roadmap, resources, ownership, and the questions he will ask. 13 slides, voice narration per slide.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -133,6 +133,20 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     .ts-phase span { font-size: 13.5px; line-height: 1.55; color: var(--light-text); }
     .ts-qs p { font-size: 16.5px; line-height: 1.55; margin-bottom: 13px; color: var(--light-text); }
     .ts-qs p b { color: var(--teal-bright); }
+    .pipe-stage { display: flex; gap: 12px; align-items: flex-start; background: var(--navy-800); border: 1px solid rgba(203, 213, 225, 0.18); border-radius: 6px; padding: 9px 14px; }
+    .pipe-num { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: var(--teal); color: #ffffff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+    .pipe-body { flex: 1; min-width: 0; }
+    .pipe-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .pipe-head b { font-size: 15px; color: #ffffff; }
+    .pipe-tag { font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--teal-bright); border: 1px solid rgba(45, 212, 191, 0.5); border-radius: 3px; padding: 1px 6px; white-space: nowrap; }
+    .pipe-tag.warn { color: #fbbf24; border-color: rgba(251, 191, 36, 0.5); }
+    .pipe-body p { font-size: 13.5px; line-height: 1.5; color: var(--light-text); margin-top: 3px; }
+    .pipe-body p b { color: #ffffff; }
+    .pipe-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+    .pipe-card { background: var(--navy-900); border: 1px solid rgba(203, 213, 225, 0.16); border-radius: 5px; padding: 8px 10px; }
+    .pipe-card b { display: block; font-size: 13.5px; color: #ffffff; margin-bottom: 3px; }
+    .pipe-card span { font-size: 12.5px; line-height: 1.5; color: var(--light-text); display: block; }
+    .pipe-arrow { text-align: center; color: var(--teal-bright); font-size: 14px; line-height: 1; padding: 2px 0; }
     .fig-wrap {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
       background: #0b1622; display: none;
@@ -290,6 +304,9 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
       .ts-list li, .ts-arc li, .ts-qs p { font-size: 13.5px; }
       .ts-cols, .ts-phases { grid-template-columns: 1fr; }
       .ts-stats { grid-template-columns: repeat(3, 1fr); }
+      .pipe-cards { grid-template-columns: 1fr; }
+      .pipe-body p { font-size: 13px; }
+      .pipe-head b { font-size: 14px; }
     }
   </style>
 </head>
@@ -481,6 +498,54 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
       </div>
       <p class="ts-thesis">What I value is building something that ships &mdash; with strong people, on meaningful work. Thank you.</p>
     </div>
+    <div id="src-13">
+      <div class="ts-kicker">Appendix &middot; Their pipeline</div>
+      <h2 class="ts-title">The pipeline, from the public record</h2>
+      <div class="pipe-stage">
+        <div class="pipe-num">1</div>
+        <div class="pipe-body">
+          <div class="pipe-head"><b>Capture</b><span class="pipe-tag">public data</span></div>
+          <div class="pipe-cards">
+            <div class="pipe-card"><b>Cell rig &mdash; YAM gripper</b><span>2 wrist RGB-D + 2 base RGB = 6 streams @ 30 fps; dual hand-held grippers</span></div>
+            <div class="pipe-card"><b>Mobile rig</b><span>Head DECXIN stereo 175&deg; + 2 wrist DECXIN cams w/ IMU; ArUco cubes; head = trigger master</span></div>
+            <div class="pipe-card"><b>Auxiliary, no actions</b><span>Ego stereo + IMU (first-person job video); hand tracking, 120 eps on 27 cameras</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pipe-arrow">&darr;</div>
+      <div class="pipe-stage">
+        <div class="pipe-num">2</div>
+        <div class="pipe-body">
+          <div class="pipe-head"><b>Data</b><span class="pipe-tag">public data</span></div>
+          <p>LeRobot v3.0 &mdash; video + state (pose, IMU, gripper) + action (absolute end-effector pose + grip width), 30 fps, timestamp-synced.</p>
+        </div>
+      </div>
+      <div class="pipe-arrow">&darr;</div>
+      <div class="pipe-stage">
+        <div class="pipe-num">3</div>
+        <div class="pipe-body">
+          <div class="pipe-head"><b>Quality gate</b><span class="pipe-tag">my proposal</span></div>
+          <p>Physics checks between data and model &mdash; speed, feasibility, IMU as witness &rarr; keep, quarantine, or drop.</p>
+        </div>
+      </div>
+      <div class="pipe-arrow">&darr;</div>
+      <div class="pipe-stage">
+        <div class="pipe-num">4</div>
+        <div class="pipe-body">
+          <div class="pipe-head"><b>Training</b><span class="pipe-tag">UMI paper</span><span class="pipe-tag warn">their model: not public</span></div>
+          <p>Diffusion Policy &mdash; imitation learning (behavior cloning). In: image sequence + relative EE pose + gripper width. Out: desired relative EE pose + width. <b>No language input, so strictly not a VLA.</b> Starpilot publishes zero models.</p>
+        </div>
+      </div>
+      <div class="pipe-arrow">&darr;</div>
+      <div class="pipe-stage">
+        <div class="pipe-num">5</div>
+        <div class="pipe-body">
+          <div class="pipe-head"><b>Deploy</b><span class="pipe-tag">UMI paper</span><span class="pipe-tag">intro call</span></div>
+          <p>Hardware-agnostic robot arms (UMI paper); harness-cell simulator closes the sim-to-real loop (per intro call).</p>
+        </div>
+      </div>
+      <p class="ts-foot">Sources: Starpilot public datasets on Hugging Face (starpilot-ai), UMI paper arXiv:2402.10329. The gate is my proposal; their internal training is not public.</p>
+    </div>
     <div id="tr-1">Good morning, and thank you for the hour. I want to use it in order. First, who I am, and why data engineering at scale is my lane. Second, what I actually did with your public data. I ran it through the quality gate I sketched on our call, and I will show you what it caught. Third, the proposal: the gate, the roadmap, and the resources it takes. And finally, my questions for you, because the quality system I would build depends on answers only you have. One sentence frames the whole hour: I build data platforms that have to survive the field, not the lab.</div>
     <div id="tr-2">My proof for this role is not a model I trained. It is the data systems I built and operated. At the University of Maryland I operate CERRA, a platform that ingests roadside LiDAR and other sensor data continuously, with quality control built in. One capture ran sixty-one point nine hours on I-95, and the benchmark we built on it recovered ninety point one percent of pedestrian crossings, against seventy-two point nine for an ego-centric detector. The intersection cameras I worked with at City College were never about enforcement. They measured traffic flow and near misses so engineers could redesign the infrastructure. And the simulation discipline: a language-model agent turns a plain-language request into a traffic simulation in SUMO. That system is Jihoon Kim's. I ported it to Linux, built the module and the protected bridge, and I operate it. The simulation is calibrated against measured traffic, never trusted on its own. Field data systems fail on sync, calibration drift, and quality control. Those are the same failure modes as your robot data cells.</div>
     <div id="tr-3">Before this interview I ran your own public data through the gate I proposed. The flagship sample, umiSample, is thirty-one episodes, a hundred and nineteen thousand frames, at thirty frames per second. I also mirrored the full ego corpus, two hundred twenty-two segments, six hundred eighty-seven gigabytes, and ran a sync and provenance gate over all of it. The headline: the sample is ninety-nine point eight eight percent clean. Two hundred ninety-seven teleport-flagged frames, zero point one two percent of arm-frames, spread over eighteen of thirty-one episodes. But the accelerometer reads exactly zero on fifty-eight percent of frames, a pipeline zero-fill, or a gravity convention that is undocumented. And the ego corpus gate passed two hundred twenty-one of two hundred twenty-two segments. One segment failed: its frame clock froze for the last thirteen seconds. Two caveats, stated plainly. There is no ground truth here, so the gate's precision and recall are unmeasured. And the sample is your curated best case.</div>
@@ -493,11 +558,12 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     <div id="tr-10">That two-week offer? I did not wait for it. This morning I ran the same gate over the full public pose corpus: twenty-two datasets, seventy-six episodes, two hundred twelve thousand, six hundred forty-four frames. Seven hundred six teleport-flagged frames, zero point one six six percent of arm-frames. The worst single jump is nine hundred seventy-nine point six metres per second, FridgeFilling, arm two. And the action stream carries the same jumps, deltas up to thirty-two point six five metres, so the training target itself is corrupted. The defect taxonomy, T1 to T13, and the first weekly quality report are written. The ego-sample sync gate stands: two hundred twenty-one of two hundred twenty-two segments pass. What still needs you is the part only you have: threshold calibration against your QA, and precision and recall against human review. The gate gets its own evaluation, or it becomes Goodhart bait. And if the gated data does not beat ungated data on the eval set, I will tell you, and rebuild the gate.</div>
     <div id="tr-11">Now my questions for you, the data ones first. What fraction of episodes passes QC today, and where do failures come from: tracking loss, kinematic infeasibility, operator error, blank segments? If you cannot answer that, the quality system does not exist yet, which is the job. Two small questions with concrete consequences for the filter: what frame is the action in, and is the IMU acceleration gravity-compensated? When visual tracking is lost and comes back, do you run a global optimization over the outage, treat the re-acquisition as a loop closure and distribute the drift, or is the flagged segment just dropped? And when a marker track is lost mid-grasp, what happens to that episode today: do you drop it, interpolate it, or train on it?</div>
     <div id="tr-12">Four more, on the role itself. What does the data platform need to deliver in six months: ingest volume, QC bar, annotation throughput, and how will you measure data quality, not just hours? How is the harness-cell simulator validated against real data: what metric closes the sim-to-real loop per task? Who owns the data format and schema, LeRobot version three today, and how do you version it as grippers and cells change? And what does success look like in the first six months, who would report to this role, and what is the band and founding-equity range? That is the hour. What I value is building something that ships, with strong people, on meaningful work. Thank you. I look forward to your questions.</div>
+    <div id="tr-13">Let me lay out the pipeline the way the public record shows it, and mark clearly what is proven and what is not. Capture comes in three rigs. The cell rig: two wrist cameras with depth plus two base scene cameras, six streams at thirty frames per second, two hand-held grippers. The mobile rig: a head-mounted stereo camera plus a wrist camera on each gripper, poses from stereo visual odometry and ArUco markers, the head camera as trigger master. And two auxiliary corpora with no actions at all: first-person stereo video with IMU, and hand tracking. All of it lands in LeRobot version three: video plus a state vector, pose, IMU, gripper opening, plus an action, absolute end-effector pose and grip width, thirty frames per second, timestamp-synced. Then the gate, my proposal, not theirs: physics checks between the data and the model, keep, quarantine, or drop. Then training, and here is the honest part. What the UMI paper trains is a Diffusion Policy, imitation learning, behavior cloning. In goes an image sequence plus relative gripper pose and width; out comes a desired relative pose and width. There is no language input, so strictly, that is not a VLA. And Starpilot publishes zero models, so what they train internally is not public. A hiring post for a VLA role is a direction, not proof. Finally, deployment: the UMI paper's policies are hardware-agnostic across robot arms, and the harness-cell simulator is the sim-to-real loop you described on our call.</div>
   </div>
 
   <script>
     (function () {
-      var SLIDE_TOTAL = 12;
+      var SLIDE_TOTAL = 13;
       var NARR_BASE = "/assets/starpilot-onsite-narration/";
       var VIEWS = [
         { kind: "text", n: 1, hash: "slide-1", thumb: "Opening" },
@@ -511,7 +577,8 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
         { kind: "text", n: 9, hash: "slide-9", thumb: "Ownership" },
         { kind: "text", n: 10, hash: "slide-10", thumb: "The offer, done" },
         { kind: "text", n: 11, hash: "slide-11", thumb: "Questions: data" },
-        { kind: "text", n: 12, hash: "slide-12", thumb: "Questions: role" }
+        { kind: "text", n: 12, hash: "slide-12", thumb: "Questions: role" },
+        { kind: "text", n: 13, hash: "slide-13", thumb: "Pipeline (appendix)" }
       ];
       var TOTAL = VIEWS.length;
       var current = 0;
