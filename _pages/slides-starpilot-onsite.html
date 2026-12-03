@@ -9,7 +9,7 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Founding Head of Data Engineering: Starpilot onsite walkthrough | Bo Shang, Ph.D.</title>
-  <meta name="description" content="Starpilot onsite interview walkthrough, December 3, 2026, 11:00-12:00, Brooklyn: who Bo Shang is, what his physics-informed quality gate found in Starpilot's own public data (episode 7), the gate design, the four-phase roadmap, resources, ownership, and the questions he will ask. 13 slides, voice narration per slide.">
+  <meta name="description" content="Starpilot onsite interview walkthrough, December 3, 2026, 11:00-12:00, Brooklyn: who Bo Shang is, what his physics-informed quality gate found in Starpilot's own public data (episode 7), the gate design, the four-phase roadmap, resources, ownership, and the questions he will ask. 14 slides, voice narration per slide.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -147,6 +147,10 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     .pipe-card b { display: block; font-size: 13.5px; color: #ffffff; margin-bottom: 3px; }
     .pipe-card span { font-size: 12.5px; line-height: 1.5; color: var(--light-text); display: block; }
     .pipe-arrow { text-align: center; color: var(--teal-bright); font-size: 14px; line-height: 1; padding: 2px 0; }
+    .pipe-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 10px; }
+    .pipe-imgs figure { margin: 0; }
+    .pipe-imgs img { width: 100%; display: block; border-radius: 6px; border: 1px solid rgba(203, 213, 225, 0.18); }
+    .pipe-imgs figcaption { font-size: 12px; color: var(--light-muted); margin-top: 4px; }
     .fig-wrap {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
       background: #0b1622; display: none;
@@ -305,6 +309,7 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
       .ts-cols, .ts-phases { grid-template-columns: 1fr; }
       .ts-stats { grid-template-columns: repeat(3, 1fr); }
       .pipe-cards { grid-template-columns: 1fr; }
+      .pipe-imgs { grid-template-columns: 1fr; }
       .pipe-body p { font-size: 13px; }
       .pipe-head b { font-size: 14px; }
     }
@@ -546,6 +551,21 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
       </div>
       <p class="ts-foot">Sources: Starpilot public datasets on Hugging Face (starpilot-ai), UMI paper arXiv:2402.10329. The gate is my proposal; their internal training is not public.</p>
     </div>
+    <div id="src-14">
+      <div class="ts-kicker">Appendix &middot; Sensor fusion</div>
+      <h2 class="ts-title">Sensor fusion, before / after &mdash; episode 7</h2>
+      <div class="pipe-imgs">
+        <figure><img src="/assets/starpilot-onsite/fusion-before-after-z.png" alt="Episode 7, arm 2 height: published poses plunge to minus 3.08 metres under the floor during the tracking outage; robust fusion stays above the floor"><figcaption>Arm 2 height, 35&ndash;50 s &mdash; before: z = &minus;3.08 m; after: z &ge; +0.05 m</figcaption></figure>
+        <figure><img src="/assets/starpilot-onsite/fusion-before-after-speed.png" alt="Episode 7, arm 2 frame-to-frame speed: published poses spike to 42.9 metres per second during the tracking outage; robust fusion peaks at 1.1 metres per second in the window"><figcaption>Arm 2 speed, 35&ndash;50 s &mdash; before: peak 42.9 m/s; after: peak 1.1 m/s</figcaption></figure>
+      </div>
+      <p class="ts-thesis">Arm 2, whole episode: peak speed 42.90 &rarr; 1.73 m/s; min height &minus;3.08 &rarr; +0.05 m.</p>
+      <ul class="ts-list">
+        <li><b>Before = published poses as shipped.</b> Their internal fusion is unknown &mdash; never called their method.</li>
+        <li><b>Flagged and excluded:</b> speed &gt; 3 m/s + innovation gate, 590 arm 2 frames out of measurement; robust batch least squares, Huber loss, re-acquisition as loop closure.</li>
+        <li><b>The bridge is motion model + batch context:</b> arm 2&rsquo;s IMU is identically zero on all 5,170 frames, so no IMU factor exists for arm 2.</li>
+        <li><b>Caveat:</b> the bridge is a feasible reconstruction, not recovered true motion. Gate policy: quarantine, not silent repair.</li>
+      </ul>
+    </div>
     <div id="tr-1">Good morning, and thank you for the hour. I want to use it in order. First, who I am, and why data engineering at scale is my lane. Second, what I actually did with your public data. I ran it through the quality gate I sketched on our call, and I will show you what it caught. Third, the proposal: the gate, the roadmap, and the resources it takes. And finally, my questions for you, because the quality system I would build depends on answers only you have. One sentence frames the whole hour: I build data platforms that have to survive the field, not the lab.</div>
     <div id="tr-2">My proof for this role is not a model I trained. It is the data systems I built and operated. At the University of Maryland I operate CERRA, a platform that ingests roadside LiDAR and other sensor data continuously, with quality control built in. One capture ran sixty-one point nine hours on I-95, and the benchmark we built on it recovered ninety point one percent of pedestrian crossings, against seventy-two point nine for an ego-centric detector. The intersection cameras I worked with at City College were never about enforcement. They measured traffic flow and near misses so engineers could redesign the infrastructure. And the simulation discipline: a language-model agent turns a plain-language request into a traffic simulation in SUMO. That system is Jihoon Kim's. I ported it to Linux, built the module and the protected bridge, and I operate it. The simulation is calibrated against measured traffic, never trusted on its own. Field data systems fail on sync, calibration drift, and quality control. Those are the same failure modes as your robot data cells.</div>
     <div id="tr-3">Before this interview I ran your own public data through the gate I proposed. The flagship sample, umiSample, is thirty-one episodes, a hundred and nineteen thousand frames, at thirty frames per second. I also mirrored the full ego corpus, two hundred twenty-two segments, six hundred eighty-seven gigabytes, and ran a sync and provenance gate over all of it. The headline: the sample is ninety-nine point eight eight percent clean. Two hundred ninety-seven teleport-flagged frames, zero point one two percent of arm-frames, spread over eighteen of thirty-one episodes. But the accelerometer reads exactly zero on fifty-eight percent of frames, a pipeline zero-fill, or a gravity convention that is undocumented. And the ego corpus gate passed two hundred twenty-one of two hundred twenty-two segments. One segment failed: its frame clock froze for the last thirteen seconds. Two caveats, stated plainly. There is no ground truth here, so the gate's precision and recall are unmeasured. And the sample is your curated best case.</div>
@@ -559,11 +579,12 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     <div id="tr-11">Now my questions for you, the data ones first. What fraction of episodes passes QC today, and where do failures come from: tracking loss, kinematic infeasibility, operator error, blank segments? If you cannot answer that, the quality system does not exist yet, which is the job. Two small questions with concrete consequences for the filter: what frame is the action in, and is the IMU acceleration gravity-compensated? When visual tracking is lost and comes back, do you run a global optimization over the outage, treat the re-acquisition as a loop closure and distribute the drift, or is the flagged segment just dropped? And when a marker track is lost mid-grasp, what happens to that episode today: do you drop it, interpolate it, or train on it?</div>
     <div id="tr-12">Four more, on the role itself. What does the data platform need to deliver in six months: ingest volume, QC bar, annotation throughput, and how will you measure data quality, not just hours? How is the harness-cell simulator validated against real data: what metric closes the sim-to-real loop per task? Who owns the data format and schema, LeRobot version three today, and how do you version it as grippers and cells change? And what does success look like in the first six months, who would report to this role, and what is the band and founding-equity range? That is the hour. What I value is building something that ships, with strong people, on meaningful work. Thank you. I look forward to your questions.</div>
     <div id="tr-13">Let me lay out the pipeline the way the public record shows it, and mark clearly what is proven and what is not. Capture comes in three rigs. The cell rig: two wrist cameras with depth plus two base scene cameras, six streams at thirty frames per second, two hand-held grippers. The mobile rig: a head-mounted stereo camera plus a wrist camera on each gripper, poses from stereo visual odometry and ArUco markers, the head camera as trigger master. And two auxiliary corpora with no actions at all: first-person stereo video with IMU, and hand tracking. All of it lands in LeRobot version three: video plus a state vector, pose, IMU, gripper opening, plus an action, absolute end-effector pose and grip width, thirty frames per second, timestamp-synced. Then the gate, my proposal, not theirs: physics checks between the data and the model, keep, quarantine, or drop. Then training, and here is the honest part. What the UMI paper trains is a Diffusion Policy, imitation learning, behavior cloning. In goes an image sequence plus relative gripper pose and width; out comes a desired relative pose and width. There is no language input, so strictly, that is not a VLA. And Starpilot publishes zero models, so what they train internally is not public. A hiring post for a VLA role is a direction, not proof. Finally, deployment: the UMI paper's policies are hardware-agnostic across robot arms, and the harness-cell simulator is the sim-to-real loop you described on our call.</div>
+    <div id="tr-14">Here is what two sensors see, and what happens when you fuse them properly. Episode seven: the visual tracker loses the gripper for almost six seconds. The published poses jump at forty-two point nine metres per second, and the height drops three metres under the floor. No human hand moves like that. The second sensor, the IMU, tells the truth in two different ways. On arm one it is alive, and it records no acceleration spike at all while the poses jump — a real jump would need almost six hundred metres per second squared, and the IMU never reads above eleven point four. On arm two the IMU is dead, exactly zero on every frame, so it cannot help there. The fix is a robust batch optimization, not interpolation: bad frames are thrown out, a constant-velocity motion model bridges the gap, and the re-acquired track acts as a loop closure that pulls the bridge back to the truth. After fusion the peak speed is one point seven metres per second, and the height never goes below the floor. Interpolation across six seconds would have drawn a straight line through a grasp. Optimization respects the motion.</div>
   </div>
 
   <script>
     (function () {
-      var SLIDE_TOTAL = 13;
+      var SLIDE_TOTAL = 14;
       var NARR_BASE = "/assets/starpilot-onsite-narration/";
       var VIEWS = [
         { kind: "text", n: 1, hash: "slide-1", thumb: "Opening" },
@@ -578,7 +599,8 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
         { kind: "text", n: 10, hash: "slide-10", thumb: "The offer, done" },
         { kind: "text", n: 11, hash: "slide-11", thumb: "Questions: data" },
         { kind: "text", n: 12, hash: "slide-12", thumb: "Questions: role" },
-        { kind: "text", n: 13, hash: "slide-13", thumb: "Pipeline (appendix)" }
+        { kind: "text", n: 13, hash: "slide-13", thumb: "Pipeline (appendix)" },
+        { kind: "text", n: 14, hash: "slide-14", thumb: "Fusion: before/after" }
       ];
       var TOTAL = VIEWS.length;
       var current = 0;
