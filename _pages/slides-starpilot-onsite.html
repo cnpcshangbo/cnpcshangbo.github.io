@@ -77,20 +77,24 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     }
     .text-slide {
       width: 100%; height: 100%; overflow-y: auto;
-      padding: 30px 44px 26px; color: var(--light-text);
+      padding: 24px 44px 20px; color: var(--light-text);
+      scrollbar-width: thin; scrollbar-color: rgba(45, 212, 191, 0.55) rgba(255, 255, 255, 0.06);
     }
+    .text-slide::-webkit-scrollbar { width: 8px; }
+    .text-slide::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.06); }
+    .text-slide::-webkit-scrollbar-thumb { background: rgba(45, 212, 191, 0.55); border-radius: 4px; }
     .ts-kicker {
       font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
       text-transform: uppercase; color: var(--teal-bright);
     }
     .ts-title {
       font-size: 31px; font-weight: 700; color: #ffffff;
-      margin: 8px 0 14px; letter-spacing: -0.01em; line-height: 1.15;
+      margin: 6px 0 10px; letter-spacing: -0.01em; line-height: 1.15;
     }
     .ts-sub { font-size: 17px; color: var(--light-muted); }
     .ts-list { list-style: none; }
     .ts-list li {
-      font-size: 16px; line-height: 1.55; margin-bottom: 11px;
+      font-size: 16px; line-height: 1.55; margin-bottom: 9px;
       padding-left: 18px; position: relative;
     }
     .ts-list li:before {
@@ -100,7 +104,7 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     .ts-list li b { color: #ffffff; }
     .ts-thesis {
       font-size: 19px; font-weight: 700; color: #ffffff;
-      border-left: 3px solid var(--teal-bright); padding-left: 12px; margin-top: 16px; line-height: 1.4;
+      border-left: 3px solid var(--teal-bright); padding-left: 12px; margin-top: 12px; line-height: 1.4;
     }
     .ts-foot, .ts-caveat, .ts-rule {
       font-size: 12.5px; color: var(--light-muted); margin-top: 14px; line-height: 1.5;
@@ -148,9 +152,9 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     .pipe-card b { display: block; font-size: 13.5px; color: #ffffff; margin-bottom: 3px; }
     .pipe-card span { font-size: 12.5px; line-height: 1.5; color: var(--light-text); display: block; }
     .pipe-arrow { text-align: center; color: var(--teal-bright); font-size: 14px; line-height: 1; padding: 2px 0; }
-    .pipe-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 10px; }
+    .pipe-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 8px; }
     .pipe-imgs figure { margin: 0; }
-    .pipe-imgs img { width: 100%; display: block; border-radius: 6px; border: 1px solid rgba(203, 213, 225, 0.18); }
+    .pipe-imgs img { width: auto; max-width: 100%; max-height: 220px; margin: 0 auto; display: block; border-radius: 6px; border: 1px solid rgba(203, 213, 225, 0.18); }
     .pipe-imgs figcaption { font-size: 12px; color: var(--light-muted); margin-top: 4px; }
     .pipe-sweep { margin-top: 10px; background: var(--navy-800); border: 1px solid rgba(203, 213, 225, 0.18); border-radius: 6px; padding: 10px 14px; }
     .pipe-note { font-size: 12.5px; color: var(--light-muted); margin-top: 6px; line-height: 1.5; }
@@ -167,11 +171,11 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     .fusion-slider { width: 100%; margin: 8px 0 2px; touch-action: none; accent-color: var(--teal-bright); }
     .fusion-cap { font-size: 12.5px; color: var(--light-muted); line-height: 1.5; }
     .fusion-def { font-size: 13.5px; color: var(--light-text); line-height: 1.5; margin: 6px 0 4px; }
-    .vla-media { position: relative; z-index: 10; margin: 8px 0 10px; }
-    .vla-media video { width: 100%; display: block; border-radius: 6px; border: 1px solid rgba(203, 213, 225, 0.18); background: #000; }
+    .vla-media { position: relative; z-index: 10; margin: 6px 0 8px; }
+    .vla-media video { width: auto; max-width: 100%; max-height: 320px; margin: 0 auto; display: block; border-radius: 6px; border: 1px solid rgba(203, 213, 225, 0.18); background: #000; }
     .vla-media figcaption, .vla-cap { font-size: 12px; color: var(--light-muted); margin-top: 4px; line-height: 1.5; }
-    .vla-fig { margin: 4px 0 10px; }
-    .vla-fig img { width: 100%; display: block; border-radius: 6px; border: 1px solid rgba(203, 213, 225, 0.18); }
+    .vla-fig { margin: 4px 0 8px; }
+    .vla-fig img { width: auto; max-width: 100%; max-height: 300px; margin: 0 auto; display: block; border-radius: 6px; border: 1px solid rgba(203, 213, 225, 0.18); }
     .vla-fig figcaption { font-size: 12px; color: var(--light-muted); margin-top: 4px; line-height: 1.5; }
     .fig-wrap {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
@@ -180,7 +184,14 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     .fig-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .click-zone {
       position: absolute; top: 0; bottom: 0; cursor: pointer; z-index: 5;
+      pointer-events: none;
     }
+    .scroll-hint {
+      display: none; position: absolute; right: 12px; bottom: 10px; z-index: 20;
+      pointer-events: none; font-size: 12px; font-weight: 600; color: #ffffff;
+      background: rgba(13, 148, 136, 0.92); padding: 3px 10px; border-radius: 10px;
+    }
+    .scroll-hint.on { display: block; }
     .click-zone.prev { left: 0; width: 22%; }
     .click-zone.next { right: 0; width: 78%; }
     .thumb-strip {
@@ -299,6 +310,12 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     :-webkit-full-screen .ts-col p,
     :fullscreen .ts-phase span,
     :-webkit-full-screen .ts-phase span { font-size: 16px; }
+    :fullscreen .vla-media video,
+    :-webkit-full-screen .vla-media video { max-height: 56vh; }
+    :fullscreen .vla-fig img,
+    :-webkit-full-screen .vla-fig img { max-height: 52vh; }
+    :fullscreen .pipe-imgs img,
+    :-webkit-full-screen .pipe-imgs img { max-height: 34vh; }
     .fs-narr {
       display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
       z-index: 60; gap: 8px; align-items: center;
@@ -356,6 +373,7 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
       <div class="fig-wrap" id="fig-wrap"><img id="fig-img" src="/assets/starpilot-onsite/claim_episode7.png" alt="Episode 7 claim figure: three video frames next to the gripper speed and height traces, with the two verdicts side by side"></div>
       <div class="click-zone prev" id="zone-prev" title="Previous slide"></div>
       <div class="click-zone next" id="zone-next" title="Next slide"></div>
+      <div class="scroll-hint" id="scroll-hint">Scroll for more &darr;</div>
     </div>
     <p class="video-caption" id="fig-caption">Episode 7 &middot; &ldquo;Set up the phone&rdquo; &middot; operator_06 &middot; Cell-02 &middot; 2026-07-16 &middot; t &asymp; 39.5&ndash;45.0 s (~5 s) &middot; arm2 up to 42.9 m/s &middot; z to &minus;3.08 m &middot; 214 of 297 flagged frames &middot; innovation peak 1.43 m &middot; video cross-check: measurement failure, not motion. Human QA passed it &mdash; the gate quarantined it. &middot; Data: <a href="https://huggingface.co/datasets/starpilot-ai/umiSample" target="_blank" rel="noopener">umiSample</a> (31 episodes, 119,267 frames) &middot; <a href="https://huggingface.co/datasets/starpilot-ai/egosample" target="_blank" rel="noopener">egosample</a> (222 segments, 687 GB)</p>
     <div class="thumb-strip" id="thumbs" aria-label="Slide thumbnails"></div>
@@ -651,32 +669,34 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     <div id="src-16">
       <div class="ts-kicker">Appendix &middot; VLA proof-of-concept</div>
       <h2 class="ts-title">SmolVLA on your data: the pipeline runs &mdash; the policy is early</h2>
-      <p class="ts-thesis">1,500 steps on umiSample: 10.9 mm mean one-step error vs 8.7 mm for doing nothing. Early &mdash; but it improves with steps, beats doing nothing on the pour task, and it does not copy the teleport.</p>
-      <div class="vla-media"><video src="/assets/starpilot-onsite/vla-demo-anim-heldout.mp4" autoplay muted loop playsinline controls></video><div class="vla-cap">Held-out episode 10, &ldquo;Set up the phone&rdquo;: base-camera frames with the predicted trajectory trace growing (10 s).</div></div>
+      <p class="ts-thesis">1,500 &rarr; 5,000 steps on umiSample: best checkpoint 2,000 steps at 10.2 mm &mdash; then a plateau around 11 mm, still short of the 8.7 mm do-nothing baseline. More steps alone did not close the gap.</p>
+      <div class="vla-media"><video src="/assets/starpilot-onsite/vla-demo-anim-heldout.mp4" autoplay muted loop playsinline controls></video><div class="vla-cap">Held-out episode 10, &ldquo;Set up the phone&rdquo;: base-camera frames with the predicted trajectory trace growing (10 s, 5,000-step checkpoint).</div></div>
       <div class="pipe-imgs">
-        <figure><img src="/assets/starpilot-onsite/vla-demo-traj-heldout.png" alt="Held-out episode 10: predicted vs measured gripper path in 3D"><figcaption>Held-out episode 10, 5 s open-loop: predicted path (red, dashed) vs measured (blue). Arm 2 mean error 117 mm, endpoint 163 mm &mdash; the policy drifts; it is early.</figcaption></figure>
-        <figure><img src="/assets/starpilot-onsite/vla-demo-ep7-outage.png" alt="Episode 7: predicted vs measured gripper height and top view through the tracking loss"><figcaption>Episode 7: where the published data teleports, the model predicts a smooth physical path &mdash; it learned the motion, not the glitch. The &ldquo;error&rdquo; here is dominated by the ground truth jumping.</figcaption></figure>
+        <figure><img src="/assets/starpilot-onsite/vla-demo-traj-heldout.png" alt="Held-out episode 10: predicted vs measured gripper path in 3D"><figcaption>Held-out episode 10, 5 s open-loop: predicted path (red, dashed) vs measured (blue). Arm 2 mean error 94.8 mm, endpoint 194.7 mm at 5,000 steps &mdash; better on average than at 1,500 steps (117 mm), worse at the endpoint (163 mm); the policy drifts; it is early.</figcaption></figure>
+        <figure><img src="/assets/starpilot-onsite/vla-demo-ep7-outage.png" alt="Episode 7: predicted vs measured gripper height and top view through the tracking loss"><figcaption>Episode 7, 5,000-step checkpoint: where the published data teleports, the model predicts a smooth path &mdash; no jumps &mdash; though open-loop drift carries it below the floor by the end of the window. The &ldquo;error&rdquo; here is dominated by the ground truth jumping, not the model.</figcaption></figure>
       </div>
       <ul class="ts-list">
-        <li><b>Setup:</b> SmolVLA fine-tuned from lerobot/smolvla_base; 26 train / 5 held-out episodes, 7 tasks; language = the dataset&rsquo;s own task strings; 6 views + 46-dim state in, 50-step action chunks out; 1,500 steps, ~40 min, one RTX 5090.</li>
-        <li><b>Results:</b> mean 1-step position RMSE 10.9 mm vs 8.7 mm zero-action baseline; chunk 10.3 mm. Pour task chunk 13.9 vs 16.6 mm &mdash; beats doing nothing. Improves with steps (ep 2: 8.8 &rarr; 8.0 mm; ep 10: 12.0 &rarr; 10.9 mm, 500 &rarr; 1,500 steps).</li>
-        <li><b>Honest limit:</b> action prediction on held-out data only &mdash; no robot execution, not a deployable policy. More steps + more episodes to close the gap.</li>
+        <li><b>Setup:</b> SmolVLA fine-tuned from lerobot/smolvla_base; 26 train / 5 held-out episodes, 7 tasks; language = the dataset&rsquo;s own task strings; 6 views + 46-dim state in, 50-step action chunks out; 1,500 &rarr; 5,000 steps on one RTX 5090; best checkpoint 2,000 steps.</li>
+        <li><b>Results:</b> mean 1-step position RMSE 10.9 mm (1,500) &rarr; 10.2 (2,000, best) &rarr; 11.07 (3,000) &rarr; 11.01 (4,000) &rarr; 11.36 (5,000); chunk 10.3 &rarr; 10.06 mm. Zero-action baseline 8.7 mm &mdash; never beaten at any step. Per episode at 5,000: ep 2: 6.70, ep 30: 6.58 (best yet); ep 10 degraded 8.73 &rarr; 13.75 after 2,000; ep 25 worst, ~17.5. Ep 10 trajectory mean error 94.8 mm, best yet &mdash; even as 1-step worsened; the two metrics disagree, so both are reported.</li>
+        <li><b>Honest limit:</b> action prediction on held-out data only &mdash; no robot execution, not a deployable policy. Continued to 5,000 steps; plateaued around 11 mm. Best checkpoint is 2,000 steps. The bottleneck is data scale and steps at this schedule, not the pipeline.</li>
       </ul>
-      <p class="ts-foot">Fine-tuned this morning on the public umiSample (starpilot-ai, CC-BY-4.0). Actions are per-step deltas. Checkpoint: 1,500 steps, on the server.</p>
+      <p class="ts-foot">Fine-tuned on the public umiSample (starpilot-ai, CC-BY-4.0); continued 1,500 &rarr; 5,000 steps. Actions are per-step deltas. Best checkpoint: 2,000 steps, on the server.</p>
     </div>
     <div id="src-17">
       <div class="ts-kicker">Appendix &middot; VLA full policy</div>
       <h2 class="ts-title">Full-data SmolVLA: the pipeline works &mdash; the policy is undertrained</h2>
-      <p class="ts-thesis">500 steps on all 31 episodes: 7.9 mm held-out position error &mdash; but a constant mean-action guess does better at 4.3 mm, and predictions do not correlate with the recorded motion (r &asymp; &minus;0.05). The checkpoint runs; the policy needs an order of magnitude more training.</p>
-      <div class="vla-media"><video src="/assets/starpilot-onsite/vla-full-anim-ep28.mp4" autoplay muted loop playsinline controls></video><div class="vla-cap">Held-out episode 28: predicted vs recorded end-effector position, 1 fps samples (9 s).</div></div>
-      <figure class="vla-fig"><img src="/assets/starpilot-onsite/vla-full-pos-rmse.png" alt="Held-out position RMSE per episode: fine-tuned SmolVLA vs constant mean-action baseline"><figcaption>Held-out position RMSE per episode: fine-tuned SmolVLA (blue) vs constant mean-action baseline (orange) &mdash; the baseline wins on all five episodes.</figcaption></figure>
+      <p class="ts-thesis">500 &rarr; 5,000 steps on all 31 episodes: position error 7.9 &rarr; 5.4 mm, MSE down 61% &mdash; but predictions still do not correlate with the recorded motion (r &asymp; 0.02), and a constant mean-action guess still does better at 4.3 mm. At 5,000 steps, more steps alone will not fix it.</p>
+      <div class="vla-media"><video src="/assets/starpilot-onsite/vla-full-anim-ep28.mp4" autoplay muted loop playsinline controls></video><div class="vla-cap">Held-out episode 28: predicted vs recorded end-effector position, 1 fps samples (9 s, 5,000-step checkpoint).</div></div>
+      <figure class="vla-fig"><img src="/assets/starpilot-onsite/vla-full-pos-rmse.png" alt="Held-out position RMSE per episode: fine-tuned SmolVLA vs constant mean-action baseline"><figcaption>Held-out position RMSE per episode at 5,000 steps: fine-tuned SmolVLA (blue) vs constant mean-action baseline (orange) &mdash; the baseline still wins on all five episodes.</figcaption></figure>
       <ul class="ts-list">
-        <li><b>Setup:</b> SmolVLA; VLM from pretrained SmolVLM2-500M, action expert trained from scratch; full umiSample, 26 train / 5 held-out (eps 6, 12, 22, 28, 30); 500 steps, batch 16, chunk 50, ~8 min, RTX PRO 4500.</li>
-        <li><b>Results:</b> position RMSE 7.9 mm (5.8&ndash;9.3 per episode); rotation 0.040 rad; gripper 0.030; 14-dim MSE 0.00088 vs baseline 0.00030. Same pattern on training episodes (ep 0, ep 7) &mdash; undertrained, not overfit, not an eval bug. Episode 7 worst on training (27 mm) &mdash; its corrupted data.</li>
-        <li><b>On the robot:</b> checkpoint (869 MB) loads with lerobot 0.7.0; runs via lerobot-record with a driver exposing the same observation keys. No stock driver exists for the YAM gripper &mdash; that mapping is Starpilot-side work. Do not run open-loop on a real arm without much more training + a safety layer.</li>
-        <li><b>Honest limit:</b> offline prediction + runnable checkpoint only; no robot execution. 500 steps &asymp; 4 epochs; published SmolVLA fine-tunes use 10&ndash;100&times; more steps &mdash; a compute decision, not a research question.</li>
+        <li><b>Setup:</b> SmolVLA; VLM from pretrained SmolVLM2-500M, action expert trained from scratch; full umiSample, 26 train / 5 held-out (eps 6, 12, 22, 28, 30); 500 &rarr; 5,000 steps, batch 16, chunk 50, RTX PRO 4500 (4,500 further steps in ~75 min).</li>
+        <li><b>Results:</b> position RMSE 7.9 &rarr; 5.4 mm (&minus;32%), 14-dim MSE 0.00088 &rarr; 0.00034 (&minus;61%), but correlation &asymp; 0 at every milestone (held-out r &minus;0.05 &rarr; 0.02) and the constant baseline (4.3 mm) still wins on every aggregate metric. Flat plateau since step 2,000 (5.5&ndash;5.9 mm). Per episode at 5,000: 3.7&ndash;8.6 mm; baseline wins all five on position RMSE.</li>
+        <li><b>Train / test split:</b> episode-level &mdash; 26 train / 5 held-out whole episodes, not random frames. Train-set correlation 0.03 / 0.12 / 0.08 / &minus;0.07 / 0.03 across milestones vs held-out &asymp; 0 &mdash; no overfitting gap. Train and test are equally &asymp; 0, so this is underfitting, not overfitting.</li>
+        <li><b>Diagnosis change:</b> at 500 steps undertraining was the right call; at 5,000 steps more steps alone will not fix it &mdash; the model converges to a better near-constant prediction, not the motion mapping. Bottleneck is data, objective, architecture, or the from-scratch action expert.</li>
+        <li><b>On the robot:</b> checkpoint (5,000 steps) loads with lerobot 0.7.0; runs via lerobot-record with a driver exposing the same observation keys. No stock driver exists for the YAM gripper &mdash; that mapping is Starpilot-side work. Do not run open-loop on a real arm without much more training + a safety layer.</li>
+        <li><b>Honest limit:</b> offline prediction + runnable checkpoint only; no robot execution. 5,000 steps &asymp; 38 epochs; the run is stopped here, not extended &mdash; the curve has been flat since step 2,000.</li>
       </ul>
-      <p class="ts-foot">Trained on the public umiSample (starpilot-ai, CC-BY-4.0). Checkpoint on the aimob server.</p>
+      <p class="ts-foot">Trained on the public umiSample (starpilot-ai, CC-BY-4.0). Continued 500 &rarr; 5,000 steps; stopped here &mdash; flat since step 2,000. Checkpoint (5,000 steps) on the aimob server.</p>
     </div>
     <div id="tr-1">Good morning, and thank you for the hour. I want to use it in order. First, who I am, and why data engineering at scale is my lane. Second, what I actually did with your public data. I ran it through the quality gate I sketched on our call, and I will show you what it caught. Third, the proposal: the gate, the roadmap, and the resources it takes. And finally, my questions for you, because the quality system I would build depends on answers only you have. One sentence frames the whole hour: I build data platforms that have to survive the field, not the lab.</div>
     <div id="tr-2">My proof for this role is not a model I trained. It is the data systems I built and operated. At the University of Maryland I operate CERRA, a platform that ingests roadside LiDAR and other sensor data continuously, with quality control built in. One capture ran sixty-one point nine hours on I-95, and the benchmark we built on it recovered ninety point one percent of pedestrian crossings, against seventy-two point nine for an ego-centric detector. The intersection cameras I worked with at City College were never about enforcement. They measured traffic flow and near misses so engineers could redesign the infrastructure. And the simulation discipline: a language-model agent turns a plain-language request into a traffic simulation in SUMO. That system is Jihoon Kim's. I ported it to Linux, built the module and the protected bridge, and I operate it. The simulation is calibrated against measured traffic, never trusted on its own. Field data systems fail on sync, calibration drift, and quality control. Those are the same failure modes as your robot data cells.</div>
@@ -693,8 +713,8 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     <div id="tr-13">Let me lay out the pipeline the way the public record shows it, and mark clearly what is proven and what is not. Capture comes in three rigs. The cell rig: two wrist cameras with depth plus two base scene cameras, six streams at thirty frames per second, two hand-held grippers. The mobile rig: a head-mounted stereo camera plus a wrist camera on each gripper, poses from stereo visual odometry, ArUco markers, and the wrist IMU, the head camera as trigger master. Their own cards are candid about the limits: wrist cameras uncalibrated, head and wrist frames paired by host clock with up to eight point three milliseconds offset, and a missing pose holds its last valid value. And two auxiliary corpora with no actions at all: first-person stereo video with IMU, and hand tracking. All of it lands in LeRobot version three: video plus a state vector, pose, IMU, gripper opening, plus an action, per-step deltas of end-effector pose and grip width on the cell rig (world-frame absolute on the mobile rig), thirty frames per second, timestamp-synced. Then the gate, my proposal, not theirs: physics checks between the data and the model, keep, quarantine, or drop. Then training, and here is the honest part. What the UMI paper trains is a Diffusion Policy, imitation learning, behavior cloning. In goes an image sequence plus relative gripper pose and width; out comes a desired relative pose and width. There is no language input, so strictly, that is not a VLA. And Starpilot publishes zero models, so what they train internally is not public. A hiring post for a VLA role is a direction, not proof. One proposal for the input config: five candidates to compare by ablation. S0: both wrist RGB plus state, the UMI baseline. S1: S0 plus one base view, base zero or base one by scene coverage. S2: S1 plus both depth streams. S3: all six views. S4: S1 plus IMU, gated on the IMU fix. Same held-out episodes, same budget, same metric — action prediction error plus full-episode trajectory error — run on gated data, then the winner gated versus ungated. Finally, deployment: the UMI paper's policies are hardware-agnostic across robot arms, and the harness-cell simulator is the sim-to-real loop you described on our call.</div>
     <div id="tr-14">Here is what two sensors see, and what happens when you fuse them properly. Episode seven: the visual tracker loses the gripper for almost six seconds. The published poses jump at forty-two point nine metres per second, and the height drops three metres under the floor. No human hand moves like that. The second sensor, the IMU, tells the truth in two different ways. On arm one it is alive, and it records no acceleration spike at all while the poses jump — a real jump would need almost six hundred metres per second squared, and the IMU never reads above eleven point four. On arm two the IMU is dead, exactly zero on every frame, so it cannot help there. The fix is a robust batch optimization, not interpolation: bad frames are thrown out, a constant-velocity motion model bridges the gap, and the re-acquired track acts as a loop closure that pulls the bridge back to the truth. After fusion the peak speed is one point seven metres per second, and the height never goes below the floor. Interpolation across six seconds would have drawn a straight line through a grasp. Optimization respects the motion. The loss is a Huber loss: residuals up to ten millimetres count quadratically, beyond that linearly, so a three-metre teleport cannot drag the fit. Everything on this slide covers the same fifteen seconds, thirty-five to fifty: the two static figures, the slider, and the video. Drag the slider to scrub the solver's one hundred twenty-six iterations: red is the published data, teal is the solver state, and the loss falls from one hundred forty-eight to sixty-six as outliers are rejected. At the last iteration the teal line is the fused track — check it against the green line above, and against the video, where the hand moves normally while the published poses teleport. One caveat, stated plainly: the bridge inside the outage is a physics-consistent reconstruction, not recovered truth. The hand's real path in those six seconds is unknowable from this data.</div>
     <div id="tr-15">Now the mobile rig in detail, stream by stream. Three tracking streams plus the images, all from the same cameras. First, the ArUco marker cube: the cameras detect the markers, decode their IDs, and a PnP solve gives a six-degree-of-freedom gripper pose every frame — pose source one. Second, the IMU, six channels: when markers are lost it propagates the pose — pose source two — and it also serves as a witness for the quality gate. Pose source zero means neither filled, so that frame's pose is not a measurement. Third, stereo visual odometry on the head gives the head pose in the world, which anchors the world frame; the action is a world-frame absolute end-effector pose. In parallel, the cameras feed image streams into observation dot images. Their cards document the limits: uncalibrated wrist cameras, host-clock pairing up to eight point three milliseconds, and a missing pose holds its last valid value. All streams land in one LeRobot record per frame. On the cell rig, verified for umiSample: six image streams, a forty-six dimensional state, a fourteen dimensional action. Images plus state are the trainer's inputs, vision plus proprioception; the action is the target, not an input. Which of the six views their trainer consumes is not public — the UMI paper's policy uses wrist RGB plus state, depth typically recorded but unused. Then the gate, my proposal, scores each chunk — keep, quarantine, or drop — before the trainer. The trainer is imitation learning: a VLA takes images, state, and a language instruction and outputs action chunks; the UMI paper's Diffusion Policy takes images, relative pose, and gripper width, with no language. Which one Starpilot trains is not public.</div>
-    <div id="tr-16">Here is the VLA direction, running on your data this morning. I fine-tuned SmolVLA, a small vision-language-action model, on your umiSample set: twenty-six episodes across seven tasks, with the task sentence as the language condition — "Set up the phone", "Pour the drink into the cup", and so on. Six camera views and the arm state go in; fifty-step action chunks come out. Fifteen hundred training steps on one RTX 5090, about forty minutes. On five held-out episodes, the one-step position error is ten point nine millimetres on average, against eight point seven for a do-nothing baseline — so this policy is early, and I will not oversell it. It does improve with steps, and on the pour task its chunk error already beats doing nothing. Two things it proves. First, the pipeline works end to end on your data: vision plus language in, actions out. Second, on episode seven, where your published data teleports, the model predicts a smooth physical path — it learned the motion, not the glitch. The next step is more training steps and more episodes.</div>
-    <div id="tr-17">I trained a small vision-language-action model, SmolVLA, on your full sample dataset: thirty-one episodes, seven tasks, a hundred and nineteen thousand frames. Five hundred steps, about eight minutes on a thirty-two gigabyte GPU. Here is the result, stated plainly. The position error on held-out episodes is about eight millimetres, but a constant guess of the mean pose does better, at about four millimetres, and the predictions do not correlate with the recorded motion at all. The action expert started from scratch, and five hundred steps, about four passes over the data, is not enough to learn the mapping. What this proves is the pipeline: your data trains end to end, and the checkpoint runs. What it does not prove is a working policy. That needs an order of magnitude more training, which is a compute decision, not a research question. No real robot was run. This is offline prediction plus a runnable checkpoint, and the numbers are what they are.</div>
+    <div id="tr-16">Here is the VLA direction, running on your data — and I kept the training going. I fine-tuned SmolVLA, a small vision-language-action model, on your umiSample set: twenty-six episodes across seven tasks, with the task sentence as the language condition — "Set up the phone", "Pour the drink into the cup", and so on. Six camera views and the arm state go in; fifty-step action chunks come out. I continued the run from fifteen hundred steps to five thousand on one RTX 5090. On five held-out episodes, the one-step position error went from ten point nine millimetres to ten point two at two thousand steps — the best checkpoint — then drifted back to eleven point four at five thousand. The do-nothing baseline is eight point seven, and the model never beat it at any step. Episodes two and thirty improved steadily, episode ten got worse after two thousand, and episode twenty-five stayed the worst. One honest detail: the five-second trajectory error kept improving, to ninety-four point eight millimetres, even as the one-step error got worse — the two metrics disagree, so I report both. The pipeline works end to end, and on episode seven the model still predicts a smooth path instead of copying the teleport, though open-loop drift carries it off by the end of the window. More steps alone did not close the gap — the bottleneck now is data scale, not the pipeline.</div>
+    <div id="tr-17">I trained a small vision-language-action model, SmolVLA, on your full sample dataset: thirty-one episodes, seven tasks, a hundred and nineteen thousand frames. I continued the run from five hundred steps to five thousand, on a thirty-two gigabyte GPU. Here is the result, stated plainly. The position error on held-out episodes fell from about eight millimetres to five point four, and the mean squared error fell sixty-one percent — but the predictions still do not correlate with the recorded motion at all, and a constant guess of the mean pose still does better, at about four millimetres. The curve has been flat since step two thousand. We also checked the train-test split the way you suggested: whole episodes held out, twenty-six for training and five for testing, and the correlation on the training episodes is just as close to zero as on the held-out ones — so this is not overfitting, it is underfitting. At five hundred steps the diagnosis was undertraining. At five thousand steps that changes: more steps alone will not fix it. The model is converging to a better near-constant prediction, not learning the motion mapping, so the bottleneck is data, the objective, the architecture, or the action expert that started from scratch. What this proves is the pipeline: your data trains end to end, and the checkpoint runs. What it does not prove is a working policy. No real robot was run. This is offline prediction plus a runnable checkpoint, and the numbers are what they are.</div>
   </div>
 
   <script>
@@ -732,6 +752,7 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
       var prevBtn = document.getElementById("btn-prev");
       var nextBtn = document.getElementById("btn-next");
       var thumbs = document.getElementById("thumbs");
+      var deck = document.getElementById("deck");
       var zonePrev = document.getElementById("zone-prev");
       var zoneNext = document.getElementById("zone-next");
       var audio = document.getElementById("narr");
@@ -791,6 +812,13 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
         show(nxt, true);
         playTrack();
       }
+      function updateScrollHint() {
+        var h = document.getElementById("scroll-hint");
+        if (!h) { return; }
+        var over = textSlide.scrollHeight > textSlide.clientHeight + 4;
+        var atBottom = textSlide.scrollTop + textSlide.clientHeight > textSlide.scrollHeight - 4;
+        h.classList.toggle("on", over && !atBottom && textWrap.style.display !== "none");
+      }
       function show(idx, fromTour) {
         if (idx < 0) { idx = 0; }
         if (idx > TOTAL - 1) { idx = TOTAL - 1; }
@@ -834,6 +862,7 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
         }
         initFusion();
         initVlaMedia();
+        updateScrollHint();
       }
       function initVlaMedia() {
         var els = textSlide.querySelectorAll(".vla-media");
@@ -964,8 +993,14 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
       }
       prevBtn.addEventListener("click", function () { show(current - 1, false); });
       nextBtn.addEventListener("click", function () { show(current + 1, false); });
-      zonePrev.addEventListener("click", function () { show(current - 1, false); });
-      zoneNext.addEventListener("click", function () { show(current + 1, false); });
+      deck.addEventListener("click", function (e) {
+        var t = e.target;
+        if (t.closest && t.closest("a, button, input, video, .fusion-widget, .vla-media, select, textarea")) { return; }
+        var r = deck.getBoundingClientRect();
+        if (e.clientX - r.left < r.width * 0.22) { show(current - 1, false); } else { show(current + 1, false); }
+      });
+      textSlide.addEventListener("scroll", updateScrollHint);
+      window.addEventListener("resize", updateScrollHint);
       document.addEventListener("keydown", function (e) {
         if (e.key === "ArrowLeft") { show(current - 1, false); }
         if (e.key === "ArrowRight") { show(current + 1, false); }
