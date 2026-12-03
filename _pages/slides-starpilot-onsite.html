@@ -9,7 +9,7 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Founding Head of Data Engineering: Starpilot onsite walkthrough | Bo Shang, Ph.D.</title>
-  <meta name="description" content="Starpilot onsite interview walkthrough, December 3, 2026, 11:00-12:00, Brooklyn: who Bo Shang is, what his physics-informed quality gate found in Starpilot's own public data (episode 7), the gate design, the four-phase roadmap, resources, ownership, and the questions he will ask. 14 slides, voice narration per slide.">
+  <meta name="description" content="Starpilot onsite interview walkthrough, December 3, 2026, 11:00-12:00, Brooklyn: who Bo Shang is, what his physics-informed quality gate found in Starpilot's own public data (episode 7), the gate design, the four-phase roadmap, resources, ownership, and the questions he will ask. 15 slides, voice narration per slide.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -143,6 +143,7 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     .pipe-body p { font-size: 13.5px; line-height: 1.5; color: var(--light-text); margin-top: 3px; }
     .pipe-body p b { color: #ffffff; }
     .pipe-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+    .pipe-cards.two { grid-template-columns: repeat(2, 1fr); }
     .pipe-card { background: var(--navy-900); border: 1px solid rgba(203, 213, 225, 0.16); border-radius: 5px; padding: 8px 10px; }
     .pipe-card b { display: block; font-size: 13.5px; color: #ffffff; margin-bottom: 3px; }
     .pipe-card span { font-size: 12.5px; line-height: 1.5; color: var(--light-text); display: block; }
@@ -151,6 +152,12 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     .pipe-imgs figure { margin: 0; }
     .pipe-imgs img { width: 100%; display: block; border-radius: 6px; border: 1px solid rgba(203, 213, 225, 0.18); }
     .pipe-imgs figcaption { font-size: 12px; color: var(--light-muted); margin-top: 4px; }
+    .pipe-sweep { margin-top: 10px; background: var(--navy-800); border: 1px solid rgba(203, 213, 225, 0.18); border-radius: 6px; padding: 10px 14px; }
+    .pipe-note { font-size: 12.5px; color: var(--light-muted); margin-top: 6px; line-height: 1.5; }
+    .pipe-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+    .pipe-table th, .pipe-table td { text-align: left; padding: 4px 8px 4px 0; color: var(--light-text); line-height: 1.45; vertical-align: top; border-top: 1px solid rgba(203, 213, 225, 0.12); }
+    .pipe-table th { color: var(--light-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; border-top: none; }
+    .pipe-table td b { color: #ffffff; }
     .fig-wrap {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
       background: #0b1622; display: none;
@@ -549,7 +556,54 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
           <p>Hardware-agnostic robot arms (UMI paper); harness-cell simulator closes the sim-to-real loop (per intro call).</p>
         </div>
       </div>
+      <div class="pipe-sweep">
+        <div class="pipe-head"><b>Proposed ablation sweep</b><span class="pipe-tag">proposal &mdash; no results yet</span></div>
+        <p class="pipe-note">All configs: 14-dim absolute action target; state = poses rel+abs, encoder, gripper. IMU stays gate-only until the zero-fill is fixed (S4 runs only after the fix).</p>
+        <table class="pipe-table">
+          <tr><th>Config</th><th>Inputs</th><th>Tests</th></tr>
+          <tr><td><b>S0</b> Minimal</td><td>both wrist RGB + state</td><td>control &mdash; the UMI paper&rsquo;s config</td></tr>
+          <tr><td><b>S1</b> Proposed v1</td><td>S0 + one base RGB</td><td>does global context help? 3 views &asymp; half the encoder cost of 6</td></tr>
+          <tr><td><b>S2</b> v1 + depth</td><td>S1 + both wrist depth</td><td>does depth help grasp precision?</td></tr>
+          <tr><td><b>S3</b> Full</td><td>all six views + state</td><td>more views help, or cost + overfit?</td></tr>
+          <tr><td><b>S4</b> v1 + IMU</td><td>S1 + IMU (gated on fix)</td><td>does live IMU help? Future only.</td></tr>
+        </table>
+        <p class="pipe-note">Protocol: same held-out episodes, steps/budget, metric (action MSE + full-episode trajectory error); sweep on gated data, winner gated-vs-ungated.</p>
+      </div>
       <p class="ts-foot">Sources: Starpilot public datasets on Hugging Face (starpilot-ai), UMI paper arXiv:2402.10329. The gate is my proposal; their internal training is not public.</p>
+    </div>
+    <div id="src-15">
+      <div class="ts-kicker">Appendix &middot; Mobile data flow</div>
+      <h2 class="ts-title">Mobile rig: how the streams reach the trainer</h2>
+      <div class="pipe-cards two">
+        <div class="pipe-card"><b>ArUco marker cube</b><span>Cameras detect markers, decode IDs, PnP solve &rarr; 6-DoF gripper pose per frame. pose_source = 1.</span></div>
+        <div class="pipe-card"><b>IMU &mdash; 6 channels</b><span>Accel + gyro propagate the pose when markers are lost (pose_source = 2); also a witness for the gate. pose_source = 0: neither filled, pose is not a measurement.</span></div>
+        <div class="pipe-card"><b>Stereo VO &mdash; head</b><span>Visual-inertial odometry &rarr; head pose in world. Anchors the world frame; the action is a world-frame absolute end-effector pose.</span></div>
+        <div class="pipe-card"><b>Cameras &rarr; images</b><span>Head stereo + wrist cameras &rarr; image streams into observation.images. Limits: wrist cams uncalibrated; host-clock pairing up to &plusmn;8.3 ms.</span></div>
+      </div>
+      <div class="pipe-arrow">&darr; one LeRobot record per frame</div>
+      <div class="pipe-stage">
+        <div class="pipe-num">1</div>
+        <div class="pipe-body">
+          <div class="pipe-head"><b>LeRobot dataset</b><span class="pipe-tag">documented</span></div>
+          <p>Per frame: images + state + action. Mobile rig: 4 image streams + 23-dim state. Cell rig, verified for umiSample: 6 image streams + 46-dim state; action 14-dim (xyz + rpy + grip width).</p>
+        </div>
+      </div>
+      <div class="pipe-arrow">&darr; chunks, scored</div>
+      <div class="pipe-stage">
+        <div class="pipe-num">2</div>
+        <div class="pipe-body">
+          <div class="pipe-head"><b>Quality gate</b><span class="pipe-tag">my proposal</span></div>
+          <p>Physics checks score each chunk &mdash; keep, quarantine, or drop &mdash; before anything reaches the trainer.</p>
+        </div>
+      </div>
+      <div class="pipe-arrow">&darr; kept chunks</div>
+      <div class="pipe-stage">
+        <div class="pipe-num">3</div>
+        <div class="pipe-body">
+          <div class="pipe-head"><b>Trainer</b><span class="pipe-tag">UMI paper</span><span class="pipe-tag warn">their trainer: not public</span></div>
+          <p>Imitation learning on demonstrations. Inputs: vision + proprioception (images + state). Target: action chunks. VLA adds a language instruction; Diffusion Policy (UMI paper): wrist RGB + state, no language. Which of the six views they consume: not public.</p>
+        </div>
+      </div>
     </div>
     <div id="src-14">
       <div class="ts-kicker">Appendix &middot; Sensor fusion</div>
@@ -578,13 +632,14 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
     <div id="tr-10">That two-week offer? I did not wait for it. This morning I ran the same gate over the full public pose corpus: twenty-two datasets, seventy-six episodes, two hundred twelve thousand, six hundred forty-four frames. Seven hundred six teleport-flagged frames, zero point one six six percent of arm-frames. The worst single jump is nine hundred seventy-nine point six metres per second, FridgeFilling, arm two. And the action stream carries the same jumps, deltas up to thirty-two point six five metres, so the training target itself is corrupted. The defect taxonomy, T1 to T13, and the first weekly quality report are written. The ego-sample sync gate stands: two hundred twenty-one of two hundred twenty-two segments pass. What still needs you is the part only you have: threshold calibration against your QA, and precision and recall against human review. The gate gets its own evaluation, or it becomes Goodhart bait. And if the gated data does not beat ungated data on the eval set, I will tell you, and rebuild the gate.</div>
     <div id="tr-11">Now my questions for you, the data ones first. What fraction of episodes passes QC today, and where do failures come from: tracking loss, kinematic infeasibility, operator error, blank segments? If you cannot answer that, the quality system does not exist yet, which is the job. Two small questions with concrete consequences for the filter: what frame is the action in, and is the IMU acceleration gravity-compensated? When visual tracking is lost and comes back, do you run a global optimization over the outage, treat the re-acquisition as a loop closure and distribute the drift, or is the flagged segment just dropped? And when a marker track is lost mid-grasp, what happens to that episode today: do you drop it, interpolate it, or train on it?</div>
     <div id="tr-12">Four more, on the role itself. What does the data platform need to deliver in six months: ingest volume, QC bar, annotation throughput, and how will you measure data quality, not just hours? How is the harness-cell simulator validated against real data: what metric closes the sim-to-real loop per task? Who owns the data format and schema, LeRobot version three today, and how do you version it as grippers and cells change? And what does success look like in the first six months, who would report to this role, and what is the band and founding-equity range? That is the hour. What I value is building something that ships, with strong people, on meaningful work. Thank you. I look forward to your questions.</div>
-    <div id="tr-13">Let me lay out the pipeline the way the public record shows it, and mark clearly what is proven and what is not. Capture comes in three rigs. The cell rig: two wrist cameras with depth plus two base scene cameras, six streams at thirty frames per second, two hand-held grippers. The mobile rig: a head-mounted stereo camera plus a wrist camera on each gripper, poses from stereo visual odometry, ArUco markers, and the wrist IMU, the head camera as trigger master. Their own cards are candid about the limits: wrist cameras uncalibrated, head and wrist frames paired by host clock with up to eight point three milliseconds offset, and a missing pose holds its last valid value. And two auxiliary corpora with no actions at all: first-person stereo video with IMU, and hand tracking. All of it lands in LeRobot version three: video plus a state vector, pose, IMU, gripper opening, plus an action, absolute end-effector pose and grip width, thirty frames per second, timestamp-synced. Then the gate, my proposal, not theirs: physics checks between the data and the model, keep, quarantine, or drop. Then training, and here is the honest part. What the UMI paper trains is a Diffusion Policy, imitation learning, behavior cloning. In goes an image sequence plus relative gripper pose and width; out comes a desired relative pose and width. There is no language input, so strictly, that is not a VLA. And Starpilot publishes zero models, so what they train internally is not public. A hiring post for a VLA role is a direction, not proof. Finally, deployment: the UMI paper's policies are hardware-agnostic across robot arms, and the harness-cell simulator is the sim-to-real loop you described on our call.</div>
+    <div id="tr-13">Let me lay out the pipeline the way the public record shows it, and mark clearly what is proven and what is not. Capture comes in three rigs. The cell rig: two wrist cameras with depth plus two base scene cameras, six streams at thirty frames per second, two hand-held grippers. The mobile rig: a head-mounted stereo camera plus a wrist camera on each gripper, poses from stereo visual odometry, ArUco markers, and the wrist IMU, the head camera as trigger master. Their own cards are candid about the limits: wrist cameras uncalibrated, head and wrist frames paired by host clock with up to eight point three milliseconds offset, and a missing pose holds its last valid value. And two auxiliary corpora with no actions at all: first-person stereo video with IMU, and hand tracking. All of it lands in LeRobot version three: video plus a state vector, pose, IMU, gripper opening, plus an action, absolute end-effector pose and grip width, thirty frames per second, timestamp-synced. Then the gate, my proposal, not theirs: physics checks between the data and the model, keep, quarantine, or drop. Then training, and here is the honest part. What the UMI paper trains is a Diffusion Policy, imitation learning, behavior cloning. In goes an image sequence plus relative gripper pose and width; out comes a desired relative pose and width. There is no language input, so strictly, that is not a VLA. And Starpilot publishes zero models, so what they train internally is not public. A hiring post for a VLA role is a direction, not proof. One proposal for the input config: five candidates to compare by ablation. S0: both wrist RGB plus state, the UMI baseline. S1: S0 plus one base view, base zero or base one by scene coverage. S2: S1 plus both depth streams. S3: all six views. S4: S1 plus IMU, gated on the IMU fix. Same held-out episodes, same budget, same metric — action prediction error plus full-episode trajectory error — run on gated data, then the winner gated versus ungated. Finally, deployment: the UMI paper's policies are hardware-agnostic across robot arms, and the harness-cell simulator is the sim-to-real loop you described on our call.</div>
     <div id="tr-14">Here is what two sensors see, and what happens when you fuse them properly. Episode seven: the visual tracker loses the gripper for almost six seconds. The published poses jump at forty-two point nine metres per second, and the height drops three metres under the floor. No human hand moves like that. The second sensor, the IMU, tells the truth in two different ways. On arm one it is alive, and it records no acceleration spike at all while the poses jump — a real jump would need almost six hundred metres per second squared, and the IMU never reads above eleven point four. On arm two the IMU is dead, exactly zero on every frame, so it cannot help there. The fix is a robust batch optimization, not interpolation: bad frames are thrown out, a constant-velocity motion model bridges the gap, and the re-acquired track acts as a loop closure that pulls the bridge back to the truth. After fusion the peak speed is one point seven metres per second, and the height never goes below the floor. Interpolation across six seconds would have drawn a straight line through a grasp. Optimization respects the motion.</div>
+    <div id="tr-15">Now the mobile rig in detail, stream by stream. Three tracking streams plus the images, all from the same cameras. First, the ArUco marker cube: the cameras detect the markers, decode their IDs, and a PnP solve gives a six-degree-of-freedom gripper pose every frame — pose source one. Second, the IMU, six channels: when markers are lost it propagates the pose — pose source two — and it also serves as a witness for the quality gate. Pose source zero means neither filled, so that frame's pose is not a measurement. Third, stereo visual odometry on the head gives the head pose in the world, which anchors the world frame; the action is a world-frame absolute end-effector pose. In parallel, the cameras feed image streams into observation dot images. Their cards document the limits: uncalibrated wrist cameras, host-clock pairing up to eight point three milliseconds, and a missing pose holds its last valid value. All streams land in one LeRobot record per frame. On the cell rig, verified for umiSample: six image streams, a forty-six dimensional state, a fourteen dimensional action. Images plus state are the trainer's inputs, vision plus proprioception; the action is the target, not an input. Which of the six views their trainer consumes is not public — the UMI paper's policy uses wrist RGB plus state, depth typically recorded but unused. Then the gate, my proposal, scores each chunk — keep, quarantine, or drop — before the trainer. The trainer is imitation learning: a VLA takes images, state, and a language instruction and outputs action chunks; the UMI paper's Diffusion Policy takes images, relative pose, and gripper width, with no language. Which one Starpilot trains is not public.</div>
   </div>
 
   <script>
     (function () {
-      var SLIDE_TOTAL = 14;
+      var SLIDE_TOTAL = 15;
       var NARR_BASE = "/assets/starpilot-onsite-narration/";
       var VIEWS = [
         { kind: "text", n: 1, hash: "slide-1", thumb: "Opening" },
@@ -600,7 +655,8 @@ title: "Founding Head of Data Engineering — Starpilot onsite walkthrough | Bo 
         { kind: "text", n: 11, hash: "slide-11", thumb: "Questions: data" },
         { kind: "text", n: 12, hash: "slide-12", thumb: "Questions: role" },
         { kind: "text", n: 13, hash: "slide-13", thumb: "Pipeline (appendix)" },
-        { kind: "text", n: 14, hash: "slide-14", thumb: "Fusion: before/after" }
+        { kind: "text", n: 14, hash: "slide-14", thumb: "Fusion: before/after" },
+        { kind: "text", n: 15, hash: "slide-15", thumb: "Mobile data flow" }
       ];
       var TOTAL = VIEWS.length;
       var current = 0;
