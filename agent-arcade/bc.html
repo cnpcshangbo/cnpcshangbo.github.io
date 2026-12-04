@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>看图学玩游戏 · 浏览器版训练直播（TensorFlow.js） — Agent Arcade</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; margin: 0; background: #f4f6f9; color: #1a2332; }
+  header { background: #14213d; color: #fff; padding: 18px 28px; }
+  header h1 { margin: 0; font-size: 26px; }
+  header p { margin: 6px 0 0; color: #b8c4d8; font-size: 14px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 40px; }
+  .card { background: #fff; border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card h2 { margin: 0 0 4px; font-size: 19px; }
+  .sub { color: #5a6b84; font-size: 13px; margin: 0 0 12px; }
+  button { font-size: 18px; padding: 12px 28px; border: 0; border-radius: 10px; background: #0e7c5b; color: #fff; cursor: pointer; }
+  button:disabled { background: #9aa7b8; cursor: default; }
+  #status { font-size: 16px; margin: 12px 0 0; min-height: 24px; }
+  #status .en { color: #5a6b84; font-size: 13px; }
+  .charts { display: flex; gap: 18px; flex-wrap: wrap; }
+  .chart-box { flex: 1 1 420px; }
+  .chart-box canvas { width: 100%; height: 210px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+  .big { font-size: 30px; font-weight: 700; }
+  .big small { font-size: 14px; color: #5a6b84; font-weight: 400; }
+  .samples { display: flex; gap: 14px; flex-wrap: wrap; }
+  .sample { width: 132px; text-align: center; }
+  .sample canvas { width: 120px; height: 240px; border-radius: 8px; background: #0e1622; image-rendering: pixelated; }
+  .sample .lab { font-size: 13px; margin-top: 6px; line-height: 1.5; }
+  .ok { color: #0e7c5b; font-weight: 700; }
+  .bad { color: #d33; font-weight: 700; }
+  .game-wrap { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+  #game { background: #101826; border-radius: 10px; }
+  .hud { font-size: 18px; line-height: 1.9; }
+  .hud b { font-size: 26px; }
+  table { border-collapse: collapse; font-size: 15px; }
+  td, th { border-bottom: 1px solid #e2e8f0; padding: 7px 14px 7px 0; text-align: left; }
+  .note { background: #fff8e1; border-left: 4px solid #f0b429; padding: 12px 16px; border-radius: 8px; font-size: 14px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎮 看图学玩游戏 · 训练直播 <span style="font-weight:400;font-size:16px;color:#b8c4d8">Training a vision policy LIVE</span></h1>
+  <p>模型只看游戏画面（48×24 的小图），跟着老师（专家规则）学。下面的曲线、抽查和实战，都是正在训练的真实数字 —— 不是录像。Every number below is live, from the training running right now — in YOUR browser, no server. 打开链接就能自己训，不用服务器。示范数据是预先录好的 2,400 张老师示范（和服务器版同一批），训练实时跑。</p>
+</header>
+<main>
+  <div class="card">
+    <button id="start" disabled>▶ 开始训练 Start training</button>
+    <p id="status">正在加载 TensorFlow.js 与示范数据……加载好后点“开始训练”。Loading TensorFlow.js + demo data…</p>
+  </div>
+
+  <div class="card">
+    <h2>📈 它学得怎么样？ How is it learning?</h2>
+    <p class="sub">每训练一轮（epoch），更新一个点。两条线会说话，不用懂公式。</p>
+    <div class="charts">
+      <div class="chart-box">
+        <div><b>损失 Loss</b> <span class="sub">＝ 模型错得多厉害（越低越好 · lower is better）</span></div>
+        <canvas id="lossChart" width="520" height="210"></canvas>
+      </div>
+      <div class="chart-box">
+        <div><b>准确率 Accuracy</b> <span class="sub">＝ 猜对老师动作的比例（越高越好 · higher is better）</span></div>
+        <canvas id="accChart" width="520" height="210"></canvas>
+      </div>
+    </div>
+    <p style="font-size:16px;margin:14px 0 0">第 <b id="epochNow">0</b> / 25 轮 &nbsp;·&nbsp; 损失 <span class="big" id="lossNow">—</span> &nbsp;·&nbsp; 准确率 <span class="big" id="accNow">—</span></p>
+  </div>
+
+  <div class="card">
+    <h2>🔍 抽查：它现在会看图了吗？ Spot check</h2>
+    <p class="sub">6 张它没见过的游戏画面。金色＝金币，红色＝障碍，青色＝飞船。看它猜的动作和老师的一不一样。</p>
+    <div class="samples" id="samples"></div>
+  </div>
+
+  <div class="card">
+    <h2>🕹️ 实战：拿现在的本事去玩一局 Live play</h2>
+    <p class="sub">每训练 5 轮，就用当时的模型玩一局（503 号关卡）。看它从乱撞到活下来。</p>
+    <div class="game-wrap">
+      <canvas id="game" width="360" height="540"></canvas>
+      <div class="hud">
+        <div>分数 Score：<b id="gScore">0</b></div>
+        <div>生命 Lives：<b id="gLives">♥♥♥</b></div>
+        <div>步数 Step：<b id="gStep">0</b> / 300</div>
+        <div>第几轮的模型：<b id="gEpoch">—</b></div>
+        <div style="font-size:14px;color:#5a6b84">老师满分 250 · 专家 expert = 250<br>重量级模型 SmolVLA = 241.1（训了 70 分钟）</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="summary" style="display:none">
+    <h2>🏁 训练结束 · 结果 Final results</h2>
+    <p id="sumLine" style="font-size:17px"></p>
+    <table id="sumTable"></table>
+    <p class="note" style="margin-top:14px">💡 记住一点就够了：<b>这个小模型只用了一分多钟、2,400 张小图，就学会了看图玩游戏。</b>它没打败重量级模型，也不需要 —— 今天看的是“训练是怎么发生的”，不是谁分数最高。准确率比分数更稳：分数一局的运气成分大，准确率是 600 道题的平均分。全程在你的浏览器里跑，没有上传任何数据。</p>
+  </div>
+</main>
+<script src="vendor/tf.min.js"></script>
+<script src="vendor/tf-backend-wasm.min.js"></script>
+<script src="js/arcade_game.js"></script>
+<script>
+"use strict";
+/* No libraries, no CDN: charts + game drawn by hand on <canvas>. */
+var ACT = { "-1": "← 向左", "0": "● 不动", "1": "向右 →" };
+var ACT_EN = { "-1": "LEFT", "0": "STAY", "1": "RIGHT" };
+var ROWS = 48, COLS = 24, NPIX = 3 * ROWS * COLS;
+
+function unpackFrame(b64) {
+  var bin = atob(b64), bits = new Uint8Array(NPIX);
+  for (var i = 0; i < bin.length; i++) {
+    var byte = bin.charCodeAt(i);
+    for (var b = 0; b < 8; b++) {
+      var idx = i * 8 + b;
+      if (idx < NPIX) bits[idx] = (byte >> (7 - b)) & 1;
+    }
+  }
+  return bits;
+}
+function drawSample(canvas, bits) {
+  var ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#0e1622"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  var S = 8;
+  for (var ch = 0; ch < 3; ch++)
+    for (var r = 0; r < ROWS; r++)
+      for (var c = 0; c < COLS; c++) {
+        if (!bits[(ch * ROWS + r) * COLS + c]) continue;
+        ctx.fillStyle = ch === 0 ? "#ffd700" : ch === 1 ? "#ff3b30" : "#00d4ff";
+        ctx.fillRect(c * S, r * S, S, S);
+      }
+}
+function yPix(y) { return (y + 0.10) / 1.15 * 540; }
+function drawGame(frame) {
+  var cv = document.getElementById("game"), ctx = cv.getContext("2d");
+  ctx.fillStyle = "#101826"; ctx.fillRect(0, 0, 360, 540);
+  ctx.fillStyle = "#182238";
+  for (var l = 0; l < 3; l++) if (l % 2 === 0) ctx.fillRect(l * 120, 0, 120, 540);
+  ctx.strokeStyle = "#2a3a55"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(120, 0); ctx.lineTo(120, 540); ctx.moveTo(240, 0); ctx.lineTo(240, 540); ctx.stroke();
+  (frame.ents || []).forEach(function (e) {
+    var x = e[0] * 120 + 60, y = yPix(e[2]);
+    if (e[1] === 1) { ctx.fillStyle = "#ffd700"; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill(); }
+    else {
+      ctx.fillStyle = "#ff3b30"; ctx.beginPath();
+      ctx.moveTo(x, y + 13); ctx.lineTo(x - 12, y - 10); ctx.lineTo(x + 12, y - 10); ctx.closePath(); ctx.fill();
+    }
+  });
+  var px = frame.lane * 120 + 60, py = yPix(0.86);
+  ctx.fillStyle = "#00d4ff"; ctx.beginPath();
+  ctx.moveTo(px, py - 16); ctx.lineTo(px - 14, py + 12); ctx.lineTo(px + 14, py + 12); ctx.closePath(); ctx.fill();
+  document.getElementById("gScore").textContent = frame.score;
+  document.getElementById("gLives").textContent = "♥".repeat(Math.max(0, frame.lives)) || "—";
+  document.getElementById("gStep").textContent = frame.step;
+}
+function drawChart(id, points, color, yMax, fmt) {
+  var cv = document.getElementById(id), ctx = cv.getContext("2d");
+  var W = cv.width, H = cv.height, L = 44, R = 12, T = 12, B = 26;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = "#e2e8f0"; ctx.fillStyle = "#5a6b84"; ctx.font = "12px sans-serif";
+  ctx.lineWidth = 1;
+  for (var g = 0; g <= 4; g++) {
+    var y = T + (H - T - B) * (1 - g / 4);
+    ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke();
+    ctx.fillText(fmt(yMax * g / 4), 4, y + 4);
+  }
+  if (!points.length) return;
+  var xMax = 25;
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.beginPath();
+  points.forEach(function (p, i) {
+    var x = L + (W - L - R) * (p.x / xMax), y = T + (H - T - B) * (1 - p.y / yMax);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.fillStyle = color;
+  points.forEach(function (p) {
+    var x = L + (W - L - R) * (p.x / xMax), y = T + (H - T - B) * (1 - p.y / yMax);
+    ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill();
+  });
+}
+var lossPts = [], accPts = [], gameQueue = [], gameTimer = null, gameEpoch = 0;
+function pumpGame() {
+  if (gameQueue.length) drawGame(gameQueue.shift());
+}
+function setStatus(msg, en) {
+  document.getElementById("status").innerHTML = msg + (en ? ' <span class="en">' + en + "</span>" : "");
+}
+function renderSamples(samples) {
+  var box = document.getElementById("samples");
+  box.innerHTML = "";
+  samples.forEach(function (s, i) {
+    var d = document.createElement("div"); d.className = "sample";
+    var cv = document.createElement("canvas"); cv.width = 192; cv.height = 384;
+    drawSample(cv, unpackFrame(s.frame));
+    var ok = s.correct;
+    var lab = document.createElement("div"); lab.className = "lab";
+    lab.innerHTML = "第 " + (i + 1) + " 张<br>老师 Teacher：" + ACT[s.teacher] +
+      "<br>模型猜 Guess：" + ACT[s.pred] + "<br>" +
+      (ok ? '<span class="ok">✓ 猜对了</span>' : '<span class="bad">✗ 猜错了</span>');
+    d.appendChild(cv); d.appendChild(lab); box.appendChild(d);
+  });
+}
+/* TF.js driver for the BC (vision CNN) demo.
+   Replaces the server version's EventSource AND the Pyodide NumPy
+   version: training runs INSIDE this browser via TensorFlow.js
+   (WebGL backend, WASM fallback), no server, no install, no
+   one-at-a-time lock. The drawing code (charts, samples, game) is
+   unchanged from viz/bc.html; the game logic comes from js/arcade_game.js
+   (verified port of the user's Python port: expert_v2 = 250.0).
+
+   Data: the teacher demos are PRE-RECORDED (2,400 balanced expert_v2
+   demos -> flip-augment -> 4,800 frames, plus the 600 held-out rows) —
+   the exact same bytes the torch CNN trained on (viz-web/data/*.bin,
+   bit-packed, ~2.3 MB). What runs live in the browser is the TRAINING
+   (25 epochs) and the policy games. The page says so honestly. */
+
+var tfReady = false, tfModel = null, tfData = null, tfBackend = "?";
+var SAMPLE_IDX = [];
+var IDX2ACT = [-1, 0, 1];
+
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+function unpackDataset(packed, n) {
+  /* bit-packed CHW (ch*1152 + r*24 + c, MSB-first) -> Float32Array HWC. */
+  var out = new Float32Array(n * 3456);
+  for (var f = 0; f < n; f++) {
+    var base = f * 432;
+    for (var b = 0; b < 3456; b++) {
+      var byte = packed[base + (b >> 3)];
+      if (((byte >> (7 - (b & 7))) & 1) === 0) continue;
+      var ch = (b / 1152) | 0, rem = b % 1152;
+      var r = (rem / 24) | 0, c = rem % 24;
+      out[f * 3456 + (r * 24 + c) * 3 + ch] = 1;
+    }
+  }
+  return out;
+}
+
+function kaiming(fanIn) {
+  /* torch Conv2d/Linear default: kaiming_uniform(a=sqrt(5)).
+     bound = gain*sqrt(3/fanIn) with gain = sqrt(2/(1+5)) = sqrt(1/3),
+     so bound = 1/sqrt(fanIn). (An earlier version omitted the sqrt(3)
+     and used a 0.577x-narrower bound; aligned Dec 4, 2026.) */
+  var b = 1 / Math.sqrt(fanIn);
+  return tf.initializers.randomUniform({ minval: -b, maxval: b });
+}
+function biasU(fanIn) {
+  var b = 1 / Math.sqrt(fanIn);
+  return tf.initializers.randomUniform({ minval: -b, maxval: b });
+}
+
+function buildModel() {
+  /* Same architecture as the torch TinyCNN (~152,803 params):
+     Conv(3->16,3) ReLU Pool2, Conv(16->32,3) ReLU Pool2,
+     Flatten(32*12*6) Dense(64) ReLU Dense(3). Input HWC (48,24,3). */
+  var m = tf.sequential();
+  m.add(tf.layers.conv2d({ inputShape: [48, 24, 3], filters: 16, kernelSize: 3,
+    padding: "same", activation: "relu",
+    kernelInitializer: kaiming(27), biasInitializer: biasU(27) }));
+  m.add(tf.layers.maxPooling2d({ poolSize: 2 }));
+  m.add(tf.layers.conv2d({ filters: 32, kernelSize: 3, padding: "same", activation: "relu",
+    kernelInitializer: kaiming(144), biasInitializer: biasU(144) }));
+  m.add(tf.layers.maxPooling2d({ poolSize: 2 }));
+  m.add(tf.layers.flatten());
+  m.add(tf.layers.dense({ units: 64, activation: "relu",
+    kernelInitializer: kaiming(2304), biasInitializer: biasU(2304) }));
+  /* FIX (Dec 3, 2026): the final layer MUST have a softmax activation.
+     TF.js's sparseCategoricalCrossentropy with the default
+     fromLogits=false does NOT apply softmax: it normalizes the raw
+     outputs by their sum and takes -log of that ratio. The old code
+     fed it raw logits (no softmax), so the loss optimized a
+     clipped-ratio objective instead of cross-entropy: gradients were
+     ~1/z-scaled, cancelled on balanced batches, and died (zero
+     gradient) for any logit driven negative by the clip — the model
+     collapsed to a constant predictor with loss stuck at ln 3.
+     With softmax here, sparse CE receives true probabilities and is
+     exactly torch's CrossEntropyLoss. See RETRY_NOTES.md. */
+  m.add(tf.layers.dense({ units: 3, activation: "softmax",
+    kernelInitializer: kaiming(64), biasInitializer: biasU(64) }));
+  m.compile({ optimizer: tf.train.adam(0.001),
+    loss: "sparseCategoricalCrossentropy", metrics: ["accuracy"] });
+  return m;
+}
+
+async function bootTf() {
+  try {
+    var params = new URLSearchParams(location.search);
+    var want = params.get("backend") || "webgl";
+    if (tf.setWasmPaths) tf.setWasmPaths("vendor/");
+    /* NB: the WASM backend cannot TRAIN conv nets (no Conv2DBackpropFilter
+       kernel) — it is inference-only. The plain CPU backend trains but is
+       far too slow (measured: >3 min for 2 epochs on 1,200 frames), so it
+       is only available via an explicit ?backend=cpu. Default: WebGL only;
+       without a GPU the page says so instead of starting a hours-long run. */
+    var order = want === "cpu" ? ["cpu"] : ["webgl"];
+    var ok = false;
+    for (var i = 0; i < order.length; i++) {
+      try {
+        await tf.setBackend(order[i]);
+        await tf.ready();
+        ok = true; tfBackend = order[i];
+        break;
+      } catch (e) {
+        console.log("[TFJS] backend " + order[i] + " failed: " + (e && e.message ? e.message : e));
+      }
+    }
+    if (!ok) throw new Error("WEBGL_UNAVAILABLE");
+    setStatus("正在加载示范数据（2,400 张老师示范，约 2 MB）……", "Loading demo data…");
+    var t0 = performance.now();
+    var man = await (await fetch("data/manifest.json")).json();
+    var trF = new Uint8Array(await (await fetch("data/train_frames.bin")).arrayBuffer());
+    var trY = new Int8Array(await (await fetch("data/train_labels.bin")).arrayBuffer());
+    var teF = new Uint8Array(await (await fetch("data/test_frames.bin")).arrayBuffer());
+    var teY = new Int8Array(await (await fetch("data/test_labels.bin")).arrayBuffer());
+    var xTr = unpackDataset(trF, man.train_n);
+    var xTe = unpackDataset(teF, man.test_n);
+    tfData = {
+      xs: tf.tensor4d(xTr, [man.train_n, 48, 24, 3]),
+      ys: tf.tensor1d(Array.from(trY), "float32"),
+      xTest: tf.tensor4d(xTe, [man.test_n, 48, 24, 3]),
+      yTest: tf.tensor1d(Array.from(teY), "float32"),
+      yTestArr: teY, tePacked: teF, trainN: man.train_n, testN: man.test_n,
+    };
+    SAMPLE_IDX = [];
+    for (var cls = 0; cls < 3; cls++) {
+      var found = 0;
+      for (var j = 0; j < teY.length && found < 2; j++)
+        if (teY[j] === cls) { SAMPLE_IDX.push(j); found++; }
+    }
+    tfModel = buildModel();
+    var params_n = 0;
+    tfModel.weights.forEach(function (w) { params_n += w.shape.reduce(function (a, b) { return a * b; }, 1); });
+    tfReady = true;
+    document.getElementById("start").disabled = false;
+    console.log("[TFJS] ready backend=" + tfBackend + " params=" + params_n +
+      " data_load=" + ((performance.now() - t0) / 1000).toFixed(1) + "s");
+    window.__BC_READY__ = { backend: tfBackend, params: params_n };
+    setStatus("就绪（后端 " + tfBackend + "）。点“开始训练”，训练就在你的浏览器里跑，不上传任何数据。",
+      "Ready (backend " + tfBackend + "). Click Start — training runs right here in your browser.");
+  } catch (e) {
+    if (e && e.message === "WEBGL_UNAVAILABLE") {
+      setStatus("这台设备不支持 WebGL（浏览器显卡加速），无法在浏览器里训练。请换一台有显卡的电脑，用 Chrome 或 Edge 打开。",
+        "This device has no WebGL (browser GPU acceleration), so in-browser training is not possible here. Please open this page in Chrome or Edge on a computer with a GPU.");
+    } else {
+      setStatus("加载失败：" + (e && e.message ? e.message : e) + "。请检查网络后刷新页面。",
+        "Failed to load. Check your connection and refresh.");
+    }
+    console.log("[TFJS] boot failed: " + (e && e.stack ? e.stack : e));
+  }
+}
+
+function predictIdx(frameHwc) {
+  return tf.tidy(function () {
+    var t = tf.tensor4d(frameHwc, [1, 48, 24, 3]);
+    return tfModel.predict(t).argMax(1).dataSync()[0];
+  });
+}
+
+function testAccuracy() {
+  var pred = tf.tidy(function () { return tfModel.predict(tfData.xTest).argMax(1); });
+  var arr = pred.dataSync();
+  pred.dispose();
+  var ok = 0, per = [0, 0, 0], tot = [0, 0, 0];
+  for (var i = 0; i < arr.length; i++) {
+    var t = tfData.yTestArr[i];
+    tot[t]++;
+    if (arr[i] === t) { ok++; per[t]++; }
+  }
+  return { acc: ok / arr.length,
+    per: per.map(function (c, k) { return tot[k] ? c / tot[k] : 0; }) };
+}
+
+function samplePreds() {
+  var out = [];
+  for (var k = 0; k < SAMPLE_IDX.length; k++) {
+    var i = SAMPLE_IDX[k];
+    var packed = tfData.tePacked.slice(i * 432, (i + 1) * 432);
+    var bin = "";
+    for (var j = 0; j < packed.length; j++) bin += String.fromCharCode(packed[j]);
+    var frame = new Float32Array(3456);
+    for (var b = 0; b < 3456; b++) {
+      var byte = packed[b >> 3];
+      if (((byte >> (7 - (b & 7))) & 1) === 0) continue;
+      var ch = (b / 1152) | 0, rem = b % 1152;
+      var r = (rem / 24) | 0, c = rem % 24;
+      frame[(r * 24 + c) * 3 + ch] = 1;
+    }
+    var p = predictIdx(frame);
+    var t = tfData.yTestArr[i];
+    out.push({ frame: btoa(bin), teacher: t, pred: p, correct: p === t });
+  }
+  return out;
+}
+
+function policyGameFrames(seed) {
+  var w = makeWorld(seed);
+  var frames = [];
+  for (var step = 0; step < 300; step++) {
+    if (w.done) break;
+    var a = IDX2ACT[predictIdx(renderFrame(w))];
+    stepWorld(w, a);
+    if (step % 2 === 0) {
+      frames.push({ lane: w.lane, score: Math.round(w.score * 10) / 10,
+        lives: w.lives, step: w.step,
+        ents: w.entities.filter(function (e) { return !e.hit; }).map(function (e) {
+          return [e.lane, e.type === "coin" ? 1 : 0, Math.round(e.y * 1000) / 1000];
+        }) });
+    }
+  }
+  return { frames: frames, score: Math.round(w.score * 10) / 10 };
+}
+
+function handleEpoch(d) {
+  lossPts.push({ x: d.epoch, y: d.loss }); accPts.push({ x: d.epoch, y: d.acc });
+  drawChart("lossChart", lossPts, "#d33", 1.0, function (v) { return v.toFixed(2); });
+  drawChart("accChart", accPts, "#0e7c5b", 1.0, function (v) { return Math.round(v * 100) + "%"; });
+  document.getElementById("epochNow").textContent = d.epoch;
+  document.getElementById("lossNow").textContent = d.loss.toFixed(3);
+  document.getElementById("accNow").textContent = Math.round(d.acc * 100) + "%";
+  renderSamples(d.samples);
+  if (d.game) {
+    gameEpoch = d.epoch;
+    document.getElementById("gEpoch").textContent = "第 " + d.epoch + " 轮";
+    gameQueue = gameQueue.concat(d.game.frames);
+  }
+  setStatus("第 " + d.epoch + " / " + d.epochs + " 轮：损失 " + d.loss.toFixed(3) + "，准确率 " + Math.round(d.acc * 100) + "%。",
+    "Epoch " + d.epoch + "/" + d.epochs + ": loss " + d.loss.toFixed(3) + ", accuracy " + Math.round(d.acc * 100) + "%.");
+}
+
+function handleDone(d) {
+  if (gameTimer) clearInterval(gameTimer);
+  document.getElementById("start").disabled = false;
+  setStatus("训练结束！Done! 准确率 " + Math.round(d.acc * 100) + "%，5 局平均分 " + d.score5 + "。",
+    "Final accuracy " + Math.round(d.acc * 100) + "%, mean score " + d.score5 + " over 5 unseen levels.");
+  document.getElementById("summary").style.display = "block";
+  document.getElementById("sumLine").innerHTML = "小模型：准确率 <b>" + Math.round(d.acc * 100) + "%</b>，5 局平均分 <b>" + d.score5 + "</b>（" + d.scores5.join(" / ") + "）。用时 " + d.elapsed + " 秒。";
+  document.getElementById("sumTable").innerHTML =
+    "<tr><th>谁 Who</th><th>怎么学的 How</th><th>训练时间 Train time</th><th>分数 Score</th></tr>" +
+    "<tr><td>老师 expert_v2（标杆）</td><td>写死的规则</td><td>—</td><td><b>250.0</b></td></tr>" +
+    "<tr><td>SmolVLA（重量级）</td><td>看图 + 语言，20,000 步</td><td>约 70 分钟 · 5090 显卡</td><td>241.1</td></tr>" +
+    "<tr><td>k-NN（死记硬背）</td><td>背下示范，找最近的邻居</td><td>0 秒</td><td>235.4</td></tr>" +
+    "<tr><td>小神经网络（4 个传感器）</td><td>只看 4 个数字</td><td>约 6 秒</td><td>236.6</td></tr>" +
+    "<tr><td><b>这个小 CNN（看图）</b></td><td>只看 48×24 小图</td><td>约 " + d.elapsed + " 秒 · 你的浏览器（TensorFlow.js）</td><td><b>" + d.score5 + "</b>（5 局平均）</td></tr>";
+}
+
+function finalEval(t0) {
+  var accInfo = testAccuracy();
+  var scores = [], total = 0;
+  for (var s = 0; s < 5; s++) {
+    var w = makeWorld(TEST_SEEDS[s]);
+    for (var i = 0; i < 300; i++) {
+      if (w.done) break;
+      stepWorld(w, IDX2ACT[predictIdx(renderFrame(w))]);
+    }
+    scores.push(Math.round(w.score * 10) / 10);
+    total += w.score;
+  }
+  return { type: "done", acc: +accInfo.acc.toFixed(4),
+    per_class: accInfo.per.map(function (p) { return +p.toFixed(3); }),
+    score5: +(total / 5).toFixed(1), scores5: scores,
+    elapsed: +((performance.now() - t0) / 1000).toFixed(1) };
+}
+
+async function runBC() {
+  var btn = document.getElementById("start");
+  btn.disabled = true; lossPts = []; accPts = []; gameQueue = [];
+  if (gameTimer) clearInterval(gameTimer);
+  gameTimer = setInterval(pumpGame, 66);
+  try {
+    var qp = new URLSearchParams(location.search);
+    var EPOCHS = parseInt(qp.get("epochs") || "25", 10);
+    var BATCH = parseInt(qp.get("batch") || "64", 10);
+    setStatus("训练中……共 " + EPOCHS + " 轮，4,800 张图，152,803 个参数。",
+      "Training " + EPOCHS + " epochs on 4,800 frames, 152,803 parameters.");
+    var t0 = performance.now();
+    var history = [];
+    for (var ep = 1; ep <= EPOCHS; ep++) {
+      var h = await tfModel.fit(tfData.xs, tfData.ys,
+        { batchSize: BATCH, epochs: 1, shuffle: true,
+          validationData: [tfData.xTest, tfData.yTest] });
+      var loss = h.history.loss[0];
+      var valAcc = h.history.val_acc[0];
+      var accInfo = testAccuracy();
+      var ev = { epoch: ep, epochs: EPOCHS, loss: +loss.toFixed(4),
+        acc: +accInfo.acc.toFixed(4),
+        per_class: accInfo.per.map(function (p) { return +p.toFixed(3); }),
+        samples: samplePreds(),
+        elapsed: +((performance.now() - t0) / 1000).toFixed(1) };
+      if (ep % 5 === 0 || ep === EPOCHS) {
+        ev.game = policyGameFrames(503);
+        document.getElementById("gEpoch").textContent = "第 " + ep + " 轮";
+      }
+      history.push({ epoch: ep, loss: ev.loss, val_acc: +valAcc.toFixed(4),
+        acc: ev.acc, secs: ev.elapsed });
+      console.log("[TFJS] epoch " + ep + " loss " + ev.loss + " val_acc " + valAcc.toFixed(4) +
+        " acc " + ev.acc + " " + ev.elapsed + "s");
+      handleEpoch(ev);
+      await sleep(0);
+    }
+    var done = finalEval(t0);
+    done.history = history;
+    done.backend = tfBackend;
+    console.log("[TFJS] DONE " + JSON.stringify(done));
+    window.__BC_DONE__ = done;
+    handleDone(done);
+  } catch (e) {
+    if (gameTimer) clearInterval(gameTimer);
+    btn.disabled = false;
+    setStatus("出错了：" + (e && e.message ? e.message : e), "Error: " + (e && e.message ? e.message : e));
+    console.log("[TFJS] run failed: " + (e && e.stack ? e.stack : e));
+  }
+}
+
+document.getElementById("start").addEventListener("click", function () {
+  if (!tfReady) { setStatus("还在加载，稍等几秒再点。", "Still loading — please wait a few seconds."); return; }
+  runBC();
+});
+bootTf();
+
+</script>
+</body>
+</html>

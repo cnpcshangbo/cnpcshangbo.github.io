@@ -1,0 +1,10 @@
+{
+ "train_n": 4800,
+ "test_n": 600,
+ "rows": 48,
+ "cols": 24,
+ "channels": 3,
+ "bytes_per_frame": 432,
+ "classes": 3,
+ "protocol": "collect_v2_balanced(MANY_SEEDS,800)+flip; test=collect_v2(TEST_SEEDS,600)"
+}
