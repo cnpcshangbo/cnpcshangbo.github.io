@@ -16,7 +16,6 @@
   button { font-size: 18px; padding: 12px 28px; border: 0; border-radius: 10px; background: #6d28a8; color: #fff; cursor: pointer; }
   button:disabled { background: #9aa7b8; cursor: default; }
   #status { font-size: 16px; margin: 12px 0 0; min-height: 24px; }
-  #status .en { color: #5a6b84; font-size: 13px; }
   #rewardChart { width: 100%; height: 230px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
   .big { font-size: 30px; font-weight: 700; }
   .big small { font-size: 14px; color: #5a6b84; font-weight: 400; }
@@ -37,68 +36,98 @@
   table { border-collapse: collapse; font-size: 15px; }
   td, th { border-bottom: 1px solid #e2e8f0; padding: 7px 14px 7px 0; text-align: left; }
   .note { background: #f3e8fd; border-left: 4px solid #6d28a8; padding: 12px 16px; border-radius: 8px; font-size: 14px; line-height: 1.7; }
+  .lang-switch { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 10px; }
+  .lang-switch button { padding: 5px 14px; border: 1px solid rgba(255,255,255,.65); border-radius: 999px; background: transparent; color: #fff; cursor: pointer; font-size: 14px; }
+  .lang-switch button.active { background: #fff; color: #3d1a4d; border-color: #fff; }
+  html[data-lang="en"] .i18n-zh { display: none; }
+  html[data-lang="zh"] .i18n-en { display: none; }
 </style>
+<script>
+(function(){
+  var KEY = 'agent-arcade-lang';
+  function fromQuery(){ var m = /[?&]lang=(en|zh)(?:&|$)/.exec(location.search || ''); return m ? m[1] : null; }
+  function fromStorage(){ try { var s = localStorage.getItem(KEY); if (s === 'en' || s === 'zh') return s; } catch (e) {} return null; }
+  function fromSystem(){
+    var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || navigator.userLanguage || 'zh'];
+    for (var i = 0; i < langs.length; i++) {
+      var l = (langs[i] || '').toLowerCase();
+      if (l.indexOf('en') === 0) return 'en';
+      if (l.indexOf('zh') === 0) return 'zh';
+    }
+    return 'zh';
+  }
+  window.__arcadeLang = fromQuery() || fromStorage() || fromSystem();
+})();
+</script>
 </head>
 <body>
 <header>
-  <h1>🧠 自己摸索学玩游戏 · 强化学习直播 <span style="font-weight:400;font-size:16px;color:#d8b8e8">Reinforcement learning LIVE</span></h1>
-  <p>这次没有老师、没有示范、也没有图。机器人只知道游戏的奖励：吃到金币 +10，撞到障碍 −12。它靠自己一局一局试出来。No teacher, no demos, no pictures — only rewards: coin +10, hit −12. It learns by trying. 打开链接就能自己训，不用服务器 — runs entirely in your browser, no server.</p>
+  <div class="lang-switch" role="group" aria-label="Language / 语言"><button type="button" data-lang-btn="en" aria-pressed="false">English</button><button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+  <h1><span class="i18n-zh" lang="zh">🧠 自己摸索学玩游戏 · 强化学习直播</span><span class="i18n-en" lang="en">🧠 Learn the Game by Trial and Error · Reinforcement Learning LIVE</span></h1>
+  <p><span class="i18n-zh" lang="zh">这次没有老师、没有示范、也没有图。机器人只知道游戏的奖励：吃到金币 +10，撞到障碍 −12。它靠自己一局一局试出来。打开链接就能自己训，不用服务器。</span><span class="i18n-en" lang="en">No teacher, no demos, no pictures — only rewards: coin +10, hit −12. It learns by trying, one game at a time. Open the link and train it yourself — runs entirely in your browser, no server.</span></p>
 </header>
 <main>
   <div class="card">
-    <button id="start" disabled>▶ 开始训练 Start training</button>
-    <p id="status">正在加载 Python 环境……加载好后点“开始训练”。Loading Python in your browser…</p>
+    <button id="start" disabled><span class="i18n-zh" lang="zh">▶ 开始训练</span><span class="i18n-en" lang="en">▶ Start training</span></button>
+    <p id="status"><span class="i18n-zh" lang="zh">正在加载 Python 环境……加载好后点"开始训练"。</span><span class="i18n-en" lang="en">Loading Python in your browser…</span></p>
   </div>
 
   <div class="card">
-    <h2>📈 分数爬坡 · 它在变厉害吗？ Is it getting better?</h2>
-    <p class="sub">每个点是一局的得分（灰点）；粗线是最近 25 局的平均分。线往上走，就是学到了。</p>
+    <h2><span class="i18n-zh" lang="zh">📈 分数爬坡 · 它在变厉害吗？</span><span class="i18n-en" lang="en">📈 Score Climb · Is It Getting Better?</span></h2>
+    <p class="sub"><span class="i18n-zh" lang="zh">每个点是一局的得分（灰点）；粗线是最近 25 局的平均分。线往上走，就是学到了。</span><span class="i18n-en" lang="en">Each dot is one game's score (grey); the thick line is the average of the last 25 games. If the line goes up, it is learning.</span></p>
     <canvas id="rewardChart" width="1080" height="230"></canvas>
-    <p style="font-size:16px;margin:12px 0 0">第 <b id="epNow">0</b> / 500 局 &nbsp;·&nbsp; 最近 25 局平均 <span class="big" id="avgNow">—</span> &nbsp;·&nbsp; 本局 <span class="big" id="epScoreNow">—</span></p>
+    <p style="font-size:16px;margin:12px 0 0"><span class="i18n-zh" lang="zh">第</span><span class="i18n-en" lang="en">Game</span> <b id="epNow">0</b> <span class="i18n-zh" lang="zh">/ 500 局</span><span class="i18n-en" lang="en">/ 500 games</span> &nbsp;·&nbsp; <span class="i18n-zh" lang="zh">最近 25 局平均</span><span class="i18n-en" lang="en">Last-25 average</span> <span class="big" id="avgNow">—</span> &nbsp;·&nbsp; <span class="i18n-zh" lang="zh">本局</span><span class="i18n-en" lang="en">This game</span> <span class="big" id="epScoreNow">—</span></p>
   </div>
 
   <div class="card">
-    <h2>🕹️ 实况：它正在玩 Live play</h2>
-    <p class="sub">画面是机器人刚玩完那局的回放（真实走位）。一开始横冲直撞，后来越来越会躲、会吃金币。</p>
+    <h2><span class="i18n-zh" lang="zh">🕹️ 实况：它正在玩</span><span class="i18n-en" lang="en">🕹️ Live Play</span></h2>
+    <p class="sub"><span class="i18n-zh" lang="zh">画面是机器人刚玩完那局的回放（真实走位）。一开始横冲直撞，后来越来越会躲、会吃金币。</span><span class="i18n-en" lang="en">This is a replay of the game the agent just played (its real moves). At first it blunders around; later it dodges and collects coins more and more.</span></p>
     <div class="game-wrap">
       <canvas id="game" width="360" height="540"></canvas>
       <div class="hud">
-        <div>分数 Score：<b id="gScore">0</b></div>
-        <div>生命 Lives：<b id="gLives">♥♥♥</b></div>
-        <div>金币 Coins：<b id="gCoins">0</b></div>
-        <div>第几局：<b id="gEp">—</b></div>
-        <div style="font-size:14px;color:#5a6b84">老师满分 250 · 专家 expert = 250<br>重量级模型 SmolVLA = 241.1</div>
+        <div><span class="i18n-zh" lang="zh">分数：</span><span class="i18n-en" lang="en">Score:</span><b id="gScore">0</b></div>
+        <div><span class="i18n-zh" lang="zh">生命：</span><span class="i18n-en" lang="en">Lives:</span><b id="gLives">♥♥♥</b></div>
+        <div><span class="i18n-zh" lang="zh">金币：</span><span class="i18n-en" lang="en">Coins:</span><b id="gCoins">0</b></div>
+        <div><span class="i18n-zh" lang="zh">第几局：</span><span class="i18n-en" lang="en">Game:</span><b id="gEp">—</b></div>
+        <div style="font-size:14px;color:#5a6b84"><span class="i18n-zh" lang="zh">老师满分 250 · 专家 expert = 250<br>重量级模型 SmolVLA = 241.1</span><span class="i18n-en" lang="en">Teacher's perfect score: 250<br>Heavyweight model SmolVLA = 241.1</span></div>
       </div>
     </div>
   </div>
 
   <div class="card">
-    <h2>🎲 探索率：它还在乱试吗？ How much is it still exploring?</h2>
-    <p class="sub">探索率 ε ＝ 每一步随机乱走的概率。一开始 100%（全靠蒙），越学越低，最后只留 5% 的好奇心。</p>
+    <h2><span class="i18n-zh" lang="zh">🎲 探索率：它还在乱试吗？</span><span class="i18n-en" lang="en">🎲 Exploration Rate: Is It Still Guessing?</span></h2>
+    <p class="sub"><span class="i18n-zh" lang="zh">探索率 ε ＝ 每一步随机乱走的概率。一开始 100%（全靠蒙），越学越低，最后只留 5% 的好奇心。</span><span class="i18n-en" lang="en">Exploration rate ε = the chance of moving randomly at each step. It starts at 100% (pure guessing), falls as it learns, and keeps just 5% curiosity at the end.</span></p>
     <div style="font-size:22px">ε = <b id="epsNow">100%</b></div>
     <div class="epsbar"><div id="epsBar"></div></div>
   </div>
 
   <div class="card">
-    <h2>🧾 经验表：机器人脑子里记得什么？ What has it learned?</h2>
-    <p class="sub">每个格子是一个局面的“值多少分”—— 机器人对局面的记忆。绿色越深越觉得好，红色是觉得糟。数字会随着训练变。</p>
-    <p class="sub" id="heatCap">局面固定为：金币在右边中等距离，人在中间车道。行＝障碍有多近，列＝障碍在哪个方向。</p>
+    <h2><span class="i18n-zh" lang="zh">🧾 经验表：机器人脑子里记得什么？</span><span class="i18n-en" lang="en">🧾 Value Table: What Does It Remember?</span></h2>
+    <p class="sub"><span class="i18n-zh" lang="zh">每个格子是一个局面的"值多少分"—— 机器人对局面的记忆。绿色越深越觉得好，红色是觉得糟。数字会随着训练变。</span><span class="i18n-en" lang="en">Each cell is how much a situation is "worth" — the agent's memory of situations. Darker green means better, red means bad. The numbers change as it trains.</span></p>
+    <p class="sub" id="heatCap"><span class="i18n-zh" lang="zh">局面固定为：金币在右边中等距离，人在中间车道。行＝障碍有多近，列＝障碍在哪个方向。</span><span class="i18n-en" lang="en">Fixed situation: the coin is at medium distance on the right, the player is in the middle lane. Rows = how near the obstacle is, columns = which direction it is in.</span></p>
     <table class="heat" id="heat"></table>
-    <h3 style="margin:18px 0 4px;font-size:16px">一个局面，三种走法的值：</h3>
-    <p class="sub" id="qbarCap">障碍在正前方很近，金币在右边，人在中间车道。机器人现在觉得哪种走法最好？</p>
+    <h3 style="margin:18px 0 4px;font-size:16px"><span class="i18n-zh" lang="zh">一个局面，三种走法的值：</span><span class="i18n-en" lang="en">One situation, three moves, three values:</span></h3>
+    <p class="sub" id="qbarCap"><span class="i18n-zh" lang="zh">障碍在正前方很近，金币在右边，人在中间车道。机器人现在觉得哪种走法最好？</span><span class="i18n-en" lang="en">The obstacle is very near straight ahead, the coin is on the right, the player is in the middle lane. Which move does the agent think is best now?</span></p>
     <div id="qbars"></div>
   </div>
 
   <div class="card" id="summary" style="display:none">
-    <h2>🏁 训练结束 · 结果 Final results</h2>
+    <h2><span class="i18n-zh" lang="zh">🏁 训练结束 · 结果</span><span class="i18n-en" lang="en">🏁 Training Done · Results</span></h2>
     <p id="sumLine" style="font-size:17px"></p>
     <table id="sumTable"></table>
-    <p class="note" style="margin-top:14px">💡 记住一点就够了：<b>它没看过老师怎么玩，也没看过一张图，只凭“吃到金币加分、撞到扣分”自己试了 500 局，就玩到了和老师差不多的水平。</b>这就是强化学习：奖励是唯一的老师。它的计算其实只要几秒钟 —— 我们故意放慢了播放，好让大家看清它是怎么从乱走到学会的。</p>
+    <p class="note" style="margin-top:14px"><span class="i18n-zh" lang="zh">💡 记住一点就够了：<b>它没看过老师怎么玩，也没看过一张图，只凭"吃到金币加分、撞到扣分"自己试了 500 局，就玩到了和老师差不多的水平。</b>这就是强化学习：奖励是唯一的老师。它的计算其实只要几秒钟 —— 我们故意放慢了播放，好让大家看清它是怎么从乱走到学会的。</span><span class="i18n-en" lang="en">💡 One thing to remember: <b>it never saw how the teacher plays and never saw a single picture — only "coin means points, hit means minus points" — and after 500 games of trial and error on its own, it plays almost as well as the teacher.</b> That is reinforcement learning: reward is the only teacher. The computation itself takes only seconds — we deliberately slowed the playback so you can see how it goes from flailing to learned.</span></p>
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
 <script>
 "use strict";
+var curLang = 'zh';
+var lastStatus = null, lastHeat = null, lastQ = null, lastDone = null, lastGameEp = null;
+var HEAT_LABELS = {
+  rows: {"很近": "Very near", "近": "Near", "中": "Medium", "远": "Far", "很远": "Very far"},
+  cols: {"左1": "1 left", "左半": "½ left", "正前方": "Ahead", "右半": "½ right", "右1": "1 right"}
+};
+var QB_NAMES = {zh: ["← 向左", "● 不动", "向右 →"], en: ["← LEFT", "● STAY", "RIGHT →"]};
 function yPix(y) { return (y + 0.10) / 1.15 * 540; }
 function drawGame(frame) {
   var cv = document.getElementById("game"), ctx = cv.getContext("2d");
@@ -157,17 +186,21 @@ function heatColor(v) {
   var u = Math.min(1, -v / 12); return "rgb(255," + Math.round(235 - 90 * u) + "," + Math.round(235 - 90 * u) + ")";
 }
 function renderHeat(h) {
+  lastHeat = h;
   var t = document.getElementById("heat");
-  var html = "<tr><th></th>" + h.cols.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "</tr>";
+  var tr = function (s) { return curLang === 'en' ? (HEAT_LABELS.rows[s] || s) : s; };
+  var tc = function (s) { return curLang === 'en' ? (HEAT_LABELS.cols[s] || s) : s; };
+  var html = "<tr><th></th>" + h.cols.map(function (c) { return "<th>" + tc(c) + "</th>"; }).join("") + "</tr>";
   h.grid.forEach(function (row, i) {
-    html += "<tr><th>" + h.rows[i] + "</th>" + row.map(function (v) {
+    html += "<tr><th>" + tr(h.rows[i]) + "</th>" + row.map(function (v) {
       return '<td style="background:' + heatColor(v) + '">' + v.toFixed(1) + "</td>";
     }).join("") + "</tr>";
   });
   t.innerHTML = html;
 }
 function renderQBars(q) {
-  var names = ["← 向左 LEFT", "● 不动 STAY", "向右 → RIGHT"];
+  lastQ = q;
+  var names = QB_NAMES[curLang] || QB_NAMES.zh;
   var best = q.best, box = document.getElementById("qbars");
   box.innerHTML = "";
   q.values.forEach(function (v, i) {
@@ -179,8 +212,17 @@ function renderQBars(q) {
     box.appendChild(row);
   });
 }
+function renderStatus() {
+  if (!lastStatus) return;
+  document.getElementById("status").textContent = curLang === 'en' && lastStatus.en ? lastStatus.en : lastStatus.zh;
+}
 function setStatus(msg, en) {
-  document.getElementById("status").innerHTML = msg + (en ? ' <span class="en">' + en + "</span>" : "");
+  lastStatus = {zh: msg, en: en || ""};
+  renderStatus();
+}
+function renderGameEp() {
+  if (lastGameEp === null) return;
+  document.getElementById("gEp").textContent = curLang === 'en' ? String(lastGameEp) : "第 " + lastGameEp + " 局";
 }
 function pumpGame() { if (gameQueue.length) { var f = gameQueue.shift(); drawGame(f); } }
 /* In-browser Python driver for the RL (Q-learning) demo.
@@ -202,7 +244,7 @@ async function bootPython() {
     var files = ["agent_arcade.py", "arcade_rl.py"];
     for (var i = 0; i < files.length; i++) {
       var r = await fetch("py/" + files[i]);
-      if (!r.ok) throw new Error("加载 " + files[i] + " 失败 HTTP " + r.status);
+      if (!r.ok) throw new Error(curLang === 'en' ? "Failed to load " + files[i] + " HTTP " + r.status : "加载 " + files[i] + " 失败 HTTP " + r.status);
       pyodide.FS.writeFile("/" + files[i], await r.text());
     }
     pyodide.runPython("import sys; sys.path.insert(0, '/')");
@@ -226,26 +268,46 @@ function handleEpisode(d) {
   if (d.frames) {
     if (gameQueue.length > 120) gameQueue.splice(0, gameQueue.length - 60);
     gameQueue = gameQueue.concat(d.frames);
-    document.getElementById("gEp").textContent = "第 " + d.ep + " 局";
+    lastGameEp = d.ep;
+    renderGameEp();
     document.getElementById("gCoins").textContent = d.coins;
   }
   setStatus("第 " + d.ep + " / 500 局：得分 " + d.score + "，吃到 " + d.coins + " 金币，撞了 " + d.hits + " 次。", "Game " + d.ep + "/500: score " + d.score + ", " + d.coins + " coins, " + d.hits + " hits.");
 }
 
+function renderDone() {
+  if (!lastDone) return;
+  var d = lastDone;
+  var s = d.eval.mean_score.toFixed(1);
+  document.getElementById("summary").style.display = "block";
+  if (curLang === 'en') {
+    document.getElementById("sumLine").innerHTML = "After 500 games of trial and error on its own, mean exam score <b>" + s + "</b> (" + d.eval.scores.join(" / ") + "). Took " + d.elapsed + " s (including slowed playback).";
+    document.getElementById("sumTable").innerHTML =
+      "<tr><th>Who</th><th>How it learned</th><th>Train time</th><th>Score</th></tr>" +
+      "<tr><td>Teacher expert_v2 (reference)</td><td>Hard-coded rules</td><td>—</td><td><b>250.0</b></td></tr>" +
+      "<tr><td>SmolVLA (heavyweight)</td><td>Vision + language, 20,000 steps</td><td>~70 min · RTX 5090</td><td>241.1</td></tr>" +
+      "<tr><td>k-NN (memorization)</td><td>Memorized demos</td><td>0 s</td><td>235.4</td></tr>" +
+      "<tr><td>Small CNN (vision imitation)</td><td>Learned from the teacher's pictures</td><td>~90 s · CPU</td><td>212.0</td></tr>" +
+      "<tr><td><b>This reinforcement learning</b></td><td>No teacher, reward trial-and-error</td><td>Seconds of compute (~half a minute with slowed playback)</td><td><b>" + s + "</b></td></tr>";
+  } else {
+    document.getElementById("sumLine").innerHTML = "强化学习自己摸索 500 局后，考试平均分 <b>" + s + "</b>（" + d.eval.scores.join(" / ") + "）。用时 " + d.elapsed + " 秒（含放慢播放的等待）。";
+    document.getElementById("sumTable").innerHTML =
+      "<tr><th>谁</th><th>怎么学的</th><th>训练时间</th><th>分数</th></tr>" +
+      "<tr><td>老师 expert_v2（标杆）</td><td>写死的规则</td><td>—</td><td><b>250.0</b></td></tr>" +
+      "<tr><td>SmolVLA（重量级）</td><td>看图 + 语言，20,000 步</td><td>约 70 分钟 · 5090 显卡</td><td>241.1</td></tr>" +
+      "<tr><td>k-NN（死记硬背）</td><td>背下示范</td><td>0 秒</td><td>235.4</td></tr>" +
+      "<tr><td>小 CNN（看图模仿）</td><td>看图学老师</td><td>约 90 秒 · CPU</td><td>212.0</td></tr>" +
+      "<tr><td><b>这个强化学习</b></td><td>没有老师，奖励 trial-and-error</td><td>几秒计算（放慢播放约半分钟）</td><td><b>" + s + "</b></td></tr>";
+  }
+}
+
 function handleDone(d) {
   if (gameTimer) clearInterval(gameTimer);
   document.getElementById("start").disabled = false;
-  var s = d.eval.mean_score;
+  lastDone = d;
+  var s = d.eval.mean_score.toFixed(1);
   setStatus("训练结束！Done! 最后考试（10 个没见过的关卡，不许乱走）：平均分 " + s + "。", "Done! Final exam (10 unseen levels, no exploration): mean score " + s + ".");
-  document.getElementById("summary").style.display = "block";
-  document.getElementById("sumLine").innerHTML = "强化学习自己摸索 500 局后，考试平均分 <b>" + s + "</b>（" + d.eval.scores.join(" / ") + "）。用时 " + d.elapsed + " 秒（含放慢播放的等待）。";
-  document.getElementById("sumTable").innerHTML =
-    "<tr><th>谁 Who</th><th>怎么学的 How</th><th>训练时间 Train time</th><th>分数 Score</th></tr>" +
-    "<tr><td>老师 expert_v2（标杆）</td><td>写死的规则</td><td>—</td><td><b>250.0</b></td></tr>" +
-    "<tr><td>SmolVLA（重量级）</td><td>看图 + 语言，20,000 步</td><td>约 70 分钟 · 5090 显卡</td><td>241.1</td></tr>" +
-    "<tr><td>k-NN（死记硬背）</td><td>背下示范</td><td>0 秒</td><td>235.4</td></tr>" +
-    "<tr><td>小 CNN（看图模仿）</td><td>看图学老师</td><td>约 90 秒 · CPU</td><td>212.0</td></tr>" +
-    "<tr><td><b>这个强化学习</b></td><td>没有老师，奖励 trial-and-error</td><td>几秒计算（放慢播放约半分钟）</td><td><b>" + s + "</b></td></tr>";
+  renderDone();
 }
 
 async function runRL() {
@@ -278,6 +340,59 @@ document.getElementById("start").addEventListener("click", function () {
   if (!pyReady) { setStatus("Python 环境还在加载，稍等几秒再点。", "Python is still loading — please wait a few seconds."); return; }
   runRL();
 });
+(function(){
+  var KEY = 'agent-arcade-lang';
+  var TITLES = {zh: '自己摸索学玩游戏 · 强化学习直播（浏览器版） — Agent Arcade', en: 'Learn the Game by Trial and Error · Reinforcement Learning LIVE (in your browser) — Agent Arcade'};
+  var stored = {};
+  var appliedLang = null;
+  function detachLang(lang){
+    var sel = lang === 'zh' ? '.i18n-zh' : '.i18n-en';
+    var nodes = Array.prototype.slice.call(document.querySelectorAll(sel));
+    stored[lang] = [];
+    nodes.forEach(function(el, i){
+      if (!el.parentNode) return;
+      var ph = document.createComment('i18n:' + lang + ':' + i);
+      el.parentNode.replaceChild(ph, el);
+      stored[lang].push({ph: ph, el: el});
+    });
+  }
+  function restoreLang(lang){
+    (stored[lang] || []).forEach(function(item){
+      if (item.ph.parentNode) { item.ph.parentNode.replaceChild(item.el, item.ph); }
+    });
+    stored[lang] = [];
+  }
+  function rerenderDynamic(){
+    renderStatus();
+    renderGameEp();
+    if (lastHeat) renderHeat(lastHeat);
+    if (lastQ) renderQBars(lastQ);
+    if (lastDone) renderDone();
+  }
+  function applyLang(lang, persist){
+    if (lang !== 'zh' && lang !== 'en') lang = 'zh';
+    if (appliedLang === lang) return;
+    var other = lang === 'zh' ? 'en' : 'zh';
+    if (appliedLang === null) { detachLang(other); }
+    else { restoreLang(lang); detachLang(other); }
+    appliedLang = lang;
+    curLang = lang;
+    document.documentElement.setAttribute('data-lang', lang);
+    document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+    document.title = TITLES[lang];
+    document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+      var active = b.getAttribute('data-lang-btn') === lang;
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (active) { b.classList.add('active'); } else { b.classList.remove('active'); }
+    });
+    rerenderDynamic();
+    if (persist) { try { localStorage.setItem(KEY, lang); } catch (e) {} }
+  }
+  document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+    b.addEventListener('click', function(){ applyLang(b.getAttribute('data-lang-btn'), true); });
+  });
+  applyLang(window.__arcadeLang || 'zh', false);
+})();
 bootPython();
 
 </script>

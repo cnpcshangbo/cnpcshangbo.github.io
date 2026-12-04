@@ -19,35 +19,104 @@
   .tag.rl { background: #f3e8fd; color: #6d28a8; }
   .note { background: #fff8e1; border-left: 4px solid #f0b429; padding: 12px 16px; border-radius: 8px; font-size: 14px; line-height: 1.7; }
   ol { line-height: 2.0; font-size: 15px; }
+  .lang-switch { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 10px; }
+  .lang-switch button { padding: 5px 14px; border: 1px solid rgba(255,255,255,.65); border-radius: 999px; background: transparent; color: #fff; cursor: pointer; font-size: 14px; }
+  .lang-switch button.active { background: #fff; color: #14213d; border-color: #fff; }
+  html[data-lang="en"] .i18n-zh { display: none; }
+  html[data-lang="zh"] .i18n-en { display: none; }
 </style>
+<script>
+(function(){
+  var KEY = 'agent-arcade-lang';
+  function fromQuery(){ var m = /[?&]lang=(en|zh)(?:&|$)/.exec(location.search || ''); return m ? m[1] : null; }
+  function fromStorage(){ try { var s = localStorage.getItem(KEY); if (s === 'en' || s === 'zh') return s; } catch (e) {} return null; }
+  function fromSystem(){
+    var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || navigator.userLanguage || 'zh'];
+    for (var i = 0; i < langs.length; i++) {
+      var l = (langs[i] || '').toLowerCase();
+      if (l.indexOf('en') === 0) return 'en';
+      if (l.indexOf('zh') === 0) return 'zh';
+    }
+    return 'zh';
+  }
+  window.__arcadeLang = fromQuery() || fromStorage() || fromSystem();
+})();
+</script>
 </head>
 <body>
 <header>
-  <h1>🎮 Agent Arcade · 浏览器版训练直播 <span style="font-weight:400;font-size:16px;color:#b8c4d8">Train it yourself, in your browser</span></h1>
-  <p>两个现场训练演示，打开链接就能自己跑 —— 不用装任何东西，不用服务器，不用排队。训练全在你的浏览器里运行，不上传任何数据。<br>Two live training demos. Open a link and train it yourself — nothing to install, no server, no queue. Everything runs in your browser.</p>
+  <div class="lang-switch" role="group" aria-label="Language / 语言"><button type="button" data-lang-btn="en" aria-pressed="false">English</button><button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+  <h1><span class="i18n-zh" lang="zh">🎮 Agent Arcade · 浏览器版训练直播</span><span class="i18n-en" lang="en">🎮 Agent Arcade · Live Training in Your Browser</span></h1>
+  <p><span class="i18n-zh" lang="zh">两个现场训练演示，打开链接就能自己跑 —— 不用装任何东西，不用服务器，不用排队。训练全在你的浏览器里运行，不上传任何数据。</span><span class="i18n-en" lang="en">Two live training demos. Open a link and train it yourself — nothing to install, no server, no queue. Everything runs in your browser.</span></p>
 </header>
 <main>
   <div class="card">
-    <h2>① 看图学玩游戏 · 小 CNN 模仿老师学 <span class="tag">现场直播 · 工作坊里现场跑</span></h2>
-    <p class="sub">一个只看 48×24 小图的小神经网络（约 15 万参数），跟着专家老师学玩三车道游戏，准确率 0.928。这个演示在周六讲座上现场直播（服务器版），不提供自测链接——浏览器版目前训不出来（在浏览器里训这个网络学不会，我们还在修），所以这里先不上链接，免得你点开等半天却什么都没学到。Live in the workshop only.</p>
+    <h2><span class="i18n-zh" lang="zh">① 看图学玩游戏 · 小 CNN 模仿老师学</span><span class="i18n-en" lang="en">① Learn the Game from Pictures · A Small CNN Imitating the Teacher</span> <span class="tag"><span class="i18n-zh" lang="zh">现场直播 · 工作坊里现场跑</span><span class="i18n-en" lang="en">Live demo · shown live in the workshop</span></span></h2>
+    <p class="sub"><span class="i18n-zh" lang="zh">一个只看 48×24 小图的小神经网络（约 15 万参数），跟着专家老师学玩三车道游戏，准确率 0.928。这个演示在周六讲座上现场直播（服务器版），不提供自测链接——浏览器版目前训不出来（在浏览器里训这个网络学不会，我们还在修），所以这里先不上链接，免得你点开等半天却什么都没学到。Live in the workshop only.</span><span class="i18n-en" lang="en">A small neural network that only sees 48×24 pictures (about 150k parameters) learns the three-lane game from the expert teacher, reaching 0.928 accuracy. This demo is shown live in the Saturday workshop (server version) — no self-run link, because the browser version cannot train this network yet (we are still working on it), so there is no link here, to save you opening it and waiting for nothing. Live in the workshop only.</span></p>
   </div>
   <div class="card">
-    <h2><a href="rl-web.html">② 自己摸索学玩游戏 · 强化学习</a><span class="tag rl">奖励 · 试错学习</span></h2>
-    <p class="sub">没有老师、没有示范、没有图。机器人只凭奖励（金币 +10，撞到 −12）自己试了 500 局，从乱走学到和老师差不多的水平。实时看分数爬坡、探索率下降、经验表变绿。Live: reward curve, live play, epsilon decay, Q-table heatmap.</p>
+    <h2><a href="rl-web.html"><span class="i18n-zh" lang="zh">② 自己摸索学玩游戏 · 强化学习</span><span class="i18n-en" lang="en">② Learn the Game by Trial and Error · Reinforcement Learning</span></a> <span class="tag rl"><span class="i18n-zh" lang="zh">奖励 · 试错学习</span><span class="i18n-en" lang="en">Rewards · learning by trial and error</span></span></h2>
+    <p class="sub"><span class="i18n-zh" lang="zh">没有老师、没有示范、没有图。机器人只凭奖励（金币 +10，撞到 −12）自己试了 500 局，从乱走学到和老师差不多的水平。实时看分数爬坡、探索率下降、经验表变绿。Live: reward curve, live play, epsilon decay, Q-table heatmap.</span><span class="i18n-en" lang="en">No teacher, no demos, no pictures. The agent only knows rewards (coin +10, hit −12) and played 500 games on its own, from flailing around to nearly the teacher's level. Watch the score climb, exploration fall, and the value table turn green. Live: reward curve, live play, epsilon decay, Q-table heatmap.</span></p>
   </div>
   <div class="card">
-    <h2>怎么玩 How to run</h2>
+    <h2><span class="i18n-zh" lang="zh">怎么玩</span><span class="i18n-en" lang="en">How to run</span></h2>
     <ol>
-      <li>点演示 ②（强化学习）。它会先加载 Python 环境（第一次约 10–20 秒，以后更快）。</li>
-      <li>看到“就绪”后点 <b>▶ 开始训练</b>，训练就开始了，约一分半钟跑完。</li>
-      <li>训练时别关页面；跑完可以再点一次重新训（每次随机性略有不同）。演示 ① 只有讲座现场直播，没有自测链接。</li>
+      <li><span class="i18n-zh" lang="zh">点演示 ②（强化学习）。它会先加载 Python 环境（第一次约 10–20 秒，以后更快）。</span><span class="i18n-en" lang="en">Open demo ② (reinforcement learning). It first loads the Python environment (about 10–20 seconds the first time, faster later).</span></li>
+      <li><span class="i18n-zh" lang="zh">看到"就绪"后点 ▶ 开始训练，训练就开始了，约一分半钟跑完。</span><span class="i18n-en" lang="en">Once it says ready, click ▶ Start training — training starts and takes about a minute and a half.</span></li>
+      <li><span class="i18n-zh" lang="zh">训练时别关页面；跑完可以再点一次重新训（每次随机性略有不同）。演示 ① 只有讲座现场直播，没有自测链接。</span><span class="i18n-en" lang="en">Keep the page open while it trains; when it finishes you can click again to retrain (each run differs slightly by chance). Demo ① is only shown live in the workshop — no self-run link.</span></li>
     </ol>
-    <p class="note">💡 演示 ② 第一次加载 Python 环境时需要联网（从 CDN 取包，之后会缓存）。训练在你自己的电脑上跑 —— 电脑越快，训得越快。建议用 Chrome / Edge 最新版。</p>
+    <p class="note"><span class="i18n-zh" lang="zh">💡 演示 ② 第一次加载 Python 环境时需要联网（从 CDN 取包，之后会缓存）。训练在你自己的电脑上跑 —— 电脑越快，训得越快。建议用 Chrome / Edge 最新版。</span><span class="i18n-en" lang="en">💡 Demo ② needs the internet the first time it loads the Python environment (packages come from a CDN and are cached afterwards). Training runs on your own computer — the faster it is, the faster training goes. Latest Chrome / Edge recommended.</span></p>
   </div>
   <div class="card">
-    <h2>这是什么 What is this</h2>
-    <p class="sub">Agent Arcade 是 Merit Point Academy “AI Toolbox” 工作坊里的三车道小游戏：躲障碍、吃金币，三种动作（左 / 不动 / 右）。这里的两个演示把“训练是怎么发生的”做给你看：一个是照着老师学（模仿学习），一个是自己试错学（强化学习）。老师的满分是 250，重量级模型 SmolVLA 训了 70 分钟拿到 241.1 —— 而演示 ② 的强化学习只靠奖励自己试错，约一分钟就能到 249 左右。</p>
+    <h2><span class="i18n-zh" lang="zh">这是什么</span><span class="i18n-en" lang="en">What is this?</span></h2>
+    <p class="sub"><span class="i18n-zh" lang="zh">Agent Arcade 是 Merit Point Academy "AI Toolbox" 工作坊里的三车道小游戏：躲障碍、吃金币，三种动作（左 / 不动 / 右）。这里的两个演示把"训练是怎么发生的"做给你看：一个是照着老师学（模仿学习），一个是自己试错学（强化学习）。老师的满分是 250，重量级模型 SmolVLA 训了 70 分钟拿到 241.1 —— 而演示 ② 的强化学习只靠奖励自己试错，约一分钟就能到 249 左右。</span><span class="i18n-en" lang="en">Agent Arcade is the three-lane mini-game from Merit Point Academy's "AI Toolbox" workshop: dodge obstacles, collect coins, three actions (left / stay / right). These two demos show you what training actually looks like: one learns by copying the teacher (imitation learning), the other by trial and error (reinforcement learning). The teacher's perfect score is 250; the heavyweight SmolVLA took 70 minutes to reach 241.1 — while demo ②'s reinforcement learning, learning only from rewards, gets to about 249 in around a minute.</span></p>
   </div>
 </main>
+<script>
+(function(){
+  var KEY = 'agent-arcade-lang';
+  var TITLES = {zh: 'Agent Arcade · 浏览器版训练直播 — 打开链接就能自己训', en: 'Agent Arcade · Live Training in Your Browser — Open the Link and Train It Yourself'};
+  var stored = {};
+  var appliedLang = null;
+  function detachLang(lang){
+    var sel = lang === 'zh' ? '.i18n-zh' : '.i18n-en';
+    var nodes = Array.prototype.slice.call(document.querySelectorAll(sel));
+    stored[lang] = [];
+    nodes.forEach(function(el, i){
+      if (!el.parentNode) return;
+      var ph = document.createComment('i18n:' + lang + ':' + i);
+      el.parentNode.replaceChild(ph, el);
+      stored[lang].push({ph: ph, el: el});
+    });
+  }
+  function restoreLang(lang){
+    (stored[lang] || []).forEach(function(item){
+      if (item.ph.parentNode) { item.ph.parentNode.replaceChild(item.el, item.ph); }
+    });
+    stored[lang] = [];
+  }
+  function applyLang(lang, persist){
+    if (lang !== 'zh' && lang !== 'en') lang = 'zh';
+    if (appliedLang === lang) return;
+    var other = lang === 'zh' ? 'en' : 'zh';
+    if (appliedLang === null) { detachLang(other); }
+    else { restoreLang(lang); detachLang(other); }
+    appliedLang = lang;
+    document.documentElement.setAttribute('data-lang', lang);
+    document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+    document.title = TITLES[lang];
+    document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+      var active = b.getAttribute('data-lang-btn') === lang;
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (active) { b.classList.add('active'); } else { b.classList.remove('active'); }
+    });
+    if (persist) { try { localStorage.setItem(KEY, lang); } catch (e) {} }
+  }
+  document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+    b.addEventListener('click', function(){ applyLang(b.getAttribute('data-lang-btn'), true); });
+  });
+  applyLang(window.__arcadeLang || 'zh', false);
+})();
+</script>
 </body>
 </html>
