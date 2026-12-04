@@ -61,7 +61,7 @@
         <canvas id="accChart" width="520" height="210"></canvas>
       </div>
     </div>
-    <p style="font-size:16px;margin:14px 0 0">第 <b id="epochNow">0</b> / 25 轮 &nbsp;·&nbsp; 损失 <span class="big" id="lossNow">—</span> &nbsp;·&nbsp; 准确率 <span class="big" id="accNow">—</span></p>
+    <p style="font-size:16px;margin:14px 0 0">第 <b id="epochNow">0</b> / <span id="epochTotal">25</span> 轮 &nbsp;·&nbsp; 损失 <span class="big" id="lossNow">—</span> &nbsp;·&nbsp; 准确率 <span class="big" id="accNow">—</span></p>
   </div>
 
   <div class="card">
@@ -148,7 +148,7 @@ function drawGame(frame) {
   document.getElementById("gLives").textContent = "♥".repeat(Math.max(0, frame.lives)) || "—";
   document.getElementById("gStep").textContent = frame.step;
 }
-function drawChart(id, points, color, yMax, fmt) {
+function drawChart(id, points, color, yMax, fmt, xMaxArg) {
   var cv = document.getElementById(id), ctx = cv.getContext("2d");
   var W = cv.width, H = cv.height, L = 44, R = 12, T = 12, B = 26;
   ctx.clearRect(0, 0, W, H);
@@ -160,7 +160,7 @@ function drawChart(id, points, color, yMax, fmt) {
     ctx.fillText(fmt(yMax * g / 4), 4, y + 4);
   }
   if (!points.length) return;
-  var xMax = 25;
+  var xMax = xMaxArg || 25;
   ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.beginPath();
   points.forEach(function (p, i) {
     var x = L + (W - L - R) * (p.x / xMax), y = T + (H - T - B) * (1 - p.y / yMax);
@@ -382,7 +382,13 @@ function samplePreds() {
     }
     var p = predictIdx(frame);
     var t = tfData.yTestArr[i];
-    out.push({ frame: btoa(bin), teacher: t, pred: p, correct: p === t });
+    /* FIX (Dec 4, 2026): t and p are CLASS indices (0/1/2), but ACT is
+       keyed by ACTION values (-1/0/1). The old code passed the class
+       indices straight to ACT, so class 0 showed as "stay", class 1 as
+       "right", and class 2 as "undefined" — the spot-check labels were
+       wrong (and blank for left/right mix-ups). Map through IDX2ACT
+       first; the correct/incorrect verdict still compares class indices. */
+    out.push({ frame: btoa(bin), teacher: IDX2ACT[t], pred: IDX2ACT[p], correct: p === t });
   }
   return out;
 }
@@ -407,8 +413,8 @@ function policyGameFrames(seed) {
 
 function handleEpoch(d) {
   lossPts.push({ x: d.epoch, y: d.loss }); accPts.push({ x: d.epoch, y: d.acc });
-  drawChart("lossChart", lossPts, "#d33", 1.0, function (v) { return v.toFixed(2); });
-  drawChart("accChart", accPts, "#0e7c5b", 1.0, function (v) { return Math.round(v * 100) + "%"; });
+  drawChart("lossChart", lossPts, "#d33", 1.0, function (v) { return v.toFixed(2); }, d.epochs);
+  drawChart("accChart", accPts, "#0e7c5b", 1.0, function (v) { return Math.round(v * 100) + "%"; }, d.epochs);
   document.getElementById("epochNow").textContent = d.epoch;
   document.getElementById("lossNow").textContent = d.loss.toFixed(3);
   document.getElementById("accNow").textContent = Math.round(d.acc * 100) + "%";
@@ -465,6 +471,10 @@ async function runBC() {
     var qp = new URLSearchParams(location.search);
     var EPOCHS = parseInt(qp.get("epochs") || "25", 10);
     var BATCH = parseInt(qp.get("batch") || "64", 10);
+    /* FIX (Dec 4, 2026): the progress line's denominator was hard-coded
+       as 25, so ?epochs=3 still showed "第 3 / 25 轮". Show the epochs
+       value actually in use. */
+    document.getElementById("epochTotal").textContent = EPOCHS;
     setStatus("训练中……共 " + EPOCHS + " 轮，4,800 张图，152,803 个参数。",
       "Training " + EPOCHS + " epochs on 4,800 frames, 152,803 parameters.");
     var t0 = performance.now();
