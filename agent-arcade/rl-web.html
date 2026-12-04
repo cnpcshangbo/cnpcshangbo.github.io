@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>自己摸索学玩游戏 · 强化学习直播（浏览器版） — Agent Arcade</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; margin: 0; background: #f4f6f9; color: #1a2332; }
+  header { background: #3d1a4d; color: #fff; padding: 18px 28px; }
+  header h1 { margin: 0; font-size: 26px; }
+  header p { margin: 6px 0 0; color: #d8b8e8; font-size: 14px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 40px; }
+  .card { background: #fff; border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card h2 { margin: 0 0 4px; font-size: 19px; }
+  .sub { color: #5a6b84; font-size: 13px; margin: 0 0 12px; }
+  button { font-size: 18px; padding: 12px 28px; border: 0; border-radius: 10px; background: #6d28a8; color: #fff; cursor: pointer; }
+  button:disabled { background: #9aa7b8; cursor: default; }
+  #status { font-size: 16px; margin: 12px 0 0; min-height: 24px; }
+  #status .en { color: #5a6b84; font-size: 13px; }
+  #rewardChart { width: 100%; height: 230px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+  .big { font-size: 30px; font-weight: 700; }
+  .big small { font-size: 14px; color: #5a6b84; font-weight: 400; }
+  .game-wrap { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+  #game { background: #101826; border-radius: 10px; }
+  .hud { font-size: 18px; line-height: 1.9; }
+  .hud b { font-size: 26px; }
+  .epsbar { height: 22px; background: #eceff4; border-radius: 11px; overflow: hidden; margin-top: 6px; }
+  .epsbar > div { height: 100%; background: #6d28a8; width: 100%; transition: width .3s; }
+  .qrow { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 15px; }
+  .qrow .lab { width: 90px; }
+  .qrow .bar { height: 22px; border-radius: 5px; background: #c9d4e2; }
+  .qrow .bar.best { background: #0e7c5b; }
+  .qrow .val { width: 64px; font-weight: 700; }
+  table.heat { border-collapse: collapse; font-size: 14px; }
+  table.heat td, table.heat th { border: 1px solid #dbe2ec; padding: 8px 10px; text-align: center; min-width: 64px; }
+  table.heat th { background: #f1f4f8; }
+  table { border-collapse: collapse; font-size: 15px; }
+  td, th { border-bottom: 1px solid #e2e8f0; padding: 7px 14px 7px 0; text-align: left; }
+  .note { background: #f3e8fd; border-left: 4px solid #6d28a8; padding: 12px 16px; border-radius: 8px; font-size: 14px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧠 自己摸索学玩游戏 · 强化学习直播 <span style="font-weight:400;font-size:16px;color:#d8b8e8">Reinforcement learning LIVE</span></h1>
+  <p>这次没有老师、没有示范、也没有图。机器人只知道游戏的奖励：吃到金币 +10，撞到障碍 −12。它靠自己一局一局试出来。No teacher, no demos, no pictures — only rewards: coin +10, hit −12. It learns by trying. 打开链接就能自己训，不用服务器 — runs entirely in your browser, no server.</p>
+</header>
+<main>
+  <div class="card">
+    <button id="start" disabled>▶ 开始训练 Start training</button>
+    <p id="status">正在加载 Python 环境……加载好后点“开始训练”。Loading Python in your browser…</p>
+  </div>
+
+  <div class="card">
+    <h2>📈 分数爬坡 · 它在变厉害吗？ Is it getting better?</h2>
+    <p class="sub">每个点是一局的得分（灰点）；粗线是最近 25 局的平均分。线往上走，就是学到了。</p>
+    <canvas id="rewardChart" width="1080" height="230"></canvas>
+    <p style="font-size:16px;margin:12px 0 0">第 <b id="epNow">0</b> / 500 局 &nbsp;·&nbsp; 最近 25 局平均 <span class="big" id="avgNow">—</span> &nbsp;·&nbsp; 本局 <span class="big" id="epScoreNow">—</span></p>
+  </div>
+
+  <div class="card">
+    <h2>🕹️ 实况：它正在玩 Live play</h2>
+    <p class="sub">画面是机器人刚玩完那局的回放（真实走位）。一开始横冲直撞，后来越来越会躲、会吃金币。</p>
+    <div class="game-wrap">
+      <canvas id="game" width="360" height="540"></canvas>
+      <div class="hud">
+        <div>分数 Score：<b id="gScore">0</b></div>
+        <div>生命 Lives：<b id="gLives">♥♥♥</b></div>
+        <div>金币 Coins：<b id="gCoins">0</b></div>
+        <div>第几局：<b id="gEp">—</b></div>
+        <div style="font-size:14px;color:#5a6b84">老师满分 250 · 专家 expert = 250<br>重量级模型 SmolVLA = 241.1</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🎲 探索率：它还在乱试吗？ How much is it still exploring?</h2>
+    <p class="sub">探索率 ε ＝ 每一步随机乱走的概率。一开始 100%（全靠蒙），越学越低，最后只留 5% 的好奇心。</p>
+    <div style="font-size:22px">ε = <b id="epsNow">100%</b></div>
+    <div class="epsbar"><div id="epsBar"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>🧾 经验表：机器人脑子里记得什么？ What has it learned?</h2>
+    <p class="sub">每个格子是一个局面的“值多少分”—— 机器人对局面的记忆。绿色越深越觉得好，红色是觉得糟。数字会随着训练变。</p>
+    <p class="sub" id="heatCap">局面固定为：金币在右边中等距离，人在中间车道。行＝障碍有多近，列＝障碍在哪个方向。</p>
+    <table class="heat" id="heat"></table>
+    <h3 style="margin:18px 0 4px;font-size:16px">一个局面，三种走法的值：</h3>
+    <p class="sub" id="qbarCap">障碍在正前方很近，金币在右边，人在中间车道。机器人现在觉得哪种走法最好？</p>
+    <div id="qbars"></div>
+  </div>
+
+  <div class="card" id="summary" style="display:none">
+    <h2>🏁 训练结束 · 结果 Final results</h2>
+    <p id="sumLine" style="font-size:17px"></p>
+    <table id="sumTable"></table>
+    <p class="note" style="margin-top:14px">💡 记住一点就够了：<b>它没看过老师怎么玩，也没看过一张图，只凭“吃到金币加分、撞到扣分”自己试了 500 局，就玩到了和老师差不多的水平。</b>这就是强化学习：奖励是唯一的老师。它的计算其实只要几秒钟 —— 我们故意放慢了播放，好让大家看清它是怎么从乱走到学会的。</p>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+<script>
+"use strict";
+function yPix(y) { return (y + 0.10) / 1.15 * 540; }
+function drawGame(frame) {
+  var cv = document.getElementById("game"), ctx = cv.getContext("2d");
+  ctx.fillStyle = "#101826"; ctx.fillRect(0, 0, 360, 540);
+  ctx.fillStyle = "#182238";
+  for (var l = 0; l < 3; l++) if (l % 2 === 0) ctx.fillRect(l * 120, 0, 120, 540);
+  ctx.strokeStyle = "#2a3a55"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(120, 0); ctx.lineTo(120, 540); ctx.moveTo(240, 0); ctx.lineTo(240, 540); ctx.stroke();
+  (frame.ents || []).forEach(function (e) {
+    var x = e[0] * 120 + 60, y = yPix(e[2]);
+    if (e[1] === 1) { ctx.fillStyle = "#ffd700"; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill(); }
+    else {
+      ctx.fillStyle = "#ff3b30"; ctx.beginPath();
+      ctx.moveTo(x, y + 13); ctx.lineTo(x - 12, y - 10); ctx.lineTo(x + 12, y - 10); ctx.closePath(); ctx.fill();
+    }
+  });
+  var px = frame.lane * 120 + 60, py = yPix(0.86);
+  ctx.fillStyle = "#00d4ff"; ctx.beginPath();
+  ctx.moveTo(px, py - 16); ctx.lineTo(px - 14, py + 12); ctx.lineTo(px + 14, py + 12); ctx.closePath(); ctx.fill();
+  document.getElementById("gScore").textContent = frame.score;
+  document.getElementById("gLives").textContent = "♥".repeat(Math.max(0, frame.lives)) || "—";
+  document.getElementById("gStep") && (document.getElementById("gStep").textContent = frame.step);
+}
+var scores = [], gameQueue = [], gameTimer = null;
+function rollingMean(arr, k) {
+  var out = [];
+  for (var i = 0; i < arr.length; i++) {
+    var s = 0, n = 0;
+    for (var j = Math.max(0, i - k + 1); j <= i; j++) { s += arr[j]; n++; }
+    out.push(s / n);
+  }
+  return out;
+}
+function drawReward() {
+  var cv = document.getElementById("rewardChart"), ctx = cv.getContext("2d");
+  var W = cv.width, H = cv.height, L = 46, R = 14, T = 14, B = 28, YMAX = 320;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = "#e2e8f0"; ctx.fillStyle = "#5a6b84"; ctx.font = "12px sans-serif";
+  for (var g = 0; g <= 4; g++) {
+    var y = T + (H - T - B) * (1 - g / 4);
+    ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke();
+    ctx.fillText(String(Math.round(YMAX * g / 4)), 8, y + 4);
+  }
+  if (!scores.length) return;
+  var X = function (i) { return L + (W - L - R) * (i / 500); };
+  var Y = function (v) { return T + (H - T - B) * (1 - v / YMAX); };
+  ctx.fillStyle = "#b9c4d4";
+  scores.forEach(function (s, i) { ctx.fillRect(X(i) - 1, Y(s) - 1, 2.5, 2.5); });
+  var m = rollingMean(scores, 25);
+  ctx.strokeStyle = "#0e7c5b"; ctx.lineWidth = 3; ctx.beginPath();
+  m.forEach(function (v, i) { if (i === 0) ctx.moveTo(X(i), Y(v)); else ctx.lineTo(X(i), Y(v)); });
+  ctx.stroke();
+}
+function heatColor(v) {
+  if (v >= 0) { var t = Math.min(1, v / 25); return "rgb(" + Math.round(255 - 200 * t) + "," + Math.round(255 - 40 * t) + "," + Math.round(255 - 150 * t) + ")"; }
+  var u = Math.min(1, -v / 12); return "rgb(255," + Math.round(235 - 90 * u) + "," + Math.round(235 - 90 * u) + ")";
+}
+function renderHeat(h) {
+  var t = document.getElementById("heat");
+  var html = "<tr><th></th>" + h.cols.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "</tr>";
+  h.grid.forEach(function (row, i) {
+    html += "<tr><th>" + h.rows[i] + "</th>" + row.map(function (v) {
+      return '<td style="background:' + heatColor(v) + '">' + v.toFixed(1) + "</td>";
+    }).join("") + "</tr>";
+  });
+  t.innerHTML = html;
+}
+function renderQBars(q) {
+  var names = ["← 向左 LEFT", "● 不动 STAY", "向右 → RIGHT"];
+  var best = q.best, box = document.getElementById("qbars");
+  box.innerHTML = "";
+  q.values.forEach(function (v, i) {
+    var row = document.createElement("div"); row.className = "qrow";
+    var w = Math.max(2, Math.min(100, (v + 15) / 45 * 100));
+    row.innerHTML = '<span class="lab">' + names[i] + '</span>' +
+      '<div class="bar' + (i === best ? " best" : "") + '" style="width:' + w.toFixed(0) + '%"></div>' +
+      '<span class="val">' + v.toFixed(2) + (i === best ? " ★" : "") + "</span>";
+    box.appendChild(row);
+  });
+}
+function setStatus(msg, en) {
+  document.getElementById("status").innerHTML = msg + (en ? ' <span class="en">' + en + "</span>" : "");
+}
+function pumpGame() { if (gameQueue.length) { var f = gameQueue.shift(); drawGame(f); } }
+/* In-browser Python driver for the RL (Q-learning) demo.
+   Replaces the server version's EventSource: training runs INSIDE this
+   browser via Pyodide (CPython in WebAssembly + numpy), no server, no
+   install, no one-at-a-time lock. The drawing code (reward chart, game,
+   heatmap, Q bars) is unchanged from viz/rl.html. */
+
+var pyodide = null, pyReady = false, rlTrainer = null;
+
+function toJs(v) { return v ? v.toJs({ dict_converter: Object.fromEntries }) : v; }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+async function bootPython() {
+  try {
+    setStatus("正在加载 Python 环境（第一次约 10–20 秒，以后更快）……", "Loading Python in your browser (10–20 s the first time)…");
+    pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/" });
+    await pyodide.loadPackage("numpy");
+    var files = ["agent_arcade.py", "arcade_rl.py"];
+    for (var i = 0; i < files.length; i++) {
+      var r = await fetch("py/" + files[i]);
+      if (!r.ok) throw new Error("加载 " + files[i] + " 失败 HTTP " + r.status);
+      pyodide.FS.writeFile("/" + files[i], await r.text());
+    }
+    pyodide.runPython("import sys; sys.path.insert(0, '/')");
+    pyReady = true;
+    document.getElementById("start").disabled = false;
+    setStatus("Python 就绪。点“开始训练”，训练就在你的浏览器里跑，不上传任何数据。", "Python ready. Click Start — training runs right here in your browser, nothing is uploaded.");
+  } catch (e) {
+    setStatus("Python 环境加载失败：" + (e && e.message ? e.message : e) + "。请检查网络后刷新页面。", "Failed to load Python. Check your connection and refresh the page.");
+  }
+}
+
+function handleEpisode(d) {
+  scores.push(d.score);
+  drawReward();
+  document.getElementById("epNow").textContent = d.ep;
+  document.getElementById("epScoreNow").textContent = d.score;
+  var last = scores.slice(-25), avg = last.reduce(function (a, b) { return a + b; }, 0) / last.length;
+  document.getElementById("avgNow").textContent = Math.round(avg);
+  document.getElementById("epsNow").textContent = Math.round(d.eps * 100) + "%";
+  document.getElementById("epsBar").style.width = Math.round(d.eps * 100) + "%";
+  if (d.frames) {
+    if (gameQueue.length > 120) gameQueue.splice(0, gameQueue.length - 60);
+    gameQueue = gameQueue.concat(d.frames);
+    document.getElementById("gEp").textContent = "第 " + d.ep + " 局";
+    document.getElementById("gCoins").textContent = d.coins;
+  }
+  setStatus("第 " + d.ep + " / 500 局：得分 " + d.score + "，吃到 " + d.coins + " 金币，撞了 " + d.hits + " 次。", "Game " + d.ep + "/500: score " + d.score + ", " + d.coins + " coins, " + d.hits + " hits.");
+}
+
+function handleDone(d) {
+  if (gameTimer) clearInterval(gameTimer);
+  document.getElementById("start").disabled = false;
+  var s = d.eval.mean_score;
+  setStatus("训练结束！Done! 最后考试（10 个没见过的关卡，不许乱走）：平均分 " + s + "。", "Done! Final exam (10 unseen levels, no exploration): mean score " + s + ".");
+  document.getElementById("summary").style.display = "block";
+  document.getElementById("sumLine").innerHTML = "强化学习自己摸索 500 局后，考试平均分 <b>" + s + "</b>（" + d.eval.scores.join(" / ") + "）。用时 " + d.elapsed + " 秒（含放慢播放的等待）。";
+  document.getElementById("sumTable").innerHTML =
+    "<tr><th>谁 Who</th><th>怎么学的 How</th><th>训练时间 Train time</th><th>分数 Score</th></tr>" +
+    "<tr><td>老师 expert_v2（标杆）</td><td>写死的规则</td><td>—</td><td><b>250.0</b></td></tr>" +
+    "<tr><td>SmolVLA（重量级）</td><td>看图 + 语言，20,000 步</td><td>约 70 分钟 · 5090 显卡</td><td>241.1</td></tr>" +
+    "<tr><td>k-NN（死记硬背）</td><td>背下示范</td><td>0 秒</td><td>235.4</td></tr>" +
+    "<tr><td>小 CNN（看图模仿）</td><td>看图学老师</td><td>约 90 秒 · CPU</td><td>212.0</td></tr>" +
+    "<tr><td><b>这个强化学习</b></td><td>没有老师，奖励 trial-and-error</td><td>几秒计算（放慢播放约半分钟）</td><td><b>" + s + "</b></td></tr>";
+}
+
+async function runRL() {
+  var btn = document.getElementById("start");
+  btn.disabled = true; scores = []; gameQueue = [];
+  if (gameTimer) clearInterval(gameTimer);
+  gameTimer = setInterval(pumpGame, 83);
+  drawReward();
+  try {
+    rlTrainer = pyodide.pyimport("arcade_rl").QTrainer();
+    setStatus("开始！机器人现在什么都不会，全靠随机乱走。", "Starting — the agent knows nothing yet and moves at random.");
+    while (rlTrainer.ep < 500) {
+      var evs = toJs(rlTrainer.train_episodes(10));
+      for (var i = 0; i < evs.length; i++) {
+        var d = evs[i];
+        if (d.type === "episode") handleEpisode(d);
+        else if (d.type === "chunk") { renderHeat(d.heatmap); renderQBars(d.q_bars); }
+      }
+      await sleep(250);
+    }
+    handleDone(toJs(rlTrainer.final_eval()));
+  } catch (e) {
+    if (gameTimer) clearInterval(gameTimer);
+    btn.disabled = false;
+    setStatus("出错了：" + (e && e.message ? e.message : e), "Error: " + (e && e.message ? e.message : e));
+  }
+}
+
+document.getElementById("start").addEventListener("click", function () {
+  if (!pyReady) { setStatus("Python 环境还在加载，稍等几秒再点。", "Python is still loading — please wait a few seconds."); return; }
+  runRL();
+});
+bootPython();
+
+</script>
+</body>
+</html>

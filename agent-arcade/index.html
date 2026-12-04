@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Agent Arcade · 浏览器版训练直播 — 打开链接就能自己训</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; margin: 0; background: #f4f6f9; color: #1a2332; }
+  header { background: #14213d; color: #fff; padding: 26px 28px; }
+  header h1 { margin: 0; font-size: 28px; }
+  header p { margin: 8px 0 0; color: #b8c4d8; font-size: 15px; line-height: 1.7; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 24px 48px; }
+  .card { background: #fff; border-radius: 12px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card h2 { margin: 0 0 6px; font-size: 21px; }
+  .card h2 a { color: #0e7c5b; text-decoration: none; }
+  .card h2 a:hover { text-decoration: underline; }
+  .sub { color: #5a6b84; font-size: 14px; line-height: 1.8; margin: 0; }
+  .tag { display: inline-block; background: #e8f5ef; color: #0e7c5b; border-radius: 6px; padding: 2px 10px; font-size: 13px; margin-left: 8px; }
+  .tag.rl { background: #f3e8fd; color: #6d28a8; }
+  .note { background: #fff8e1; border-left: 4px solid #f0b429; padding: 12px 16px; border-radius: 8px; font-size: 14px; line-height: 1.7; }
+  ol { line-height: 2.0; font-size: 15px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎮 Agent Arcade · 浏览器版训练直播 <span style="font-weight:400;font-size:16px;color:#b8c4d8">Train it yourself, in your browser</span></h1>
+  <p>两个现场训练演示，打开链接就能自己跑 —— 不用装任何东西，不用服务器，不用排队。训练全在你的浏览器里运行，不上传任何数据。<br>Two live training demos. Open a link and train it yourself — nothing to install, no server, no queue. Everything runs in your browser.</p>
+</header>
+<main>
+  <div class="card">
+    <h2>① 看图学玩游戏 · 小 CNN 模仿老师学 <span class="tag">现场直播 · 工作坊里现场跑</span></h2>
+    <p class="sub">一个只看 48×24 小图的小神经网络（约 15 万参数），跟着专家老师学玩三车道游戏，准确率 0.928。这个演示在周六讲座上现场直播（服务器版），不提供自测链接——浏览器版目前训不出来（在浏览器里训这个网络学不会，我们还在修），所以这里先不上链接，免得你点开等半天却什么都没学到。Live in the workshop only.</p>
+  </div>
+  <div class="card">
+    <h2><a href="rl-web.html">② 自己摸索学玩游戏 · 强化学习</a><span class="tag rl">奖励 · 试错学习</span></h2>
+    <p class="sub">没有老师、没有示范、没有图。机器人只凭奖励（金币 +10，撞到 −12）自己试了 500 局，从乱走学到和老师差不多的水平。实时看分数爬坡、探索率下降、经验表变绿。Live: reward curve, live play, epsilon decay, Q-table heatmap.</p>
+  </div>
+  <div class="card">
+    <h2>怎么玩 How to run</h2>
+    <ol>
+      <li>点演示 ②（强化学习）。它会先加载 Python 环境（第一次约 10–20 秒，以后更快）。</li>
+      <li>看到“就绪”后点 <b>▶ 开始训练</b>，训练就开始了，约一分半钟跑完。</li>
+      <li>训练时别关页面；跑完可以再点一次重新训（每次随机性略有不同）。演示 ① 只有讲座现场直播，没有自测链接。</li>
+    </ol>
+    <p class="note">💡 演示 ② 第一次加载 Python 环境时需要联网（从 CDN 取包，之后会缓存）。训练在你自己的电脑上跑 —— 电脑越快，训得越快。建议用 Chrome / Edge 最新版。</p>
+  </div>
+  <div class="card">
+    <h2>这是什么 What is this</h2>
+    <p class="sub">Agent Arcade 是 Merit Point Academy “AI Toolbox” 工作坊里的三车道小游戏：躲障碍、吃金币，三种动作（左 / 不动 / 右）。这里的两个演示把“训练是怎么发生的”做给你看：一个是照着老师学（模仿学习），一个是自己试错学（强化学习）。老师的满分是 250，重量级模型 SmolVLA 训了 70 分钟拿到 241.1 —— 而演示 ② 的强化学习只靠奖励自己试错，约一分钟就能到 249 左右。</p>
+  </div>
+</main>
+</body>
+</html>
