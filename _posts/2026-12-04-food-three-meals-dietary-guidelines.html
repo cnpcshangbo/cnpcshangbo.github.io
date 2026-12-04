@@ -1,0 +1,939 @@
+---
+title: 'Food, Three Meals, and Dietary Guidelines: How Recent Is Three Meals a Day, and Are Guidelines Per Meal or Per Day?'
+date: 2026-12-04
+permalink: /posts/2026/12/food-three-meals-dietary-guidelines/
+excerpt: "A bilingual research note on how short the age of reliable food is, when three meals a day became normal, and why dietary guidelines count per day and per week — not per meal — with a log-scale timeline, four charts, and an interactive day builder."
+tags:
+  - food history
+  - dietary guidelines
+  - nutrition
+  - everyday life
+toc: false
+---
+<style>
+:root{
+  --bg:#f7f2e7; --bg2:#efe6d3; --card:#fffdf6; --ink:#22301f; --ink-soft:#4c5a48;
+  --muted:#7a7f6d; --line:#ddd0b4; --accent:#b5502a; --accent-soft:#f3ddcf;
+  --green:#2e5d43; --green-soft:#dcead9; --gold:#b98a1d; --gold-soft:#f4e8c8;
+  --dark:#22301f; --dark-ink:#f2ecdb; --chart-grid:#d8cdb2;
+  --shadow:0 10px 30px rgba(60,50,20,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#131711; --bg2:#1a2016; --card:#1e261b; --ink:#ece5cf; --ink-soft:#c3bda3;
+    --muted:#97997f; --line:#3a4433; --accent:#e08a5a; --accent-soft:#3d2a1e;
+    --green:#8fc79e; --green-soft:#24382a; --gold:#dcb84e; --gold-soft:#3a3319;
+    --dark:#0d100c; --dark-ink:#f2ecdb; --chart-grid:#39412f;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important; transition:none!important} }
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Source Sans 3","Noto Sans SC",system-ui,sans-serif;
+  font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:"Newsreader","Noto Serif SC",serif}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+button{font:inherit;cursor:pointer;min-height:44px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1060px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.topbar .brand{font-family:"Newsreader","Noto Serif SC",serif;font-weight:800;font-size:15px;letter-spacing:.02em}
+.topbar nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.topbar nav a{color:var(--ink-soft);text-decoration:none;font-size:13.5px;padding:10px 8px;border-radius:8px;min-height:36px;display:inline-flex;align-items:center}
+.topbar nav a:hover{background:var(--bg2);color:var(--ink)}
+.lang-toggle{display:flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.lang-toggle button{border:0;background:transparent;color:var(--ink);padding:6px 14px;min-height:38px;font-weight:700;font-size:14px}
+.lang-toggle button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+/* ---------- hero ---------- */
+.hero{padding:52px 0 30px;border-bottom:3px double var(--line)}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.08;margin:0 0 18px;font-weight:800;max-width:16em}
+.hero .lede{font-size:clamp(17px,2.4vw,20px);color:var(--ink-soft);max-width:44em;margin:0 0 10px}
+.hero .lede strong{color:var(--ink)}
+.stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:30px 0 6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px;box-shadow:var(--shadow)}
+.stat .num{font-family:"Newsreader",serif;font-size:30px;font-weight:800;line-height:1;color:var(--green)}
+.stat .num em{font-style:normal;color:var(--accent)}
+.stat .lbl{font-size:13.5px;color:var(--ink-soft);margin-top:7px;line-height:1.45}
+.meta-line{font-size:13.5px;color:var(--muted);margin-top:18px}
+
+/* ---------- sections ---------- */
+section{padding:46px 0 8px}
+.sec-head{margin-bottom:8px}
+.sec-head .no{font-family:"Newsreader",serif;font-style:italic;color:var(--accent);font-size:19px}
+.sec-head h2{font-size:clamp(26px,4vw,36px);margin:4px 0 8px;line-height:1.2;font-weight:800}
+.sec-head p{color:var(--ink-soft);max-width:46em;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.src{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+.src a{color:var(--muted);text-decoration:underline}
+.note-box{border:1px dashed var(--gold);background:var(--gold-soft);border-radius:12px;padding:14px 16px;font-size:14.5px;margin:16px 0}
+.note-box strong{color:var(--ink)}
+
+/* ---------- day clock ---------- */
+.clock-wrap{margin-top:22px}
+.clock-track{position:relative;height:64px;background:linear-gradient(90deg,#2b3a55 0%,#7d94b8 12%,#cfe0ea 25%,#f6e3ae 50%,#e9b877 78%,#58406b 96%,#232038 100%);border-radius:12px;overflow:hidden}
+.clock-cursor{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 0 14px rgba(255,255,255,.9);left:0}
+.clock-marker{position:absolute;top:0;transform:translateX(-50%);text-align:center}
+.clock-marker i{display:block;width:11px;height:11px;margin:6px auto 0;border-radius:50%;background:#fff;border:2.5px solid var(--accent);box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.clock-marker span{display:block;font-size:10.5px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75);margin-top:3px;white-space:nowrap}
+.clock-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.clock-readout{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-top:14px}
+.clock-time{font-family:"Newsreader",serif;font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.clock-event{font-size:16.5px;color:var(--ink-soft);flex:1;min-width:220px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:700;box-shadow:var(--shadow)}
+.btn.secondary{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
+.btn:active{transform:translateY(1px)}
+
+/* ---------- charts ---------- */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+@media (max-width:820px){.chart-grid{grid-template-columns:1fr}}
+.chart-card h3{margin:0 0 2px;font-size:19px}
+.chart-card .sub{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+.chart-svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:6px 0 2px}
+.legend .sw{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend .sw.bar{height:11px;border-radius:3px}
+.chart-tip{position:fixed;z-index:80;pointer-events:none;background:var(--dark);color:var(--dark-ink);border-radius:9px;padding:7px 11px;font-size:13px;line-height:1.45;opacity:0;transition:opacity .12s;max-width:250px;box-shadow:var(--shadow)}
+.chart-tip b{font-variant-numeric:tabular-nums}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:13px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl li{position:relative;padding:0 0 22px 46px}
+.tl li::before{content:"";position:absolute;left:6px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--card);border:3.5px solid var(--green)}
+.tl li.hot::before{border-color:var(--accent)}
+.tl .when{font-family:"Newsreader",serif;font-weight:800;font-size:17px;color:var(--accent)}
+.tl h3{display:inline;font-size:17.5px;margin:0 0 0 8px;font-family:inherit;font-weight:700}
+.tl p{margin:5px 0 0;color:var(--ink-soft);font-size:15.5px;max-width:52em}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--line)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr td:first-child{font-weight:600}
+
+/* ---------- two poles ---------- */
+.poles{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+@media (max-width:820px){.poles{grid-template-columns:1fr}}
+.pole h3{margin:0 0 10px;font-size:21px}
+.pole .item{padding:12px 0;border-top:1px solid var(--line)}
+.pole .item:first-of-type{border-top:0}
+.pole .item b{display:block;font-size:16px}
+.pole .item p{margin:3px 0 0;font-size:14.5px;color:var(--ink-soft)}
+
+/* ---------- builder ---------- */
+.builder{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:20px;align-items:start}
+@media (max-width:900px){.builder{grid-template-columns:1fr}}
+.meal-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.meal-tabs button{border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:700}
+.meal-tabs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:9px}
+.food-btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;text-align:left;color:var(--ink);min-height:56px}
+.food-btn:hover{border-color:var(--accent)}
+.food-btn b{display:block;font-size:14.5px;line-height:1.3}
+.food-btn span{font-size:12px;color:var(--muted)}
+.meal-lists{margin-top:16px;display:grid;gap:10px}
+.meal-list{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg2)}
+.meal-list h4{margin:0 0 4px;font-size:14px;letter-spacing:.04em}
+.meal-list .items{font-size:14px;color:var(--ink-soft)}
+.meal-list .empty{font-size:13.5px;color:var(--muted);font-style:italic}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 11px;margin:2px 3px 2px 0;font-size:13px}
+.chip button{min-height:28px;min-width:28px;border:0;background:var(--accent-soft);color:var(--accent);border-radius:50%;font-weight:800;line-height:1;padding:0}
+.totals h3{margin-top:0}
+.trow{margin:0 0 13px}
+.trow .t-head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.trow .t-head b{font-variant-numeric:tabular-nums}
+.tbar{height:13px;background:var(--bg2);border:1px solid var(--line);border-radius:99px;position:relative;overflow:hidden}
+.tbar .zone{position:absolute;top:0;bottom:0;background:var(--green-soft)}
+.tbar .fill{position:absolute;top:0;bottom:0;left:0;background:var(--green);border-radius:99px;transition:width .35s ease}
+.tbar.over .fill{background:var(--accent)}
+.t-verdict{font-size:13px;margin-top:3px;color:var(--ink-soft)}
+.t-verdict.ok{color:var(--green);font-weight:700}
+.builder-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}
+.builder-actions button{border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}
+.builder-msg{margin-top:14px;font-size:15px;background:var(--green-soft);border-radius:12px;padding:12px 15px;display:none}
+.builder-msg.show{display:block}
+
+/* ---------- misconceptions ---------- */
+.myths{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:20px}
+.myth{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.myth .claim{font-family:"Newsreader","Noto Serif SC",serif;font-size:19px;font-weight:800;line-height:1.3;margin:0 0 8px}
+.verdict{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:99px;margin-bottom:10px}
+.verdict.no{background:var(--accent-soft);color:var(--accent)}
+.verdict.partly{background:var(--gold-soft);color:var(--gold)}
+.myth p{margin:0;font-size:14.5px;color:var(--ink-soft)}
+
+/* ---------- dark band ---------- */
+.darkband{background:var(--dark);color:var(--dark-ink);border-radius:20px;padding:30px 28px;margin-top:22px}
+.darkband h3{margin:0 0 10px;font-size:24px;color:var(--dark-ink)}
+.darkband p{color:#cfc9ae;max-width:52em}
+.darkband .big{font-family:"Newsreader","Noto Serif SC",serif;font-size:clamp(21px,3.4vw,28px);line-height:1.4;color:var(--dark-ink)}
+
+/* ---------- sources ---------- */
+.sources{font-size:13.5px;color:var(--ink-soft)}
+.sources li{margin-bottom:7px;word-break:break-word}
+.sources a{color:var(--ink-soft)}
+footer{border-top:3px double var(--line);margin-top:50px;padding:26px 0 46px;color:var(--muted);font-size:13.5px}
+.reveal{opacity:1}
+@media (max-width:640px){
+  table{min-width:0;font-size:13.5px}
+  th,td{padding:7px 8px}
+  td.num,th.num{white-space:normal}
+}
+</style>
+
+
+<div class="topbar"><div class="topbar-in">
+  <span class="brand" data-en="Research Note · Food &amp; Meals" data-zh="研究笔记 · 饮食与三餐">Research Note · Food &amp; Meals</span>
+  <nav>
+    <a href="#timeline" data-en="Timeline" data-zh="时间线">Timeline</a>
+    <a href="#meals" data-en="Meal history" data-zh="三餐史">Meal history</a>
+    <a href="#data" data-en="Data" data-zh="数据">Data</a>
+    <a href="#guidelines" data-en="Guidelines" data-zh="膳食指南">Guidelines</a>
+    <a href="#builder" data-en="Day builder" data-zh="一日配餐">Day builder</a>
+    <a href="#myths" data-en="Myths" data-zh="误解澄清">Myths</a>
+    <a href="#sources" data-en="Sources" data-zh="来源">Sources</a>
+  </nav>
+  <div class="lang-toggle" role="group" aria-label="Language">
+    <button id="btn-en" type="button">EN</button>
+    <button id="btn-zh" type="button">中文</button>
+  </div>
+</div></div>
+<p style="font-size:.9rem;opacity:.85;margin:0 0 1rem" data-en="Default: English. The page follows your system language on first visit; you can switch any time." data-zh="默认英语，首次访问会跟随系统语言，可随时切换。">Default: English. The page follows your system language on first visit; you can switch any time.</p>
+
+<header class="hero"><div class="wrap">
+  <p class="kicker" data-en="Research note · December 2026" data-zh="研究笔记 · 2026 年 12 月">Research note · December 2026</p>
+  <h1 data-en="Three Meals a Day Is Younger Than the Clock" data-zh="一日三餐，比钟表还年轻">Three Meals a Day Is Younger Than the Clock</h1>
+  <p class="lede" data-en="For almost all of human history there was no reliable next meal, let alone three balanced ones. A stable daily food supply is a 20th-century achievement — and the famous rule that “every meal must contain staple, vegetables and meat” is not what any major dietary guideline actually says. The guidelines count <strong>per day and per week</strong>, not per meal." data-zh="在人类历史的绝大部分时间里，下一顿饭有没有着落都是问题，更谈不上顿顿搭配均衡。稳定的日常食物供应是 20 世纪才实现的事——而那句流传甚广的“每顿饭必须主食、蔬菜、肉齐全”，其实没有任何一份主流膳食指南这样说过。指南算的是<strong>每天、每周的总量</strong>，不是每一顿。">For almost all of human history there was no reliable next meal, let alone three balanced ones. A stable daily food supply is a 20th-century achievement — and the famous rule that “every meal must contain staple, vegetables and meat” is not what any major dietary guideline actually says. The guidelines count <strong>per day and per week</strong>, not per meal.</p>
+  <div class="stat-strip">
+    <div class="stat"><div class="num">300,000<span data-en=" yrs" data-zh=" 年"> yrs</span></div><div class="lbl" data-en="Age of Homo sapiens (oldest fossils, Jebel Irhoud, Morocco, ~315,000 years)" data-zh="智人的年龄（最古老化石：摩洛哥 Jebel Irhoud，约 31.5 万年）">Age of Homo sapiens (oldest fossils, Jebel Irhoud, Morocco, ~315,000 years)</div></div>
+    <div class="stat"><div class="num">~11,500<span data-en=" yrs" data-zh=" 年"> yrs</span></div><div class="lbl" data-en="Since farming began in the Fertile Crescent (~9,500 BCE) — the last ~4% of our species' story" data-zh="新月沃地出现农业以来（约公元前 9500 年）——只占智人历史的最后约 4%">Since farming began in the Fertile Crescent (~9,500 BCE) — the last ~4% of our species' story</div></div>
+    <div class="stat"><div class="num"><em>1,828</em></div><div class="lbl" data-en="Major famines recorded in China alone between 108 BCE and 1911 — farming did not end hunger" data-zh="仅中国在公元前 108 年至 1911 年间记载的大饥荒次数——农业并没有终结饥饿">Major famines recorded in China alone between 108 BCE and 1911 — farming did not end hunger</div></div>
+    <div class="stat"><div class="num">12 <span data-en="kinds/day" data-zh="种/天">kinds/day</span></div><div class="lbl" data-en="China's 2022 guideline: 12+ food kinds per day, 25+ per week — a daily average, not a per-meal quota" data-zh="中国 2022 版指南：每天 12 种以上食物、每周 25 种以上——是全天平均，不是每顿指标">China's 2022 guideline: 12+ food kinds per day, 25+ per week — a daily average, not a per-meal quota</div></div>
+    <div class="stat"><div class="num">28.0%</div><div class="lbl" data-en="of the world was still moderately or severely food-insecure in 2024 (FAO) — reliability is not yet universal" data-zh="2024 年全球仍有 28.0% 的人处于中度或重度粮食不安全（FAO）——“稳定供应”远未普及">of the world was still moderately or severely food-insecure in 2024 (FAO) — reliability is not yet universal</div></div>
+  </div>
+  <p class="meta-line" data-en="Every number on this page is drawn from the cited sources; estimates, reporting floors and series breaks are flagged where they occur. Data read 4 December 2026." data-zh="本页所有数字均来自所引来源；估计值、报告下限与序列断点均已就地标注。数据读取于 2026 年 12 月 4 日。">Every number on this page is drawn from the cited sources; estimates, reporting floors and series breaks are flagged where they occur. Data read 4 December 2026.</p>
+</div></header>
+
+<main class="wrap">
+
+<!-- ============ 1 TIMELINE ============ -->
+<section id="timeline" class="reveal">
+  <div class="sec-head">
+    <span class="no">§ 1</span>
+    <h2 data-en="How short is the age of reliable food?" data-zh="“吃饱饭”的时代，到底有多短？">How short is the age of reliable food?</h2>
+    <p data-en="Compress the 300,000 years of Homo sapiens into a single day. Farming shows up at about 23:05. The factory whistle, the refrigerator and the supermarket all arrive in the last two minutes. Press play and watch the day run." data-zh="把智人的 30 万年压缩成一天：农业大约在 23:05 才出现；工厂汽笛、冰箱和超市，全都挤在最后两分钟里。按播放，看这一天如何流逝。">Compress the 300,000 years of Homo sapiens into a single day. Farming shows up at about 23:05. The factory whistle, the refrigerator and the supermarket all arrive in the last two minutes. Press play and watch the day run.</p>
+  </div>
+
+  <div class="card clock-wrap">
+    <div class="clock-track" id="clockTrack">
+      <div class="clock-marker" data-t="0.9617" style="left:96.17%"><i></i><span data-en="Farming ~23:05" data-zh="农业 ~23:05">Farming ~23:05</span></div>
+      <div class="clock-marker" data-t="0.9967" style="left:99.5%"><i></i><span data-en="3 meals ~23:55" data-zh="三餐 ~23:55">3 meals ~23:55</span></div>
+      <div class="clock-cursor" id="clockCursor"></div>
+    </div>
+    <div class="clock-scale"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+    <div class="clock-readout">
+      <div class="clock-time" id="clockTime">00:00:00</div>
+      <div class="clock-event" id="clockEvent" data-en="Foragers. Food is eaten when it is found — there is no meal schedule, and no guarantee of a next meal." data-zh="采集狩猎时代。有吃的就吃——没有用餐时刻表，也没人保证有下一顿。">Foragers. Food is eaten when it is found — there is no meal schedule, and no guarantee of a next meal.</div>
+      <button class="btn" id="clockPlay" type="button">▶ <span data-en="Play the day" data-zh="播放这一天">Play the day</span></button>
+    </div>
+    <p class="src" data-en="Clock times are computed from years-before-present ÷ 300,000 × 24 h: farming (Fertile Crescent, ~11,500 BP) → 23:05; commoners' three meals in Song China (~1,000 BP) → 23:55; Industrial Revolution (1760 CE, 266 BP) → 23:58:43; Green Revolution (1943, 83 BP) → 23:59:36; home refrigeration normal in the US (late 1940s, ~78 BP) → 23:59:37. Genus Homo (~2.8 million years) would need a 9⅓-day film at the same scale." data-zh="钟点由“距今 年数 ÷ 300,000 × 24 小时”算得：农业（新月沃地，约 11,500 年前）→ 23:05；宋代平民三餐普及（约 1,000 年前）→ 23:55；工业革命（1760 年，266 年前）→ 23:58:43；绿色革命（1943 年，83 年前）→ 23:59:36；美国家庭冰箱普及（1940 年代末，约 78 年前）→ 23:59:37。若把人属（约 280 万年）也放进来，同比例需要一部 9⅓ 天的影片。">Clock times are computed from years-before-present ÷ 300,000 × 24 h.</p>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3 style="margin:0 0 4px" data-en="The same story on a log scale — years before present" data-zh="同一段历史，换成对数尺度——距今年数">The same story on a log scale — years before present</h3>
+    <p class="sub" style="font-size:13.5px;color:var(--muted);margin:0" data-en="Each step left is ten times further back. Everything agricultural fits in the last third; everything industrial is a sliver at the right edge. Hover or tap a point for details." data-zh="每向左一格，时间远十倍。整个农业时代只占最后三分之一；工业时代只是右端的一条细缝。悬停或点按数据点查看详情。">Each step left is ten times further back.</p>
+    <div id="logChart"></div>
+    <p class="src" data-en="Dates are radiocarbon / archaeobotanical estimates and are debated at the margins by 1,000+ years for early evidence; shown as ranges in the tooltips. Sources: Natural History Museum (London); History of agriculture; Britannica, Green Revolution." data-zh="年代为放射性碳 / 考古植物学估计，早期证据的争议可达千年以上，提示框中以区间呈现。来源：伦敦自然历史博物馆；《农业史》；大英百科全书《绿色革命》。">Dates are radiocarbon / archaeobotanical estimates.</p>
+  </div>
+</section>
+
+<!-- ============ 2 MEAL HISTORY ============ -->
+<section id="meals" class="reveal">
+  <div class="sec-head">
+    <span class="no">§ 2</span>
+    <h2 data-en="One meal, two meals, three: a social invention" data-zh="一餐、两餐、三餐：一个社会发明">One meal, two meals, three: a social invention</h2>
+    <p data-en="No biology prescribes three meals. Settled societies mostly ate twice a day for millennia; the third meal spread from elites to everyone only when clocks, factory bells, artificial light and school timetables reorganised the day." data-zh="没有任何生物学规律规定必须吃三餐。定居社会在几千年里大多一天吃两顿；第三餐从精英阶层普及到所有人，靠的是钟表、工厂铃声、人造光和学校作息重新组织了每一天。">No biology prescribes three meals.</p>
+  </div>
+
+  <ul class="tl">
+    <li>
+      <span class="when" data-en="Antiquity" data-zh="古代">Antiquity</span>
+      <h3 data-en="Two meals were the norm — China, Rome, Egypt" data-zh="两餐是常态——中国、罗马、埃及">Two meals were the norm — China, Rome, Egypt</h3>
+      <p data-en="Pre-Qin and Han China ate 朝食 (zhāo shí, ~9–10 am) and 夕食 (xī shí, ~3–4 pm); eating between them breached etiquette. Rome had a token breakfast (ientaculum), a light midday prandium and one main meal, the cena. Egypt ate a light morning meal and a larger evening one. Greece centred the day on the evening deipnon." data-zh="先秦至汉代的中国人吃朝食（约上午 9–10 点）与夕食（约下午 3–4 点），两餐之间进食被视为失礼。罗马人早餐（ientaculum）只是垫一口，午间 prandium 很轻，全天只有一顿正餐 cena。埃及是清晨轻食、傍晚大餐；希腊以晚间的 deipnon 为中心。">Pre-Qin and Han China ate two named meals a day.</p>
+    </li>
+    <li>
+      <span class="when" data-en="Medieval Europe" data-zh="中世纪欧洲">Medieval Europe</span>
+      <h3 data-en="Two meals — and breakfast was a sin" data-zh="两餐——而且早餐曾是罪">Two meals — and breakfast was a sin</h3>
+      <p data-en="Dinner fell around 10–11 am, supper (soup) in the evening. Eating before morning prayers was discouraged; breakfast was associated with gluttony, one of the seven deadly sins, and reserved for children, the sick and labourers. “Dinner” itself derives from disjejunare — “to break the fast”: dinner was the original breakfast." data-zh="正餐 dinner 在上午 10–11 点，晚餐 supper（喝汤）在傍晚。晨祷前进食不被提倡；早餐与“暴食”——七宗罪之一——挂钩，只留给孩子、病人和体力劳动者。“Dinner”一词源于 disjejunare，即“破斋”：正餐本来就是最初的早餐。">Dinner fell around 10–11 am.</p>
+    </li>
+    <li>
+      <span class="when" data-en="Wei–Jin → Song China" data-zh="魏晋 → 宋代中国">Wei–Jin → Song China</span>
+      <h3 data-en="Three meals: elites first, then the Song street" data-zh="三餐：先贵族，后宋朝市井">Three meals: elites first, then the Song street</h3>
+      <p data-en="A midday meal crept in among the aristocracy from the Wei–Jin period, with a snack added in Sui–Tang. In the Song dynasty (960–1279), commerce and night markets made three meals common among ordinary people, and late-night snacks appeared. By Ming–Qing the pattern was set — except the Qing imperial family, which kept the Manchu two-meal custom." data-zh="魏晋起，贵族中多出一顿午餐，隋唐又添点心。到了宋代（960–1279），商业与夜市繁盛，三餐在平民中普及，宵夜也出现了。明清时期三餐制基本定型——唯独清代皇室遵循满族传统，仍吃两餐。">A midday meal crept in among the aristocracy.</p>
+    </li>
+    <li class="hot">
+      <span class="when" data-en="17th–19th c. West" data-zh="17–19 世纪西方">17th–19th c. West</span>
+      <h3 data-en="Coffee, clocks and the factory bell" data-zh="咖啡、钟表与工厂铃声">Coffee, clocks and the factory bell</h3>
+      <p data-en="Breakfast regained respectability among the rich in the 17th century, as coffee, tea and chocolate became morning rituals. The Industrial Revolution (from c.1760) made three meals standard for workers: you ate when the factory bell rang, not when your stomach rumbled. Artificial light pushed dinner from midday to evening; urban jobs made the midday meal a fixed, away-from-home event." data-zh="17 世纪，咖啡、茶、巧克力成为晨间仪式，早餐在富人中重新体面起来。工业革命（约 1760 年起）让三餐成为工人的标准：铃声响了就吃饭，而不是肚子响了才吃。人造光把正餐从中午推到晚上；城市工作则让午餐变成固定在外吃的一餐。">The Industrial Revolution made three meals standard for workers.</p>
+    </li>
+    <li class="hot">
+      <span class="when">1946</span>
+      <h3 data-en="The state institutionalises lunch" data-zh="国家把午餐制度化">The state institutionalises lunch</h3>
+      <p data-en="The US National School Lunch Act (signed 4 June 1946) federalised school lunch as national security, after WWII draft statistics showed about a third of rejected men were unfit partly through nutritional deficiencies. The Child Nutrition Act (1966) added school breakfast. Timetables, as much as appetites, now fixed the meals." data-zh="美国《国家学校午餐法》（1946 年 6 月 4 日签署）把学校午餐联邦化，理由是国家安全——二战征兵统计显示，约三分之一被淘汰者体格不合格、部分源于营养不良。1966 年《儿童营养法》又加上学校早餐。从此固定餐次的不只是胃口，还有课表。">The US National School Lunch Act federalised school lunch.</p>
+    </li>
+    <li>
+      <span class="when" data-en="All along" data-zh="自始至终">All along</span>
+      <h3 data-en="Famine never left the agricultural world" data-zh="饥荒从未离开农业世界">Famine never left the agricultural world</h3>
+      <p data-en="China recorded 1,828 major famines between 108 BCE and 1911 — nearly one a year somewhere. Europe's Great Famine came in 1315–17; Ireland's in 1845–52 (1–1.5 million deaths). China's last nationwide famine was 1959–1961 (15–45 million deaths; the range reflects archival dispute). Modern famines persist in war zones: they are now chiefly failures of access and politics, not of production." data-zh="中国在公元前 108 年至 1911 年间记载了 1,828 次大饥荒——几乎每年某地必有一次。欧洲大饥荒在 1315–17 年；爱尔兰大饥荒在 1845–52 年（死亡 100–150 万人）。中国最后一次全国性饥荒是 1959–1961 年（死亡 1,500 万–4,500 万人，区间源于档案争议）。今天的饥荒集中在战乱地区：主要是获取与政治的失败，而非生产的失败。">China recorded 1,828 major famines between 108 BCE and 1911.</p>
+    </li>
+  </ul>
+  <p class="src" data-en="Sources: The Chairman's Bao, ancient Chinese food; MedicalXpress (2025), “Our ancestors didn't eat 3 meals a day”; National School Lunch Act history via Citrus County Schools and Virginia Tech / Roanoke Times; famine list via HistoryData; Our World in Data, Food Supply (Fogel 2004)." data-zh="来源：The Chairman's Bao《古代中国饮食》；MedicalXpress（2025）《我们的祖先并不吃一日三餐》；学校午餐史经 Citrus County Schools 与 Virginia Tech / Roanoke Times；饥荒清单经 HistoryData；Our World in Data《粮食供应》（Fogel 2004）。">Sources listed.</p>
+
+  <div class="darkband">
+    <h3 data-en="Two poles of eating — and a third: not eating" data-zh="饮食的两极——以及第三极：不吃">Two poles of eating — and a third: not eating</h3>
+    <p class="big" data-en="“Three meals a day” was never a moral or biological universal: major traditions institutionalise skipping meals — Ramadan's dawn-to-sunset fast, Lent, Buddhist monks eating nothing after noon — for months or lifetimes, without calling it malnutrition." data-zh="“一日三餐”从来不是道德或生物学上的普世标准：主流传统恰恰把跳餐制度化了——斋月的黎明至日落禁食、四旬斋、佛教僧侣过午不食——持续数月乃至终身，从不称之为营养不良。">Major traditions institutionalise skipping meals.</p>
+  </div>
+
+  <div class="poles">
+    <div class="card pole">
+      <h3 data-en="Food as ritual &amp; craft" data-zh="饮食即仪式与技艺">Food as ritual &amp; craft</h3>
+      <div class="item"><b data-en="Japan — ichiju-sansai 一汁三菜" data-zh="日本——一汁三菜">Japan — ichiju-sansai 一汁三菜</b>
+      <p data-en="“One soup, three dishes”: rice, miso soup, one main dish, two vegetable sides, pickles on the side. Roots in Heian court cuisine (794–1185); washoku was inscribed by UNESCO in 2013. Balance is composed “in the mouth”, course by course at one tray." data-zh="“一汁三菜”：米饭、味噌汤、一道主菜、两道蔬菜副菜，外加腌菜。源于平安时代（794–1185）宫廷料理；和食于 2013 年列入联合国教科文组织非遗。一托盘同时上齐，调味在口中完成平衡。">One soup, three dishes.</p></div>
+      <div class="item"><b data-en="France — the gastronomic meal" data-zh="法国——美食大餐">France — the gastronomic meal</b>
+      <p data-en="UNESCO (2010): apéritif, at least four successive courses, cheese, dessert, digestif — with paired wines, a set table and commensality as the point. Everyday French meals keep the sequence, shortened." data-zh="联合国教科文组织（2010）：开胃酒、至少四道连续菜品、奶酪、甜点、餐后酒——配酒、摆台、同桌共食皆是重点。日常法餐保留这个顺序，只是缩短。">UNESCO (2010): at least four successive courses.</p></div>
+      <div class="item"><b data-en="Mediterranean diet" data-zh="地中海饮食">Mediterranean diet</b>
+      <p data-en="UNESCO (2010) calls it “more than food”: from Greek diaita, “way of life” — olive oil, cereals, vegetables, moderate fish and meat, eaten seasonally and together. The scientific label came later, from Ancel Keys' Seven Countries Study in the 1970s." data-zh="联合国教科文组织（2010）称它“不只是食物”：源于希腊语 diaita，即“生活方式”——橄榄油、谷物、蔬菜、适量的鱼和肉，按季、同桌而食。科学标签来得更晚，出自 1970 年代 Ancel Keys 的七国研究。">UNESCO (2010): “more than food”.</p></div>
+    </div>
+    <div class="card pole">
+      <h3 data-en="Food as fuel &amp; efficiency" data-zh="饮食即燃料与效率">Food as fuel &amp; efficiency</h3>
+      <div class="item"><b data-en="McDonaldization (Ritzer, 1993)" data-zh="麦当劳化（Ritzer，1993）">McDonaldization (Ritzer, 1993)</b>
+      <p data-en="Sociologist George Ritzer's four principles of the fast-food paradigm: efficiency (the fastest route from hungry to full), calculability (quantity stands in for quality), predictability (the same product everywhere), control (standardised work, machines over people). McDonald's grew from its 1955 franchising start to ~32,000 outlets by 2011." data-zh="社会学家 George Ritzer 概括快餐范式的四原则：效率（从饿到饱的最短路径）、可计算性（以量代质）、可预测性（何处都是同一产品）、控制（标准化劳动、机器优先于人）。麦当劳自 1955 年特许经营起步，到 2011 年约有 32,000 家门店。">Four principles: efficiency, calculability, predictability, control.</p></div>
+      <div class="item"><b data-en="The logic is everywhere" data-zh="这套逻辑无处不在">The logic is everywhere</b>
+      <p data-en="Convenience-store onigiri, delivery platforms and workplace canteens run on the same logic of time minimisation and standardisation — it is not one country's trait. The deliberate counter-pole arrived in 1986: Italy's Slow Food movement, founded in reaction to fast food." data-zh="便利店饭团、外卖平台、单位食堂，跑的都是同一套“时间最小化 + 标准化”逻辑——这不是某个国家的专利。自觉的对立面出现在 1986 年：意大利为对抗快餐而创立的慢食运动。">The same logic of time minimisation.</p></div>
+      <div class="item"><b data-en="Fasting as discipline" data-zh="禁食即修行">Fasting as discipline</b>
+      <p data-en="Ramadan: no food or drink from dawn to sunset for 29–30 days. Lent: 40 days, with Catholic fasting days of one full meal plus two smaller ones; Ethiopian Orthodox laypeople fast ~180 days a year. Buddhist monks following the Vinaya eat nothing after noon. Yom Kippur is a ~25-hour total fast." data-zh="斋月：29–30 天内黎明至日落不吃不喝。四旬斋：40 天，天主教禁食日为一顿正餐加两顿小餐；埃塞俄比亚东正教平信徒一年禁食约 180 天。持戒律的佛教僧侣过午不食。赎罪日是约 25 小时的完全禁食。">Ramadan, Lent, Vinaya, Yom Kippur.</p></div>
+    </div>
+  </div>
+  <p class="src" data-en="Sources: UNESCO Intangible Heritage — gastronomic meal of the French (2010), Mediterranean diet decision 5.COM 6.41 (2010); JETRO and Japan MAFF on ichiju-sansai; Wikipedia — McDonaldization, Religious fasting, Fasting in Christianity." data-zh="来源：联合国教科文组织非遗名录——法国美食大餐（2010）、地中海饮食决议 5.COM 6.41（2010）；JETRO 与日本农林水产省论一汁三菜；维基百科——麦当劳化、宗教禁食、基督教禁食。">Sources listed.</p>
+</section>
+
+<!-- ============ 3 DATA ============ -->
+<section id="data" class="reveal">
+  <div class="sec-head">
+    <span class="no">§ 3</span>
+    <h2 data-en="The curves: yields tripled, hunger halved — access still lags" data-zh="曲线：产量翻了三倍，饥饿减半——获取仍在掉队">The curves: yields tripled, hunger halved — access still lags</h2>
+    <p data-en="Four series, each from a single consistent vintage (FAO series are revised wholesale every year, so vintages must never be mixed). Hover or tap any point for its value." data-zh="四条曲线，每条都取自单一一致的数据版本（FAO 每年整体修订序列，不同版本绝不可混用）。悬停或点按任意数据点查看数值。">Four series, each from a single consistent vintage.</p>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card chart-card">
+      <h3 data-en="Undernourishment is falling — but bottomed out" data-zh="营养不足在下降——但已触底徘徊">Undernourishment is falling</h3>
+      <p class="sub" data-en="Prevalence of undernourishment, % of population · World vs China · 2001–2024" data-zh="营养不足发生率，占人口 % · 世界 vs 中国 · 2001–2024 年">Prevalence of undernourishment, % of population</p>
+      <div class="legend"><span><span class="sw" style="background:#b5502a"></span><span data-en="World" data-zh="世界">World</span></span><span><span class="sw" style="background:#2e5d43"></span><span data-en="China (2.5% = FAO reporting floor, i.e. ≤2.5%)" data-zh="中国（2.5% 为 FAO 报告下限，即 ≤2.5%）">China</span></span></div>
+      <div id="chartPou"></div>
+      <p class="src" data-en="World Bank WDI (FAO source), October 2026 vintage — one consistent series. PoU is a model-based estimate, not a headcount. SOFI 2025 reports 8.2% for the world in 2024 vs 8.1% in this vintage — do not mix vintages. China's pre-2001 values exist only in older, non-updated series and are not plotted." data-zh="世界银行 WDI（FAO 来源），2026 年 10 月版本——单一一致序列。PoU 是模型估计，不是逐人统计。SOFI 2025 报告 2024 年世界值为 8.2%，与本版本的 8.1% 不同——切勿混用版本。中国 2001 年前的值只存在于旧版未更新序列中，故不绘入。">Source: World Bank WDI, Oct 2026 vintage.</p>
+    </div>
+
+    <div class="card chart-card">
+      <h3 data-en="Cereal yields: the Green Revolution in one line" data-zh="谷物单产：一条线看懂绿色革命">Cereal yields</h3>
+      <p class="sub" data-en="Cereal yield, kg per hectare · World vs China · 1961–2024" data-zh="谷物单产，公斤/公顷 · 世界 vs 中国 · 1961–2024 年">Cereal yield, kg per hectare</p>
+      <div class="legend"><span><span class="sw" style="background:#b5502a"></span><span data-en="World" data-zh="世界">World</span></span><span><span class="sw" style="background:#2e5d43"></span><span data-en="China" data-zh="中国">China</span></span></div>
+      <div id="chartYield"></div>
+      <p class="src" data-en="World: FAO via Geographia (1,350 kg/ha in 1961 → 4,230 in 2023, ≈3.1×). China: World Bank / FAO. Yields are measured from national harvest statistics; levels differ ~1–5% between vintages (an older vintage gives the world 1,428 kg/ha for 1961), so each chart uses one series only." data-zh="世界：FAO 经 Geographia（1961 年 1,350 公斤/公顷 → 2023 年 4,230，约 3.1 倍）。中国：世界银行 / FAO。单产由各国收获统计实测；不同版本水平相差约 1–5%（旧版 1961 年世界值为 1,428），故每图只用一条序列。">Source: FAO via Geographia; World Bank.</p>
+    </div>
+
+    <div class="card chart-card">
+      <h3 data-en="Calories available rose ~37% — supply is not intake" data-zh="可供热量上升约 37%——供应量不等于摄入量">Calories available rose ~37%</h3>
+      <p class="sub" data-en="Average dietary energy supply, kcal per person per day · World · 1961–2023 · line chart — axis starts at 2,000" data-zh="人均膳食能量供应，千卡/人/天 · 世界 · 1961–2023 年 · 折线图，纵轴自 2,000 起">Average dietary energy supply, kcal/person/day</p>
+      <div id="chartKcal"></div>
+      <p class="src" data-en="FAO Food Balance Sheets, newer vintage (via Our World in Data / FAO). “Supply” is food available at retail level — it excludes household and retail waste, so it overstates what people actually eat. The 2010 point (~2,844) is implied by FAO's statement that 2022 supply (2,985) was +5% vs 2010. An older FAO series uses a different methodology and must not be spliced onto this one." data-zh="FAO 食物平衡表新版（经 Our World in Data / FAO）。“供应量”是零售环节可得的食物量——不含家庭与零售浪费，故高于实际摄入。2010 年值（约 2,844）由 FAO“2022 年供应量 2,985 较 2010 年 +5%”的表述推得。旧版 FAO 序列方法不同，不可拼接。">Source: FAO Food Balance Sheets.</p>
+    </div>
+
+    <div class="card chart-card">
+      <h3 data-en="Yet access is unstable for more than a quarter of humanity" data-zh="但超过四分之一的人，获取仍不稳定">Yet access is unstable</h3>
+      <p class="sub" data-en="Moderate or severe food insecurity (FAO FIES), % of world population · 2015–2024" data-zh="中度或重度粮食不安全（FAO FIES），占世界人口 % · 2015–2024 年">Moderate or severe food insecurity, % of world</p>
+      <div id="chartFies"></div>
+      <p class="src" data-en="FAO SDG indicator 2.1.2 (survey-based FIES), SOFI 2025. The mirror image: ~72% of the world had stable access in 2024. Severe food insecurity alone was 10.7% in 2023 (&gt;864 million people). Note the sharp COVID jump in 2020. SOFI 2024's vintage put 2023 at 28.9% — vintages differ." data-zh="FAO 可持续发展指标 2.1.2（基于调查的 FIES），SOFI 2025。反过来看：2024 年约 72% 的人获取稳定。仅重度粮食不安全在 2023 年就达 10.7%（逾 8.64 亿人）。注意 2020 年新冠造成的陡升。SOFI 2024 版本中 2023 年为 28.9%——版本之间有差异。">Source: FAO SOFI 2025.</p>
+    </div>
+  </div>
+
+  <div class="note-box" data-en="<strong>Why averages mislead:</strong> world supply reached ~2,985 kcal/person/day in 2022 — far above the ~2,100 kcal minimum — while ~8% of humanity remained undernourished. The binding constraint is no longer how much food exists, but who can access and afford it." data-zh="<strong>平均数为何误导：</strong>2022 年世界人均供应约 2,985 千卡/天，远高于约 2,100 千卡的最低需求——但仍有约 8% 的人营养不足。瓶颈已不再是食物总量，而是谁能获取、谁买得起。"><strong>Why averages mislead:</strong> world supply reached ~2,985 kcal/person/day in 2022 — far above the ~2,100 kcal minimum — while ~8% of humanity remained undernourished.</div>
+</section>
+
+<!-- ============ 4 GUIDELINES ============ -->
+<section id="guidelines" class="reveal">
+  <div class="sec-head">
+    <span class="no">§ 4</span>
+    <h2 data-en="What the guidelines actually say: per day, not per meal" data-zh="指南到底怎么说：按天算，不按顿算">What the guidelines actually say: per day, not per meal</h2>
+    <p data-en="The Chinese Nutrition Society's Dietary Guidelines for Chinese Residents (2022) — the document behind the Food Pagoda and the Food Guide Plate — states every quantity as a daily (or weekly) total. Its diversity rule is an average: “12 different types of food daily and at least 25 different foods weekly” (平均每天摄入12种以上食物，每周25种以上). The Plate is a teaching picture of proportions for canteens and schools — not a per-meal checklist for a home cook." data-zh="中国营养学会《中国居民膳食指南（2022）》——膳食宝塔与餐盘背后的文件——所有数量都是全天（或全周）总量。多样性规则说的是平均：“平均每天摄入12种以上食物，每周25种以上”。餐盘是给食堂、学校看的配比示意图——不是给家庭小灶的逐顿检查表。">Every quantity is a daily (or weekly) total.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0" data-en="China 2022 — recommended daily amounts (adults, 1,600–2,400 kcal)" data-zh="中国 2022——每日推荐量（成人，1,600–2,400 千卡）">China 2022 — recommended daily amounts</h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th data-en="Food" data-zh="食物">Food</th><th class="num" data-en="Per day" data-zh="每天">Per day</th><th data-en="Notes" data-zh="说明">Notes</th></tr></thead>
+      <tbody>
+        <tr><td data-en="Cereals 谷类" data-zh="谷类">Cereals 谷类</td><td class="num">200–300 g</td><td data-en="of which whole grains + mixed legumes 50–150 g; tubers 50–100 g" data-zh="其中全谷物和杂豆 50–150 克；薯类 50–100 克">of which whole grains + legumes 50–150 g; tubers 50–100 g</td></tr>
+        <tr><td data-en="Vegetables 蔬菜" data-zh="蔬菜">Vegetables 蔬菜</td><td class="num">300–500 g</td><td data-en="half dark-coloured. The guideline adds the advice “vegetables in every meal” — the one per-meal phrase in the text (see §6)" data-zh="深色蔬菜占一半。指南另有“每餐有蔬菜”的建议——这是全文唯一按顿的说法（见 §6）">half dark-coloured; advice: “vegetables in every meal”</td></tr>
+        <tr><td data-en="Fruit 水果" data-zh="水果">Fruit 水果</td><td class="num">200–350 g</td><td data-en="fresh fruit; juice does not substitute" data-zh="新鲜水果；果汁不能替代">fresh fruit; juice does not substitute</td></tr>
+        <tr><td data-en="Fish, poultry, eggs, lean meat 鱼禽蛋瘦肉" data-zh="鱼禽蛋瘦肉">Fish, poultry, eggs, lean meat</td><td class="num">120–200 g</td><td data-en="daily total; weekly: fish 300–500 g, eggs 300–350 g, poultry + meat 300–500 g" data-zh="全天总量；每周：鱼 300–500 克、蛋 300–350 克、禽畜肉 300–500 克">daily total; weekly sub-targets for fish, eggs, meat</td></tr>
+        <tr><td data-en="Milk &amp; dairy 奶类" data-zh="奶类">Milk &amp; dairy 奶类</td><td class="num">300–500 g</td><td data-en="Pagoda range (the CDC summary text says “equivalent to 300 g liquid milk” — a small discrepancy inside the source itself)" data-zh="宝塔区间（CDC 摘要文字作“相当于 300 克液态奶”——来源内部的小出入）">Pagoda range 300–500 g</td></tr>
+        <tr><td data-en="Soybeans &amp; nuts 大豆坚果" data-zh="大豆坚果">Soybeans &amp; nuts 大豆坚果</td><td class="num">25–35 g</td><td data-en="per day" data-zh="每天">per day</td></tr>
+        <tr><td data-en="Cooking oil / salt 烹调油 / 食盐" data-zh="烹调油 / 食盐">Cooking oil / salt</td><td class="num">25–30 g / &lt;5 g</td><td data-en="salt tightened from &lt;6 g (2016) to &lt;5 g (2022)" data-zh="盐由 2016 年的 &lt;6 克收紧至 &lt;5 克">salt tightened from &lt;6 g (2016)</td></tr>
+        <tr><td data-en="Added sugar / water 添加糖 / 水" data-zh="添加糖 / 水">Added sugar / water</td><td class="num">&lt;50 g / 1,500–1,700 ml</td><td data-en="sugar preferably &lt;25 g; water: women 1,500 ml, men 1,700 ml (drinking water, mild climate)" data-zh="糖最好 &lt;25 克；水：女 1,500 毫升、男 1,700 毫升（饮用水，温和气候）">sugar preferably &lt;25 g</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src" data-en="Source: China CDC, “Eight key recommendations of the Dietary Guidelines for Chinese Residents (2022)” and “Revision and explanation of the Chinese Food Guide Pagoda and Plate (2022)”, Chinese Nutrition Society, released 26 April 2022." data-zh="来源：中国疾病预防控制中心《中国居民膳食指南（2022）八条核心推荐》与《膳食宝塔与餐盘（2022）修订说明》，中国营养学会，2022 年 4 月 26 日发布。">Source: China CDC, 2022 guidelines.</p>
+  </div>
+
+  <div class="tbl-wrap"><table style="margin-top:18px">
+    <thead><tr><th data-en="Guideline" data-zh="指南">Guideline</th><th data-en="Who / when" data-zh="发布者 / 时间">Who / when</th><th data-en="Per-meal or per-day?" data-zh="按顿还是按天？">Per-meal or per-day?</th></tr></thead>
+    <tbody>
+      <tr><td data-en="Chinese Food Guide Pagoda &amp; Plate (2022)" data-zh="中国膳食宝塔与餐盘（2022）">Chinese Food Guide Pagoda &amp; Plate (2022)</td><td data-en="Chinese Nutrition Society, 2022" data-zh="中国营养学会，2022">Chinese Nutrition Society, 2022</td><td data-en="Amounts: per day (fish/eggs/meat also per week). The Plate shows per-meal proportions only — no grams. Per-meal wording is limited to two habits: vegetables in every meal; three regular meals, don't skip breakfast." data-zh="数量：按天（鱼/蛋/肉另有按周）。餐盘只给每餐的比例，不给克数。按顿的表述只有两条习惯：每餐有蔬菜；一日三餐、规律进食、不漏早餐。">Amounts per day; Plate = proportions only</td></tr>
+      <tr><td data-en="USDA MyPlate" data-zh="美国 MyPlate">USDA MyPlate</td><td data-en="USDA, released 2 June 2011" data-zh="美国农业部，2011 年 6 月 2 日发布">USDA, 2011</td><td data-en="The icon is a per-plate proportion (½ fruit+vegetables, ¼ grains, ¼ protein + dairy). The cup/ounce amounts are daily targets for a 2,000 kcal pattern (fruit 2 cups, vegetables 2½ cups, grains 6 oz-eq, protein 5½ oz-eq, dairy 3 cups). No food group is required at every meal." data-zh="图标是每餐的盘面比例（½ 果蔬、¼ 谷物、¼ 蛋白 + 奶制品）。杯/盎司数量是 2,000 千卡模式的全天目标（水果 2 杯、蔬菜 2½ 杯、谷物 6 盎司当量、蛋白 5½ 盎司当量、奶 3 杯）。不要求每顿齐全所有类别。">Icon per plate; amounts per day</td></tr>
+      <tr><td data-en="Harvard Healthy Eating Plate" data-zh="哈佛健康饮食餐盘">Harvard Healthy Eating Plate</td><td data-en="Harvard T.H. Chan School of Public Health, 2011" data-zh="哈佛陈曾熙公共卫生学院，2011">Harvard, 2011</td><td data-en="Per-meal proportions only — and Harvard says so explicitly: the Plate “does not define a certain number of calories or servings per day… not meant to prescribe a certain number of calories or servings per day.” Potatoes don't count as vegetables." data-zh="只有每餐比例——哈佛明说：餐盘“不规定每天的热量或份数……并非用来规定每日热量或份数”。土豆不算蔬菜。">Proportions only; explicitly not a daily prescription</td></tr>
+      <tr><td data-en="WHO Healthy Diet fact sheet" data-zh="世卫组织健康饮食实况报道">WHO Healthy Diet fact sheet</td><td data-en="WHO, Fact Sheet 394 (2018, current web version)" data-zh="世卫组织，第 394 号实况报道（2018，现行网页版）">WHO</td><td data-en="Entirely per day / % of energy: ≥400 g fruit &amp; vegetables a day; fat &lt;30% of energy; free sugars &lt;10%; salt &lt;5 g/day; fibre ≥25 g/day. No meal frequency, no per-meal amounts at all." data-zh="全部按天 / 按能量占比：果蔬 ≥400 克/天；脂肪 &lt;30% 能量；游离糖 &lt;10%；盐 &lt;5 克/天；膳食纤维 ≥25 克/天。完全不规定餐次与每餐数量。">Entirely per day</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note-box" data-en="<strong>And the protein rule?</strong> “20–30 g of protein at every meal” appears in <em>no</em> official guideline. It is a research proposal (Layman et al., 2009) for maximising muscle protein synthesis, aimed mainly at older adults; a small 2014 study (n = 8, 7 days per pattern) found ~25% higher 24-hour muscle synthesis on an even 30–30–30 g split than on a skewed one at the same daily total. Schoenfeld &amp; Aragon's ~0.4 g/kg/meal across ≥4 meals is a sports-nutrition synthesis for muscle gain. Useful targets for some goals — mandatory for no one." data-zh="<strong>那“每顿 20–30 克蛋白质”呢？</strong>它不出现在<em>任何</em>官方指南里。那是 Layman 等人 2009 年提出的研究建议，目的是最大化肌肉蛋白合成、主要针对老年人；2014 年一项小研究（n=8、每种模式 7 天）发现，在全天总量相同的前提下，30–30–30 克均匀分配比偏斜分配的 24 小时肌肉合成高约 25%。Schoenfeld 与 Aragon 的“每餐约 0.4 克/公斤、≥4 餐”是面向增肌的运动营养综述结论。对某些目标有用——对任何人都不是强制。"><strong>And the protein rule?</strong> It appears in no official guideline.</div>
+</section>
+
+<!-- ============ 5 BUILDER ============ -->
+<section id="builder" class="reveal">
+  <div class="sec-head">
+    <span class="no">§ 5</span>
+    <h2 data-en="Try it: the body settles accounts by the day, not by the meal" data-zh="动手试试：身体按天结账，不按顿结账">Try it: the body settles accounts by the day</h2>
+    <p data-en="Build a day of eating. Put everything in one meal or spread it across three — then press “Pile it all into dinner” and watch the daily totals refuse to move. That is exactly how the guidelines are written." data-zh="拼出一天的吃法。可以全塞进一顿，也可以分到三顿——然后按下“全堆到晚餐”，看全天总量纹丝不动。指南就是这样写的。">Build a day of eating.</p>
+  </div>
+
+  <div class="builder">
+    <div class="card">
+      <div class="meal-tabs" role="group" aria-label="Meal">
+        <button type="button" data-meal="0" aria-pressed="true" data-en="☀ Breakfast" data-zh="☀ 早餐">☀ Breakfast</button>
+        <button type="button" data-meal="1" aria-pressed="false" data-en="◐ Lunch" data-zh="◐ 午餐">◐ Lunch</button>
+        <button type="button" data-meal="2" aria-pressed="false" data-en="☾ Dinner" data-zh="☾ 晚餐">☾ Dinner</button>
+      </div>
+      <div class="food-grid" id="foodGrid"></div>
+      <div class="meal-lists" id="mealLists"></div>
+      <div class="builder-actions">
+        <button type="button" id="pileBtn" data-en="Pile it all into dinner" data-zh="全堆到晚餐">Pile it all into dinner</button>
+        <button type="button" id="spreadBtn" data-en="Spread it back out" data-zh="再分回三顿">Spread it back out</button>
+        <button type="button" id="resetBtn" data-en="Clear the day" data-zh="清空这一天">Clear the day</button>
+      </div>
+      <div class="builder-msg" id="builderMsg"></div>
+    </div>
+
+    <div class="card totals">
+      <h3 data-en="Daily totals vs China 2022 targets" data-zh="全天总量 vs 中国 2022 目标">Daily totals vs China 2022 targets</h3>
+      <div id="totalsList"></div>
+      <p class="src" data-en="Serving sizes are illustrative kitchen portions (e.g. a bowl of rice ≈ 100 g cereals; a plate of greens ≈ 150 g vegetables). Targets are the Pagoda ranges in §4. Fish, eggs and meat share one 120–200 g/day pool in the 2022 guideline." data-zh="份量为示意性的家常份（一碗米饭 ≈ 谷类 100 克；一盘青菜 ≈ 蔬菜 150 克）。目标为 §4 的宝塔区间。2022 版指南中鱼、蛋、肉共用一个 120–200 克/天的总量。">Serving sizes are illustrative kitchen portions.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 MYTHS ============ -->
+<section id="myths" class="reveal">
+  <div class="sec-head">
+    <span class="no">§ 6</span>
+    <h2 data-en="Six misconceptions, checked against the texts" data-zh="六个误解，逐条对原文核对">Six misconceptions, checked against the texts</h2>
+  </div>
+  <div class="myths">
+    <div class="myth"><span class="verdict no" data-en="FALSE" data-zh="不成立">FALSE</span>
+      <p class="claim" data-en="“Skip vegetables or meat at one meal and you've broken the guidelines.”" data-zh="“一顿没吃菜或肉，就违反了膳食指南。”">“Skip vegetables or meat at one meal and you've broken the guidelines.”</p>
+      <p data-en="The quantities are daily totals (fish/eggs/meat also weekly). No vegetables at lunch but 300–500 g across the day meets the guideline; the same logic holds for the 120–200 g animal-food pool. MyPlate and Harvard plates are proportion guides, not a rule that every plate carries every group; WHO sets no per-meal rule at all." data-zh="数量是全天总量（鱼/蛋/肉还有全周总量）。午餐没蔬菜、但全天吃够 300–500 克，就符合指南；120–200 克动物性食物同理。MyPlate 与哈佛餐盘是比例示意，不是“每盘必须齐全”的规则；世卫组织根本没有按顿的规定。">The quantities are daily totals.</p></div>
+    <div class="myth"><span class="verdict partly" data-en="ONE CAVEAT" data-zh="一条例外">ONE CAVEAT</span>
+      <p class="claim" data-en="“So meal composition never matters at all?”" data-zh="“所以每顿吃什么完全无所谓？”">“So meal composition never matters at all?”</p>
+      <p data-en="One phrase in China's guideline is genuinely per-meal: “vegetables should be included in every meal” (每餐有蔬菜), alongside “eat three regular meals, don't skip breakfast”. A vegetable-free lunch departs from that habit advice — but it does not breach the 300–500 g/day quantity if the vegetables are eaten later that day. Advice about habits; arithmetic about totals." data-zh="中国指南里确有一句按顿的话：“每餐有蔬菜”，以及“一日三餐、规律进食、不漏早餐”。一顿没蔬菜，是偏离了这条习惯建议——但只要当天晚些时候补够，就不违反 300–500 克/天的数量。习惯是建议，总量是算术。">One phrase is genuinely per-meal: vegetables in every meal.</p></div>
+    <div class="myth"><span class="verdict no" data-en="FALSE" data-zh="不成立">FALSE</span>
+      <p class="claim" data-en="“Three meals a day is the biologically natural pattern.”" data-zh="“一日三餐是生物学上的自然模式。”">“Three meals a day is the biologically natural pattern.”</p>
+      <p data-en="It is a social and industrial convention (§2): foragers ate opportunistically; Rome, medieval Europe and pre-Song China mostly ate twice; fasting traditions institutionalise skipping meals. China's guideline recommends three regular meals as a regularity habit (规律进食), not as a metabolic law." data-zh="它是社会与工业的约定（见 §2）：采集者有吃的就吃；罗马、中世纪欧洲、宋代之前的中国大多两餐；禁食传统把跳餐制度化。中国指南推荐三餐，理由是“规律进食”的习惯，而非代谢定律。">A social and industrial convention.</p></div>
+    <div class="myth"><span class="verdict no" data-en="FALSE" data-zh="不成立">FALSE</span>
+      <p class="claim" data-en="“You must eat 20–30 g of protein at every meal.”" data-zh="“每顿必须吃 20–30 克蛋白质。”">“You must eat 20–30 g of protein at every meal.”</p>
+      <p data-en="A research proposal for maximising muscle protein synthesis (Layman 2009; small-n distribution studies), relevant mainly to older adults and athletes. Official RDAs are daily only: US 0.8 g/kg/day; WHO 10–15% of energy. A low-protein breakfast violates nothing." data-zh="那是最大化肌肉蛋白合成的研究建议（Layman 2009；小样本分配研究），主要与老年人和运动员有关。官方推荐量只有全天值：美国 0.8 克/公斤/天；世卫 10–15% 能量占比。早餐蛋白质低，不违反任何指南。">A research proposal, not a rule.</p></div>
+    <div class="myth"><span class="verdict no" data-en="FALSE" data-zh="不成立">FALSE</span>
+      <p class="claim" data-en="“12 kinds a day means 12 kinds at every meal.”" data-zh="“每天 12 种，意思是每顿 12 种。”">“12 kinds a day means 12 kinds at every meal.”</p>
+      <p data-en="The text says 平均 — “on average”: 12+ kinds across the whole day, 25+ across the week. A meal of 3–4 kinds is unremarkable; the day is what is counted." data-zh="原文有“平均”二字：全天 12 种以上、全周 25 种以上。一顿饭 3–4 种再正常不过——数的是这一天，不是一顿。">“On average”, across the whole day.</p></div>
+    <div class="myth"><span class="verdict no" data-en="FALSE" data-zh="不成立">FALSE</span>
+      <p class="claim" data-en="“Farming — or the Green Revolution — ended hunger.”" data-zh="“农业——或绿色革命——终结了饥饿。”">“Farming — or the Green Revolution — ended hunger.”</p>
+      <p data-en="Farming began ~12,000 years ago; China's last nationwide famine was 1959–1961, and conflict-zone famines continue. Yields tripled, yet in 2024, 8.1% of humanity was undernourished and 28.0% moderately or severely food-insecure. Production stopped being the binding constraint; access and affordability did not." data-zh="农业始于约 12,000 年前；中国最后一次全国性饥荒在 1959–1961 年，战乱地区的饥荒至今未绝。产量翻了三倍，但 2024 年仍有 8.1% 的人营养不足、28.0% 中度或重度粮食不安全。生产已不再是瓶颈；获取与购买力仍是。">Yields tripled; hunger did not end.</p></div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3 style="margin:0 0 8px" data-en="Open questions &amp; honest gaps" data-zh="未决问题与如实说明的缺口">Open questions &amp; honest gaps</h3>
+    <ul style="margin:0;padding-left:20px;color:var(--ink-soft);font-size:15px">
+      <li data-en="China's undernourishment before 2001 exists only in older FAO series that are no longer updated; it is deliberately not spliced onto the 2001–2024 chart." data-zh="中国 2001 年前的营养不足数据只存在于不再更新的 FAO 旧序列中；本页刻意不将其拼接到 2001–2024 年曲线上。">China pre-2001 PoU not spliced.</li>
+      <li data-en="A China-specific yearly calorie-supply series would need a direct FAOSTAT query; the sources behind this note give world and East Asia regional figures instead." data-zh="中国逐年的热量供应序列需直接查询 FAOSTAT；本笔记的来源给出的是世界与东亚区域数字。">China kcal series needs FAOSTAT.</li>
+      <li data-en="The protein-distribution effect sizes (n = 8; ~+25% 24-h synthesis) come from secondary summaries of Mamerow et al. (2014) and should be verified against the primary paper before being quoted in print." data-zh="蛋白质分配的效应量（n=8；24 小时合成约 +25%）来自 Mamerow 等（2014）的二手摘要，正式发表引用前应核对原文。">Protein effect sizes from secondary summaries.</li>
+      <li data-en="“When famine ended in France and England” has no single year: it faded gradually with rising productivity in the 18th–19th centuries (Fogel, via Our World in Data)." data-zh="“饥荒在法国和英国何时终结”没有单一的年份：它是随 18–19 世纪生产率上升逐渐消失的（Fogel，经 Our World in Data）。">No single year for famine's end in France/England.</li>
+      <li data-en="Press reports of SOFI 2026 (7.8% undernourishment in 2025) appeared after the SOFI 2025 data used here and were not verified against the full report, so they are not used." data-zh="SOFI 2026 的媒体报道（2025 年营养不足 7.8%）出现于本页所用 SOFI 2025 数据之后，未经全文核实，故不采用。">SOFI 2026 reports not verified, not used.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="sources" class="reveal">
+  <div class="sec-head">
+    <span class="no">§ 7</span>
+    <h2 data-en="Sources" data-zh="来源">Sources</h2>
+    <p data-en="Full URLs, as consulted on 4 December 2026. Guideline texts were read at the issuing bodies' own pages (China CDC, WHO, Harvard); FAO series are cited with their vintage." data-zh="完整链接，查阅于 2026 年 12 月 4 日。指南原文取自发布机构自有页面（中国疾控、世卫、哈佛）；FAO 序列均标注版本。">Full URLs, as consulted on 4 December 2026.</p>
+  </div>
+  <ol class="sources">
+    <li>Natural History Museum, London — Modern humans: <a href="https://www.nhm.ac.uk/discover/modern-humans-homo-sapiens-when-where-how-did-we-evolve.html">nhm.ac.uk/discover/modern-humans-homo-sapiens…</a></li>
+    <li>Wikipedia — Early modern human: <a href="https://en.wikipedia.org/wiki/Anatomically_modern_human">en.wikipedia.org/wiki/Anatomically_modern_human</a></li>
+    <li>Britannica — Just how old is Homo sapiens?: <a href="https://www.britannica.com/story/just-how-old-is-homo-sapiens">britannica.com/story/just-how-old-is-homo-sapiens</a></li>
+    <li>Wikipedia — History of agriculture: <a href="https://en.wikipedia.org/wiki/History_of_agriculture?oldid=808202938">en.wikipedia.org/wiki/History_of_agriculture</a></li>
+    <li>W. W. Norton — The Spread of Agriculture: <a href="https://nerd.wwnorton.com/ebooks/epub/webs2/EPUB/content/1.1.4-chapter01.xhtml">nerd.wwnorton.com/…/1.1.4-chapter01.xhtml</a></li>
+    <li>MedicalXpress — Our ancestors didn't eat 3 meals a day (2025): <a href="https://medicalxpress.com/news/2025-04-ancestors-didnt-meals-day.pdf">medicalxpress.com/news/2025-04-ancestors-didnt-meals-day.pdf</a></li>
+    <li>The Chairman's Bao — Ancient Chinese food: <a href="https://www.thechairmansbao.com/blog/ancient-chinese-food/">thechairmansbao.com/blog/ancient-chinese-food</a></li>
+    <li>Phoue — The Invention of Three Meals a Day: <a href="https://phoue.co.kr/en/posts/invention-of-three-meals-a-day/">phoue.co.kr/en/posts/invention-of-three-meals-a-day</a></li>
+    <li>Consillar — Why Three Meals a Day?: <a href="https://consillar.com/blog/why-three-meals-a-day-history">consillar.com/blog/why-three-meals-a-day-history</a></li>
+    <li>Britannica — Green Revolution: <a href="https://www.britannica.com/event/green-revolution">britannica.com/event/green-revolution</a></li>
+    <li>Refrigerator Manuals — How the Refrigerator Changed the Way We Live and Eat: <a href="https://www.refrigeratormanuals.com/usage-questions/how-did-the-refrigerator-impact-society">refrigeratormanuals.com/…/how-did-the-refrigerator-impact-society</a></li>
+    <li>Citrus County Schools — National School Nutrition Programs: <a href="https://citrusschools.org/national-school-nutrition-programs">citrusschools.org/national-school-nutrition-programs</a></li>
+    <li>Virginia Tech / Roanoke Times — School-Lunch Program history (1996): <a href="https://scholar.lib.vt.edu/VA-news/ROA-Times/issues/1996/rt9606/960605/06050012.htm">scholar.lib.vt.edu/VA-news/ROA-Times/…/06050012.htm</a></li>
+    <li>HistoryData — Major Historical Famines: <a href="https://historydata.com/disasters/famines">historydata.com/disasters/famines</a></li>
+    <li>Commonweal — Hunger Games (Ó Gráda): <a href="https://www.commonwealmagazine.org/hunger-games?tid=229">commonwealmagazine.org/hunger-games</a></li>
+    <li>China CDC — Eight key recommendations, Dietary Guidelines for Chinese Residents (2022): <a href="https://en.chinacdc.cn/health_topics/nutrition_health/202206/t20220616_259702.html">en.chinacdc.cn/…/t20220616_259702.html</a></li>
+    <li>China CDC — Revision and explanation of the Chinese Food Guide Pagoda and Plate (2022): <a href="https://en.chinacdc.cn/health_topics/nutrition_health/202206/t20220622_259773.html">en.chinacdc.cn/…/t20220622_259773.html</a></li>
+    <li>USDA MyPlate, 2,000 kcal pattern (via Purdue Extension): <a href="https://extension.purdue.edu/county/lawrence/com-dev/food-fun-4h/_docs/2023/july/my_plate.pdf">extension.purdue.edu/…/my_plate.pdf</a></li>
+    <li>Harvard T.H. Chan — Healthy Eating Plate: <a href="https://nutritionsource.hsph.harvard.edu/healthy-eating-plate/?hl=tr-TR">nutritionsource.hsph.harvard.edu/healthy-eating-plate</a></li>
+    <li>WHO — Healthy diet fact sheet: <a href="https://www.who.int/news-room/fact-sheets/detail/healthy-diet?swcfpc=1">who.int/news-room/fact-sheets/detail/healthy-diet</a> · <a href="https://cdn.who.int/media/docs/default-source/healthy-diet/healthy-diet-fact-sheet-394.pdf?sfvrsn=69f1f9a1_2">Fact Sheet 394 (PDF)</a></li>
+    <li>UNESCO — Gastronomic meal of the French (2010): <a href="https://ich.unesco.org/en/RL/gastronomic-meal-of-the-french-00437">ich.unesco.org/en/RL/gastronomic-meal-of-the-french-00437</a></li>
+    <li>UNESCO — Mediterranean diet, Decision 5.COM 6.41 (2010): <a href="https://ich.unesco.org/en/decisions/5.COM/6.41">ich.unesco.org/en/decisions/5.COM/6.41</a></li>
+    <li>JETRO — What is Ichiju-Sansai?: <a href="https://japan-food.jetro.go.jp/en/japanesecuisine/125.html">japan-food.jetro.go.jp/en/japanesecuisine/125.html</a> · Japan MAFF: <a href="http://www.maff.go.jp/j/shokusan/gaisyoku/pamphlet/pdf/8-13_english.pdf">maff.go.jp/…/8-13_english.pdf</a></li>
+    <li>Wikipedia — Religious fasting; Fasting in Christianity: <a href="https://en.wikipedia.org/wiki/Religious_fasting">en.wikipedia.org/wiki/Religious_fasting</a> · <a href="https://en.wikipedia.org/wiki/Fasting_in_Christianity">en.wikipedia.org/wiki/Fasting_in_Christianity</a></li>
+    <li>Wikipedia — McDonaldization (Ritzer): <a href="https://en.wikipedia.org/wiki/McDonaldization">en.wikipedia.org/wiki/McDonaldization</a> · UMSL summary: <a href="http://www.umsl.edu/~keelr/010/mcdonsoc.html">umsl.edu/~keelr/010/mcdonsoc.html</a></li>
+    <li>Layman et al. (2009) — Dietary protein recommendations and the prevention of sarcopenia: <a href="https://www.ovid.com/jnls/co-clinicalnutrition/abstract/10.1097/mco.0b013e32831cef8b~dietary-protein-recommendations-and-the-prevention-of?redirectionsource=fulltextview">ovid.com/…/10.1097/MCO.0b013e32831cef8b</a></li>
+    <li>Consensus — How much protein to build muscle (Schoenfeld &amp; Aragon summary): <a href="https://consensus.app/questions/how-much-protein-to-build-muscle/">consensus.app/questions/how-much-protein-to-build-muscle</a></li>
+    <li>Our World in Data — Hunger and Undernourishment: <a href="https://ourworldindata.org/hunger-and-undernourishment">ourworldindata.org/hunger-and-undernourishment</a> · Food Supply: <a href="https://ourworldindata.org/food-supply">ourworldindata.org/food-supply</a></li>
+    <li>FAO — Food Balance Sheets 2010–2022 (2,985 kcal/cap/day in 2022): <a href="http://www.fao.org/statistics/highlights-archive/highlights-detail/food-balance-sheets-2010-2022-global-regional-and-country-trends">fao.org/statistics/…/food-balance-sheets-2010-2022</a></li>
+    <li>FAO SOFI 2025, ch. 2.1 (PoU and FIES): <a href="https://openknowledge.fao.org/server/api/core/bitstreams/de95e011-1af9-4b28-9a07-d8ce61f8aa6c/content/state-food-security-and-nutrition-2025/ending-hunger-food-security.html">openknowledge.fao.org/…/state-food-security-and-nutrition-2025</a></li>
+    <li>PiSpace — Prevalence of undernourishment in China (World Bank WDI, Oct 2026 vintage): <a href="https://data.pispace.eu/countries/china/undernourishment-prevalence">data.pispace.eu/countries/china/undernourishment-prevalence</a></li>
+    <li>Hevasa Pulse — Global undernourishment; global food insecurity (FAO via World Bank): <a href="https://pulse.hevasa.org/cijfers/ondervoeding?lang=en">pulse.hevasa.org/cijfers/ondervoeding</a> · <a href="https://pulse.hevasa.org/cijfers/voedselzekerheid?lang=en">pulse.hevasa.org/cijfers/voedselzekerheid</a></li>
+    <li>Geographia — What does it take to feed us? (cereal yields 1961–2023): <a href="https://geographia.eu/humans/food-and-farming/">geographia.eu/humans/food-and-farming</a></li>
+    <li>World Bank — Cereal yield indicator AG.YLD.CREL.KG: <a href="http://data.worldbank.org/indicator/AG.YLD.CREL.KG/countries/1W-US?display=default">data.worldbank.org/indicator/AG.YLD.CREL.KG</a> · China series: <a href="https://statisticsoftheworld.com/country/china/AG.YLD.CREL.KG">statisticsoftheworld.com/country/china/AG.YLD.CREL.KG</a> · <a href="https://y-mg.co.jp/know-the-world/en/ranking/cereal-yield/history/">y-mg.co.jp/know-the-world/en/ranking/cereal-yield/history</a></li>
+    <li>Triage Method — The Nutrition Transition (FAO FBS 1961–2023): <a href="https://triagemethod.com/tools/human-nutrition-explorer/transition.html">triagemethod.com/tools/human-nutrition-explorer/transition.html</a></li>
+  </ol>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <p data-en="Research note · Food, Three Meals and Dietary Guidelines · Compiled December 2026 from the sources above. Figures are estimates where the sources say so; guideline quotations follow the issuing bodies' published texts." data-zh="研究笔记 · 食物、三餐与膳食指南 · 2026 年 12 月据以上来源汇编。数字凡来源标注为估计者皆为估计；指南引文以发布机构公布文本为准。">Research note · Food, Three Meals and Dietary Guidelines · Compiled December 2026.</p>
+</div></footer>
+
+<div class="chart-tip" id="chartTip" role="status"></div>
+
+<script>
+"use strict";
+/* ================= language ================= */
+var LANG = "en";
+try { var savedLang = localStorage.getItem("food-note-lang"); if (savedLang === "en" || savedLang === "zh") { LANG = savedLang; } else { LANG = (navigator.language || "en").toLowerCase().indexOf("zh") === 0 ? "zh" : "en"; } } catch (e) { LANG = (navigator.language || "en").toLowerCase().indexOf("zh") === 0 ? "zh" : "en"; }
+function T(en, zh){ return LANG === "zh" ? zh : en; }
+function applyLang(){
+  document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+  var els = document.querySelectorAll("[data-en]");
+  for (var i = 0; i < els.length; i++){
+    var v = els[i].getAttribute(LANG === "zh" ? "data-zh" : "data-en");
+    if (v !== null) els[i].innerHTML = v;
+  }
+  document.getElementById("btn-en").setAttribute("aria-pressed", LANG === "en" ? "true" : "false");
+  document.getElementById("btn-zh").setAttribute("aria-pressed", LANG === "zh" ? "true" : "false");
+  renderAllCharts();
+  renderBuilder();
+  resetClock();
+}
+document.getElementById("btn-en").addEventListener("click", function(){ LANG = "en"; try { localStorage.setItem("food-note-lang", "en"); } catch (e) {} applyLang(); });
+document.getElementById("btn-zh").addEventListener("click", function(){ LANG = "zh"; try { localStorage.setItem("food-note-lang", "zh"); } catch (e) {} applyLang(); });
+
+/* ================= tooltip ================= */
+var tip = document.getElementById("chartTip");
+function showTip(html, x, y){
+  tip.innerHTML = html; tip.style.opacity = "1";
+  var w = tip.offsetWidth, h = tip.offsetHeight;
+  var nx = Math.min(x + 14, window.innerWidth - w - 8), ny = Math.max(8, y - h - 12);
+  tip.style.left = nx + "px"; tip.style.top = ny + "px";
+}
+function hideTip(){ tip.style.opacity = "0"; }
+function bindTip(el, html){
+  el.addEventListener("pointermove", function(e){ showTip(html, e.clientX, e.clientY); });
+  el.addEventListener("pointerdown", function(e){ showTip(html, e.clientX, e.clientY); });
+  el.addEventListener("pointerleave", hideTip);
+}
+
+/* ================= chart helpers ================= */
+var SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, parent){
+  var el = document.createElementNS(SVGNS, tag);
+  for (var k in attrs) el.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(el);
+  return el;
+}
+function fmt(n){ return n.toLocaleString("en-US"); }
+
+/* generic line chart: series = [{name,color,points:[[x,y]...]}], opts {w,h,ymax,yticks,yfmt,ymin} */
+function lineChart(container, series, opts){
+  container.innerHTML = "";
+  var W = opts.w || 520, H = opts.h || 300;
+  var mL = 52, mR = 14, mT = 12, mB = 34;
+  var pw = W - mL - mR, ph = H - mT - mB;
+  var xs = [], ys = [];
+  series.forEach(function(s){ s.points.forEach(function(p){ xs.push(p[0]); ys.push(p[1]); }); });
+  var xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs);
+  var ymin = opts.ymin !== undefined ? opts.ymin : 0;
+  var ymax = opts.ymax !== undefined ? opts.ymax : Math.max.apply(null, ys) * 1.1;
+  var X = function(x){ return mL + (x - xmin) / (xmax - xmin) * pw; };
+  var Y = function(y){ return mT + ph - (y - ymin) / (ymax - ymin) * ph; };
+  var svg = svgEl("svg", {viewBox: "0 0 " + W + " " + H, "class": "chart-svg", role: "img"}, container);
+  var grid = getComputedStyle(document.documentElement).getPropertyValue("--chart-grid").trim() || "#ccc";
+  var inkSoft = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#777";
+  opts.yticks.forEach(function(t){
+    svgEl("line", {x1: mL, x2: W - mR, y1: Y(t), y2: Y(t), stroke: grid, "stroke-width": 1}, svg);
+    var tx = svgEl("text", {x: mL - 7, y: Y(t) + 4, "text-anchor": "end", "font-size": 11.5, fill: inkSoft}, svg);
+    tx.textContent = opts.yfmt(t);
+  });
+  /* x ticks: ~5 evenly spaced years present in data range */
+  var span = xmax - xmin, step = span > 40 ? 20 : 5;
+  var firstTick = Math.ceil(xmin / step) * step;
+  for (var gx = firstTick; gx <= xmax; gx += step){
+    var tx2 = svgEl("text", {x: X(gx), y: H - 12, "text-anchor": "middle", "font-size": 11.5, fill: inkSoft}, svg);
+    tx2.textContent = gx;
+  }
+  series.forEach(function(s){
+    var d = s.points.map(function(p, i){ return (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" ");
+    svgEl("path", {d: d, fill: "none", stroke: s.color, "stroke-width": 2.6, "stroke-linejoin": "round", "stroke-linecap": "round"}, svg);
+    s.points.forEach(function(p){
+      var c = svgEl("circle", {cx: X(p[0]), cy: Y(p[1]), r: 4.2, fill: s.color, stroke: "#fff", "stroke-width": 1.4, style: "cursor:pointer"}, svg);
+      bindTip(c, "<b>" + s.name + "</b><br>" + p[0] + " · <b>" + opts.yfmt(p[1]) + "</b>");
+      var hit = svgEl("circle", {cx: X(p[0]), cy: Y(p[1]), r: 13, fill: "transparent", style: "cursor:pointer"}, svg);
+      bindTip(hit, "<b>" + s.name + "</b><br>" + p[0] + " · <b>" + opts.yfmt(p[1]) + "</b>");
+    });
+    var last = s.points[s.points.length - 1];
+    var lab = svgEl("text", {x: Math.min(X(last[0]) + 2, W - mR), y: Y(last[1]) - 9, "text-anchor": "end", "font-size": 12.5, "font-weight": 700, fill: s.color}, svg);
+    lab.textContent = opts.yfmt(last[1]);
+  });
+}
+
+/* ================= data (single source for all charts) ================= */
+var POU_YEARS = [2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2015,2020,2021,2022,2023,2024];
+var POU_WORLD = [13.0,13.2,12.9,12.7,12.1,11.0,10.0,9.3,9.0,8.7,8.0,8.4,8.6,8.6,8.5,8.1];
+var POU_CHINA = [10.0,9.3,8.6,7.8,6.9,6.0,4.9,3.9,2.9,2.5,2.5,2.5,2.5,2.5,2.5,2.5];
+var YIELD_WORLD = [[1961,1350],[1966,1610],[1971,1890],[1976,2030],[1981,2250],[1986,2560],[1991,2680],[1996,2930],[2001,3140],[2006,3280],[2011,3660],[2016,4020],[2021,4170],[2023,4230]];
+var YIELD_CHINA = [[1961,1193],[1970,2128],[1980,2937],[1990,4307],[2000,4753],[2010,5529],[2020,6298],[2022,6386],[2024,6495]];
+var KCAL = [[1961,2196],[1980,2487],[2000,2718],[2010,2844],[2022,2985],[2023,3016]];
+var FIES = [[2015,21.4],[2016,22.4],[2017,23.5],[2018,24.6],[2019,25.0],[2020,28.8],[2021,28.9],[2022,28.5],[2023,28.4],[2024,28.0]];
+
+var C_WORLD = "#b5502a", C_CHINA = "#2e5d43", C_GOLD = "#b98a1d";
+
+function renderAllCharts(){
+  /* PoU */
+  lineChart(document.getElementById("chartPou"), [
+    {name: T("World","世界"), color: C_WORLD, points: POU_YEARS.map(function(y,i){ return [y, POU_WORLD[i]]; })},
+    {name: T("China","中国"), color: C_CHINA, points: POU_YEARS.map(function(y,i){ return [y, POU_CHINA[i]]; })}
+  ], {ymax: 14, yticks: [0,3.5,7,10.5,14], yfmt: function(v){ return v + "%"; }});
+  /* Yield */
+  lineChart(document.getElementById("chartYield"), [
+    {name: T("World","世界"), color: C_WORLD, points: YIELD_WORLD},
+    {name: T("China","中国"), color: C_CHINA, points: YIELD_CHINA}
+  ], {ymax: 7000, yticks: [0,1750,3500,5250,7000], yfmt: function(v){ return fmt(v); }});
+  /* kcal */
+  lineChart(document.getElementById("chartKcal"), [
+    {name: T("World supply","世界供应量"), color: C_GOLD, points: KCAL}
+  ], {ymin: 2000, ymax: 3200, yticks: [2000,2300,2600,2900,3200], yfmt: function(v){ return fmt(v); }});
+  /* FIES bars */
+  renderFies();
+  /* log chart */
+  renderLog();
+}
+
+function renderFies(){
+  var container = document.getElementById("chartFies");
+  container.innerHTML = "";
+  var W = 520, H = 300, mL = 44, mR = 10, mT = 16, mB = 34;
+  var pw = W - mL - mR, ph = H - mT - mB, ymax = 32;
+  var svg = svgEl("svg", {viewBox: "0 0 " + W + " " + H, "class": "chart-svg", role: "img"}, container);
+  var grid = getComputedStyle(document.documentElement).getPropertyValue("--chart-grid").trim() || "#ccc";
+  var inkSoft = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#777";
+  [0,8,16,24,32].forEach(function(t){
+    var y = mT + ph - t / ymax * ph;
+    svgEl("line", {x1: mL, x2: W - mR, y1: y, y2: y, stroke: grid}, svg);
+    var tx = svgEl("text", {x: mL - 7, y: y + 4, "text-anchor": "end", "font-size": 11.5, fill: inkSoft}, svg);
+    tx.textContent = t + "%";
+  });
+  var bw = pw / FIES.length;
+  FIES.forEach(function(p, i){
+    var bh = p[1] / ymax * ph;
+    var x = mL + i * bw + bw * 0.18, y = mT + ph - bh;
+    var hot = p[0] === 2020;
+    var r = svgEl("rect", {x: x, y: y, width: bw * 0.64, height: bh, rx: 3, fill: hot ? C_WORLD : C_GOLD, style: "cursor:pointer"}, svg);
+    bindTip(r, "<b>" + p[0] + "</b> · <b>" + p[1] + "%</b>" + (hot ? "<br>" + T("COVID-19 jump","新冠陡升") : ""));
+    if (i % 2 === 0 || i === FIES.length - 1){
+      var tx = svgEl("text", {x: x + bw * 0.32, y: H - 12, "text-anchor": "middle", "font-size": 11, fill: inkSoft}, svg);
+      tx.textContent = p[0];
+    }
+    var vl = svgEl("text", {x: x + bw * 0.32, y: y - 5, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: hot ? C_WORLD : C_GOLD}, svg);
+    vl.textContent = p[1];
+  });
+}
+
+/* ================= log timeline ================= */
+var LOG_EVENTS = [
+  {bp: 2800000, side: "a", lvl: 0, en: "Genus Homo", zh: "人属出现", den: "~2.8 million years ago — oldest Homo fossil (LD 350-1, Ethiopia), dated 2.8–2.75 mya. The Natural History Museum rounds the genus to ~2.5 mya.", dzh: "约 280 万年前——最古老的人属化石（埃塞俄比亚 LD 350-1），年代 2.80–2.75 百万年。伦敦自然历史博物馆将人属约记为 250 万年。"},
+  {bp: 300000, side: "b", lvl: 0, en: "Homo sapiens", zh: "智人", den: "~300,000 years ago — Jebel Irhoud, Morocco, dated ~315,000 years (range 280k–350k).", dzh: "约 30 万年前——摩洛哥 Jebel Irhoud，年代约 31.5 万年（区间 28 万–35 万）。"},
+  {bp: 20000, side: "a", lvl: 0, en: "Wild grains collected", zh: "采集野生谷物", den: "≥20,000 BCE — wild wheat and barley gathered in the Levant long before they were farmed.", dzh: "公元前 20,000 年以前——黎凡特地区早在农耕之前就已采集野生小麦与大麦。"},
+  {bp: 11500, side: "a", lvl: 2, en: "Farming: Fertile Crescent", zh: "农业：新月沃地", den: "Cultivation from ~9,500 BCE; domesticated forms common after ~9,500–8,500 BCE.", dzh: "约公元前 9500 年开始栽培；驯化形态在公元前 9500–8500 年后普遍。"},
+  {bp: 10000, side: "b", lvl: 1, en: "Farming: China", zh: "农业：中国", den: "Millet and rice cultivation ~8,000–7,000 BCE; the published range for rice domestication is wide (11,500–6,200 BCE). Communities substantially dependent on rice only ~4,500 BCE.", dzh: "粟与稻的栽培约公元前 8000–7000 年；稻驯化的已发表区间很宽（公元前 11,500–6,200 年）。真正以稻为主食的社群迟至约公元前 4500 年。"},
+  {bp: 1000, side: "a", lvl: 0, en: "Three meals spread (Song China)", zh: "三餐普及（宋代）", den: "Song dynasty (960–1279): commerce and night markets spread three meals beyond elites.", dzh: "宋代（960–1279）：商业与夜市让三餐走出精英阶层。"},
+  {bp: 266, side: "b", lvl: 0, en: "Industrial Revolution", zh: "工业革命", den: "From c.1760, Britain: factory time reorganises the eating day.", dzh: "约 1760 年起，英国：工厂时间重新组织了吃饭的一天。"},
+  {bp: 83, side: "a", lvl: 1, en: "Green Revolution", zh: "绿色革命", den: "1943: Rockefeller Foundation + Mexico launch the Mexican Agricultural Program; Borlaug's semi-dwarf wheat follows.", dzh: "1943 年：洛克菲勒基金会与墨西哥启动墨西哥农业计划；Borlaug 的半矮秆小麦随后问世。"},
+  {bp: 78, side: "b", lvl: 2, en: "Home fridges normal (US)", zh: "家庭冰箱普及（美国）", den: "Late 1940s: the average US family has a refrigerator; supermarkets and weekly bulk shopping follow.", dzh: "1940 年代末：美国家庭普遍拥有冰箱；超市与每周大宗采购随之而来。"}
+];
+function renderLog(){
+  var container = document.getElementById("logChart");
+  container.innerHTML = "";
+  var W = 1000, H = 350, mL = 30, mR = 30, midY = 178;
+  var pw = W - mL - mR;
+  var LMIN = 0, LMAX = 6.6; /* log10 years BP: 1 year .. ~4M years */
+  var X = function(bp){ return mL + (LMAX - Math.log10(bp)) / (LMAX - LMIN) * pw; };
+  var svg = svgEl("svg", {viewBox: "0 0 " + W + " " + H, "class": "chart-svg", role: "img"}, container);
+  var grid = getComputedStyle(document.documentElement).getPropertyValue("--chart-grid").trim() || "#ccc";
+  var inkSoft = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#777";
+  svgEl("line", {x1: mL, x2: W - mR, y1: midY, y2: midY, stroke: inkSoft, "stroke-width": 2}, svg);
+  var ticks = [[1,"1 yr"],[10,"10"],[100,"100"],[1000,"1,000"],[10000,"10,000"],[100000,"100,000"],[1000000,"1,000,000"]];
+  ticks.forEach(function(t){
+    var x = X(t[0]);
+    svgEl("line", {x1: x, x2: x, y1: midY - 7, y2: midY + 7, stroke: inkSoft, "stroke-width": 2}, svg);
+    var tx = svgEl("text", {x: x, y: midY + 30, "text-anchor": "middle", "font-size": 12.5, fill: inkSoft}, svg);
+    tx.textContent = t[1];
+  });
+  var axl = svgEl("text", {x: W - mR, y: midY + 52, "text-anchor": "end", "font-size": 12.5, fill: inkSoft}, svg);
+  axl.textContent = T("years before present (log scale) → present", "距今年数（对数尺度）→ 现在");
+  LOG_EVENTS.forEach(function(ev){
+    var x = X(ev.bp), above = ev.side === "a";
+    var y = above ? midY - 44 - ev.lvl * 32 : midY + 66 + ev.lvl * 30;
+    var anchor = x < 110 ? "start" : (x > W - 110 ? "end" : "middle");
+    svgEl("line", {x1: x, x2: x, y1: midY, y2: above ? y + 18 : y - 8, stroke: grid, "stroke-width": 1.4}, svg);
+    var c = svgEl("circle", {cx: x, cy: midY, r: 6.5, fill: ev.bp <= 1000 ? C_WORLD : C_CHINA, stroke: "#fff", "stroke-width": 1.6, style: "cursor:pointer"}, svg);
+    bindTip(c, "<b>" + (LANG === "zh" ? ev.zh : ev.en) + "</b><br>" + (LANG === "zh" ? ev.dzh : ev.den));
+    var label = svgEl("text", {x: x, y: y, "text-anchor": anchor, "font-size": 13.5, "font-weight": 700, fill: ev.bp <= 1000 ? C_WORLD : C_CHINA, style: "cursor:pointer"}, svg);
+    label.textContent = LANG === "zh" ? ev.zh : ev.en;
+    bindTip(label, "<b>" + (LANG === "zh" ? ev.zh : ev.en) + "</b><br>" + (LANG === "zh" ? ev.dzh : ev.den));
+    var sub = svgEl("text", {x: x, y: y + 17, "text-anchor": anchor, "font-size": 11.5, fill: inkSoft}, svg);
+    sub.textContent = fmt(ev.bp) + T(" yrs ago", " 年前");
+  });
+}
+
+/* ================= day clock ================= */
+var CLOCK_EVENTS = [
+  {t: 0, en: "Foragers. Food is eaten when it is found — no meal schedule, no guaranteed next meal.", zh: "采集狩猎时代。有吃的就吃——没有用餐时刻表，也没人保证有下一顿。"},
+  {t: 0.30, en: "Still foragers — for 23 of this day's 24 hours, nothing about eating is scheduled at all.", zh: "仍是采集狩猎——这一天的 24 小时里，有 23 小时，进食完全没有任何时刻表。"},
+  {t: 0.60, en: "Wild grains are being gathered in the Levant (≥20,000 BCE) — a hint of farming, not yet farming.", zh: "黎凡特已在采集野生谷物（公元前 20,000 年前）——是农业的预兆，还不是农业。"},
+  {t: 0.9617, en: "≈23:05 — Farming begins in the Fertile Crescent (~9,500 BCE). Food can now be stored — and famine becomes storable and political too.", zh: "≈23:05——新月沃地出现农业（约公元前 9500 年）。食物从此可以储存——饥荒也随之变得可储存、可政治化。"},
+  {t: 0.985, en: "Farming societies mostly eat twice a day — and still starve in bad years, for the next eleven thousand years.", zh: "农业社会大多一天吃两顿——并在灾年继续挨饿，此后一万一千年皆然。"},
+  {t: 0.9967, en: "≈23:55 — Song-dynasty streets: three meals reach commoners in China; night markets appear.", zh: "≈23:55——宋代市井：三餐在中国平民中普及，夜市出现。"},
+  {t: 0.99894, en: "23:58:43 — The Industrial Revolution (1760). Factory bells, clocks and wages fix three meals in the West.", zh: "23:58:43——工业革命（1760 年）。工厂铃声、钟表与工资把三餐固定在西方人的日程里。"},
+  {t: 0.99972, en: "23:59:36 — The Green Revolution begins (1943). Yields will triple within two generations.", zh: "23:59:36——绿色革命开始（1943 年）。两代人之内，单产将翻三倍。"},
+  {t: 0.99974, en: "23:59:37 — Home refrigeration becomes normal in the US; supermarkets follow. A reliable daily supply — for some countries — is finally here.", zh: "23:59:37——家庭冰箱在美国普及，超市紧随其后。可靠的日常食物供应——对部分国家而言——终于到来。"},
+  {t: 1, en: "Midnight — today. And still: 28.0% of humanity was moderately or severely food-insecure in 2024.", zh: "午夜——今天。而仍有：2024 年 28.0% 的人处于中度或重度粮食不安全。"}
+];
+var clockAnim = null, clockPos = 0, clockPlaying = false;
+function clockText(pos){
+  var secs = Math.floor(pos * 86400);
+  var hh = String(Math.floor(secs / 3600)).padStart(2, "0");
+  var mm = String(Math.floor(secs % 3600 / 60)).padStart(2, "0");
+  var ss = String(secs % 60).padStart(2, "0");
+  return hh + ":" + mm + ":" + ss;
+}
+function setClock(pos){
+  clockPos = pos;
+  document.getElementById("clockCursor").style.left = (pos * 100) + "%";
+  document.getElementById("clockTime").textContent = clockText(pos);
+  var ev = CLOCK_EVENTS[0];
+  for (var i = 0; i < CLOCK_EVENTS.length; i++) if (pos >= CLOCK_EVENTS[i].t) ev = CLOCK_EVENTS[i];
+  document.getElementById("clockEvent").textContent = LANG === "zh" ? ev.zh : ev.en;
+}
+function resetClock(){
+  if (clockAnim) cancelAnimationFrame(clockAnim);
+  clockPlaying = false;
+  document.getElementById("clockPlay").firstElementChild;
+  setClockBtn(false);
+  setClock(0);
+}
+function setClockBtn(playing){
+  var b = document.getElementById("clockPlay");
+  b.innerHTML = playing ? "❚❚ <span>" + T("Pause", "暂停") + "</span>" : "▶ <span>" + T("Play the day", "播放这一天") + "</span>";
+}
+document.getElementById("clockPlay").addEventListener("click", function(){
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (clockPlaying){
+    clockPlaying = false; if (clockAnim) cancelAnimationFrame(clockAnim); setClockBtn(false); return;
+  }
+  if (reduce){ setClock(1); return; }
+  clockPlaying = true; setClockBtn(true);
+  if (clockPos >= 0.999) clockPos = 0;
+  var start = null, from = clockPos, DUR = 16000;
+  function frame(ts){
+    if (!clockPlaying) return;
+    if (!start) start = ts;
+    var p = from + (ts - start) / DUR * (1 - from);
+    if (p >= 1){ setClock(1); clockPlaying = false; setClockBtn(false); return; }
+    /* ease: spend more time in the last minutes where everything happens */
+    var eased = Math.pow(p, 0.62);
+    setClock(Math.max(eased, p * p));
+    clockAnim = requestAnimationFrame(frame);
+  }
+  clockAnim = requestAnimationFrame(frame);
+});
+
+/* ================= day builder ================= */
+var CATS = [
+  {id: "cer", en: "Cereals", zh: "谷类", min: 200, max: 300},
+  {id: "veg", en: "Vegetables", zh: "蔬菜", min: 300, max: 500},
+  {id: "fru", en: "Fruit", zh: "水果", min: 200, max: 350},
+  {id: "ani", en: "Fish · eggs · meat", zh: "鱼 · 蛋 · 肉", min: 120, max: 200},
+  {id: "dai", en: "Dairy", zh: "奶类", min: 300, max: 500}
+];
+var FOODS = [
+  {en: "Bowl of rice", zh: "一碗米饭", g: {cer: 100}},
+  {en: "Whole-grain bread ×2", zh: "全麦面包 ×2", g: {cer: 50}},
+  {en: "Bowl of noodles", zh: "一碗面条", g: {cer: 100}},
+  {en: "Plate of greens", zh: "一盘青菜", g: {veg: 150}},
+  {en: "Tomato & egg stir-fry", zh: "番茄炒蛋", g: {veg: 100, ani: 50}},
+  {en: "Vegetable soup bowl", zh: "一碗蔬菜汤", g: {veg: 100}},
+  {en: "An apple", zh: "一个苹果", g: {fru: 150}},
+  {en: "A banana", zh: "一根香蕉", g: {fru: 100}},
+  {en: "Grilled fish portion", zh: "一份烤鱼", g: {ani: 75}},
+  {en: "Chicken portion", zh: "一份鸡肉", g: {ani: 75}},
+  {en: "A boiled egg", zh: "一个水煮蛋", g: {ani: 50}},
+  {en: "Glass of milk", zh: "一杯牛奶", g: {dai: 250}},
+  {en: "Cup of yogurt", zh: "一杯酸奶", g: {dai: 100}}
+];
+var MEALS = [{en: "Breakfast", zh: "早餐"}, {en: "Lunch", zh: "午餐"}, {en: "Dinner", zh: "晚餐"}];
+var day = [[], [], []];
+var activeMeal = 0;
+
+function foodLabel(f){
+  var parts = [];
+  for (var k in f.g){
+    var cat = CATS.filter(function(c){ return c.id === k; })[0];
+    parts.push((LANG === "zh" ? cat.zh : cat.en) + " " + f.g[k] + "g");
+  }
+  return parts.join(" · ");
+}
+function dayTotals(){
+  var t = {}; CATS.forEach(function(c){ t[c.id] = 0; });
+  day.forEach(function(meal){ meal.forEach(function(fi){ var f = FOODS[fi]; for (var k in f.g) t[k] += f.g[k]; }); });
+  return t;
+}
+function renderBuilder(){
+  /* food grid */
+  var grid = document.getElementById("foodGrid");
+  grid.innerHTML = "";
+  FOODS.forEach(function(f, fi){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "food-btn";
+    b.innerHTML = "<b>" + (LANG === "zh" ? f.zh : f.en) + "</b><span>" + foodLabel(f) + " ＋</span>";
+    b.addEventListener("click", function(){
+      day[activeMeal].push(fi);
+      hideMsg(); renderBuilder();
+    });
+    grid.appendChild(b);
+  });
+  /* meal tabs */
+  var tabs = document.querySelectorAll(".meal-tabs button");
+  tabs.forEach(function(tb, i){
+    tb.setAttribute("aria-pressed", i === activeMeal ? "true" : "false");
+  });
+  /* meal lists */
+  var lists = document.getElementById("mealLists");
+  lists.innerHTML = "";
+  day.forEach(function(meal, mi){
+    var box = document.createElement("div"); box.className = "meal-list";
+    var h = document.createElement("h4");
+    h.textContent = (LANG === "zh" ? MEALS[mi].zh : MEALS[mi].en) + " · " + meal.length + T(" items", " 样");
+    box.appendChild(h);
+    var items = document.createElement("div"); items.className = "items";
+    if (!meal.length){
+      var e = document.createElement("span"); e.className = "empty";
+      e.textContent = T("Nothing yet — and that alone breaks no quantity rule.", "还没有任何食物——仅此一点，不违反任何数量规定。");
+      items.appendChild(e);
+    } else {
+      meal.forEach(function(fi, idx){
+        var chip = document.createElement("span"); chip.className = "chip";
+        chip.appendChild(document.createTextNode(LANG === "zh" ? FOODS[fi].zh : FOODS[fi].en));
+        var x = document.createElement("button"); x.type = "button"; x.textContent = "×";
+        x.setAttribute("aria-label", "remove");
+        x.addEventListener("click", function(){ day[mi].splice(idx, 1); hideMsg(); renderBuilder(); });
+        chip.appendChild(x);
+        items.appendChild(chip);
+      });
+    }
+    box.appendChild(items);
+    lists.appendChild(box);
+  });
+  /* totals */
+  var totals = dayTotals();
+  var tl = document.getElementById("totalsList");
+  tl.innerHTML = "";
+  CATS.forEach(function(c){
+    var v = totals[c.id];
+    var row = document.createElement("div"); row.className = "trow";
+    var pct = Math.min(100, v / (c.max * 1.25) * 100);
+    var zoneL = c.min / (c.max * 1.25) * 100, zoneW = (c.max - c.min) / (c.max * 1.25) * 100;
+    var status, cls;
+    if (v === 0){ status = T("nothing yet", "尚未摄入"); cls = ""; }
+    else if (v < c.min){ status = T("below the daily range — add more somewhere today", "低于全天区间——今天在某顿补上即可"); cls = ""; }
+    else if (v <= c.max){ status = T("✓ inside the daily target range", "✓ 已进入全天目标区间"); cls = "ok"; }
+    else { status = T("above the daily range", "高于全天区间"); cls = ""; }
+    row.innerHTML =
+      '<div class="t-head"><span>' + (LANG === "zh" ? c.zh : c.en) + '</span><b>' + v + ' g / ' + c.min + '–' + c.max + ' g</b></div>' +
+      '<div class="tbar' + (v > c.max ? " over" : "") + '"><div class="zone" style="left:' + zoneL + '%;width:' + zoneW + '%"></div><div class="fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="t-verdict ' + cls + '">' + status + '</div>';
+    tl.appendChild(row);
+  });
+}
+function hideMsg(){ document.getElementById("builderMsg").classList.remove("show"); }
+document.querySelectorAll(".meal-tabs button").forEach(function(tb){
+  tb.addEventListener("click", function(){
+    activeMeal = parseInt(tb.getAttribute("data-meal"), 10);
+    renderBuilder();
+  });
+});
+document.getElementById("pileBtn").addEventListener("click", function(){
+  var all = day[0].concat(day[1], day[2]);
+  day = [[], [], all];
+  activeMeal = 2;
+  var msg = document.getElementById("builderMsg");
+  msg.innerHTML = T("<strong>Same day, same totals.</strong> Everything now sits in dinner — breakfast and lunch are empty — yet every bar on the right is exactly where it was. The guideline counts the day; how you split it is your kitchen's business. (One habit-advice exception: China's “vegetables in every meal” — see §6.)",
+                     "<strong>同一天，同样的总量。</strong>所有食物现在都堆在晚餐——早餐和午餐空了——但右侧每根进度条纹丝不动。指南数的是这一天；怎么分，是你家厨房自己的事。（唯一的习惯建议例外：中国的“每餐有蔬菜”——见 §6。）");
+  msg.classList.add("show");
+  renderBuilder();
+});
+document.getElementById("spreadBtn").addEventListener("click", function(){
+  var all = day[0].concat(day[1], day[2]);
+  day = [[], [], []];
+  all.forEach(function(fi, i){ day[i % 3].push(fi); });
+  hideMsg(); renderBuilder();
+});
+document.getElementById("resetBtn").addEventListener("click", function(){
+  day = [[], [], []]; hideMsg(); renderBuilder();
+});
+
+/* ================= reveal on scroll ================= */
+var io = new IntersectionObserver(function(entries){
+  entries.forEach(function(en){ if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+}, {threshold: 0.06});
+document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+
+/* ================= init ================= */
+applyLang();
+</script>
