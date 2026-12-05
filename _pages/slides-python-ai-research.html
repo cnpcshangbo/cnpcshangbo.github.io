@@ -388,12 +388,14 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
 
     /* Slide 3 live demo */
     #slide-3 h2 { margin-bottom: 8px; }
-    #slide-3 .s3-demo { margin-top: 12px; }
+    #slide-3 .s3-row { display: flex; gap: 28px; align-items: center; margin-top: 12px; }
+    #slide-3 .s3-demo { flex: 0 0 50%; margin-top: 0; }
     #slide-3 .s3-demo canvas { display: block; width: 100%; height: auto; border: 1px solid rgba(203,213,225,0.18); border-radius: 6px; background: #0b1a2c; }
-    #slide-3 .s3-hud { display: flex; gap: 18px; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--light-muted); }
+    #slide-3 .s3-hud { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--light-muted); }
     #slide-3 .s3-hud b { color: var(--light-text); }
     #slide-3 .s3-hud .s3-policy { margin-left: auto; color: var(--teal-bright); }
-    #slide-3 ul.tight { margin-top: 8px; }
+    #slide-3 .s3-side { flex: 1 1 auto; }
+    #slide-3 .s3-side ul.tight { margin-top: 0; }
     #slide-3 .bigline { margin-top: 12px; }
     #slide-3 .demo-btn { margin-top: 12px; }
     /* Slide 4 mission + stage */
@@ -573,6 +575,9 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       #slide-16 .stage-wrap2 { flex-direction: column; }
       #slide-16 .stage-left { flex: 0 0 auto; width: 100%; }
       #slide-16 .stage-left .exit-list { flex-direction: row; }
+      #slide-3 .s3-row { flex-direction: column; align-items: stretch; gap: 12px; }
+      #slide-3 .s3-demo { flex: 0 0 auto; width: 100%; }
+      #slide-3 .s3-side { width: 100%; }
     }
     @media print {
       body { background: #ffffff; overflow: visible; height: auto; }
@@ -667,20 +672,24 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         <div class="slide-inner">
           <p class="kicker">Tonight&rsquo;s game &middot; Agent Arcade</p>
           <h2>Three lanes. Dodge. <span class="accent">Collect.</span></h2>
-          <div class="s3-demo">
-            <canvas id="s3-canvas" width="960" height="220" aria-label="Live demo: the expert policy playing Agent Arcade"></canvas>
-            <div class="s3-hud"><span>Score <b id="s3-score">0.00</b></span><span>Lives <b id="s3-lives">3</b></span><span>Step <b id="s3-step">0</b></span><span>Expert: <b id="s3-action">STAY</b></span><span class="s3-policy">Expert (teacher) &middot; auto-playing</span></div>
+          <div class="s3-row">
+            <div class="s3-demo">
+              <canvas id="s3-canvas" width="480" height="220" aria-label="Live demo: the expert policy playing Agent Arcade"></canvas>
+              <div class="s3-hud"><span>Score <b id="s3-score">0.00</b></span><span>Lives <b id="s3-lives">3</b></span><span>Step <b id="s3-step">0</b></span><span>Expert: <b id="s3-action">STAY</b></span><span class="s3-policy">Expert (teacher) &middot; auto-playing</span></div>
+            </div>
+            <div class="s3-side">
+              <ul class="tight">
+                <li><b>Three actions:</b> LEFT &middot; STAY &middot; RIGHT</li>
+                <li><b>300 steps &middot; 3 lives.</b> Survive a frame: +0.02.</li>
+              </ul>
+            </div>
           </div>
-          <ul class="tight">
-            <li><b>Three actions:</b> LEFT &middot; STAY &middot; RIGHT</li>
-            <li><b>300 steps &middot; 3 lives.</b> Survive a frame: +0.02.</li>
-          </ul>
           <p class="bigline">Who survives an unseen level &mdash; <span class="accent">you, your bot, or neither?</span></p>
           <a class="demo-btn" href="https://meritpoint-academy.github.io/agent-arcade/" target="_blank" rel="noopener">&#9654; Play the game now &mdash; no install</a>
         </div>
       </section>
 
-      <section class="slide" id="slide-4" data-notes="今晚的任务是一条线走到底，分六步：先玩，留下你的示范；再说清楚模型和循环；然后训练；再到没见过的关卡上公平测试；再写一句数据撑得住的结论；最后一步，把结论写成一篇短论文，投给学术会议。每一步的动作都会变成下一步的证据，这不是两节不相干的编程课，而是一次完整的研究。一篇论文能把你带上国际讲台，讲台上的经历写进大学申请，是实实在在的东西。今晚结束，你会带走五样东西：你的游戏数据、一份训好的策略、一张公平实验的收据、一段一句话的研究结论、还有一篇可以投稿的短论文。">
+      <section class="slide" id="slide-4" data-notes="今晚的任务是一条线走到底，分六步：先玩，留下你的示范；再说清楚模型和循环；然后训练；再到没见过的关卡上公平测试；再写一句数据撑得住的结论；最后一步，把你自己的结论写成一篇短论文，投给学术会议。每一步的动作都会变成下一步的证据，这不是两节不相干的编程课，而是一次完整的研究。一篇论文能把你带上国际讲台，讲台上的经历写进大学申请，是实实在在的东西。今晚结束，你会带走五样东西：你的游戏数据、一份训好的策略、一张公平实验的收据、一段一句话的研究结论、还有一篇短论文的写法，填上你自己的结果就能投稿。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-04.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-04.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The mission</p>
@@ -692,7 +701,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
               <li><b>Train</b> &mdash; turn the demonstrations into a policy.</li>
               <li><b>Fair test</b> &mdash; a level the bot has never seen.</li>
               <li><b>Write a claim the numbers can carry.</b></li>
-              <li><b>Publish it</b> &mdash; write the claim up as a short manuscript, and submit it to a conference.</li>
+              <li><b>Publish it</b> &mdash; write your own claim up as a short manuscript, in the same form, and submit it to a conference.</li>
             </ol>
             <figure class="stage-fig">
               <svg viewBox="0 0 300 240" role="img" aria-label="A manuscript rising to a podium on a stage, with spotlights and an audience">
@@ -709,7 +718,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
             </figure>
           </div>
           <p class="bigline">A bot that survives a level <span class="accent">it has never seen.</span></p>
-          <p class="sub">That manuscript can take you to an international stage &mdash; and that stage counts on a college application.</p>
+          <p class="sub">A manuscript in that form can take you to an international stage &mdash; and that stage counts on a college application.</p>
         </div>
       </section>
 
@@ -1470,40 +1479,114 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       var s3Timer = null;
       var s3Seeds = [503, 509, 521, 523, 541, 547, 557, 563, 577, 587];
       var s3SeedIdx = 0;
+      var s3ShipX = null;
+      var s3ShipFrom = 0;
+      var s3ShipTo = 0;
+      var s3ShipT0 = 0;
+      var s3ShipLane = -1;
+      var s3Raf = 0;
+      var S3_SHIP_YN = 0.885;
+      function s3RoadW(ny) {
+        var W = s3Canvas.width;
+        var t = Math.max(0, Math.min(1, ny));
+        return W * (0.234 + 0.464 * t);
+      }
+      function s3LaneX(lane, ny) {
+        var W = s3Canvas.width;
+        var w = s3RoadW(ny);
+        return W / 2 - w / 2 + w * (lane + 0.5) / 3;
+      }
+      function s3EntY(y) {
+        var H = s3Canvas.height;
+        return H * 0.032 + (H - 2 * H * 0.032) * y;
+      }
+      function s3ShipDrawX() {
+        if (!s3World) { return s3LaneX(1, S3_SHIP_YN); }
+        var target = s3LaneX(s3World.lane, S3_SHIP_YN);
+        if (s3ShipX === null) {
+          s3ShipX = target;
+          s3ShipTo = target;
+          s3ShipLane = s3World.lane;
+          return target;
+        }
+        if (s3World.lane !== s3ShipLane) {
+          s3ShipFrom = s3ShipX;
+          s3ShipTo = target;
+          s3ShipLane = s3World.lane;
+          s3ShipT0 = performance.now();
+        }
+        if (!s3ShipT0) { return s3ShipTo; }
+        var p = (performance.now() - s3ShipT0) / 150;
+        if (p >= 1) {
+          s3ShipX = s3ShipTo;
+          s3ShipT0 = 0;
+          return s3ShipTo;
+        }
+        var e = 1 - (1 - p) * (1 - p);
+        s3ShipX = s3ShipFrom + (s3ShipTo - s3ShipFrom) * e;
+        return s3ShipX;
+      }
       function s3Draw() {
         if (!s3Canvas) { return; }
         var ctx = s3Canvas.getContext("2d");
         var W = s3Canvas.width;
         var H = s3Canvas.height;
+        var center = W / 2;
+        var topW = W * 0.234;
+        var botW = W * 0.698;
+        var topY = H * 0.032;
         ctx.fillStyle = "#0b1a2c";
         ctx.fillRect(0, 0, W, H);
-        var laneW = W / 3;
-        ctx.strokeStyle = "rgba(226,232,240,0.14)";
-        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(center - topW / 2, topY);
+        ctx.lineTo(center + topW / 2, topY);
+        ctx.lineTo(center + botW / 2, H);
+        ctx.lineTo(center - botW / 2, H);
+        ctx.closePath();
+        ctx.fillStyle = "#0a2035";
+        ctx.fill();
+        ctx.strokeStyle = "#28506c";
+        ctx.lineWidth = 2;
+        ctx.stroke();
         var i;
         for (i = 1; i < 3; i++) {
           ctx.beginPath();
-          ctx.moveTo(i * laneW, 0);
-          ctx.lineTo(i * laneW, H);
+          ctx.moveTo(center - topW / 2 + topW * i / 3, topY);
+          ctx.lineTo(center - botW / 2 + botW * i / 3, H);
+          ctx.strokeStyle = "#1e5470";
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([12, 14]);
           ctx.stroke();
+          ctx.setLineDash([]);
         }
-        function laneX(lane) { return (lane + 0.5) * laneW; }
-        function entY(y) { return (y + 0.06) / 1.12 * H; }
         if (s3World) {
+          var m;
+          for (m = 0; m < 9; m++) {
+            var t = (m / 9 + s3World.step * 0.012) % 1;
+            var my = topY + (H - topY) * t * t;
+            var mw = topW + (botW - topW) * t;
+            ctx.strokeStyle = "#123650";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(center - mw / 2, my);
+            ctx.lineTo(center + mw / 2, my);
+            ctx.stroke();
+          }
           s3World.entities.forEach(function (en) {
-            var x = laneX(en.lane);
-            var y = entY(en.y);
+            var x = s3LaneX(en.lane, en.y);
+            var y = s3EntY(en.y);
+            var r = 6 + 11 * Math.max(0, Math.min(1, en.y));
             if (en.type === "coin") {
               ctx.fillStyle = "#f5b301";
               ctx.beginPath();
-              ctx.arc(x, y, 9, 0, Math.PI * 2);
+              ctx.arc(x, y, r, 0, Math.PI * 2);
               ctx.fill();
             } else {
               ctx.fillStyle = "#ef4444";
-              ctx.fillRect(x - 9, y - 9, 18, 18);
+              ctx.fillRect(x - r, y - r, r * 2, r * 2);
             }
           });
-          var sx = laneX(s3World.lane);
+          var sx = s3ShipDrawX();
           var sy = H * 0.86;
           ctx.fillStyle = "#22d3ee";
           ctx.beginPath();
@@ -1550,6 +1633,9 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         if (!s3World || s3World.done) {
           s3World = window.AgentArcade.makeWorld(s3Seeds[s3SeedIdx]);
           s3SeedIdx = (s3SeedIdx + 1) % s3Seeds.length;
+          s3ShipX = null;
+          s3ShipT0 = 0;
+          s3ShipLane = -1;
         }
         var k;
         for (k = 0; k < 2; k++) {
@@ -1562,14 +1648,20 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         }
         s3Draw();
       }
+      function s3Loop() {
+        s3Draw();
+        s3Raf = requestAnimationFrame(s3Loop);
+      }
       function s3Start() {
         if (!s3Canvas || !window.AgentArcade) { return; }
         if (s3Timer) { return; }
         s3Tick();
         s3Timer = setInterval(s3Tick, 100);
+        if (!s3Raf) { s3Raf = requestAnimationFrame(s3Loop); }
       }
       function s3Stop() {
         if (s3Timer) { clearInterval(s3Timer); s3Timer = null; }
+        if (s3Raf) { cancelAnimationFrame(s3Raf); s3Raf = 0; }
       }
       var S10_STATES = [
         { ship: 1, hz: 0, hzTop: 84, cn: 2, cnTop: 46, nums: ["\u22120.50", "0.35", "+0.50", "0.62"], action: 1, caption: "State 1 of 3 \u2014 hazard close on the left, coin far on the right. The network stays." },
