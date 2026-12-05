@@ -96,6 +96,11 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     }
     .listen-btn:hover { background: var(--navy-800); border-color: var(--teal-bright); color: #ffffff; }
     .listen-btn.playing { border-color: var(--teal-bright); color: var(--teal-bright); }
+    .listen-group {
+      position: absolute; top: 18px; right: 22px; z-index: 5;
+      display: flex; gap: 8px;
+    }
+    .listen-group .listen-btn { position: static; }
     .kicker {
       font-size: 13px; font-weight: 700; letter-spacing: 0.08em;
       text-transform: uppercase; color: var(--teal-bright); margin-bottom: 10px;
@@ -268,6 +273,12 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .kbd-hint { color: var(--light-muted); font-size: 11.5px; }
+    .credit-row {
+      padding: 0 18px 6px; font-size: 11px; color: var(--light-muted);
+      text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .credit-row a { color: var(--light-muted); text-decoration: underline; text-underline-offset: 2px; }
+    .credit-row a:hover { color: var(--teal-bright); }
     :fullscreen .topbar,
     :fullscreen .bottombar,
     :fullscreen .notes-drawer { display: none; }
@@ -391,7 +402,8 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       .slide-indicator { min-width: 150px; }
       table.score { font-size: 13px; }
       .lanes { height: 130px; }
-      .listen-btn { top: 10px; right: 12px; font-size: 11px; padding: 4px 8px; }
+      .listen-btn { font-size: 11px; padding: 4px 8px; }
+      .listen-group { top: 10px; right: 12px; }
     }
     @media print {
       body { background: #ffffff; overflow: visible; height: auto; }
@@ -436,7 +448,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     <div class="deck-viewport" id="deck">
 
       <section class="slide" id="slide-1" data-notes="大家好，欢迎来到今晚的免费体验课。我是商博，今晚这一个小时，我们只做一件事：教一个机器人玩游戏。这个游戏是我们自己搭的，规则、关卡、评测代码都在我们手里，所以机器人的每一步决定都能停下来检查。不用装任何东西，演示都在浏览器里跑。先记住这句话：今晚主角不是机器人，是你们做的研究。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-01.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-01.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-01.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Merit Point Academy &middot; Free AI Research Workshop</p>
           <h1>Teach the Bot</h1>
@@ -447,7 +459,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-2" data-notes="先看三家公司，三种教机器人学本事的办法。Generalist AI 卖的是模型，让别人的机械臂听它指挥；Sunday Robotics 在做家用机器人 Memo；Starpilot 的办法是把人录下来，让机器人照着人学。三家公司押的是同一个判断：会看、会学的机器人值钱。今晚我们不谈融资，谈方法：你来亲手教一个机器人，两种办法都试一遍。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-02.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-02.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-02.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The opening &middot; Why this matters</p>
           <h2>Three companies, <span class="accent">three ways to teach a robot</span></h2>
@@ -482,7 +494,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-3" data-notes="先别急着看答案，投个票：换一个没见过的关卡，谁能活下来——你、你教出来的机器人，还是谁都活不下来？把你的答案记在心里。光凭感觉猜不准，科研和打游戏的区别就在这里：我们要有示范、有模型、有没见过的测试关卡、有公平的比较。讲到最后，我们再回来看这个投票，对照实测结果，看看你的直觉对不对。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-03.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-03.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-03.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Tonight&rsquo;s game &middot; Agent Arcade</p>
           <h2>Three lanes. Dodge. <span class="accent">Collect.</span></h2>
@@ -510,7 +522,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-4" data-notes="今晚的任务是一条线走到底，分五步：先玩，留下你的示范；再说清楚模型和循环；然后训练；再到没见过的关卡上公平测试；最后写一句数据撑得住的结论。每一步的动作都会变成下一步的证据，这不是两节不相干的编程课，而是一次完整的研究。今晚结束，你会带走四样东西：你的游戏数据、一份训好的策略、一张公平实验的收据、一段一句话的研究结论。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-04.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-04.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-04.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The mission</p>
           <h2>Turn your play into a bot</h2>
@@ -526,7 +538,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-5" data-notes="先把规则讲清楚，90 秒。机器人每做一次决定，先得 0.02 分保底；吃到金币加 10 分，撞到障碍扣 12 分。所以数据表里大多数行都是 0.020，只有出事的那行是 10.020 或者负 11.980。记住三条规矩：第一，示范数据只能玩出来，不能手改；第二，一行就是一行，不能加也不能删；第三，千万别拿训过的关卡当考场。不动也算一个动作，STAY 是正经标签，不是缺数据。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-05.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-05.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-05.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Game rules &middot; 90-second briefing</p>
           <h2>Every step earns +0.02. <span class="accent">Events add a bonus or a penalty.</span></h2>
@@ -546,7 +558,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-6" data-notes="这一页是关键：游戏画面怎么变成一张研究表格。先别看缩写，看图。粉色的横线是障碍物在左边，所以 obs_dx 是负的；粉色的竖线很短，说明障碍很近，obs_distance 接近零。蓝色的横线说金币在右边，coin_dx 是正的。四个数字就是 state：障碍物左右、障碍物远近、金币左右、金币远近。这些数都是归一化过的相对位置，不是屏幕像素。最后读底下那一行：四个数字是输入，RIGHT 是人给的标签，0.02 是这一步的奖励。一行就是一次决定，不是一整局。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-06.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-06.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-06.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Open the black box &middot; picture &rarr; numbers &rarr; decision</p>
           <h2>One frame becomes four measurements, one action, and one outcome.</h2>
@@ -584,7 +596,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-7" data-notes="再说一遍这一行是什么：四个数字是输入，人的动作 LEFT、STAY、RIGHT 是标签。奖励也记在表里，但只是结果，不用来训练这个 k-NN 模型。什么意思呢？人犯的错也会被原样学过去——模型不会判断哪个示范是对的，它只会照抄。所以示范的质量就是模型的上限。想用奖励来筛掉坏动作，那是另一种方法，强化学习，待会儿就讲到。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-07.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-07.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-07.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The data &middot; What the bot learns from</p>
           <h2>What a demonstration row is</h2>
@@ -599,7 +611,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-8" data-notes="模型长这样。先把四维的数据暂时画在两个维度上看：粉点是 LEFT 的示范，金色是 STAY，蓝色是 RIGHT，黑星是机器人没见过的新局面。取最近的 9 个邻居投票：LEFT 两个，STAY 三个，RIGHT 四个，再按距离加权，RIGHT 占一半，胜出。真正的策略在四维空间里做同样的事。训练就是记住，预测就是比较。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-08.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-08.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-08.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Imitation, method 1</p>
           <h2>Copy the nearest demos <span class="accent">&mdash; k-NN</span></h2>
@@ -649,7 +661,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-9" data-notes="换个办法：不用四个数字，只给机器人看图。一张很小的图，宽四十八，高二十四，十五万个参数的小卷积网络，照着老师学。它猜老师动作的准确率大概九成，在你的浏览器里一百秒左右就能训完。注意，它手里没有传感器数字，只有图片。待会儿我现场跑给你看。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-09.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-09.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-09.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Imitation, method 2 &middot; Live demo</p>
           <h2>A small CNN <span class="accent">watches pictures</span></h2>
@@ -664,7 +676,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-10" data-notes="再看一个反直觉的结果：只用四个数字的小网络，得分 236.6，比看图的 CNN 的 215 还高，训练只要六秒。输入选得好，比模型堆得大更管用。选输入本身就是研究：四个数够不够？多一个传感器会不会更好？这就是下一页对照表要回答的问题。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-10.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-10.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-10.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Imitation, method 3</p>
           <h2>Four numbers <span class="accent">are enough</span></h2>
@@ -678,7 +690,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-11" data-notes="前面都是照着老师学，现在换一条路：没有老师，没有示范，只有奖励。强化学习让机器人自己玩五百局，试错，记住什么管用。金币加十分，撞障碍扣十二分，一分钟左右。注意循环：看一眼、比一比、选一步、动一下，环境变了，下一眼又不一样。动作会改变下一个输入，这就是 agent 这个词的意思。待会儿现场看它从乱撞学到会玩。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-11.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-11.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-11.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The other way &middot; Live demo</p>
           <h2>Reinforcement learning: <span class="accent">no teacher</span></h2>
@@ -698,7 +710,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-12" data-notes="同一局游戏，七种玩法。老师满分二百五。强化学习二百四十九，只差一分，而且没有老师，只用了一分钟。重量级模型训了七十分钟，二百四十一点一。四个传感器，二百三十六点六。最近邻模型，二百三十五点四。看图的小网络，二百一十五。最后一行是派零，一个三十亿参数的大模型，但它在这个游戏上完全没训过，只拿了五点三。大模型没训过，也玩不好。两点提醒：第一，没有老师也能接近老师。第二，准确率不等于游戏分，猜得准不等于玩得好。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-12.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-12.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-12.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The scoreboard</p>
           <h2>Same game. Seven ways to play it.</h2>
@@ -718,7 +730,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-13" data-notes="问题来了：关卡越多样，机器人就越厉害吗？公平的比法是：两边都是 240 行数据，只改一个变量——一边来自一个关卡，另一边分到十二个关卡；测试都用二十个没见过的关卡、六百个专家标好的动作。如果一边给了两千四百行，另一边只有两百四十行，那就没法比了，因为数据量也变了。八月那场课上实际跑出来的结果是：一个关卡百分之九十一点零，十二个关卡百分之八十四点三——多样性没有自动赢。为什么？可能是铺得太散，每个局面分到的例子变少了。但这只是个假说，不是定论，下一轮实验才能验证。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-13.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-13.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-13.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The fair test</p>
           <h2>Same rows. <span class="accent">New levels.</span></h2>
@@ -732,7 +744,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-14" data-notes="最后怎么写结论？四个部分：范围、结果、局限、下一步。比如说：在这个三车道游戏里，用两百四十行数据，用最近邻模型。十二个关卡训出来的，在没见过的关卡上能拿多少分。一个关卡训出来的，又能拿多少分。然后收住：这个结论只对这一个游戏、这一个模型成立。如果结果跟你的预测不一样，照实写。一个意外的结果，只要比较是公平的、下一步是清楚的，就是有价值的。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-14.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-14.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-14.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The write-up</p>
           <h2>Write a claim the numbers can carry</h2>
@@ -745,7 +757,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-15" data-notes="下课别急着走，四个链接都在这页上。先玩游戏本身，再点开两个演示：一个是照着老师学的小卷积网络，一个是自己试错的强化学习，都在浏览器里跑，不用装东西。回去可以接着玩：换个思路，比如多给示范，或者改改奖励，看看分数怎么变。你的下一轮实验，从这里开始。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-15.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-15.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-15.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">After class</p>
           <h2>Try it yourself</h2>
@@ -759,7 +771,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </section>
 
       <section class="slide" id="slide-16" data-notes="机器人玩了，但研究是你们做的。你们造了标签、读了代码、检查了模型、设计了公平的比较，还划清了证据到哪里为止。最后留一个问题。下次机器人搞砸了，你先查什么？数据够不够，传感器对不对，模型的行为，代码，还是实验设计？把这条线带走：从一个能观察的问题出发，建一个公平的测试，让证据决定你能说什么。谢谢大家。">
-        <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-16.mp3">&#9654; Listen</button>
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-16.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-16.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Exit ticket</p>
           <h2>The bot played. <span class="accent">You did the research.</span></h2>
@@ -790,6 +802,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       </div>
       <span class="kbd-hint">&larr; / &rarr; keys to move &middot; click to advance &middot; N notes &middot; F for fullscreen</span>
     </div>
+    <div class="credit-row">Adapted from the <a href="https://courses.hopeembark.org/ai-toolbox/workshop-2026-08-20/#/title" target="_blank" rel="noopener">Agent Arcade workshop deck</a> &mdash; AI Toolbox Workshop, Merit Point Academy / Hope Embark, 20 Aug 2026</div>
   </footer>
 
   <script>
@@ -878,7 +891,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         audio.removeAttribute("src");
         audio.load();
         if (playingBtn) {
-          playingBtn.textContent = "\u25B6 Listen";
+          playingBtn.textContent = "\u25B6 " + (playingBtn.getAttribute("data-label") || "Listen");
           playingBtn.classList.remove("playing");
           playingBtn = null;
         }
