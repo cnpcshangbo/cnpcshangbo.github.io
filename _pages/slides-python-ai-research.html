@@ -697,11 +697,11 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-12" data-notes="同一局游戏，六种玩法。老师满分二百五。强化学习二百四十九，只差一分，而且没有老师，只用了一分钟。重量级模型训了七十分钟，二百四十一点一。四个传感器，二百三十六点六。最近邻模型，二百三十五点四。看图的小网络，二百一十五。两点提醒：第一，没有老师也能接近老师。第二，准确率不等于游戏分，猜得准不等于玩得好。">
+      <section class="slide" id="slide-12" data-notes="同一局游戏，七种玩法。老师满分二百五。强化学习二百四十九，只差一分，而且没有老师，只用了一分钟。重量级模型训了七十分钟，二百四十一点一。四个传感器，二百三十六点六。最近邻模型，二百三十五点四。看图的小网络，二百一十五。最后一行是派零，一个三十亿参数的大模型，但它在这个游戏上完全没训过，只拿了五点三。大模型没训过，也玩不好。两点提醒：第一，没有老师也能接近老师。第二，准确率不等于游戏分，猜得准不等于玩得好。">
         <button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-12.mp3">&#9654; Listen</button>
         <div class="slide-inner">
           <p class="kicker">The scoreboard</p>
-          <h2>Same game. Six ways to play it.</h2>
+          <h2>Same game. Seven ways to play it.</h2>
           <table class="score">
             <tr><th>Who</th><th>How</th><th>Train time</th><th class="num">Score</th></tr>
             <tr class="hl"><td><b>Expert (teacher)</b></td><td>Fixed rules</td><td>&mdash;</td><td class="num"><b>250.0</b></td></tr>
@@ -710,7 +710,9 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
             <tr><td>Small network (4 sensors)</td><td>4 numbers only</td><td>~6 s</td><td class="num">236.6</td></tr>
             <tr><td>k-NN</td><td>Copy the nearest demos</td><td>0 s</td><td class="num">235.4</td></tr>
             <tr><td>Small CNN (pictures)</td><td>48 &times; 24 images</td><td>~100 s &middot; your browser</td><td class="num">215 (5-game mean)</td></tr>
+            <tr><td>&pi;0 (zero-shot)</td><td>Pictures + language, 3B params, no training on this game</td><td>&mdash;</td><td class="num">5.3</td></tr>
           </table>
+          <p class="meta">&pi;0 ran zero-shot: no training on this game. Each step, the first value of its action chunk is read as left / stay / right.</p>
           <p class="bigline">No teacher, one minute &mdash; nearly the expert, past the 70-minute heavyweight. <span class="accent">Accuracy is not the game score.</span></p>
         </div>
       </section>
