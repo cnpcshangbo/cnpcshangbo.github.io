@@ -1,0 +1,593 @@
+---
+layout: null
+permalink: /slides/python-ai-research/
+title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teach the Bot — Python for AI Research | Bo Shang, Ph.D.</title>
+  <meta name="description" content="Slide deck for Bo Shang's talk at the Merit Point Academy free AI research workshop, December 5, 2026: three ways companies teach robots, the three-lane Agent Arcade game, imitation learning (k-NN, a small CNN, a four-sensor network) and reinforcement learning (Q-learning) — with live browser demos.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-950: #0b1622;
+      --navy-900: #0f1e2e;
+      --navy-800: #17354b;
+      --paper: #f8fafc;
+      --teal: #146b74;
+      --teal-hover: #0f545c;
+      --teal-bright: #2dd4bf;
+      --ink: #0f1e2e;
+      --body: #334155;
+      --muted: #64748b;
+      --light-text: #e2e8f0;
+      --light-muted: #94a3b8;
+      --gold: #f5b301;
+      --hazard: #ef4444;
+      --ship: #22d3ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--navy-950);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    body { display: flex; flex-direction: column; overflow: hidden; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 16px; background: var(--navy-900);
+      border-bottom: 1px solid rgba(203, 213, 225, 0.16);
+      color: var(--light-text); flex-shrink: 0; z-index: 30; flex-wrap: wrap;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .back-link {
+      color: var(--light-text); text-decoration: none; font-size: 13px; font-weight: 600;
+      padding: 6px 10px; border: 1px solid rgba(203, 213, 225, 0.24); border-radius: 4px;
+      transition: background 0.15s, border-color 0.15s; white-space: nowrap;
+    }
+    .back-link:hover { background: var(--navy-800); border-color: var(--teal-bright); color: #ffffff; }
+    .deck-title { font-size: 13px; font-weight: 600; color: var(--light-text); }
+    .deck-title span { color: var(--light-muted); font-weight: 400; }
+    .tool-btn {
+      font-family: inherit; font-size: 12px; font-weight: 600; padding: 6px 10px;
+      border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-flex;
+      align-items: center; gap: 5px; white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      background: rgba(255, 255, 255, 0.05); color: var(--light-text);
+      border: 1px solid rgba(203, 213, 225, 0.2);
+    }
+    .tool-btn:hover { background: var(--navy-800); border-color: var(--teal-bright); color: #ffffff; }
+    .stage-wrap {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 14px 24px 8px; overflow: hidden; position: relative; gap: 10px;
+    }
+    .deck-viewport {
+      width: min(1280px, 100%, calc((100vh - 200px) * 16 / 9));
+      aspect-ratio: 16 / 9; background: #000;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55); border-radius: 4px;
+      overflow: hidden; position: relative;
+    }
+    .slide {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: var(--navy-900); color: var(--light-text);
+      display: none; padding: 30px 48px; overflow: hidden;
+    }
+    .slide.active { display: flex; flex-direction: column; justify-content: center; }
+    .slide-inner { width: 100%; max-width: 1020px; margin: 0 auto; }
+    .kicker {
+      font-size: 13px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--teal-bright); margin-bottom: 10px;
+    }
+    .slide h1 { font-size: 58px; font-weight: 700; color: #ffffff; letter-spacing: -0.02em; line-height: 1.05; }
+    .slide h2 { font-size: 34px; font-weight: 700; color: #ffffff; letter-spacing: -0.01em; line-height: 1.15; margin-bottom: 14px; }
+    .slide h2 .accent { color: var(--teal-bright); }
+    .slide .sub { font-size: 22px; font-weight: 600; color: var(--light-text); margin-top: 10px; }
+    .slide .zh { font-size: 19px; color: var(--light-muted); margin-top: 14px; }
+    .slide .meta { font-size: 15px; color: var(--light-muted); margin-top: 22px; line-height: 1.7; }
+    .slide .meta b { color: var(--light-text); }
+    .slide p.lede { font-size: 18px; line-height: 1.6; color: var(--light-text); max-width: 900px; }
+    .slide p.lede b { color: #ffffff; }
+    .slide .bigline {
+      font-size: 24px; font-weight: 700; color: #ffffff; margin-top: 20px; line-height: 1.4;
+    }
+    .slide .bigline .accent { color: var(--teal-bright); }
+    .slide ul.tight { list-style: none; margin-top: 6px; }
+    .slide ul.tight li {
+      font-size: 18px; line-height: 1.55; color: var(--light-text);
+      padding: 7px 0 7px 26px; position: relative;
+    }
+    .slide ul.tight li::before {
+      content: ""; position: absolute; left: 2px; top: 17px;
+      width: 9px; height: 9px; border-radius: 50%; background: var(--teal-bright);
+    }
+    .slide ul.tight li b { color: #ffffff; }
+    .slide ul.tight li .num {
+      font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--teal-bright);
+    }
+    ol.steps { list-style: none; margin-top: 8px; counter-reset: step; }
+    ol.steps li {
+      font-size: 19px; line-height: 1.5; color: var(--light-text);
+      padding: 8px 0 8px 52px; position: relative;
+    }
+    ol.steps li::before {
+      counter-increment: step; content: counter(step);
+      position: absolute; left: 0; top: 7px; width: 34px; height: 34px;
+      border-radius: 50%; background: var(--teal); color: #ffffff;
+      font-size: 17px; font-weight: 700; text-align: center; line-height: 34px;
+    }
+    ol.steps li b { color: #ffffff; }
+    .row-formula {
+      font-family: 'JetBrains Mono', monospace; font-size: 17px; line-height: 1.7;
+      background: var(--navy-800); border: 1px solid rgba(203, 213, 225, 0.18);
+      border-radius: 6px; padding: 14px 18px; margin-top: 16px; color: var(--light-text);
+      overflow-x: auto; white-space: nowrap;
+    }
+    .row-formula .hl { color: var(--teal-bright); font-weight: 600; }
+    .row-formula .gold-t { color: var(--gold); }
+    .row-formula .red-t { color: var(--hazard); }
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px;
+    }
+    .co-card {
+      background: var(--navy-800); border: 1px solid rgba(203, 213, 225, 0.18);
+      border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; min-width: 0;
+    }
+    .co-media { aspect-ratio: 16 / 9; background: #000; flex-shrink: 0; }
+    .co-media video { width: 100%; height: 100%; border: 0; display: block; }
+    .co-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .co-name { font-size: 17px; font-weight: 700; }
+    .co-name a { color: #ffffff; text-decoration: none; }
+    .co-name a:hover { color: var(--teal-bright); text-decoration: underline; }
+    .co-funding { font-size: 13px; font-weight: 600; color: var(--teal-bright); }
+    .co-what { font-size: 13px; line-height: 1.55; color: var(--light-text); }
+    .cards-question { font-size: 21px; font-weight: 700; color: #ffffff; margin-top: 18px; }
+    .lanes {
+      display: flex; gap: 12px; margin-top: 18px; height: 190px;
+    }
+    .lane {
+      flex: 1; background: var(--navy-800);
+      border: 1px solid rgba(203, 213, 225, 0.18); border-radius: 6px;
+      position: relative; display: flex; align-items: flex-end; justify-content: center;
+      padding-bottom: 10px;
+    }
+    .lane .lane-label { font-size: 12px; color: var(--light-muted); font-weight: 600; }
+    .marker {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .marker .dot { width: 34px; height: 34px; border-radius: 50%; }
+    .marker .dot.hazard { background: var(--hazard); border-radius: 6px; }
+    .marker .dot.coin { background: var(--gold); }
+    .marker .dot.ship {
+      background: var(--ship); border-radius: 4px;
+      clip-path: polygon(50% 0%, 100% 100%, 50% 78%, 0% 100%);
+    }
+    .marker .tag { font-size: 12.5px; font-weight: 700; color: var(--light-text); white-space: nowrap; }
+    table.score {
+      width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 16.5px;
+    }
+    table.score th, table.score td {
+      padding: 9px 12px; text-align: left;
+      border-bottom: 1px solid rgba(203, 213, 225, 0.14);
+    }
+    table.score th {
+      font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--light-muted);
+    }
+    table.score td { color: var(--light-text); }
+    table.score td b { color: #ffffff; }
+    table.score td.num, table.score th.num { text-align: right; font-family: 'JetBrains Mono', monospace; }
+    table.score tr.hl td { background: rgba(45, 212, 191, 0.08); }
+    .demo-btn {
+      display: inline-block; background: var(--teal); color: #ffffff;
+      border: 1px solid var(--teal); border-radius: 4px;
+      font-family: inherit; font-size: 16px; font-weight: 600;
+      padding: 11px 20px; margin-top: 20px; cursor: pointer; text-decoration: none;
+    }
+    .demo-btn:hover { background: var(--teal-hover); }
+    .demo-links { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+    .demo-links a {
+      display: block; background: var(--navy-800);
+      border: 1px solid rgba(203, 213, 225, 0.18); border-radius: 6px;
+      padding: 13px 16px; color: var(--light-text); text-decoration: none;
+    }
+    .demo-links a:hover { border-color: var(--teal-bright); }
+    .demo-links a b { color: #ffffff; font-size: 17px; display: block; margin-bottom: 3px; }
+    .demo-links a span { font-size: 14px; color: var(--light-muted); }
+    .claim-box {
+      font-family: 'JetBrains Mono', monospace; font-size: 15.5px; line-height: 1.75;
+      background: var(--navy-800); border: 1px solid rgba(203, 213, 225, 0.18);
+      border-radius: 6px; padding: 16px 18px; margin-top: 16px; color: var(--light-text);
+    }
+    .claim-box .hl { color: var(--teal-bright); font-weight: 600; }
+    .exit-list { display: flex; gap: 14px; margin-top: 20px; }
+    .exit-item {
+      flex: 1; background: var(--navy-800);
+      border: 1px solid rgba(203, 213, 225, 0.18); border-radius: 6px;
+      padding: 16px; text-align: center;
+    }
+    .exit-item .n { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal-bright); }
+    .exit-item p { font-size: 16px; color: var(--light-text); margin-top: 8px; line-height: 1.5; }
+    .bottombar {
+      background: var(--navy-900); border-top: 1px solid rgba(203, 213, 225, 0.16);
+      color: var(--light-text); flex-shrink: 0; z-index: 25;
+    }
+    .progress-track { width: 100%; height: 3px; background: rgba(255,255,255,0.08); }
+    .progress-fill { height: 100%; background: var(--teal-bright); width: 7.14%; transition: width 0.2s ease; }
+    .transport-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 18px; font-size: 12.5px;
+    }
+    .nav-controls { display: flex; align-items: center; gap: 10px; }
+    .nav-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(203,213,225,0.22);
+      color: #ffffff; padding: 4px 12px; border-radius: 4px; cursor: pointer;
+      font-family: inherit; font-size: 12px; font-weight: 600;
+    }
+    .nav-btn:hover:not(:disabled) { background: var(--navy-800); border-color: var(--teal-bright); }
+    .nav-btn:disabled { opacity: 0.35; cursor: default; }
+    .slide-indicator {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      color: var(--light-text); min-width: 230px; text-align: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .kbd-hint { color: var(--light-muted); font-size: 11.5px; }
+    :fullscreen .topbar,
+    :fullscreen .bottombar { display: none; }
+    :-webkit-full-screen .topbar,
+    :-webkit-full-screen .bottombar { display: none; }
+    :fullscreen .stage-wrap,
+    :-webkit-full-screen .stage-wrap { padding: 0; gap: 0; }
+    :fullscreen .deck-viewport,
+    :-webkit-full-screen .deck-viewport {
+      width: 100%; height: 100%; max-width: none; aspect-ratio: auto;
+      border-radius: 0; box-shadow: none;
+    }
+    :fullscreen .slide,
+    :-webkit-full-screen .slide { padding: 48px 72px; }
+    :fullscreen .slide h1,
+    :-webkit-full-screen .slide h1 { font-size: 76px; }
+    :fullscreen .slide h2,
+    :-webkit-full-screen .slide h2 { font-size: 44px; }
+    @media (max-width: 960px) {
+      body { overflow: auto; }
+      .kbd-hint { display: none; }
+      .stage-wrap { padding: 10px; overflow: visible; }
+      .deck-viewport { width: 100%; aspect-ratio: 16 / 9; }
+      .slide { padding: 16px 20px; overflow-y: auto; }
+      .slide h1 { font-size: 34px; }
+      .slide h2 { font-size: 22px; }
+      .slide .sub { font-size: 16px; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .slide-indicator { min-width: 150px; }
+      table.score { font-size: 13px; }
+      .lanes { height: 130px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/" class="back-link">&larr; Bo Shang CV</a>
+      <a href="/presentations/" class="back-link">Presentations</a>
+      <span class="deck-title">Teach the Bot &mdash; Python for AI Research <span>&middot; Dec 5, 2026, 9:30&ndash;10:30 PM ET</span></span>
+    </div>
+    <div class="topbar-right">
+      <a class="tool-btn" href="/agent-arcade/">Agent Arcade &#8599;</a>
+      <button class="tool-btn" id="btn-full" type="button">Fullscreen</button>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="deck-viewport" id="deck">
+
+      <section class="slide" id="slide-1">
+        <div class="slide-inner">
+          <p class="kicker">Merit Point Academy &middot; Free AI Research Workshop</p>
+          <h1>Teach the Bot</h1>
+          <p class="sub">Python for AI Research</p>
+          <p class="zh">教它玩游戏 &middot; 用数据验收</p>
+          <p class="meta"><b>Saturday, December 5, 2026 &middot; 9:30&ndash;10:30 PM ET &middot; Online (Zoom)</b><br>Bo Shang, Ph.D. &middot; University of Maryland<br>No install needed &mdash; tonight&rsquo;s demos run in your browser.</p>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-2">
+        <div class="slide-inner">
+          <p class="kicker">The opening &middot; Why this matters</p>
+          <h2>Three companies, <span class="accent">three ways to teach a robot</span></h2>
+          <div class="cards-grid">
+            <article class="co-card">
+              <div class="co-media"><video src="/assets/sample-lecture-videos/generalist-ring.mp4" autoplay muted loop playsinline></video></div>
+              <div class="co-body">
+                <div class="co-name"><a href="https://generalistai.com" target="_blank" rel="noopener">Generalist AI &#8599;</a></div>
+                <div class="co-funding">$400M Series B &middot; $2B valuation &middot; Jun 2026</div>
+                <p class="co-what">Sells the model that drives other people&rsquo;s arms.</p>
+              </div>
+            </article>
+            <article class="co-card">
+              <div class="co-media"><video src="/assets/sample-lecture-videos/sunday-memo-720.mp4" autoplay muted loop playsinline></video></div>
+              <div class="co-body">
+                <div class="co-name"><a href="https://sunday.ai" target="_blank" rel="noopener">Sunday Robotics &#8599;</a></div>
+                <div class="co-funding">$165M Series B &middot; $1.15B valuation &middot; Mar 2026</div>
+                <p class="co-what">A home robot called Memo.</p>
+              </div>
+            </article>
+            <article class="co-card">
+              <div class="co-media"><video src="/assets/sample-lecture-videos/starpilot-dishwasher.mp4" autoplay muted loop playsinline></video></div>
+              <div class="co-body">
+                <div class="co-name"><a href="https://starpilot.ai" target="_blank" rel="noopener">Starpilot &#8599;</a></div>
+                <div class="co-funding">Seed &middot; Sep 2026</div>
+                <p class="co-what">Teaches robots by recording humans.</p>
+              </div>
+            </article>
+          </div>
+          <p class="cards-question">Three ways to teach a robot. Tonight, you teach one yourself.</p>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-3">
+        <div class="slide-inner">
+          <p class="kicker">Tonight&rsquo;s game &middot; Agent Arcade</p>
+          <h2>Three lanes. Dodge. <span class="accent">Collect.</span></h2>
+          <div class="lanes">
+            <div class="lane">
+              <div class="marker" style="top: 18px;"><span class="dot hazard"></span><span class="tag">Hazard &minus;12</span></div>
+              <span class="lane-label">Lane 1</span>
+            </div>
+            <div class="lane">
+              <div class="marker" style="top: 76px;"><span class="dot ship"></span><span class="tag">You</span></div>
+              <span class="lane-label">Lane 2</span>
+            </div>
+            <div class="lane">
+              <div class="marker" style="top: 40px;"><span class="dot coin"></span><span class="tag">Coin +10</span></div>
+              <span class="lane-label">Lane 3</span>
+            </div>
+          </div>
+          <ul class="tight">
+            <li><b>Three actions:</b> LEFT &middot; STAY &middot; RIGHT</li>
+            <li><b>300 steps &middot; 3 lives.</b> Survive a frame: +0.02.</li>
+          </ul>
+          <p class="bigline">Who survives an unseen level &mdash; <span class="accent">you, your bot, or neither?</span></p>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-4">
+        <div class="slide-inner">
+          <p class="kicker">The mission</p>
+          <h2>Turn your play into a bot</h2>
+          <ol class="steps">
+            <li><b>Collect demonstrations</b> &mdash; play, and record every move.</li>
+            <li><b>State the model and the loop</b> &mdash; what the bot sees, what it does.</li>
+            <li><b>Train</b> &mdash; turn the demonstrations into a policy.</li>
+            <li><b>Fair test</b> &mdash; a level the bot has never seen.</li>
+            <li><b>Write a claim the numbers can carry.</b></li>
+          </ol>
+          <p class="bigline">A bot that survives a level <span class="accent">it has never seen.</span></p>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-5">
+        <div class="slide-inner">
+          <p class="kicker">The data &middot; What the bot learns from</p>
+          <h2>What a demonstration row is</h2>
+          <div class="row-formula">state [d_hazard, d_coin, pos, &Delta;hazard] &nbsp;&rarr;&nbsp; <span class="hl">action</span> &nbsp;&rarr;&nbsp; <span class="hl">reward</span></div>
+          <ul class="tight">
+            <li><b>State:</b> 4 sensor numbers &mdash; how near the hazard, how near the coin, which lane you are in, how the hazard moves.</li>
+            <li><b>Action:</b> LEFT &middot; STAY &middot; RIGHT &mdash; the move you made in that state.</li>
+            <li><b>Outcome:</b> survive a frame <span class="num">+0.02</span> &middot; coin <span class="num">+10</span> &middot; hazard <span class="num">&minus;12</span>.</li>
+          </ul>
+          <p class="bigline">One row is not a policy. <span class="accent">The table is the policy.</span></p>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-6">
+        <div class="slide-inner">
+          <p class="kicker">Imitation, method 1</p>
+          <h2>Copy the nearest demos <span class="accent">&mdash; k-NN</span></h2>
+          <ul class="tight">
+            <li>Find the <b>9 nearest</b> demonstration rows.</li>
+            <li>Take a <b>weighted vote</b> &mdash; weight <span class="num">1 / (1 + d&sup2;)</span>.</li>
+            <li>The model <b>never invents a move:</b> every move is a weighted echo of a demonstration.</li>
+          </ul>
+          <div class="row-formula">9 nearest rows vote &nbsp;LEFT <span class="hl">2</span> &nbsp;&middot;&nbsp; STAY <span class="hl">3</span> &nbsp;&middot;&nbsp; RIGHT <span class="hl">4</span> &nbsp;&rarr;&nbsp; the bot goes <span class="hl">RIGHT</span></div>
+          <p class="bigline">Training is remembering. <span class="accent">Prediction is comparing.</span></p>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-7">
+        <div class="slide-inner">
+          <p class="kicker">Imitation, method 2 &middot; Live demo</p>
+          <h2>A small CNN <span class="accent">watches pictures</span></h2>
+          <ul class="tight">
+            <li><b>48 &times; 24 pictures</b> in. About <b>150,000 parameters.</b></li>
+            <li>About <b>90% action accuracy</b> &mdash; it guesses the teacher&rsquo;s move.</li>
+            <li>Trains <b>in your browser in about 100 seconds</b> &mdash; no server.</li>
+            <li>It only sees pictures. <b>No sensor numbers.</b></li>
+          </ul>
+          <a class="demo-btn" href="/agent-arcade/bc.html" target="_blank" rel="noopener">&#9654; Open the live demo &mdash; train it yourself</a>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-8">
+        <div class="slide-inner">
+          <p class="kicker">Imitation, method 3</p>
+          <h2>Four numbers <span class="accent">are enough</span></h2>
+          <ul class="tight">
+            <li>A small network that sees <b>only 4 numbers</b> &mdash; the same 4 sensors.</li>
+            <li>Game score: <b>236.6</b>.</li>
+            <li>Trained in <b>about 6 seconds.</b></li>
+          </ul>
+          <p class="bigline">The right 4 numbers beat a picture. <span class="accent">Choose the inputs, not just the model.</span></p>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-9">
+        <div class="slide-inner">
+          <p class="kicker">The other way &middot; Live demo</p>
+          <h2>Reinforcement learning: <span class="accent">no teacher</span></h2>
+          <ul class="tight">
+            <li><b>No teacher. No demonstrations. Reward only.</b></li>
+            <li><b>Q-learning:</b> the bot plays <b>500 games</b> &mdash; tries, fails, and remembers what worked.</li>
+            <li>Coin <span class="num">+10</span> &middot; Hazard <span class="num">&minus;12</span> &middot; about <b>1 minute.</b></li>
+          </ul>
+          <a class="demo-btn" href="/agent-arcade/rl-web.html" target="_blank" rel="noopener">&#9654; Open the live demo &mdash; watch it learn</a>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-10">
+        <div class="slide-inner">
+          <p class="kicker">The scoreboard</p>
+          <h2>Same game. Six ways to play it.</h2>
+          <table class="score">
+            <tr><th>Who</th><th>How</th><th>Train time</th><th class="num">Score</th></tr>
+            <tr class="hl"><td><b>Expert (teacher)</b></td><td>Fixed rules</td><td>&mdash;</td><td class="num"><b>250.0</b></td></tr>
+            <tr class="hl"><td><b>Reinforcement learning (Q-learning)</b></td><td>Reward only, no teacher</td><td>~1 min &middot; 500 games</td><td class="num"><b>249.0</b></td></tr>
+            <tr><td>SmolVLA (heavyweight)</td><td>Pictures + language, 20,000 steps</td><td>~70 min &middot; 5090 GPU</td><td class="num">241.1</td></tr>
+            <tr><td>Small network (4 sensors)</td><td>4 numbers only</td><td>~6 s</td><td class="num">236.6</td></tr>
+            <tr><td>k-NN</td><td>Copy the nearest demos</td><td>0 s</td><td class="num">235.4</td></tr>
+            <tr><td>Small CNN (pictures)</td><td>48 &times; 24 images</td><td>~100 s &middot; your browser</td><td class="num">215 (5-game mean)</td></tr>
+          </table>
+          <p class="bigline">No teacher, one minute &mdash; nearly the expert, past the 70-minute heavyweight. <span class="accent">Accuracy is not the game score.</span></p>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-11">
+        <div class="slide-inner">
+          <p class="kicker">The fair test</p>
+          <h2>Same rows. <span class="accent">New levels.</span></h2>
+          <ul class="tight">
+            <li><b>Same 240 demo rows.</b> Change one thing: <b>1 seed vs 12 seeds.</b></li>
+            <li>Test on <b>unseen levels:</b> 600 expert-labeled actions, 20 unseen seeds.</li>
+            <li>Game score is the secondary outcome &mdash; accuracy on unseen levels comes first.</li>
+          </ul>
+          <p class="bigline">Never test on the level <span class="accent">you trained on.</span></p>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-12">
+        <div class="slide-inner">
+          <p class="kicker">The write-up</p>
+          <h2>Write a claim the numbers can carry</h2>
+          <ul class="tight">
+            <li>Four parts: <b>Scope + Result + Limit + Next test.</b></li>
+          </ul>
+          <div class="claim-box">In this three-lane game, the agent trained on <span class="hl">[12 / 1]</span> seed(s) achieved <span class="hl">[A]%</span> vs <span class="hl">[B]%</span> unseen-level accuracy with 240 rows each.</div>
+          <p class="bigline">A score means something only when you can say <span class="accent">what it was scored against.</span></p>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-13">
+        <div class="slide-inner">
+          <p class="kicker">After class</p>
+          <h2>Try it yourself</h2>
+          <div class="demo-links">
+            <a href="/agent-arcade/bc.html" target="_blank" rel="noopener"><b>Imitation &mdash; small CNN &#8599;</b><span>Watch a network learn from pictures, in your browser.</span></a>
+            <a href="/agent-arcade/rl-web.html" target="_blank" rel="noopener"><b>Reinforcement learning &mdash; Q-learning &#8599;</b><span>Watch a bot learn by trial and error, in your browser.</span></a>
+            <a href="/agent-arcade/" target="_blank" rel="noopener"><b>Agent Arcade &mdash; start here &#8599;</b><span>Both demos, one page. No install, no server.</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-14">
+        <div class="slide-inner">
+          <p class="kicker">Exit ticket</p>
+          <h2>The bot played. <span class="accent">You did the research.</span></h2>
+          <div class="exit-list">
+            <div class="exit-item"><div class="n">Taught</div><p>One thing you taught the bot.</p></div>
+            <div class="exit-item"><div class="n">Tested</div><p>One thing you tested.</p></div>
+            <div class="exit-item"><div class="n">Still doubt</div><p>One thing you still doubt.</p></div>
+          </div>
+          <p class="meta">Thank you &mdash; questions welcome.<br>Slides: cnpcshangbo.github.io/slides/python-ai-research/</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="bottombar">
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    <div class="transport-row">
+      <div class="nav-controls">
+        <button class="nav-btn" id="btn-prev" type="button">&larr; Prev</button>
+        <span class="slide-indicator" id="counter">Slide 1 of 14</span>
+        <button class="nav-btn" id="btn-next" type="button">Next &rarr;</button>
+      </div>
+      <span class="kbd-hint">&larr; / &rarr; keys to move &middot; click to advance &middot; F for fullscreen</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var TOTAL = 14;
+      var slides = document.querySelectorAll(".slide");
+      var deck = document.getElementById("deck");
+      var counter = document.getElementById("counter");
+      var progress = document.getElementById("progress");
+      var prevBtn = document.getElementById("btn-prev");
+      var nextBtn = document.getElementById("btn-next");
+      var btnFull = document.getElementById("btn-full");
+      var current = 0;
+      function show(idx) {
+        if (idx < 0) { idx = 0; }
+        if (idx > TOTAL - 1) { idx = TOTAL - 1; }
+        current = idx;
+        for (var i = 0; i < slides.length; i++) {
+          if (i === idx) { slides[i].classList.add("active"); }
+          else { slides[i].classList.remove("active"); }
+        }
+        counter.textContent = "Slide " + (idx + 1) + " of " + TOTAL;
+        progress.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        prevBtn.disabled = (idx === 0);
+        nextBtn.disabled = (idx === TOTAL - 1);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, "", "#slide-" + (idx + 1));
+        }
+      }
+      function hashToIndex() {
+        var h = window.location.hash ? window.location.hash.slice(1) : "";
+        var m = h.match(/^slide-(\d+)$/);
+        if (m) {
+          var n = parseInt(m[1], 10);
+          if (n >= 1 && n <= TOTAL) { return n - 1; }
+        }
+        return 0;
+      }
+      function toggleFull() {
+        if (document.fullscreenElement) { document.exitFullscreen(); }
+        else if (document.documentElement.requestFullscreen) {
+          var p = document.documentElement.requestFullscreen();
+          if (p && p.catch) { p.catch(function () {}); }
+        }
+      }
+      function updateFullLabel() {
+        btnFull.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
+      }
+      prevBtn.addEventListener("click", function () { show(current - 1); });
+      nextBtn.addEventListener("click", function () { show(current + 1); });
+      deck.addEventListener("click", function (e) {
+        if (e.target.closest("a, button, video")) { return; }
+        var r = deck.getBoundingClientRect();
+        var frac = (e.clientX - r.left) / r.width;
+        if (frac < 0.22) { show(current - 1); } else { show(current + 1); }
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft") { show(current - 1); }
+        if (e.key === "ArrowRight") { show(current + 1); }
+        if (e.key === "f" || e.key === "F") { toggleFull(); }
+      });
+      btnFull.addEventListener("click", toggleFull);
+      document.addEventListener("fullscreenchange", updateFullLabel);
+      window.addEventListener("hashchange", function () { show(hashToIndex()); });
+      show(hashToIndex());
+    })();
+  </script>
+</body>
+</html>
