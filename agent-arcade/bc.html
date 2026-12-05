@@ -16,7 +16,11 @@
   button { font-size: 18px; padding: 12px 28px; border: 0; border-radius: 10px; background: #0e7c5b; color: #fff; cursor: pointer; }
   button:disabled { background: #9aa7b8; cursor: default; }
   #status { font-size: 16px; margin: 12px 0 0; min-height: 24px; }
-  #status .en { color: #5a6b84; font-size: 13px; }
+  .lang-switch { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 10px; }
+  .lang-switch button { padding: 5px 14px; border: 1px solid rgba(255,255,255,.65); border-radius: 999px; background: transparent; color: #fff; cursor: pointer; font-size: 14px; }
+  .lang-switch button.active { background: #fff; color: #14213d; border-color: #fff; }
+  html[data-lang="en"] .i18n-zh { display: none; }
+  html[data-lang="zh"] .i18n-en { display: none; }
   .charts { display: flex; gap: 18px; flex-wrap: wrap; }
   .chart-box { flex: 1 1 420px; }
   .chart-box canvas { width: 100%; height: 210px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
@@ -36,60 +40,78 @@
   td, th { border-bottom: 1px solid #e2e8f0; padding: 7px 14px 7px 0; text-align: left; }
   .note { background: #fff8e1; border-left: 4px solid #f0b429; padding: 12px 16px; border-radius: 8px; font-size: 14px; line-height: 1.7; }
 </style>
+<script>
+(function(){
+  var KEY = 'agent-arcade-lang';
+  function fromQuery(){ var m = /[?&]lang=(en|zh)(?:&|$)/.exec(location.search || ''); return m ? m[1] : null; }
+  function fromStorage(){ try { var s = localStorage.getItem(KEY); if (s === 'en' || s === 'zh') return s; } catch (e) {} return null; }
+  function fromSystem(){
+    var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || navigator.userLanguage || 'zh'];
+    for (var i = 0; i < langs.length; i++) {
+      var l = (langs[i] || '').toLowerCase();
+      if (l.indexOf('en') === 0) return 'en';
+      if (l.indexOf('zh') === 0) return 'zh';
+    }
+    return 'zh';
+  }
+  window.__arcadeLang = fromQuery() || fromStorage() || fromSystem();
+})();
+</script>
 </head>
 <body>
 <header>
-  <h1>🎮 看图学玩游戏 · 训练直播 <span style="font-weight:400;font-size:16px;color:#b8c4d8">Training a vision policy LIVE</span></h1>
-  <p>模型只看游戏画面（48×24 的小图），跟着老师（专家规则）学。下面的曲线、抽查和实战，都是正在训练的真实数字 —— 不是录像。Every number below is live, from the training running right now — in YOUR browser, no server. 打开链接就能自己训，不用服务器。示范数据是预先录好的 2,400 张老师示范（和服务器版同一批），训练实时跑。</p>
+  <div class="lang-switch" role="group" aria-label="Language / 语言"><button type="button" data-lang-btn="en" aria-pressed="false">English</button><button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+  <h1><span class="i18n-zh" lang="zh">🎮 看图学玩游戏 · 训练直播</span><span class="i18n-en" lang="en">🎮 Learn the Game from Pictures · Live Training</span></h1>
+  <p><span class="i18n-zh" lang="zh">模型只看游戏画面（48×24 的小图），跟着老师（专家规则）学。下面的曲线、抽查和实战，都是正在训练的真实数字 —— 不是录像。打开链接就能自己训，不用服务器。示范数据是预先录好的 2,400 张老师示范（和服务器版同一批），训练实时跑。</span><span class="i18n-en" lang="en">The model only looks at the game screen (tiny 48×24 pictures) and learns from the teacher (expert rules). The curves, spot checks, and live play below are real numbers from the training running right now — not a recording. Open the link and train it yourself, no server needed. The demo data is 2,400 pre-recorded teacher demonstrations (the same batch as the server version); training runs live.</span></p>
 </header>
 <main>
   <div class="card">
-    <button id="start" disabled>▶ 开始训练 Start training</button>
-    <p id="status">正在加载 TensorFlow.js 与示范数据……加载好后点“开始训练”。Loading TensorFlow.js + demo data…</p>
+    <button id="start" disabled><span class="i18n-zh" lang="zh">▶ 开始训练</span><span class="i18n-en" lang="en">▶ Start training</span></button>
+    <p id="status"><span class="i18n-zh" lang="zh">正在加载 TensorFlow.js 与示范数据……加载好后点“开始训练”。</span><span class="i18n-en" lang="en">Loading TensorFlow.js + demo data… Click “Start training” when it is ready.</span></p>
   </div>
 
   <div class="card">
-    <h2>📈 它学得怎么样？ How is it learning?</h2>
-    <p class="sub">每训练一轮（epoch），更新一个点。两条线会说话，不用懂公式。</p>
+    <h2><span class="i18n-zh" lang="zh">📈 它学得怎么样？</span><span class="i18n-en" lang="en">📈 How Is It Learning?</span></h2>
+    <p class="sub"><span class="i18n-zh" lang="zh">每训练一轮（epoch），更新一个点。两条线会说话，不用懂公式。</span><span class="i18n-en" lang="en">One dot per training round (epoch). The two lines speak for themselves — no formulas needed.</span></p>
     <div class="charts">
       <div class="chart-box">
-        <div><b>损失 Loss</b> <span class="sub">＝ 模型错得多厉害（越低越好 · lower is better）</span></div>
+        <div><b><span class="i18n-zh" lang="zh">损失</span><span class="i18n-en" lang="en">Loss</span></b> <span class="sub"><span class="i18n-zh" lang="zh">＝ 模型错得多厉害（越低越好）</span><span class="i18n-en" lang="en">= how wrong the model is (lower is better)</span></span></div>
         <canvas id="lossChart" width="520" height="210"></canvas>
       </div>
       <div class="chart-box">
-        <div><b>准确率 Accuracy</b> <span class="sub">＝ 猜对老师动作的比例（越高越好 · higher is better）</span></div>
+        <div><b><span class="i18n-zh" lang="zh">准确率</span><span class="i18n-en" lang="en">Accuracy</span></b> <span class="sub"><span class="i18n-zh" lang="zh">＝ 猜对老师动作的比例（越高越好）</span><span class="i18n-en" lang="en">= share of the teacher's moves guessed right (higher is better)</span></span></div>
         <canvas id="accChart" width="520" height="210"></canvas>
       </div>
     </div>
-    <p style="font-size:16px;margin:14px 0 0">第 <b id="epochNow">0</b> / <span id="epochTotal">25</span> 轮 &nbsp;·&nbsp; 损失 <span class="big" id="lossNow">—</span> &nbsp;·&nbsp; 准确率 <span class="big" id="accNow">—</span></p>
+    <p style="font-size:16px;margin:14px 0 0"><span class="i18n-zh" lang="zh">第</span><span class="i18n-en" lang="en">Round</span> <b id="epochNow">0</b> / <span id="epochTotal">25</span> <span class="i18n-zh" lang="zh">轮</span><span class="i18n-en" lang="en"></span> &nbsp;·&nbsp; <span class="i18n-zh" lang="zh">损失</span><span class="i18n-en" lang="en">Loss</span> <span class="big" id="lossNow">—</span> &nbsp;·&nbsp; <span class="i18n-zh" lang="zh">准确率</span><span class="i18n-en" lang="en">Accuracy</span> <span class="big" id="accNow">—</span></p>
   </div>
 
   <div class="card">
-    <h2>🔍 抽查：它现在会看图了吗？ Spot check</h2>
-    <p class="sub">6 张它没见过的游戏画面。金色＝金币，红色＝障碍，青色＝飞船。看它猜的动作和老师的一不一样。</p>
+    <h2><span class="i18n-zh" lang="zh">🔍 抽查：它现在会看图了吗？</span><span class="i18n-en" lang="en">🔍 Spot Check: Can It Read the Picture Yet?</span></h2>
+    <p class="sub"><span class="i18n-zh" lang="zh">6 张它没见过的游戏画面。金色＝金币，红色＝障碍，青色＝飞船。看它猜的动作和老师的一不一样。</span><span class="i18n-en" lang="en">6 game screens it has never seen. Gold = coin, red = obstacle, cyan = ship. See whether its guessed move matches the teacher's.</span></p>
     <div class="samples" id="samples"></div>
   </div>
 
   <div class="card">
-    <h2>🕹️ 实战：拿现在的本事去玩一局 Live play</h2>
-    <p class="sub">每训练 5 轮，就用当时的模型玩一局（503 号关卡）。看它从乱撞到活下来。</p>
+    <h2><span class="i18n-zh" lang="zh">🕹️ 实战：拿现在的本事去玩一局</span><span class="i18n-en" lang="en">🕹️ Live Play: Play a Game with What It Knows Now</span></h2>
+    <p class="sub"><span class="i18n-zh" lang="zh">每训练 5 轮，就用当时的模型玩一局（503 号关卡）。看它从乱撞到活下来。</span><span class="i18n-en" lang="en">Every 5 rounds, the current model plays one game (level 503). Watch it go from crashing around to surviving.</span></p>
     <div class="game-wrap">
       <canvas id="game" width="360" height="540"></canvas>
       <div class="hud">
-        <div>分数 Score：<b id="gScore">0</b></div>
-        <div>生命 Lives：<b id="gLives">♥♥♥</b></div>
-        <div>步数 Step：<b id="gStep">0</b> / 300</div>
-        <div>第几轮的模型：<b id="gEpoch">—</b></div>
-        <div style="font-size:14px;color:#5a6b84">老师满分 250 · 专家 expert = 250<br>重量级模型 SmolVLA = 241.1（训了 70 分钟）</div>
+        <div><span class="i18n-zh" lang="zh">分数：</span><span class="i18n-en" lang="en">Score:</span><b id="gScore">0</b></div>
+        <div><span class="i18n-zh" lang="zh">生命：</span><span class="i18n-en" lang="en">Lives:</span><b id="gLives">♥♥♥</b></div>
+        <div><span class="i18n-zh" lang="zh">步数：</span><span class="i18n-en" lang="en">Step:</span><b id="gStep">0</b> / 300</div>
+        <div><span class="i18n-zh" lang="zh">第几轮的模型：</span><span class="i18n-en" lang="en">Model from round:</span><b id="gEpoch">—</b></div>
+        <div style="font-size:14px;color:#5a6b84"><span class="i18n-zh" lang="zh">老师满分 250 · 专家 expert = 250<br>重量级模型 SmolVLA = 241.1（训了 70 分钟）</span><span class="i18n-en" lang="en">Teacher's perfect score: 250<br>Heavyweight model SmolVLA = 241.1 (trained 70 minutes)</span></div>
       </div>
     </div>
   </div>
 
   <div class="card" id="summary" style="display:none">
-    <h2>🏁 训练结束 · 结果 Final results</h2>
+    <h2><span class="i18n-zh" lang="zh">🏁 训练结束 · 结果</span><span class="i18n-en" lang="en">🏁 Training Done · Results</span></h2>
     <p id="sumLine" style="font-size:17px"></p>
     <table id="sumTable"></table>
-    <p class="note" style="margin-top:14px">💡 记住一点就够了：<b>这个小模型只用了一分多钟、2,400 张小图，就学会了看图玩游戏。</b>它没打败重量级模型，也不需要 —— 今天看的是“训练是怎么发生的”，不是谁分数最高。准确率比分数更稳：分数一局的运气成分大，准确率是 600 道题的平均分。全程在你的浏览器里跑，没有上传任何数据。</p>
+    <p class="note" style="margin-top:14px"><span class="i18n-zh" lang="zh">💡 记住一点就够了：<b>这个小模型只用了一分多钟、2,400 张小图，就学会了看图玩游戏。</b>它没打败重量级模型，也不需要 —— 今天看的是“训练是怎么发生的”，不是谁分数最高。准确率比分数更稳：分数一局的运气成分大，准确率是 600 道题的平均分。全程在你的浏览器里跑，没有上传任何数据。</span><span class="i18n-en" lang="en">💡 One thing to remember: <b>this small model learned to play the game from pictures in just over a minute, from 2,400 tiny pictures.</b> It did not beat the heavyweight model — and it doesn't need to. Today is about watching how training happens, not who scores highest. Accuracy is steadier than score: one game's score has a lot of luck in it, while accuracy is the average over 600 questions. Everything runs in your browser — nothing is uploaded.</span></p>
   </div>
 </main>
 <script src="vendor/tf.min.js"></script>
@@ -97,9 +119,11 @@
 <script src="js/arcade_game.js"></script>
 <script>
 "use strict";
+var curLang = 'zh';
+var lastStatus = null, lastDone = null, lastSamples = null, lastGEpoch = null;
 /* No libraries, no CDN: charts + game drawn by hand on <canvas>. */
 var ACT = { "-1": "← 向左", "0": "● 不动", "1": "向右 →" };
-var ACT_EN = { "-1": "LEFT", "0": "STAY", "1": "RIGHT" };
+var ACT_EN = { "-1": "← LEFT", "0": "● STAY", "1": "RIGHT →" };
 var ROWS = 48, COLS = 24, NPIX = 3 * ROWS * COLS;
 
 function unpackFrame(b64) {
@@ -177,21 +201,38 @@ var lossPts = [], accPts = [], gameQueue = [], gameTimer = null, gameEpoch = 0;
 function pumpGame() {
   if (gameQueue.length) drawGame(gameQueue.shift());
 }
+function renderStatus() {
+  if (!lastStatus) return;
+  document.getElementById("status").textContent = curLang === 'en' && lastStatus.en ? lastStatus.en : lastStatus.zh;
+}
 function setStatus(msg, en) {
-  document.getElementById("status").innerHTML = msg + (en ? ' <span class="en">' + en + "</span>" : "");
+  lastStatus = {zh: msg, en: en || ""};
+  renderStatus();
+}
+function renderGEpoch() {
+  if (lastGEpoch === null) return;
+  document.getElementById("gEpoch").textContent = curLang === 'en' ? "Round " + lastGEpoch : "第 " + lastGEpoch + " 轮";
 }
 function renderSamples(samples) {
+  if (samples) lastSamples = samples;
+  if (!lastSamples) return;
   var box = document.getElementById("samples");
   box.innerHTML = "";
-  samples.forEach(function (s, i) {
+  lastSamples.forEach(function (s, i) {
     var d = document.createElement("div"); d.className = "sample";
     var cv = document.createElement("canvas"); cv.width = 192; cv.height = 384;
     drawSample(cv, unpackFrame(s.frame));
     var ok = s.correct;
     var lab = document.createElement("div"); lab.className = "lab";
-    lab.innerHTML = "第 " + (i + 1) + " 张<br>老师 Teacher：" + ACT[s.teacher] +
-      "<br>模型猜 Guess：" + ACT[s.pred] + "<br>" +
-      (ok ? '<span class="ok">✓ 猜对了</span>' : '<span class="bad">✗ 猜错了</span>');
+    if (curLang === 'en') {
+      lab.innerHTML = "Picture " + (i + 1) + "<br>Teacher: " + ACT_EN[s.teacher] +
+        "<br>Model's guess: " + ACT_EN[s.pred] + "<br>" +
+        (ok ? '<span class="ok">✓ Correct</span>' : '<span class="bad">✗ Wrong</span>');
+    } else {
+      lab.innerHTML = "第 " + (i + 1) + " 张<br>老师 Teacher：" + ACT[s.teacher] +
+        "<br>模型猜 Guess：" + ACT[s.pred] + "<br>" +
+        (ok ? '<span class="ok">✓ 猜对了</span>' : '<span class="bad">✗ 猜错了</span>');
+    }
     d.appendChild(cv); d.appendChild(lab); box.appendChild(d);
   });
 }
@@ -421,28 +462,47 @@ function handleEpoch(d) {
   renderSamples(d.samples);
   if (d.game) {
     gameEpoch = d.epoch;
-    document.getElementById("gEpoch").textContent = "第 " + d.epoch + " 轮";
+    lastGEpoch = d.epoch; renderGEpoch();
     gameQueue = gameQueue.concat(d.game.frames);
   }
   setStatus("第 " + d.epoch + " / " + d.epochs + " 轮：损失 " + d.loss.toFixed(3) + "，准确率 " + Math.round(d.acc * 100) + "%。",
     "Epoch " + d.epoch + "/" + d.epochs + ": loss " + d.loss.toFixed(3) + ", accuracy " + Math.round(d.acc * 100) + "%.");
 }
 
+function renderDone() {
+  if (!lastDone) return;
+  var d = lastDone;
+  document.getElementById("summary").style.display = "block";
+  if (curLang === 'en') {
+    document.getElementById("sumLine").innerHTML = "Small model: accuracy <b>" + Math.round(d.acc * 100) + "%</b>, mean score <b>" + d.score5 + "</b> over 5 games (" + d.scores5.join(" / ") + "). Took " + d.elapsed + " s.";
+    document.getElementById("sumTable").innerHTML =
+      "<tr><th>Who</th><th>How it learned</th><th>Train time</th><th>Score</th></tr>" +
+      "<tr><td>Teacher expert_v2 (reference)</td><td>Hard-coded rules</td><td>—</td><td><b>250.0</b></td></tr>" +
+      "<tr><td>Reinforcement learning (Q-learning)</td><td>Reward trial-and-error only, no teacher</td><td>~1 min · 500 games</td><td><b>249.0</b></td></tr>" +
+      "<tr><td>SmolVLA (heavyweight)</td><td>Vision + language, 20,000 steps</td><td>~70 min · RTX 5090</td><td>241.1</td></tr>" +
+      "<tr><td>k-NN (memorization)</td><td>Memorized demos, nearest neighbor</td><td>0 s</td><td>235.4</td></tr>" +
+      "<tr><td>Small network (4 sensors)</td><td>4 numbers only</td><td>~6 s</td><td>236.6</td></tr>" +
+      "<tr><td><b>This small CNN (vision)</b></td><td>48×24 pictures only</td><td>~" + d.elapsed + " s · your browser (TensorFlow.js)</td><td><b>" + d.score5 + "</b> (5-game mean)</td></tr>";
+  } else {
+    document.getElementById("sumLine").innerHTML = "小模型：准确率 <b>" + Math.round(d.acc * 100) + "%</b>，5 局平均分 <b>" + d.score5 + "</b>（" + d.scores5.join(" / ") + "）。用时 " + d.elapsed + " 秒。";
+    document.getElementById("sumTable").innerHTML =
+      "<tr><th>谁 Who</th><th>怎么学的 How</th><th>训练时间 Train time</th><th>分数 Score</th></tr>" +
+      "<tr><td>老师 expert_v2（标杆）</td><td>写死的规则</td><td>—</td><td><b>250.0</b></td></tr>" +
+      "<tr><td>强化学习 Q-learning（自己摸索）</td><td>只凭奖励试错，没有老师</td><td>约 1 分钟 · 500 局</td><td><b>249.0</b></td></tr>" +
+      "<tr><td>SmolVLA（重量级）</td><td>看图 + 语言，20,000 步</td><td>约 70 分钟 · 5090 显卡</td><td>241.1</td></tr>" +
+      "<tr><td>k-NN（死记硬背）</td><td>背下示范，找最近的邻居</td><td>0 秒</td><td>235.4</td></tr>" +
+      "<tr><td>小神经网络（4 个传感器）</td><td>只看 4 个数字</td><td>约 6 秒</td><td>236.6</td></tr>" +
+      "<tr><td><b>这个小 CNN（看图）</b></td><td>只看 48×24 小图</td><td>约 " + d.elapsed + " 秒 · 你的浏览器（TensorFlow.js）</td><td><b>" + d.score5 + "</b>（5 局平均）</td></tr>";
+  }
+}
+
 function handleDone(d) {
   if (gameTimer) clearInterval(gameTimer);
   document.getElementById("start").disabled = false;
+  lastDone = d;
   setStatus("训练结束！Done! 准确率 " + Math.round(d.acc * 100) + "%，5 局平均分 " + d.score5 + "。",
     "Final accuracy " + Math.round(d.acc * 100) + "%, mean score " + d.score5 + " over 5 unseen levels.");
-  document.getElementById("summary").style.display = "block";
-  document.getElementById("sumLine").innerHTML = "小模型：准确率 <b>" + Math.round(d.acc * 100) + "%</b>，5 局平均分 <b>" + d.score5 + "</b>（" + d.scores5.join(" / ") + "）。用时 " + d.elapsed + " 秒。";
-  document.getElementById("sumTable").innerHTML =
-    "<tr><th>谁 Who</th><th>怎么学的 How</th><th>训练时间 Train time</th><th>分数 Score</th></tr>" +
-    "<tr><td>老师 expert_v2（标杆）</td><td>写死的规则</td><td>—</td><td><b>250.0</b></td></tr>" +
-    "<tr><td>强化学习 Q-learning（自己摸索）</td><td>只凭奖励试错，没有老师</td><td>约 1 分钟 · 500 局</td><td><b>249.0</b></td></tr>" +
-    "<tr><td>SmolVLA（重量级）</td><td>看图 + 语言，20,000 步</td><td>约 70 分钟 · 5090 显卡</td><td>241.1</td></tr>" +
-    "<tr><td>k-NN（死记硬背）</td><td>背下示范，找最近的邻居</td><td>0 秒</td><td>235.4</td></tr>" +
-    "<tr><td>小神经网络（4 个传感器）</td><td>只看 4 个数字</td><td>约 6 秒</td><td>236.6</td></tr>" +
-    "<tr><td><b>这个小 CNN（看图）</b></td><td>只看 48×24 小图</td><td>约 " + d.elapsed + " 秒 · 你的浏览器（TensorFlow.js）</td><td><b>" + d.score5 + "</b>（5 局平均）</td></tr>";
+  renderDone();
 }
 
 function finalEval(t0) {
@@ -494,7 +554,7 @@ async function runBC() {
         elapsed: +((performance.now() - t0) / 1000).toFixed(1) };
       if (ep % 5 === 0 || ep === EPOCHS) {
         ev.game = policyGameFrames(503);
-        document.getElementById("gEpoch").textContent = "第 " + ep + " 轮";
+        lastGEpoch = ep; renderGEpoch();
       }
       history.push({ epoch: ep, loss: ev.loss, val_acc: +valAcc.toFixed(4),
         acc: ev.acc, secs: ev.elapsed });
@@ -521,6 +581,58 @@ document.getElementById("start").addEventListener("click", function () {
   if (!tfReady) { setStatus("还在加载，稍等几秒再点。", "Still loading — please wait a few seconds."); return; }
   runBC();
 });
+(function(){
+  var KEY = 'agent-arcade-lang';
+  var TITLES = {zh: '看图学玩游戏 · 浏览器版训练直播（TensorFlow.js） — Agent Arcade', en: 'Learn the Game from Pictures · Live Training in Your Browser (TensorFlow.js) — Agent Arcade'};
+  var stored = {};
+  var appliedLang = null;
+  function detachLang(lang){
+    var sel = lang === 'zh' ? '.i18n-zh' : '.i18n-en';
+    var nodes = Array.prototype.slice.call(document.querySelectorAll(sel));
+    stored[lang] = [];
+    nodes.forEach(function(el, i){
+      if (!el.parentNode) return;
+      var ph = document.createComment('i18n:' + lang + ':' + i);
+      el.parentNode.replaceChild(ph, el);
+      stored[lang].push({ph: ph, el: el});
+    });
+  }
+  function restoreLang(lang){
+    (stored[lang] || []).forEach(function(item){
+      if (item.ph.parentNode) { item.ph.parentNode.replaceChild(item.el, item.ph); }
+    });
+    stored[lang] = [];
+  }
+  function rerenderDynamic(){
+    renderStatus();
+    renderSamples();
+    renderGEpoch();
+    if (lastDone) renderDone();
+  }
+  function applyLang(lang, persist){
+    if (lang !== 'zh' && lang !== 'en') lang = 'zh';
+    if (appliedLang === lang) return;
+    var other = lang === 'zh' ? 'en' : 'zh';
+    if (appliedLang === null) { detachLang(other); }
+    else { restoreLang(lang); detachLang(other); }
+    appliedLang = lang;
+    curLang = lang;
+    document.documentElement.setAttribute('data-lang', lang);
+    document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+    document.title = TITLES[lang];
+    document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+      var active = b.getAttribute('data-lang-btn') === lang;
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (active) { b.classList.add('active'); } else { b.classList.remove('active'); }
+    });
+    rerenderDynamic();
+    if (persist) { try { localStorage.setItem(KEY, lang); } catch (e) {} }
+  }
+  document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+    b.addEventListener('click', function(){ applyLang(b.getAttribute('data-lang-btn'), true); });
+  });
+  applyLang(window.__arcadeLang || 'zh', false);
+})();
 bootTf();
 
 </script>
