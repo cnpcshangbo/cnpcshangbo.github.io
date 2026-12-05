@@ -1,0 +1,229 @@
+---
+title: 'The $353,000 Plumber: What New York City’s Overtime Payroll Really Shows — and What It Doesn’t'
+date: 2026-12-05
+permalink: /posts/2026/12/nyc-plumbers-overtime-pay/
+excerpt: "A viral video says New York plumbers make $350,000 while programmers lose their jobs. The payroll numbers are real, but the headline is not the whole story. A bilingual, checkable research note with interactive charts."
+tags:
+  - New York City
+  - public payroll
+  - overtime
+  - skilled trades
+  - labor market
+  - software developers
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .pl-chart{margin:1.2rem 0} .pl-chart h4{margin:.2rem 0 .6rem;font-size:1rem} .pl-row{display:flex;align-items:center;gap:.5rem;margin:.35rem 0;cursor:pointer} .pl-row:hover .pl-track{outline:2px solid #222} .pl-row.sel .pl-track{outline:2px solid #222} .pl-lab{width:11rem;flex:none;text-align:right;font-size:.85rem} .pl-track{flex:1;position:relative;height:1.35rem;background:#eee;border-radius:4px;overflow:hidden} .pl-fill{position:absolute;top:0;bottom:0;left:0;border-radius:4px;background:#2b6cb0;transition:width .8s ease} .pl-fill.alt{background:#9c4221} .pl-val{width:5.2rem;flex:none;font-size:.85rem;font-variant-numeric:tabular-nums} .pl-note{font-size:.82rem;opacity:.8;margin-top:.4rem} .pl-btn{padding:.25rem .8rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.85rem;margin-right:.4rem} .pl-btn.active{background:#222;color:#fff;border-color:#222} .pl-detail{border:1px solid #bbb;border-radius:8px;padding:.7rem 1rem;background:#fafafa;margin-top:.6rem;font-size:.92rem} .pl-callout{border-left:4px solid #9c4221;background:#fdf6f1;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} .pl-callout.good{border-left-color:#276749;background:#f0fff4} .pl-slider{width:100%} .pl-stack{display:flex;height:1.6rem;border-radius:4px;overflow:hidden;margin:.5rem 0} .pl-stack-base{background:#2b6cb0} .pl-stack-ot{background:#9c4221} .pl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.6rem 0} .pl-stat{border:1px solid #bbb;border-radius:8px;padding:.6rem .8rem;background:#fafafa} .pl-stat b{font-size:1.25rem;display:block} .pl-stat span{font-size:.85rem} table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.92rem} th,td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top} th{background:#f0f0f0} td.num,th.num{text-align:right;font-variant-numeric:tabular-nums} @media (max-width:640px){ .pl-lab{width:7.5rem;font-size:.78rem} .pl-val{width:4.4rem;font-size:.78rem} .pl-grid{grid-template-columns:1fr} } </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='plumber-note-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+<div class="lang-en" lang="en">
+<h1>The $353,000 Plumber: What New York City’s Overtime Payroll Really Shows — and What It Doesn’t</h1>
+<p><em>December 5, 2026 · Bilingual research note · All figures checkable against the sources at the end</em></p>
+<p>A short video circulating on WeChat says a New York plumber makes $350,000 a year while programmers lose their jobs — “修水管，年薪35万美元，程序员在失业，管道工年入46万美元.” The payroll numbers behind it are real. The headline is not the whole story. This note checks the figures against the city payroll records behind the <em>New York Post</em> report of November 30, 2026, separates base pay from overtime, and puts the “programmers are unemployed” half to the same test.</p>
+<h2>Findings in one minute</h2>
+<ol>
+<li><b>The $353,000 is real, but it is not a salary.</b> NYCHA supervisor plumber Kenneth Worrell’s straight-time pay was about $122,000. More than $230,000 of his $353,000 was overtime for 1,725 extra hours — roughly 68 hours a week, every week, with no time off.</li>
+<li><b>The $460,000 in the video title is last year’s number.</b> Supervisor plumber Jakub Markowski made $465,034 in fiscal 2025. In fiscal 2026 he made $340,128. The top pay in fiscal 2026 was $353,000, not $460,000.</li>
+<li><b>The typical city plumber does not make $149,000 either.</b> That average across 795 workers is pulled up by overtime. The Bureau of Labor Statistics median for plumbers in the New York metro area is $78,610. The median software developer in the same metro area makes $166,830 — still more than double.</li>
+<li><b>The programmer half is half true.</b> Tech layoffs are up and entry-level hiring is tight, but the unemployment rate for computer and mathematical occupations was 3.3% in September 2026, below the national rate. “Unemployed” describes recent graduates far more than experienced developers.</li>
+<li><b>The pattern is systemic, not one trade.</b> In the same series, city painters’ top earner made $328,516, and citywide overtime spending rose from $1.66 billion in fiscal 2015 to $2.71 billion in fiscal 2025. The union’s answer is understaffing: NYCHA’s skilled-trades backlog stood at 282,000 work orders.</li>
+</ol>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<h1>年薪35万美元的水管工：纽约市加班工资单真正说明了什么——以及没说明什么</h1>
+<p><em>2026年12月5日 · 双语研究笔记 · 所有数字均可在文末来源中核对</em></p>
+<p>一则在微信流传的短视频说，纽约修水管的年薪35万美元，程序员却在失业——“修水管，年薪35万美元，程序员在失业，管道工年入46万美元”。它背后的工资单数字是真实的，但标题不是全部真相。这篇笔记对照2026年11月30日《纽约邮报》报道背后的市政府工资记录核对数字，把基本工资和加班费分开，并用同样的方法检验“程序员在失业”这一半说法。</p>
+<h2>一分钟结论</h2>
+<ol>
+<li><b>35.3万美元是真实的，但它不是工资。</b>纽约市房屋局（NYCHA）主管水管工 Kenneth Worrell 的正常工时收入约为12.2万美元；35.3万美元中超过23万美元是加班费，对应1,725小时加班——相当于每周大约68小时，全年无休。</li>
+<li><b>视频标题里的46万美元是去年的数字。</b>主管水管工 Jakub Markowski 在2025财年挣了465,034美元，2026财年是340,128美元。2026财年最高收入是35.3万美元，不是46万美元。</li>
+<li><b>普通市政水管工也挣不到14.9万美元。</b>795名工人的平均数是被加班拉高的。美国劳工统计局数据显示，纽约都会区水管工收入中位数是78,610美元；同一地区软件开发工程师的中位数是166,830美元，仍是前者的两倍多。</li>
+<li><b>“程序员失业”这一半只对了一半。</b>科技裁员确实上升、初级岗位招聘收紧，但2026年9月计算机与数学类职业失业率是3.3%，低于全国水平。“失业”更多描述的是应届毕业生，而不是有经验的开发人员。</li>
+<li><b>这不是某一个工种的问题，而是系统性现象。</b>同一系列报道中，市政油漆工最高收入328,516美元；全市加班支出从2015财年的16.6亿美元涨到2025财年的27.1亿美元。工会的解释是人手不足：NYCHA 的技术工种维修单积压达282,000张。</li>
+</ol>
+</div>
+<div class="lang-en" lang="en">
+<h2>1. Where the numbers come from</h2>
+<p>The <em>New York Post</em> analysed city payroll records for fiscal 2026 — July 2025 through June 2026 — and published the results on November 30, 2026. The city spent <b>$118.3 million on 795 plumbing workers</b>. Across all 795, pay averaged <b>nearly $149,000</b>. <b>Eleven workers topped $300,000.</b> Every figure in this note that comes from that analysis is labelled “Post payroll analysis”; the underlying records are city payroll data, not a survey or an estimate.</p>
+<p>Two definitions matter before any comparison. <b>Total pay</b> is everything the worker was paid in the fiscal year: straight-time pay plus overtime plus any other pay. <b>Straight-time pay</b> is what the daily or hourly rate pays for a normal schedule with no overtime. The video’s headline numbers are total pay. Most of the story is in the gap between the two.</p>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<h2>1. 数字从哪里来</h2>
+<p>《纽约邮报》分析了2026财年（2025年7月至2026年6月）的市政府工资记录，于2026年11月30日发表结果：全市在795名水管工人身上共支出<b>1.183亿美元</b>，人均<b>接近14.9万美元</b>，<b>11人超过30万美元</b>。本笔记中所有引自该分析的数字均标注为“邮报工资分析”；原始记录是市政府工资数据，不是抽样调查或估算。</p>
+<p>比较之前需要先明确两个定义。<b>总收入</b>是一名工人在该财年拿到的全部报酬：正常工时工资加加班费及其他收入。<b>正常工时工资</b>是按日薪或时薪、在不加班的情况下一个正常排班能挣到的钱。视频标题里的数字是总收入，而故事的大部分恰恰在两者之间的差额里。</p>
+</div>
+<div class="pl-chart">
+<h4><span class="lang-en">Interactive: the eleven plumbers over $300,000 in fiscal 2026</span><span class="lang-zh">互动图：2026财年收入超过30万美元的11名水管工</span></h4>
+<p><button type="button" class="pl-btn active" data-pl-view="pay"><span class="lang-en">Total pay</span><span class="lang-zh">总收入</span></button><button type="button" class="pl-btn" data-pl-view="ot"><span class="lang-en">Overtime hours</span><span class="lang-zh">加班小时</span></button></p>
+<div class="pl-row sel" data-pay="353000" data-pay-w="100" data-pay-label="$353,000" data-ot="1725" data-ot-w="95.6" data-ot-label="1,725" data-en="Kenneth Worrell, NYCHA supervisor plumber — $353,000 total, 1,725 overtime hours. Daily rate $469, about $122,000 for a year of straight time. Joined NYCHA in 2011 as a plumber’s helper; about $1.57 million in overtime since fiscal 2014." data-zh="Kenneth Worrell，NYCHA 主管水管工——总收入353,000美元，加班1,725小时。日薪469美元，正常工时年收入约122,000美元。2011年以水管工助手身份加入NYCHA，自2014财年以来加班费累计约157万美元。"><span class="pl-lab">Worrell · NYCHA</span><span class="pl-track"><span class="pl-fill" style="width:100%"></span></span><span class="pl-val">$353,000</span></div>
+<div class="pl-row" data-pay="350571" data-pay-w="99.3" data-pay-label="$350,571" data-ot="1667" data-ot-w="92.4" data-ot-label="1,667" data-en="Philip Mattiello, Department of Correction supervisor plumber — $350,571 total, 1,667 overtime hours. Twenty years as an NYPD supervisor plumber at 350–440 overtime hours a year; since moving to Correction in 2021 he has collected about $814,000 in overtime." data-zh="Philip Mattiello，惩教局主管水管工——总收入350,571美元，加班1,667小时。此前在纽约市警察局做主管水管工20年，每年加班350–440小时；2021年转到惩教局后加班费累计约81.4万美元。"><span class="pl-lab">Mattiello · DOC</span><span class="pl-track"><span class="pl-fill" style="width:99.3%"></span></span><span class="pl-val">$350,571</span></div>
+<div class="pl-row" data-pay="344419" data-pay-w="97.6" data-pay-label="$344,419" data-ot="1714" data-ot-w="95" data-ot-label="1,714" data-en="Jonathan Richards, Department of Correction plumber — $344,419 total, 1,714 overtime hours. A Correction plumber since 2008; back in fiscal 2014 he logged just 177 overtime hours." data-zh="Jonathan Richards，惩教局水管工——总收入344,419美元，加班1,714小时。自2008年起在惩教局工作；2014财年他只加了177小时班。"><span class="pl-lab">Richards · DOC</span><span class="pl-track"><span class="pl-fill" style="width:97.6%"></span></span><span class="pl-val">$344,419</span></div>
+<div class="pl-row" data-pay="340128" data-pay-w="96.4" data-pay-label="$340,128" data-ot="1582" data-ot-w="87.6" data-ot-label="1,582" data-en="Jakub Markowski, NYCHA supervisor plumber — $340,128 total, 1,582 overtime hours. The $465,034 year was fiscal 2025, on 2,558 overtime hours. Since starting as a helper in 2016 he has collected about $1.86 million in overtime." data-zh="Jakub Markowski，NYCHA 主管水管工——总收入340,128美元，加班1,582小时。465,034美元那一年是2025财年，加班2,558小时。自2016年以助手身份入职以来，加班费累计约186万美元。"><span class="pl-lab">Markowski · NYCHA</span><span class="pl-track"><span class="pl-fill" style="width:96.4%"></span></span><span class="pl-val">$340,128</span></div>
+<div class="pl-row" data-pay="334570" data-pay-w="94.8" data-pay-label="$334,570" data-ot="1805" data-ot-w="100" data-ot-label="1,805" data-en="Henry Albano, NYCHA supervisor plumber — $334,570 total, 1,805 overtime hours, the most overtime in the table. Six years at the Department of Education, never more than 166 overtime hours a year; moved to NYCHA in 2020." data-zh="Henry Albano，NYCHA 主管水管工——总收入334,570美元，加班1,805小时，是这张表里加班最多的。此前在教育局工作六年，每年加班从未超过166小时；2020年转到NYCHA。"><span class="pl-lab">Albano · NYCHA</span><span class="pl-track"><span class="pl-fill" style="width:94.8%"></span></span><span class="pl-val">$334,570</span></div>
+<div class="pl-row" data-pay="334117" data-pay-w="94.6" data-pay-label="$334,117" data-ot="" data-ot-w="0" data-ot-label="—" data-en="Luis Gomez III, NYCHA supervisor plumber — $334,117 total; fiscal 2026 overtime hours not reported in the Post analysis. He joined NYCHA the same day as Markowski in 2016, in the same job, and was promoted to supervisor at the same time. He made $392,183 in fiscal 2025." data-zh="Luis Gomez III，NYCHA 主管水管工——总收入334,117美元；邮报分析未公布其2026财年加班小时数。他与 Markowski 同一天（2016年）以同一岗位加入NYCHA，并同时升为主管。2025财年收入392,183美元。"><span class="pl-lab">Gomez III · NYCHA</span><span class="pl-track"><span class="pl-fill" style="width:94.6%"></span></span><span class="pl-val">$334,117</span></div>
+<div class="pl-row" data-pay="332356" data-pay-w="94.2" data-pay-label="$332,356" data-ot="1632" data-ot-w="90.4" data-ot-label="1,632" data-en="Akini Celestine, NYCHA plumber — $332,356 total, 1,632 overtime hours, the most of any rank-and-file NYCHA plumber. He has bounced through four city agencies since 2019; at DCAS he logged a few hundred overtime hours a year, then 1,632 in his first full year back at NYCHA." data-zh="Akini Celestine，NYCHA 水管工——总收入332,356美元，加班1,632小时，是NYCHA普通水管工中最高的。自2019年以来换过四个市政府部门；在市行政服务局时每年只加几百小时班，回到NYCHA的第一年就加了1,632小时。"><span class="pl-lab">Celestine · NYCHA</span><span class="pl-track"><span class="pl-fill" style="width:94.2%"></span></span><span class="pl-val">$332,356</span></div>
+<div class="pl-row" data-pay="324523" data-pay-w="91.9" data-pay-label="$324,523" data-ot="" data-ot-w="0" data-ot-label="—" data-en="Lenny Lugo, NYCHA plumber — $324,523 total; fiscal 2026 overtime hours not reported in the Post analysis. Hired as a helper in late 2021; he banked $357,653 in fiscal 2025 and has collected about $822,000 in overtime in under five years." data-zh="Lenny Lugo，NYCHA 水管工——总收入324,523美元；邮报分析未公布其2026财年加班小时数。2021年底以助手身份入职；2025财年收入357,653美元，不到五年加班费累计约82.2万美元。"><span class="pl-lab">Lugo · NYCHA</span><span class="pl-track"><span class="pl-fill" style="width:91.9%"></span></span><span class="pl-val">$324,523</span></div>
+<div class="pl-row" data-pay="315726" data-pay-w="89.4" data-pay-label="$315,726" data-ot="1548" data-ot-w="85.8" data-ot-label="1,548" data-en="Milton Williams, NYCHA plumber — $315,726 total, 1,548 overtime hours. Started as a helper in July 2022." data-zh="Milton Williams，NYCHA 水管工——总收入315,726美元，加班1,548小时。2022年7月以助手身份入职。"><span class="pl-lab">Williams · NYCHA</span><span class="pl-track"><span class="pl-fill" style="width:89.4%"></span></span><span class="pl-val">$315,726</span></div>
+<div class="pl-row" data-pay="312450" data-pay-w="88.5" data-pay-label="$312,450" data-ot="1490" data-ot-w="82.5" data-ot-label="1,490" data-en="Adrian Maldonado, Department of Correction plumber — $312,450 total, 1,490 overtime hours. On the job at Correction since 2000. The three Correction plumbers together collected about $629,000 in overtime in fiscal 2026." data-zh="Adrian Maldonado，惩教局水管工——总收入312,450美元，加班1,490小时。自2000年起在惩教局工作。三名惩教局水管工2026财年合计加班费约62.9万美元。"><span class="pl-lab">Maldonado · DOC</span><span class="pl-track"><span class="pl-fill" style="width:88.5%"></span></span><span class="pl-val">$312,450</span></div>
+<div class="pl-row" data-pay="311384" data-pay-w="88.2" data-pay-label="$311,384" data-ot="1468" data-ot-w="81.3" data-ot-label="1,468" data-en="Wieslaw Laguna, Department of Transportation plumber — $311,384 total, 1,468 overtime hours. He has ping-ponged between NYCHA and DOT since 2015; overtime has climbed every year since he landed back at DOT in 2022." data-zh="Wieslaw Laguna，交通局水管工——总收入311,384美元，加班1,468小时。自2015年以来在NYCHA与交通局之间来回调动；2022年回到交通局后，加班时间逐年上升。"><span class="pl-lab">Laguna · DOT</span><span class="pl-track"><span class="pl-fill" style="width:88.2%"></span></span><span class="pl-val">$311,384</span></div>
+<div class="pl-detail" id="pl-detail"><b>Kenneth Worrell, NYCHA supervisor plumber</b> — $353,000 total, 1,725 overtime hours. Daily rate $469, about $122,000 for a year of straight time. Joined NYCHA in 2011 as a plumber’s helper; about $1.57 million in overtime since fiscal 2014.</div>
+<p class="pl-note"><span class="lang-en">Click any row for the person’s story. Switch to overtime hours to see the real ranking: Albano, not Worrell, logged the most extra hours. “—” means the Post analysis did not report fiscal 2026 overtime hours for that worker. Source: New York Post payroll analysis, November 30, 2026.</span><span class="lang-zh">点击任意一行查看这个人的情况。切换到加班小时会看到真正的排序：加班最多的是 Albano，不是 Worrell。“—”表示邮报分析未公布该工人2026财年的加班小时数。来源：《纽约邮报》工资分析，2026年11月30日。</span></p>
+</div>
+<div class="lang-en" lang="en">
+<h2>2. Anatomy of $353,000</h2>
+<p>Worrell is the top earner, so his pay is the most instructive. His daily rate of $469 would pay about $122,000 for a year of straight time. The other roughly $231,000 is overtime. That is the whole story in one line: <b>the “$353,000 plumber” is a $122,000 plumber who worked a second job’s worth of hours on top of the first.</b></p>
+<p>The overtime rate is what makes the arithmetic explode. The Post’s analysis found city plumbers’ overtime works out to roughly twice their regular hourly pay — about $127 to $134 for every extra hour, against a regular rate near $67 an hour ($469 a day over a 7-hour day). City painters, by comparison, collect overtime at about time-and-a-half. At double time, every extra hour is worth two normal ones, so a worker who nearly doubles their hours more than doubles their pay.</p>
+<p>Try it below. The slider starts at Worrell’s actual 1,725 overtime hours. Drag it down and watch the $353,000 collapse toward $122,000 — and watch the working week shrink with it.</p>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<h2>2. 35.3万美元的构成</h2>
+<p>Worrell 是收入最高的人，所以他的工资单最有说明力。按日薪469美元计算，他正常工时的年收入约为12.2万美元，其余约23.1万美元是加班费。一句话概括：<b>所谓“35.3万美元的水管工”，是一名12.2万美元的水管工，又额外干了一份工作的工时。</b></p>
+<p>让数字爆炸的是加班费率。邮报分析发现，市政水管工的加班费约为正常时薪的两倍——每小时约127至134美元，而正常时薪约为67美元（日薪469美元按7小时计）。相比之下，市政油漆工的加班费约为正常时薪的1.5倍。按双倍计算，每多干一小时就相当于两个正常小时，所以工时接近翻倍的人，收入翻得更多。</p>
+<p>可以自己试一下。下面的滑块初始位置就是 Worrell 实际的1,725小时加班。把它往左拖，看35.3万美元如何向12.2万美元坍缩——同时看每周工时如何跟着缩短。</p>
+</div>
+<div class="pl-chart">
+<h4><span class="lang-en">Interactive: build Worrell’s $353,000 hour by hour</span><span class="lang-zh">互动：逐小时拼出 Worrell 的35.3万美元</span></h4>
+<p><input type="range" class="pl-slider" id="pl-ot-slider" min="0" max="1725" step="25" value="1725" aria-label="Overtime hours"></p>
+<div class="pl-stack"><span class="pl-stack-base" id="pl-stack-base" style="width:34.6%"></span><span class="pl-stack-ot" id="pl-stack-ot" style="width:65.4%"></span></div>
+<p style="font-size:.85rem"><span style="color:#2b6cb0">■</span> <span class="lang-en">Straight-time pay, about $122,000</span><span class="lang-zh">正常工时工资，约122,000美元</span> &nbsp; <span style="color:#9c4221">■</span> <span class="lang-en">Overtime pay</span><span class="lang-zh">加班费</span></p>
+<div class="pl-grid">
+<div class="pl-stat"><b id="pl-out-ot">1,725 h</b><span class="lang-en">Overtime hours in fiscal 2026</span><span class="lang-zh">2026财年加班小时</span></div>
+<div class="pl-stat"><b id="pl-out-week">68.2 h</b><span class="lang-en">Average week, on a 35-hour regular schedule</span><span class="lang-zh">平均每周工时（正常排班为35小时）</span></div>
+<div class="pl-stat"><b id="pl-out-total">$353,150</b><span class="lang-en">Total pay, approximate</span><span class="lang-zh">总收入，约数</span></div>
+</div>
+<p class="pl-note"><span class="lang-en">Assumptions, all from the Post report: straight-time pay about $122,000 (daily rate $469); overtime about $134 an hour, the top of the Post’s $127–134 range, so the slider lands on $353,150 at 1,725 hours — “more than $353,000.” A 35-hour regular week is implied by the Post’s “roughly 68 hours a week” for 1,725 overtime hours. Figures are approximate, not payroll records.</span><span class="lang-zh">假设均来自邮报报道：正常工时工资约122,000美元（日薪469美元）；加班费每小时约134美元，取邮报127–134美元区间的上限，因此滑块在1,725小时处得到353,150美元——即“超过35.3万美元”。35小时正常周工时由邮报“每周约68小时”反推得出。数字为约数，不是工资记录原文。</span></p>
+</div>
+<div class="lang-en" lang="en">
+<h2>3. The $465,000 year — and the helper pipeline</h2>
+<p>The video’s “$460,000” is not invented. It is just a year out of date. Markowski made <b>$465,034 in fiscal 2025</b> on 2,558 overtime hours — about 84 hours on the job every single week. He “cooled off slightly” in fiscal 2026 to $340,128 on 1,582 hours. Two of the other three repeat names fell the same way:</p>
+<table>
+<thead><tr><th>Worker</th><th class="num">Fiscal 2025</th><th class="num">Fiscal 2026</th><th class="num">Change</th></tr></thead>
+<tbody>
+<tr><td>Jakub Markowski (NYCHA supervisor)</td><td class="num">$465,034</td><td class="num">$340,128</td><td class="num">−$124,906</td></tr>
+<tr><td>Luis Gomez III (NYCHA supervisor)</td><td class="num">$392,183</td><td class="num">$334,117</td><td class="num">−$58,066</td></tr>
+<tr><td>Lenny Lugo (NYCHA plumber)</td><td class="num">$357,653</td><td class="num">$324,523</td><td class="num">−$33,130</td></tr>
+</tbody>
+</table>
+<p>The year-to-year swing is the point. These are not salaries that sit still; they are whatever the overtime added up to that year. A $465,000 year can become a $340,000 year when overtime falls by a third, with the same job, the same rate, and the same worker.</p>
+<p>The second pattern is the entry route. The “plumber’s helper” rank — the lowest rung — has become a launchpad. Lugo was hired as a helper in late 2021 and banked $357,653 less than four years later. Williams started as a helper in July 2022 and made $315,726 in fiscal 2026. Markowski started as a helper in 2016 and has collected about $1.86 million in overtime since. Worrell joined as a helper in 2011. None of this is a claim that the helper job is easy to get or that every helper reaches these numbers — most of the 795 workers do not — but the path from helper to the top of the table is now a documented one, and it runs through overtime, not through a raise in the base rate.</p>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<h2>3. 46.5万美元那一年——以及助手这条上升通道</h2>
+<p>视频里的“46万美元”不是编造的，只是过时了一年。Markowski 在<b>2025财年挣了465,034美元</b>，加班2,558小时——相当于每周在岗约84小时。2026财年他“略有降温”，降到340,128美元，加班1,582小时。另外两名连续上榜的人也是同样走势：</p>
+<table>
+<thead><tr><th>工人</th><th class="num">2025财年</th><th class="num">2026财年</th><th class="num">变化</th></tr></thead>
+<tbody>
+<tr><td>Jakub Markowski（NYCHA 主管）</td><td class="num">$465,034</td><td class="num">$340,128</td><td class="num">−$124,906</td></tr>
+<tr><td>Luis Gomez III（NYCHA 主管）</td><td class="num">$392,183</td><td class="num">$334,117</td><td class="num">−$58,066</td></tr>
+<tr><td>Lenny Lugo（NYCHA 水管工）</td><td class="num">$357,653</td><td class="num">$324,523</td><td class="num">−$33,130</td></tr>
+</tbody>
+</table>
+<p>逐年波动本身就是要点。这些不是固定不动的工资，而是当年加班费加总的结果。同一份工作、同一个费率、同一个人，加班减少三分之一，46.5万美元的一年就会变成34万美元的一年。</p>
+<p>第二个规律是入行通道。“水管工助手”这个最低职级已经成了跳板。Lugo 2021年底以助手身份入职，不到四年就拿到357,653美元。Williams 2022年7月以助手身份入职，2026财年收入315,726美元。Markowski 2016年以助手身份入职以来，加班费累计约186万美元。Worrell 2011年也是以助手身份加入的。这并不是说助手岗位容易进、也不是说每个助手都能拿到这个数——795人中的大多数都拿不到——但从助手到收入榜顶端的路径现在是有记录可查的，而且它靠的是加班，不是基本工资上涨。</p>
+</div>
+<div class="pl-chart">
+<h4><span class="lang-en">Two years, same workers: fiscal 2025 vs fiscal 2026 total pay</span><span class="lang-zh">同三个人，两年对比：2025与2026财年总收入</span></h4>
+<div class="pl-row" style="cursor:default"><span class="pl-lab">Markowski · FY25</span><span class="pl-track"><span class="pl-fill alt" style="width:100%"></span></span><span class="pl-val">$465,034</span></div>
+<div class="pl-row" style="cursor:default"><span class="pl-lab">Markowski · FY26</span><span class="pl-track"><span class="pl-fill" style="width:73.1%"></span></span><span class="pl-val">$340,128</span></div>
+<div class="pl-row" style="cursor:default"><span class="pl-lab">Gomez III · FY25</span><span class="pl-track"><span class="pl-fill alt" style="width:84.3%"></span></span><span class="pl-val">$392,183</span></div>
+<div class="pl-row" style="cursor:default"><span class="pl-lab">Gomez III · FY26</span><span class="pl-track"><span class="pl-fill" style="width:71.8%"></span></span><span class="pl-val">$334,117</span></div>
+<div class="pl-row" style="cursor:default"><span class="pl-lab">Lugo · FY25</span><span class="pl-track"><span class="pl-fill alt" style="width:76.9%"></span></span><span class="pl-val">$357,653</span></div>
+<div class="pl-row" style="cursor:default"><span class="pl-lab">Lugo · FY26</span><span class="pl-track"><span class="pl-fill" style="width:69.8%"></span></span><span class="pl-val">$324,523</span></div>
+<p class="pl-note"><span class="lang-en">Bars are scaled to Markowski’s fiscal 2025 peak of $465,034. All three fell in fiscal 2026 as overtime fell. Source: New York Post payroll analysis, November 30, 2026.</span><span class="lang-zh">柱形按 Markowski 2025财年峰值465,034美元缩放。三人2026财年随加班减少而全部下滑。来源：《纽约邮报》工资分析，2026年11月30日。</span></p>
+</div>
+<div class="lang-en" lang="en">
+<h2>4. Why overtime pays double — and why there is so much of it</h2>
+<p>Two forces set the price. First, the rate: NYCHA told the Post that overtime rates are based on prevailing-wage law and memorialised in citywide collective bargaining agreements, and that overtime is “carefully monitored by NYCHA’s internal and external oversights and partners.” Prevailing wage is the point of the system — public work in New York pays union-scale rates — and the double-time structure is what turns long hours into very large totals.</p>
+<p>Second, the volume: there is an enormous amount of work and not enough plumbers to do it in normal hours. NYCHA told the City Council in September that its backlog of skilled-trades work orders stood at <b>282,000</b>, even after a 14 percent reduction since 2024. When a leaking pipe in public housing cannot wait for the next shift, the work becomes overtime by definition — nights, weekends, emergencies.</p>
+<p>That is also the union’s reply. Plumbers Local 1 (UA Local Union No. 1) responded on December 1 that the overtime represents essential emergency repairs, maintenance, and critical infrastructure work that keeps public housing safe, often requiring nights, weekends, and time away from family — and that if overtime is the concern, the solution is to hire more plumbers, with questions about staffing and management directed at decision-makers, not at the workers. It is a supply argument, not a pay argument: the hours exist because the backlog exists.</p>
+<p>The honest caveat runs the other way. NYCHA has investigated overtime abuse before: in January 2022 it announced that 22 provisional workers — including 18 plumber helpers — were terminated or returned to their prior titles after an investigation found they swiped out at the end of overtime windows while underutilised during regular hours. That was a different set of workers, four years earlier, and it does not show that the fiscal 2026 hours were abused. It does show why the numbers invite scrutiny, and why “the hours are real” and “the system is well run” are two different claims. The payroll data establish the first. They do not establish the second.</p>
+<div class="pl-callout"><b>The check that matters.</b> If the backlog is the cause, hiring should cut overtime per worker. If overtime per worker stays high while the backlog falls, the cause is somewhere else. Fiscal 2027 payroll, when it is released, is the test.</div>
+<h2>5. The comparison the video doesn’t show</h2>
+<p>The video compares the best-paid city plumber with the worst news about programmers. Compare typical with typical instead, and the picture flips. The table below uses the Bureau of Labor Statistics Occupational Employment and Wage Statistics, May 2025 — the latest available — for the New York–Newark–Jersey City metro area, next to the Post’s fiscal 2026 city payroll analysis.</p>
+<table>
+<thead><tr><th>Group</th><th class="num">Median or average annual pay</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td>Plumbers, NYC metro area</td><td class="num">$78,610</td><td>BLS median, May 2025; 21,040 jobs</td></tr>
+<tr><td>Plumbers, US overall</td><td class="num">$63,800</td><td>BLS median, May 2025</td></tr>
+<tr><td>NYC city plumbers (795 workers)</td><td class="num">~$149,000</td><td>Post payroll analysis, fiscal 2026 average — includes overtime</td></tr>
+<tr><td>Software developers, NYC metro area</td><td class="num">$166,830</td><td>BLS median, May 2025; 121,000 jobs</td></tr>
+<tr><td>Software developers, US overall</td><td class="num">$135,980</td><td>BLS median, May 2025</td></tr>
+<tr><td>Top NYC city plumber, fiscal 2026</td><td class="num">$353,000</td><td>Worrell, total pay — about $122,000 straight time + overtime</td></tr>
+</tbody>
+</table>
+<p>Three readings. First, the city plumber average (~$149,000) is nearly double the metro median for the same occupation ($78,610) — that gap is the overtime premium, and it belongs to a specific employer (the city, mostly NYCHA and Correction) rather than to “plumbers” in general. Second, the typical software developer in the New York metro area still earns more than twice the typical plumber ($166,830 vs $78,610) — and more than the average city plumber even after that plumber’s overtime. Third, the only way a plumber out-earns a typical developer is the extreme tail: roughly 68 hours a week, every week, at double time, in a housing authority with a 282,000-order backlog.</p>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<h2>4. 为什么加班费是双倍——以及为什么加班这么多</h2>
+<p>价格由两股力量决定。第一是费率：NYCHA 对邮报表示，加班费率依据现行工资法（prevailing wage law），并写入全市集体谈判协议，且加班“受到NYCHA内外部监督与合作伙伴的严格监控”。现行工资制度的本意就是公共工程按工会标准付薪，而双倍费率结构让超长工时变成了非常大的总额。</p>
+<p>第二是工作量：活太多，而正常工时内干活的水管工不够。NYCHA 9月向市议会报告，其技术工种维修单积压达<b>282,000张</b>，尽管自2024年以来已减少14%。公屋里漏水的水管等不到下一个班次，这项工作按定义就成了加班——夜里、周末、紧急抢修。</p>
+<p>这也是工会的回应。管道工第一地方工会（UA Local Union No. 1）12月1日回应称，加班对应的是保障公屋安全所必需的紧急维修、养护与关键基础设施工作，常常需要夜间、周末和离家在外；如果担心加班，办法是多招水管工，有关人员配置与管理的问题应问决策者，而不是工人。这是一个关于供给的论点，不是一个关于薪酬的论点：工时存在，是因为积压存在。</p>
+<p>但诚实的保留意见在另一边。NYCHA 以前查处过加班滥用：2022年1月它宣布，22名临时工（含18名水管工助手）在调查发现他们正常工时内出工不出力、却在加班时段结束时才打卡下班后，被解雇或调回原职级。那是四年前另一批人，不能证明2026财年的工时存在滥用。但它说明了这些数字为什么会引来审视，也说明了“工时是真实的”和“制度运转良好”是两个不同的判断。工资数据能证明前者，证明不了后者。</p>
+<div class="pl-callout"><b>关键的检验。</b>如果积压是原因，那么招人应该会降低人均加班。如果积压下降了，人均加班却居高不下，原因就在别处。2027财年工资数据公布时，就是检验的时刻。</div>
+<h2>5. 视频没有展示的对比</h2>
+<p>视频拿收入最高的市政水管工对比关于程序员最坏的消息。改成典型对典型，画面就翻转了。下表使用美国劳工统计局职业就业与工资统计（OEWS）2025年5月数据——目前可得的最新数据，覆盖纽约–纽瓦克–泽西市都会区，并对照邮报的2026财年市政府工资分析。</p>
+<table>
+<thead><tr><th>群体</th><th class="num">年收入中位数或平均数</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>水管工，纽约都会区</td><td class="num">$78,610</td><td>BLS 中位数，2025年5月；21,040个岗位</td></tr>
+<tr><td>水管工，全美</td><td class="num">$63,800</td><td>BLS 中位数，2025年5月</td></tr>
+<tr><td>纽约市市政水管工（795人）</td><td class="num">~$149,000</td><td>邮报工资分析，2026财年平均数——含加班费</td></tr>
+<tr><td>软件开发工程师，纽约都会区</td><td class="num">$166,830</td><td>BLS 中位数，2025年5月；121,000个岗位</td></tr>
+<tr><td>软件开发工程师，全美</td><td class="num">$135,980</td><td>BLS 中位数，2025年5月</td></tr>
+<tr><td>2026财年收入最高的市政水管工</td><td class="num">$353,000</td><td>Worrell，总收入——约122,000美元正常工资加加班费</td></tr>
+</tbody>
+</table>
+<p>三点解读。第一，市政水管工平均数（约14.9万美元）接近同一职业都会区中位数（78,610美元）的两倍——这个差距就是加班溢价，而且它属于特定雇主（市政府，主要是NYCHA与惩教局），而不是“水管工”这个职业整体。第二，纽约都会区典型的软件开发工程师收入仍是典型水管工的两倍多（166,830美元对78,610美元），甚至高于加完班的市政水管工平均数。第三，水管工要超过一名典型开发工程师，只有一种办法：走向极端尾部——每周约68小时、全年无休、双倍加班费、在一个积压282,000张维修单的房屋局工作。</p>
+</div>
+<div class="pl-chart">
+<h4><span class="lang-en">Typical pay, New York metro area (BLS median, May 2025) vs the city plumber average</span><span class="lang-zh">典型收入：纽约都会区（BLS 中位数，2025年5月）与市政水管工平均数对比</span></h4>
+<div class="pl-row" style="cursor:default"><span class="pl-lab">Software developer</span><span class="pl-track"><span class="pl-fill" style="width:100%"></span></span><span class="pl-val">$166,830</span></div>
+<div class="pl-row" style="cursor:default"><span class="pl-lab">City plumber, avg.</span><span class="pl-track"><span class="pl-fill alt" style="width:89.3%"></span></span><span class="pl-val">~$149,000</span></div>
+<div class="pl-row" style="cursor:default"><span class="pl-lab">Plumber, metro</span><span class="pl-track"><span class="pl-fill" style="width:47.1%"></span></span><span class="pl-val">$78,610</span></div>
+<p class="pl-note"><span class="lang-en">Bars scaled to the software developer median. The city average is high because it includes overtime; the metro median is straight market pay. Sources: BLS OEWS, May 2025; New York Post payroll analysis, fiscal 2026.</span><span class="lang-zh">柱形按软件开发工程师中位数缩放。市政平均数高是因为包含加班费；都会区中位数是正常市场薪酬。来源：BLS OEWS，2025年5月；《纽约邮报》工资分析，2026财年。</span></p>
+</div>
+<div class="lang-en" lang="en">
+<h2>6. Are programmers really unemployed?</h2>
+<p>The video’s second claim is vaguer than the first, and vagueness is doing work for it. “Programmers are unemployed” could mean mass unemployment across the occupation, or a brutal entry-level market, or simply that layoff headlines are frequent. The data say different things about each version.</p>
+<p>For the occupation as a whole, the Bureau of Labor Statistics household survey puts the unemployment rate for computer and mathematical occupations at <b>3.3% in September 2026</b> (3.6% in January, 3.9% in March, 2.8% in July — the 2026 range has been roughly 2.8–3.9%). The national unemployment rate was about 4.0% that month. CompTIA’s analysis of the same BLS data put tech-occupation unemployment at 2.8% in October 2026. That is not mass unemployment. It is a labour market looser than 2022, but still tighter than the economy overall.</p>
+<p>For new graduates, the picture is genuinely bad. New York Fed data by college major (2024 data) put unemployment for recent computer science graduates at <b>7.0%</b> and for computer engineering graduates at <b>7.8%</b> — among the highest of any major — with underemployment for computer science graduates near 19%. Hiring has also tilted senior: software development job postings on Indeed stood at an index of 78.9 in mid-October 2026 (February 2020 = 100), up 21% on a year earlier but still 21% below February 2020 and roughly two-thirds below the 2022 peak, and more than two-thirds of postings were senior-level. Challenger, Gray &amp; Christmas counted 165,925 announced job cuts at US technology companies in the first nine months of 2026, up 54% on the same stretch of 2025.</p>
+<p>So the honest version of the claim is narrower: <b>experienced developers are mostly employed; recent graduates face the worst entry-level market in years; and the occupation is still hiring, just much more selectively and much more seniorly than before.</b> The BLS projects 10% growth in software developer, QA, and tester employment from 2025 to 2035, with about 106,100 openings a year — a projection, not a promise, and one that says nothing about who gets those openings. The plumber comparison does not change any of this: a 68-hour week at double time is not a labour-market forecast, it is a pay stub.</p>
+<div class="pl-callout good"><b>Bottom line.</b> The video is right that something unusual is happening in New York — a city plumber can out-earn a typical software developer. It is wrong about why. The cause is not that plumbing pays more than programming. It is that one employer, the city, is paying double time for thousands of hours of emergency work that a 282,000-order backlog makes unavoidable — while the typical plumber, and the typical programmer, are both earning almost exactly what the labour market has always paid them.</div>
+<h2>7. What would change my mind</h2>
+<ul>
+<li><b>Fiscal 2027 payroll.</b> If overtime per worker falls while the backlog falls, the union’s staffing story is confirmed. If the backlog falls and overtime stays high, look at the pay structure instead.</li>
+<li><b>Hiring numbers.</b> How many plumbers NYCHA actually hires, and whether helper recruitment rises — the pipeline only matters if people enter it.</li>
+<li><b>The citywide total.</b> Citywide overtime was $2.71 billion in fiscal 2025. If it keeps climbing while headcount is flat, the plumber story is one chapter of a citywide one — the painters’ $328,516 top earner suggests it already is.</li>
+<li><b>The programmer side.</b> The Indeed postings index, the next New York Fed release on recent graduates, and the BLS computer-and-mathematical unemployment series (linked below) are the three numbers to watch — not layoff headlines.</li>
+</ul>
+<p><em>Method note.</em> Fiscal 2026 runs July 2025–June 2026. “Total pay” and overtime hours are from the Post’s analysis of city payroll records; “more than $353,000” is the Post’s wording, and the table rounds it to $353,000. “—” means the Post analysis did not report fiscal 2026 overtime hours for that worker. BLS medians are Occupational Employment and Wage Statistics, May 2025, the latest available at publication. The slider in Section 2 is an illustration built on the Post’s reported rate and range, not a payroll record. Nothing here uses the video itself as a source — the video is the question, not the evidence.</p>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<h2>6. 程序员真的在失业吗？</h2>
+<p>视频的第二个说法比第一个模糊得多，而模糊本身就在帮它成立。“程序员在失业”可以指整个职业的大规模失业，也可以指初级市场极其残酷，还可以仅仅指裁员新闻很多。数据对这几种版本给出的答案各不相同。</p>
+<p>就整个职业而言，美国劳工统计局家庭调查显示，计算机与数学类职业失业率在<b>2026年9月为3.3%</b>（1月3.6%，3月3.9%，7月2.8%，2026年大致在2.8–3.9%之间波动）。当月全国失业率约为4.0%。CompTIA 对同一批BLS数据的分析显示，2026年10月科技类职业失业率为2.8%。这不是大规模失业，而是一个比2022年宽松、但仍比整体经济紧张的劳动力市场。</p>
+<p>对新毕业生而言，情况确实很糟。纽约联邦储备银行按大学专业统计的数据（2024年数据）显示，应届计算机科学毕业生失业率为<b>7.0%</b>，计算机工程毕业生为<b>7.8%</b>——在所有专业中名列前茅；计算机科学毕业生的低就率（underemployment）接近19%。招聘也明显向资深倾斜：Indeed 上的软件开发岗位发布指数在2026年10月中旬为78.9（2020年2月=100），同比上升21%，但仍比2020年2月低21%、比2022年峰值低约三分之二，且三分之二以上的岗位要求资深级别。Challenger, Gray &amp; Christmas 统计，2026年前九个月美国科技公司宣布裁员165,925人，比2025年同期上升54%。</p>
+<p>所以这个说法的诚实版本要窄得多：<b>有经验的开发人员大多仍在就业；应届毕业生正面临多年来最差的初级市场；这个职业仍在招聘，只是比以前挑剔得多、也资深得多。</b>BLS 预计2025至2035年软件开发、QA与测试岗位将增长10%，年均约106,100个空缺——这是预测，不是承诺，而且没有说明这些空缺会落到谁头上。水管工的对比改变不了其中任何一点：一周68小时、双倍加班费，是一张工资单，不是对劳动力市场的预测。</p>
+<div class="pl-callout good"><b>结论。</b>视频说对了一点：纽约确实发生了不寻常的事——一名市政水管工可以比一名典型软件开发工程师挣得多。但它说错了原因。原因不是水管工比编程挣钱，而是同一个雇主（市政府）正在为数千小时紧急工作支付双倍加班费，而282,000张维修单积压让这些紧急工作不可避免——与此同时，典型的水管工和典型的程序员，挣的都差不多还是劳动力市场一直以来给他们的钱。</div>
+<h2>7. 什么会让我改变看法</h2>
+<ul>
+<li><b>2027财年工资数据。</b>如果积压下降的同时人均加班也下降，工会关于人手不足的说法就得到证实。如果积压下降了、加班却居高不下，那就该去看薪酬结构。</li>
+<li><b>招聘人数。</b>NYCHA 实际招了多少水管工，助手招聘是否上升——只有人进来，这条上升通道才有意义。</li>
+<li><b>全市总数。</b>全市加班支出2025财年为27.1亿美元。如果人头不变、支出继续攀升，水管工的故事就是全市故事的一个章节——油漆工最高收入328,516美元已经暗示了这一点。</li>
+<li><b>程序员这一边。</b>值得盯的三个数字是 Indeed 岗位发布指数、纽约联储下一期应届毕业生数据，以及BLS计算机与数学类失业率序列（链接见下）——而不是裁员头条。</li>
+</ul>
+<p><em>方法说明。</em>2026财年为2025年7月至2026年6月。“总收入”与加班小时数来自邮报对市政府工资记录的分析；“超过35.3万美元”是邮报的措辞，表格中取整为353,000美元。“—”表示邮报分析未公布该工人2026财年的加班小时数。BLS 中位数为职业就业与工资统计（OEWS）2025年5月数据，是发表时可得的最新数据。第2节的滑块是基于邮报公布的费率与区间制作的示意工具，不是工资记录。本文没有把视频本身当作来源——视频是问题，不是证据。</p>
+</div>
+<h2><span class="lang-en">Sources</span><span class="lang-zh">来源</span></h2>
+<ol>
+<li>Mary K. Jacob, “NYC spent $118M on plumbing work — including $353K for boss who racked up $230K in OT,” <em>New York Post</em>, November 30, 2026. <a href="https://nypost.com/2026/11/30/real-estate/nycha-plumbing-boss-makes-353k-including-230k-in-overtime/">nypost.com</a></li>
+<li>“NYC spent nearly $72M on painters last year, with one Correction boss earning $200K in OT alone,” <em>New York Post</em>, November 30, 2026. <a href="https://nypost.com/2026/11/30/real-estate/overtime-pays-a-fortune-for-city-painters-with-one-correction-boss-hauling-in-328k/">nypost.com</a></li>
+<li>UA Local Union No. 1, The Plumbers of New York City, response to the Post report, Facebook, December 1, 2026. <a href="https://www.facebook.com/UALU1ThePlumbersofNYC/posts/pfbid02oCFv19V7Uw2y94kxfd6wbDSkYZ16raqcmSkJLn6GPG4soASEQQyiFTDHUVuhEKtxl">facebook.com</a></li>
+<li>NYCHA, “NYCHA investigates abuse of overtime for skilled trade workers,” press release, January 26, 2022. <a href="https://www.nyc.gov:443/site/nycha/about/press/pr-2022/pr-20220126.page">nyc.gov</a></li>
+<li>U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics, May 2025, New York–Newark–Jersey City, NY–NJ metro area: plumbers, pipefitters, and steamfitters, median $78,610; software developers, median $166,830. <a href="https://www.bls.gov/oes/">bls.gov/oes</a> · metro table: <a href="https://localbrookhaven.com/jobs-and-wages/">localbrookhaven.com</a></li>
+<li>U.S. Bureau of Labor Statistics, Current Population Survey, series LNU04034021: unemployment rate, computer and mathematical occupations, 2026. <a href="https://data.bls.gov/timeseries/LNU04034021">data.bls.gov</a></li>
+<li>New York Fed, labor-market outcomes by college major (recent computer science graduates, 7.0% unemployment; computer engineering, 7.8%; 2024 data), as compiled with BLS and CompTIA figures in “Software Engineer Unemployment Stats 2026.” <a href="https://rockstardeveloperuniversity.com/software-engineer-unemployment-statistics/">rockstardeveloperuniversity.com</a></li>
+<li>Challenger, Gray &amp; Christmas, Job Cut Announcement Report, September 2026 (165,925 announced US tech-sector cuts, January–September 2026), as reported in “Switching Jobs in 2026: A Data-Backed Interview Plan.” <a href="https://www.dsaprep.dev/blog/switching-jobs-2026-interview-plan">dsaprep.dev</a></li>
+<li>Indeed software development job-postings index (78.9, October 16, 2026; February 2020 = 100) and CompTIA tech-occupation unemployment (2.8%, October 2026), as compiled in “Software Engineer Job Market 2026.” <a href="https://stackchief.com/blog/Software%20Engineer%20Job%20Market%202026:%20What%20the%20Data%20Shows%20Right%20Now">stackchief.com</a></li>
+</ol>
+<script> (function(){ var detail=document.getElementById('pl-detail'); var selected=null; function curLang(){ return document.documentElement.getAttribute('lang')==='zh-CN' ? 'zh' : 'en'; } function renderDetail(){ if(!selected || !detail) return; detail.innerHTML = selected.getAttribute(curLang()==='zh' ? 'data-zh' : 'data-en'); } function init(){ var rows=document.querySelectorAll('.pl-row[data-pay]'); rows.forEach(function(row){ row.addEventListener('click', function(){ rows.forEach(function(r){ r.classList.remove('sel'); }); row.classList.add('sel'); selected=row; renderDetail(); }); }); document.querySelectorAll('[data-pl-view]').forEach(function(btn){ btn.addEventListener('click', function(){ document.querySelectorAll('[data-pl-view]').forEach(function(b){ b.classList.toggle('active', b===btn); }); var view=btn.getAttribute('data-pl-view'); rows.forEach(function(row){ var fill=row.querySelector('.pl-fill'); var val=row.querySelector('.pl-val'); if(view==='ot'){ fill.style.width=row.getAttribute('data-ot-w')+'%'; val.textContent=row.getAttribute('data-ot-label'); fill.classList.add('alt'); } else { fill.style.width=row.getAttribute('data-pay-w')+'%'; val.textContent=row.getAttribute('data-pay-label'); fill.classList.remove('alt'); } }); }); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setTimeout(renderDetail, 30); }); }); selected=document.querySelector('.pl-row.sel') || rows[0]; renderDetail(); var slider=document.getElementById('pl-ot-slider'); if(slider){ var base=122000; var rate=134; var outOt=document.getElementById('pl-out-ot'); var outWeek=document.getElementById('pl-out-week'); var outTotal=document.getElementById('pl-out-total'); var stackBase=document.getElementById('pl-stack-base'); var stackOt=document.getElementById('pl-stack-ot'); function update(){ var h=parseInt(slider.value, 10); var otPay=h*rate; var total=base+otPay; outOt.textContent=h.toLocaleString('en-US')+' h'; outWeek.textContent=(35+h/52).toFixed(1)+' h'; outTotal.textContent='$'+total.toLocaleString('en-US'); var bp=(base/total*100).toFixed(1); stackBase.style.width=bp+'%'; stackOt.style.width=(100-parseFloat(bp)).toFixed(1)+'%'; } slider.addEventListener('input', update); update(); } var fills=document.querySelectorAll('.pl-fill'); var widths=[]; fills.forEach(function(f){ widths.push(f.style.width); f.style.width='0%'; }); setTimeout(function(){ var activeView=null; var activeBtn=document.querySelector('[data-pl-view].active'); if(activeBtn){ activeView=activeBtn.getAttribute('data-pl-view'); } fills.forEach(function(f, i){ var row=f.closest('.pl-row'); if(row && row.hasAttribute('data-pay') && activeView==='ot'){ return; } f.style.width=widths[i]; }); }, 120); } if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); } })(); </script>
