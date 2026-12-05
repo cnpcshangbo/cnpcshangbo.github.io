@@ -287,6 +287,93 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     :-webkit-full-screen .slide h1 { font-size: 76px; }
     :fullscreen .slide h2,
     :-webkit-full-screen .slide h2 { font-size: 44px; }
+    /* Slide 6: staged sensor reveal, ported from the Aug workshop deck */
+    #slide-6 { padding: 18px 48px; }
+    #slide-6 .kicker { margin-bottom: 6px; }
+    #slide-6 h2 { margin-bottom: 8px; }
+    #slide-6 .row-reveal { opacity: 0; visibility: hidden; transition: opacity .42s ease, visibility .42s; }
+    #slide-6 .row-reveal.is-visible { opacity: 1; visibility: visible; }
+    .row-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 14px; margin-top: 10px; align-items: start; }
+    .row-diagram { background: #071426; border: 1px solid rgba(203, 213, 225, 0.18); border-radius: 6px; padding: 8px; }
+    .row-diagram svg { width: 100%; display: block; }
+    #slide-6 table.score th, #slide-6 table.score td { padding: 6px 10px; }
+    .row-controls { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+    .row-controls button {
+      font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 12px;
+      border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--teal-bright); background: transparent; color: var(--teal-bright);
+    }
+    .row-controls button:hover { background: rgba(45, 212, 191, 0.12); }
+    #slide-6 .row-formula { font-size: 15px; padding: 10px 14px; margin-top: 10px; }
+    #slide-6 .bigline { margin-top: 12px; }
+    /* Slide 8: k-NN teaching projection, ported from the Aug workshop deck */
+    #slide-8 .knn-layout { display: grid; grid-template-columns: 2.05fr 0.95fr; gap: 12px; margin-top: 10px; }
+    #slide-8 .knn-plot { position: relative; height: 280px; border: 1px solid #bdd0dc; border-radius: 12px; background-color: #fbfdff; background-image: linear-gradient(#dce8ef 1px, transparent 1px), linear-gradient(90deg, #dce8ef 1px, transparent 1px); background-size: 56px 56px; overflow: hidden; }
+    #slide-8 .knn-axis { position: absolute; background: #314e67; z-index: 1; }
+    #slide-8 .knn-axis-x { left: 26px; right: 10px; bottom: 22px; height: 2px; }
+    #slide-8 .knn-axis-y { left: 26px; top: 9px; bottom: 22px; width: 2px; }
+    #slide-8 .knn-axis-label { position: absolute; color: #476178; font: 800 12px 'JetBrains Mono', ui-monospace, monospace; z-index: 2; }
+    #slide-8 .knn-axis-label.x { right: 11px; bottom: 5px; }
+    #slide-8 .knn-axis-label.y { left: 5px; top: 6px; writing-mode: vertical-rl; transform: rotate(180deg); }
+    #slide-8 .knn-point { position: absolute; width: 16px; height: 16px; transform: translate(-50%, -50%) scale(.45); opacity: 0; z-index: 4; transition: opacity .35s ease, transform .35s ease, filter .25s ease; }
+    #slide-8 .knn-point .knn-mark { display: block; width: 100%; height: 100%; background: currentColor; box-shadow: 0 0 0 2px #fff, 0 2px 5px rgba(24, 53, 74, 0.27); }
+    #slide-8 .knn-point.action-left { color: #e85d8a; }
+    #slide-8 .knn-point.action-left .knn-mark { border-radius: 50%; }
+    #slide-8 .knn-point.action-stay { color: #e5a11b; }
+    #slide-8 .knn-point.action-stay .knn-mark { border-radius: 2px; }
+    #slide-8 .knn-point.action-right { color: #0f9db0; }
+    #slide-8 .knn-point.action-right .knn-mark { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    #slide-8 .knn-point.is-visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #slide-8 .knn-point.is-muted { opacity: .16; filter: saturate(.25); }
+    #slide-8 .knn-point.is-neighbor { filter: saturate(1.15); }
+    #slide-8 .knn-point.is-active { z-index: 9; filter: none; }
+    #slide-8 .knn-point.is-active .knn-mark { animation: knn-pulse .85s ease both; }
+    #slide-8 .knn-num { position: absolute; left: 50%; top: -14px; transform: translateX(-50%) scale(.65); display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #071426; color: #fff; font: 900 11px 'JetBrains Mono', ui-monospace, monospace; opacity: 0; transition: opacity .2s, transform .2s; }
+    #slide-8 .knn-point.is-counted .knn-num { opacity: 1; transform: translateX(-50%) scale(1); }
+    #slide-8 .knn-query { position: absolute; left: 59%; top: 48%; z-index: 10; transform: translate(-50%, -50%) scale(.4); opacity: 0; color: #071426; font: 900 26px/1 'JetBrains Mono', ui-monospace, monospace; text-shadow: 0 0 0 #fff, 0 0 5px #fff; transition: opacity .35s, transform .35s; }
+    #slide-8 .knn-query.is-visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #slide-8 .knn-query-label { position: absolute; left: calc(59% + 22px); top: calc(48% - 15px); z-index: 10; padding: 2px 6px; border-radius: 5px; background: #071426; color: #fff; font: 800 11px 'JetBrains Mono', ui-monospace, monospace; opacity: 0; transition: opacity .3s; }
+    #slide-8 .knn-query-label.is-visible { opacity: 1; }
+    #slide-8 .knn-ring { position: absolute; left: 59%; top: 48%; width: 207px; height: 207px; border: 3px dashed #071426; border-radius: 50%; transform: translate(-50%, -50%) scale(.25); opacity: 0; z-index: 3; background: rgba(83, 237, 244, 0.05); transition: opacity .42s, transform .5s cubic-bezier(.2, .8, .2, 1); }
+    #slide-8 .knn-ring.is-visible { opacity: .82; transform: translate(-50%, -50%) scale(1); }
+    #slide-8 .knn-side { display: flex; flex-direction: column; gap: 6px; }
+    #slide-8 .knn-card { border: 1px solid #dbe4ea; border-radius: 10px; background: #fff; padding: 7px 10px; color: #0f1e2e; }
+    #slide-8 .knn-card h3 { font-size: 14px; margin: 0 0 4px; color: #0f1e2e; }
+    #slide-8 .knn-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    #slide-8 .knn-legend span { display: flex; align-items: center; gap: 5px; color: #64748b; font: 800 11px 'JetBrains Mono', ui-monospace, monospace; opacity: .22; transition: opacity .3s; }
+    #slide-8 .knn-legend span.is-visible { opacity: 1; }
+    #slide-8 .knn-key { display: inline-block; width: 10px; height: 10px; background: currentColor; flex-shrink: 0; }
+    #slide-8 .knn-key.left { color: #e85d8a; border-radius: 50%; }
+    #slide-8 .knn-key.stay { color: #e5a11b; }
+    #slide-8 .knn-key.right { color: #0f9db0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    #slide-8 .knn-k { opacity: 0; transform: translateY(4px); transition: opacity .3s, transform .3s; }
+    #slide-8 .knn-k.is-visible { opacity: 1; transform: none; }
+    #slide-8 .knn-k-num { font: 900 14px 'JetBrains Mono', ui-monospace, monospace; color: #0f1e2e; }
+    #slide-8 .knn-k p { font-size: 12px; margin: 3px 0 0; color: #425c70; line-height: 1.35; }
+    #slide-8 .knn-status { min-height: 28px; color: #425c70; font-size: 12.5px; line-height: 1.3; }
+    #slide-8 .knn-votes { opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
+    #slide-8 .knn-votes.is-visible { opacity: 1; transform: none; }
+    #slide-8 .knn-vote { display: grid; grid-template-columns: 34px 1fr 36px; align-items: center; gap: 6px; margin: 3px 0; color: #385065; font: 800 11px 'JetBrains Mono', ui-monospace, monospace; }
+    #slide-8 .knn-vote-bar { height: 7px; border-radius: 99px; background: #e5edf2; overflow: hidden; }
+    #slide-8 .knn-vote-bar i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .7s ease; }
+    #slide-8 .knn-votes.is-visible .left i { width: 17%; background: #e85d8a; }
+    #slide-8 .knn-votes.is-visible .stay i { width: 33%; background: #e5a11b; }
+    #slide-8 .knn-votes.is-visible .right i { width: 50%; background: #0f9db0; }
+    #slide-8 .knn-vote-note { font-size: 11px; margin: 4px 0 0; color: #64748b; line-height: 1.35; }
+    #slide-8 .knn-result { opacity: 0; transform: scale(.88); padding: 7px; border-radius: 9px; background: #eaf9f4; color: #086944; text-align: center; font: 900 14px 'JetBrains Mono', ui-monospace, monospace; transition: opacity .35s, transform .35s; }
+    #slide-8 .knn-result.is-visible { opacity: 1; transform: scale(1); }
+    #slide-8 .knn-controls { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+    #slide-8 .knn-controls button { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 12px Inter, -apple-system, sans-serif; padding: 5px 12px; cursor: pointer; }
+    #slide-8 .knn-controls button:hover { background: rgba(45, 212, 191, 0.12); }
+    #slide-8 .knn-foot { text-align: center; color: var(--light-muted); font-size: 12.5px; margin: 6px 0 0; line-height: 1.5; }
+    #slide-8 .knn-foot b { color: var(--light-text); }
+    @keyframes knn-pulse { 0% { transform: scale(1); box-shadow: 0 0 0 2px #fff, 0 0 0 0 rgba(7, 20, 38, 0.6); } 45% { transform: scale(1.8); box-shadow: 0 0 0 2px #fff, 0 0 0 12px rgba(7, 20, 38, 0); } 100% { transform: scale(1); box-shadow: 0 0 0 2px #fff, 0 2px 5px rgba(24, 53, 74, 0.27); } }
+    /* Slide 11: agent-loop strip, from the Aug workshop deck */
+    .loop-strip { display: flex; align-items: stretch; gap: 6px; margin-top: 16px; }
+    .loop-node { flex: 1; background: var(--navy-800); border: 1px solid rgba(203, 213, 225, 0.18); border-radius: 6px; padding: 10px 8px; text-align: center; }
+    .loop-node b { display: block; font-size: 14px; color: #ffffff; letter-spacing: 0.04em; }
+    .loop-node span { font-size: 12.5px; color: var(--light-muted); }
+    .loop-arrow { align-self: center; color: var(--teal-bright); font-size: 17px; font-weight: 700; flex-shrink: 0; }
     @media (max-width: 960px) {
       body { overflow: auto; }
       .kbd-hint { display: none; }
@@ -297,6 +384,10 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       .slide h2 { font-size: 22px; }
       .slide .sub { font-size: 16px; }
       .cards-grid { grid-template-columns: 1fr; }
+      .row-grid { grid-template-columns: 1fr; }
+      #slide-8 .knn-layout { grid-template-columns: 1fr; }
+      #slide-8 .knn-plot { height: 240px; }
+      .loop-strip { flex-wrap: wrap; }
       .slide-indicator { min-width: 150px; }
       table.score { font-size: 13px; }
       .lanes { height: 130px; }
@@ -314,6 +405,15 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         border: 1px solid #cbd5e1;
         margin-bottom: 16px;
       }
+      #slide-6 .row-reveal { opacity: 1 !important; visibility: visible !important; }
+      #slide-8 .knn-point, #slide-8 .knn-query, #slide-8 .knn-query-label, #slide-8 .knn-ring,
+      #slide-8 .knn-k, #slide-8 .knn-votes, #slide-8 .knn-result { opacity: 1 !important; visibility: visible !important; }
+      #slide-8 .knn-point, #slide-8 .knn-query, #slide-8 .knn-ring { transform: translate(-50%, -50%) scale(1) !important; }
+      #slide-8 .knn-legend span { opacity: 1 !important; }
+      #slide-8 .knn-point .knn-num { opacity: 1 !important; transform: translateX(-50%) scale(1) !important; }
+      #slide-8 .knn-vote.left i { width: 17% !important; }
+      #slide-8 .knn-vote.stay i { width: 33% !important; }
+      #slide-8 .knn-vote.right i { width: 50% !important; }
     }
   </style>
 </head>
@@ -450,16 +550,36 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         <div class="slide-inner">
           <p class="kicker">Open the black box &middot; picture &rarr; numbers &rarr; decision</p>
           <h2>One frame becomes four measurements, one action, and one outcome.</h2>
-          <table class="score">
-            <tr><th>Sensor</th><th>What it measures</th><th>Value means</th></tr>
-            <tr><td class="sensor">obs_dx</td><td>Obstacle left / right</td><td>&minus; left &middot; 0 same lane &middot; + right</td></tr>
-            <tr><td class="sensor">obs_distance</td><td>Distance to nearest hazard</td><td>0 near &middot; 1 far / none</td></tr>
-            <tr><td class="sensor">coin_dx</td><td>Coin left / right</td><td>&minus; left &middot; 0 same lane &middot; + right</td></tr>
-            <tr><td class="sensor">coin_distance</td><td>Distance to nearest coin</td><td>0 near &middot; 1 far / none</td></tr>
-          </table>
-          <div class="row-formula">STATE [&minus;0.50, 0.18, +0.50, 0.44] &nbsp;&rarr;&nbsp; <span class="hl">ACTION RIGHT</span> &nbsp;&rarr;&nbsp; <span class="hl">REWARD +0.02</span> &nbsp;&middot;&nbsp; coin 10.02 &middot; hazard &minus;11.98</div>
-          <p class="fineprint"><b>dx</b> means &ldquo;delta x&rdquo;: horizontal offset relative to you &mdash; not screen pixels. All four values are normalized.</p>
-          <p class="bigline">One row is one decision. <span class="accent">Not one whole game.</span></p>
+          <div class="row-grid">
+            <div class="row-diagram">
+              <svg viewBox="0 0 520 350" role="img" aria-label="Three-lane sensor diagram showing horizontal lane offset and vertical distance from the player to a hazard and a coin" style="width:100%;display:block">
+                <defs><marker id="arrC" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f9db0"/></marker><marker id="arrP" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#e85d8a"/></marker></defs>
+                <rect x="28" y="18" width="464" height="308" rx="18" fill="#071426"/>
+                <path d="M92 300 L170 40 M260 300 L260 40 M428 300 L350 40" stroke="#275571" stroke-width="3" fill="none"/><path d="M176 300 L215 40 M344 300 L305 40" stroke="#1b405a" stroke-width="2" stroke-dasharray="10 10" fill="none"/>
+                <path d="M260 278 L247 306 L273 306 Z" fill="#55e6a5"/>
+                <g class="player-label"><rect x="171" y="308" width="178" height="32" rx="16" fill="#0c2d52" stroke="#53edf4" stroke-width="2"/><text x="260" y="329" text-anchor="middle" fill="#f7fbff" font-size="17" font-weight="800">PLAYER · lane 0</text></g>
+                <path d="M176 88 L161 116 L191 116 Z" fill="#ff6b99"/><text x="176" y="78" text-anchor="middle" fill="#ff91b3" font-size="17" font-weight="800">HAZARD</text>
+                <circle cx="338" cy="170" r="19" fill="#ffc857"/><text x="338" y="177" text-anchor="middle" fill="#654200" font-size="17" font-weight="900">C</text>
+                <g class="row-reveal" data-row-stage="2"><line x1="118" y1="120" x2="118" y2="278" stroke="#e85d8a" stroke-width="3" marker-start="url(#arrP)" marker-end="url(#arrP)"/><text x="130" y="205" fill="#ff91b3" font-size="17" font-weight="800">obs_distance</text><text x="130" y="224" fill="#ffbfd1" font-size="14">0 near · 1 far</text>
+                <line x1="430" y1="190" x2="430" y2="278" stroke="#0f9db0" stroke-width="3" marker-start="url(#arrC)" marker-end="url(#arrC)"/><text x="418" y="246" text-anchor="end" fill="#53edf4" font-size="17" font-weight="800">coin_distance</text></g>
+                <g class="row-reveal" data-row-stage="1"><line x1="180" y1="135" x2="260" y2="135" stroke="#e85d8a" stroke-width="3" marker-start="url(#arrP)" marker-end="url(#arrP)"/><text x="220" y="127" text-anchor="middle" fill="#ff91b3" font-size="17" font-weight="800">obs_dx = −0.50</text>
+                <line x1="260" y1="158" x2="334" y2="158" stroke="#0f9db0" stroke-width="3" marker-start="url(#arrC)" marker-end="url(#arrC)"/><text x="300" y="150" text-anchor="middle" fill="#53edf4" font-size="17" font-weight="800">coin_dx = +0.50</text></g>
+              </svg>
+            </div>
+            <div>
+              <table class="score">
+                <tr><th>Sensor</th><th>What it measures</th><th>Value means</th></tr>
+                <tr class="row-reveal" data-row-stage="1"><td class="sensor">obs_dx</td><td>Obstacle left / right</td><td>&minus; left &middot; 0 same lane &middot; + right</td></tr>
+                <tr class="row-reveal" data-row-stage="2"><td class="sensor">obs_distance</td><td>Distance to nearest hazard</td><td>0 near &middot; 1 far / none</td></tr>
+                <tr class="row-reveal" data-row-stage="1"><td class="sensor">coin_dx</td><td>Coin left / right</td><td>&minus; left &middot; 0 same lane &middot; + right</td></tr>
+                <tr class="row-reveal" data-row-stage="2"><td class="sensor">coin_distance</td><td>Distance to nearest coin</td><td>0 near &middot; 1 far / none</td></tr>
+              </table>
+              <p class="fineprint row-reveal" data-row-stage="1"><b>dx</b> means &ldquo;delta x&rdquo;: horizontal offset relative to you &mdash; not screen pixels. All four values are normalized.</p>
+              <div class="row-controls"><button type="button" data-row-show>Show all measurements</button><button type="button" data-row-hide>Hide all</button></div>
+            </div>
+          </div>
+          <div class="row-formula row-reveal" data-row-stage="3">STATE [&minus;0.50, 0.18, +0.50, 0.44] &nbsp;&rarr;&nbsp; <span class="hl">ACTION RIGHT</span> &nbsp;&rarr;&nbsp; <span class="hl">REWARD +0.02</span> &nbsp;&middot;&nbsp; coin 10.02 &middot; hazard &minus;11.98</div>
+          <p class="bigline row-reveal" data-row-stage="3">One row is one decision. <span class="accent">Not one whole game.</span></p>
         </div>
       </section>
 
@@ -483,13 +603,48 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         <div class="slide-inner">
           <p class="kicker">Imitation, method 1</p>
           <h2>Copy the nearest demos <span class="accent">&mdash; k-NN</span></h2>
-          <ul class="tight">
-            <li>Find the <b>9 nearest</b> demonstration rows.</li>
-            <li>Take a <b>weighted vote</b> &mdash; weight <span class="num">1 / (1 + d&sup2;)</span>.</li>
-            <li>The model <b>never invents a move:</b> every move is a weighted echo of a demonstration.</li>
-          </ul>
-          <div class="row-formula">9 nearest rows vote &nbsp;LEFT <span class="hl">2</span> &nbsp;&middot;&nbsp; STAY <span class="hl">3</span> &nbsp;&middot;&nbsp; RIGHT <span class="hl">4</span> &nbsp;&rarr;&nbsp; the bot goes <span class="hl">RIGHT</span></div>
-          <p class="bigline">Training is remembering. <span class="accent">Prediction is comparing.</span></p>
+          <div class="knn-layout">
+            <div>
+              <div class="knn-plot" role="img" aria-label="Two-feature k-nearest-neighbors teaching plot. Demonstrations are colored by LEFT, STAY, and RIGHT action. A new query point is classified from its nine nearest demonstrations.">
+                <div class="knn-axis knn-axis-x"></div><div class="knn-axis knn-axis-y"></div>
+                <span class="knn-axis-label x">Feature 1 &rarr;</span><span class="knn-axis-label y">Feature 2 &rarr;</span>
+                <span class="knn-ring" aria-hidden="true"></span>
+                <span class="knn-point action-left" data-action="left" style="left:15%;top:24%"><i class="knn-mark"></i></span>
+                <span class="knn-point action-left" data-action="left" style="left:20%;top:40%"><i class="knn-mark"></i></span>
+                <span class="knn-point action-left" data-action="left" style="left:18%;top:67%"><i class="knn-mark"></i></span>
+                <span class="knn-point action-left" data-action="left" style="left:27%;top:31%"><i class="knn-mark"></i></span>
+                <span class="knn-point action-left" data-action="left" style="left:31%;top:58%"><i class="knn-mark"></i></span>
+                <span class="knn-point action-left" data-action="left" style="left:36%;top:76%"><i class="knn-mark"></i></span>
+                <span class="knn-point action-left" data-action="left" data-neighbor="5" data-distance="0.16" style="left:51%;top:52%"><i class="knn-mark"></i><b class="knn-num">5</b></span>
+                <span class="knn-point action-left" data-action="left" data-neighbor="9" data-distance="0.26" style="left:47%;top:39%"><i class="knn-mark"></i><b class="knn-num">9</b></span>
+                <span class="knn-point action-stay" data-action="stay" style="left:36%;top:17%"><i class="knn-mark"></i></span>
+                <span class="knn-point action-stay" data-action="stay" style="left:41%;top:83%"><i class="knn-mark"></i></span>
+                <span class="knn-point action-stay" data-action="stay" style="left:48%;top:18%"><i class="knn-mark"></i></span>
+                <span class="knn-point action-stay" data-action="stay" style="left:72%;top:82%"><i class="knn-mark"></i></span>
+                <span class="knn-point action-stay" data-action="stay" data-neighbor="2" data-distance="0.11" style="left:55%;top:43%"><i class="knn-mark"></i><b class="knn-num">2</b></span>
+                <span class="knn-point action-stay" data-action="stay" data-neighbor="4" data-distance="0.15" style="left:60%;top:36%"><i class="knn-mark"></i><b class="knn-num">4</b></span>
+                <span class="knn-point action-stay" data-action="stay" data-neighbor="7" data-distance="0.22" style="left:53%;top:61%"><i class="knn-mark"></i><b class="knn-num">7</b></span>
+                <span class="knn-point action-right" data-action="right" style="left:82%;top:24%"><i class="knn-mark"></i></span>
+                <span class="knn-point action-right" data-action="right" style="left:86%;top:42%"><i class="knn-mark"></i></span>
+                <span class="knn-point action-right" data-action="right" style="left:83%;top:68%"><i class="knn-mark"></i></span>
+                <span class="knn-point action-right" data-action="right" style="left:76%;top:77%"><i class="knn-mark"></i></span>
+                <span class="knn-point action-right" data-action="right" data-neighbor="1" data-distance="0.065" style="left:62%;top:45%"><i class="knn-mark"></i><b class="knn-num">1</b></span>
+                <span class="knn-point action-right" data-action="right" data-neighbor="3" data-distance="0.13" style="left:66%;top:50%"><i class="knn-mark"></i><b class="knn-num">3</b></span>
+                <span class="knn-point action-right" data-action="right" data-neighbor="6" data-distance="0.19" style="left:68%;top:41%"><i class="knn-mark"></i><b class="knn-num">6</b></span>
+                <span class="knn-point action-right" data-action="right" data-neighbor="8" data-distance="0.24" style="left:71%;top:56%"><i class="knn-mark"></i><b class="knn-num">8</b></span>
+                <span class="knn-query" aria-hidden="true">&#9733;</span><span class="knn-query-label">NEW POINT</span>
+              </div>
+              <div class="knn-controls"><button type="button" data-knn-reset>Reset</button><button type="button" data-knn-next>Next step</button><button type="button" data-knn-all>Show result</button></div>
+            </div>
+            <div class="knn-side">
+              <div class="knn-card"><h3>Action labels</h3><div class="knn-legend"><span data-knn-legend="left"><i class="knn-key left"></i>LEFT</span><span data-knn-legend="stay"><i class="knn-key stay"></i>STAY</span><span data-knn-legend="right"><i class="knn-key right"></i>RIGHT</span></div></div>
+              <div class="knn-card knn-k"><h3>&#9312; Find neighbors</h3><div class="knn-k-num">k = 9</div><p>Smallest two-feature distances; the real game repeats this in four dimensions.</p></div>
+              <div class="knn-card"><h3>What is happening?</h3><div class="knn-status" aria-live="polite">Start with the two feature axes.</div></div>
+              <div class="knn-card knn-votes"><h3>&#9313; Weighted vote</h3><div class="knn-vote left"><span>LEFT</span><span class="knn-vote-bar"><i></i></span><b>17%</b></div><div class="knn-vote stay"><span>STAY</span><span class="knn-vote-bar"><i></i></span><b>33%</b></div><div class="knn-vote right"><span>RIGHT</span><span class="knn-vote-bar"><i></i></span><b>50%</b></div><p class="knn-vote-note">Neighbors: LEFT 2 &middot; STAY 3 &middot; RIGHT 4<br>Closer points contribute more.</p></div>
+              <div class="knn-result">&#9314; PREDICTION &middot; RIGHT &rarr;</div>
+            </div>
+          </div>
+          <p class="knn-foot"><b>Teaching projection:</b> two features make distance visible. The production policy uses all four sensors, k = 9, inverse-distance votes, and class balancing.<br><b>Training is remembering. Prediction is comparing.</b></p>
         </div>
       </section>
 
@@ -532,6 +687,12 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
             <li><b>Q-learning:</b> the bot plays <b>500 games</b> &mdash; tries, fails, and remembers what worked.</li>
             <li>Coin <span class="num">+10</span> &middot; Hazard <span class="num">&minus;12</span> &middot; about <b>1 minute.</b></li>
           </ul>
+          <div class="loop-strip" role="img" aria-label="Agent loop: observe 4 sensors, compare nearest examples, vote, act, then observe again">
+            <div class="loop-node"><b>&#9312; OBSERVE</b><span>4 sensors</span></div><span class="loop-arrow">&rarr;</span>
+            <div class="loop-node"><b>&#9313; COMPARE</b><span>nearest examples</span></div><span class="loop-arrow">&rarr;</span>
+            <div class="loop-node"><b>&#9314; VOTE</b><span>LEFT &middot; STAY &middot; RIGHT</span></div><span class="loop-arrow">&rarr;</span>
+            <div class="loop-node"><b>&#9315; ACT</b><span>move one lane</span></div><span class="loop-arrow">&#8635;</span>
+          </div>
           <a class="demo-btn" href="/agent-arcade/rl-web.html" target="_blank" rel="noopener">&#9654; Open the live demo &mdash; watch it learn</a>
         </div>
       </section>
@@ -644,6 +805,72 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       var current = 0;
       var audio = new Audio();
       var playingBtn = null;
+      var rowStage = 0;
+      var knnStep = 0;
+      function setRowReveal(stage) {
+        var slide = document.getElementById("slide-6");
+        if (!slide) { return; }
+        rowStage = Math.max(0, Math.min(3, Number(stage) || 0));
+        slide.querySelectorAll(".row-reveal").forEach(function (el) {
+          el.classList.toggle("is-visible", Number(el.getAttribute("data-row-stage")) <= rowStage);
+        });
+      }
+      function setKnnStep(step) {
+        var sec = document.getElementById("slide-8");
+        if (!sec) { return; }
+        step = Math.max(0, Math.min(16, Number(step) || 0));
+        knnStep = step;
+        var shown = { left: step >= 1, stay: step >= 2, right: step >= 3 };
+        sec.querySelectorAll(".knn-point").forEach(function (point) {
+          var neighbor = Number(point.getAttribute("data-neighbor")) || 0;
+          point.classList.toggle("is-visible", !!shown[point.getAttribute("data-action")]);
+          point.classList.toggle("is-muted", step >= 5 && !neighbor);
+          point.classList.toggle("is-neighbor", step >= 5 && !!neighbor);
+          point.classList.toggle("is-counted", !!neighbor && (step >= 15 || (step >= 6 && neighbor <= step - 5)));
+          point.classList.toggle("is-active", step >= 6 && step <= 14 && neighbor === step - 5);
+        });
+        sec.querySelectorAll("[data-knn-legend]").forEach(function (item) {
+          item.classList.toggle("is-visible", !!shown[item.getAttribute("data-knn-legend")]);
+        });
+        [".knn-query", ".knn-query-label"].forEach(function (selector) {
+          var el = sec.querySelector(selector);
+          if (el) { el.classList.toggle("is-visible", step >= 4); }
+        });
+        var ring = sec.querySelector(".knn-ring");
+        if (ring) { ring.classList.toggle("is-visible", step >= 5); }
+        var k = sec.querySelector(".knn-k");
+        if (k) { k.classList.toggle("is-visible", step >= 5); }
+        var votes = sec.querySelector(".knn-votes");
+        if (votes) { votes.classList.toggle("is-visible", step >= 15); }
+        var result = sec.querySelector(".knn-result");
+        if (result) { result.classList.toggle("is-visible", step >= 16); }
+        var active = sec.querySelector(".knn-point.is-active");
+        var status = sec.querySelector(".knn-status");
+        if (status) {
+          var messages = [
+            "Start with the two feature axes.",
+            "LEFT demonstrations appear as pink circles.",
+            "STAY demonstrations appear as gold squares.",
+            "RIGHT demonstrations appear as teal triangles.",
+            "The black star is the new, unlabeled state.",
+            "The dashed circle encloses the 9 nearest samples."
+          ];
+          if (step <= 5) { status.textContent = messages[step]; }
+          else if (step <= 14) { status.textContent = "Neighbor " + (step - 5) + " of 9 · distance " + (active ? active.getAttribute("data-distance") : "—"); }
+          else if (step === 15) { status.textContent = "Count and weight the nine labels: 2 LEFT · 3 STAY · 4 RIGHT."; }
+          else { status.textContent = "RIGHT has the largest weighted vote, so the policy moves right."; }
+        }
+      }
+      function goNext() {
+        if (current === 5 && rowStage < 3) { setRowReveal(rowStage + 1); return; }
+        if (current === 7 && knnStep < 16) { setKnnStep(knnStep + 1); return; }
+        show(current + 1);
+      }
+      function goPrev() {
+        if (current === 5 && rowStage > 0) { setRowReveal(rowStage - 1); return; }
+        if (current === 7 && knnStep > 0) { setKnnStep(knnStep - 1); return; }
+        show(current - 1);
+      }
       function stopAudio() {
         if (!audio.paused) { audio.pause(); }
         audio.removeAttribute("src");
@@ -660,6 +887,8 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         if (idx > TOTAL - 1) { idx = TOTAL - 1; }
         current = idx;
         stopAudio();
+        if (idx === 5) { setRowReveal(0); }
+        if (idx === 7) { setKnnStep(0); }
         for (var i = 0; i < slides.length; i++) {
           if (i === idx) { slides[i].classList.add("active"); }
           else { slides[i].classList.remove("active"); }
@@ -696,17 +925,17 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         document.body.classList.toggle("notes-open");
         btnNotes.classList.toggle("active", document.body.classList.contains("notes-open"));
       }
-      prevBtn.addEventListener("click", function () { show(current - 1); });
-      nextBtn.addEventListener("click", function () { show(current + 1); });
+      prevBtn.addEventListener("click", function () { goPrev(); });
+      nextBtn.addEventListener("click", function () { goNext(); });
       deck.addEventListener("click", function (e) {
         if (e.target.closest("a, button, video")) { return; }
         var r = deck.getBoundingClientRect();
         var frac = (e.clientX - r.left) / r.width;
-        if (frac < 0.22) { show(current - 1); } else { show(current + 1); }
+        if (frac < 0.22) { goPrev(); } else { goNext(); }
       });
       document.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowLeft") { show(current - 1); }
-        if (e.key === "ArrowRight") { show(current + 1); }
+        if (e.key === "ArrowLeft") { goPrev(); }
+        if (e.key === "ArrowRight") { goNext(); }
         if (e.key === "f" || e.key === "F") { toggleFull(); }
         if (e.key === "n" || e.key === "N") { toggleNotes(); }
       });
@@ -728,6 +957,16 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
           playingBtn = btn;
         });
       });
+      var rowShowBtn = document.querySelector("[data-row-show]");
+      if (rowShowBtn) { rowShowBtn.addEventListener("click", function () { setRowReveal(3); }); }
+      var rowHideBtn = document.querySelector("[data-row-hide]");
+      if (rowHideBtn) { rowHideBtn.addEventListener("click", function () { setRowReveal(0); }); }
+      var knnResetBtn = document.querySelector("[data-knn-reset]");
+      if (knnResetBtn) { knnResetBtn.addEventListener("click", function () { setKnnStep(0); }); }
+      var knnNextBtn = document.querySelector("[data-knn-next]");
+      if (knnNextBtn) { knnNextBtn.addEventListener("click", function () { setKnnStep(knnStep + 1); }); }
+      var knnAllBtn = document.querySelector("[data-knn-all]");
+      if (knnAllBtn) { knnAllBtn.addEventListener("click", function () { setKnnStep(16); }); }
       window.addEventListener("hashchange", function () { show(hashToIndex()); });
       show(hashToIndex());
     })();
