@@ -385,6 +385,163 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     .loop-node b { display: block; font-size: 14px; color: #ffffff; letter-spacing: 0.04em; }
     .loop-node span { font-size: 12.5px; color: var(--light-muted); }
     .loop-arrow { align-self: center; color: var(--teal-bright); font-size: 17px; font-weight: 700; flex-shrink: 0; }
+
+    /* Slide 3 live demo */
+    #slide-3 h2 { margin-bottom: 8px; }
+    #slide-3 .s3-demo { margin-top: 12px; }
+    #slide-3 .s3-demo canvas { display: block; width: 100%; height: auto; border: 1px solid rgba(203,213,225,0.18); border-radius: 6px; background: #0b1a2c; }
+    #slide-3 .s3-hud { display: flex; gap: 18px; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--light-muted); }
+    #slide-3 .s3-hud b { color: var(--light-text); }
+    #slide-3 .s3-hud .s3-policy { margin-left: auto; color: var(--teal-bright); }
+    #slide-3 ul.tight { margin-top: 8px; }
+    #slide-3 .bigline { margin-top: 12px; }
+    #slide-3 .demo-btn { margin-top: 12px; }
+    /* Slide 4 mission + stage */
+    #slide-4 .mission-row { display: flex; gap: 28px; align-items: center; margin-top: 6px; }
+    #slide-4 .mission-row ol.steps { flex: 1; min-width: 0; margin-top: 0; }
+    #slide-4 .stage-fig { flex: 0 0 290px; text-align: center; }
+    #slide-4 .stage-fig svg { width: 100%; height: auto; display: block; }
+    #slide-4 .stage-fig figcaption { font-size: 13px; color: var(--light-muted); margin-top: 6px; }
+    #slide-4 .stage-fig figcaption b { color: var(--light-text); }
+    #slide-4.active .stage-paper { animation: stage-rise 3.2s ease-in-out infinite; }
+    #slide-4.active .stage-beam { animation: stage-beam 3.2s ease-in-out infinite; }
+    @keyframes stage-rise { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes stage-beam { 0%, 100% { opacity: 0.28; } 50% { opacity: 0.55; } }
+    /* Slide 5 rule animations */
+    #slide-5 .mini-scene { position: relative; height: 56px; margin: 8px auto 4px; width: 150px; }
+    #slide-5 .mini-lanes { position: absolute; inset: 0; display: flex; }
+    #slide-5 .mini-lanes i { flex: 1; border-left: 1px dashed rgba(203,213,225,0.25); }
+    #slide-5 .mini-lanes i:first-child { border-left: 0; }
+    #slide-5 .mini-coin { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: var(--gold); }
+    #slide-5 .mini-hazard { position: absolute; width: 20px; height: 20px; border-radius: 4px; background: var(--hazard); }
+    #slide-5 .mini-ship { position: absolute; width: 22px; height: 22px; background: var(--ship); clip-path: polygon(50% 0%, 100% 100%, 50% 78%, 0% 100%); }
+    #slide-5 .mini-float { position: absolute; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; opacity: 0; }
+    #slide-5 .mini-flash { position: absolute; inset: 0; background: var(--hazard); border-radius: 4px; opacity: 0; }
+    #slide-5 .tick { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: var(--teal-bright); }
+    #slide-5 .row-formula .mini-coin, #slide-5 .row-formula .mini-hazard { position: static; display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin: 0 2px; }
+    #slide-5 ul.tight li { padding-left: 34px; }
+    #slide-5 ul.tight li::before { display: none; }
+    #slide-5 .rule-ico { position: absolute; left: 0; top: 9px; display: inline-block; width: 22px; height: 22px; line-height: 21px; text-align: center; border: 1px solid rgba(203,213,225,0.35); border-radius: 4px; color: var(--teal-bright); font-size: 13px; font-weight: 700; }
+    #slide-5 .rule-ico.struck { text-decoration: line-through; }
+    #slide-5.active .anim-collect-ship { animation: s5-collect-ship 2.6s ease-in-out infinite; }
+    #slide-5.active .anim-collect-coin { animation: s5-collect-coin 2.6s ease-in-out infinite; }
+    #slide-5.active .anim-collect-plus { animation: s5-float-up 2.6s ease-in-out infinite; }
+    #slide-5.active .anim-avoid-ship { animation: s5-avoid-ship 2.6s ease-in-out infinite; }
+    #slide-5.active .anim-avoid-flash { animation: s5-flash 2.6s ease-in-out infinite; }
+    #slide-5.active .anim-avoid-minus { animation: s5-float-up 2.6s ease-in-out infinite; }
+    #slide-5.active .anim-choose-ship { animation: s5-choose 3.6s ease-in-out infinite; }
+    #slide-5.active .tick { animation: s5-tick 2.7s linear infinite; }
+    #slide-5.active .tick.t2 { animation-delay: 0.9s; }
+    #slide-5.active .tick.t3 { animation-delay: 1.8s; }
+    @keyframes s5-collect-ship { 0% { left: 14px; } 45% { left: 114px; } 55% { left: 114px; } 100% { left: 14px; } }
+    @keyframes s5-collect-coin { 0%, 40% { transform: scale(1); opacity: 1; } 55% { transform: scale(1.5); opacity: 1; } 70%, 100% { transform: scale(0); opacity: 0; } }
+    @keyframes s5-float-up { 0%, 55% { opacity: 0; transform: translateY(6px); } 75% { opacity: 1; transform: translateY(-8px); } 100% { opacity: 0; transform: translateY(-18px); } }
+    @keyframes s5-avoid-ship { 0% { left: 14px; } 40% { left: 64px; } 48% { left: 58px; } 56% { left: 68px; } 64% { left: 64px; } 80%, 100% { left: 14px; } }
+    @keyframes s5-flash { 0%, 38% { opacity: 0; } 46% { opacity: 0.45; } 70% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes s5-choose { 0%, 15% { left: 64px; } 30%, 50% { left: 14px; } 65%, 85% { left: 114px; } 100% { left: 64px; } }
+    @keyframes s5-tick { 0% { opacity: 0.25; } 12% { opacity: 1; } 30% { opacity: 0.25; } 100% { opacity: 0.25; } }
+    /* Slide 9 CNN pipeline */
+    #slide-9 .pipe { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; }
+    #slide-9 .pipe-panel { background: var(--navy-800); border: 1px solid rgba(203,213,225,0.18); border-radius: 6px; padding: 12px; text-align: center; }
+    #slide-9 .pipe-input { flex: 0 0 168px; }
+    #slide-9 .pipe-model { flex: 1; }
+    #slide-9 .pipe-output { flex: 0 0 190px; }
+    #slide-9 .pipe-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal-bright); margin-bottom: 8px; }
+    #slide-9 .pipe-frame { width: 96px; height: 192px; image-rendering: pixelated; border-radius: 4px; border: 1px solid rgba(203,213,225,0.3); }
+    #slide-9 .pipe-frame-cap { font-size: 12.5px; color: var(--light-muted); margin-top: 6px; }
+    #slide-9 .pipe-nosensor { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--light-muted); border: 1px dashed rgba(203,213,225,0.4); border-radius: 99px; padding: 3px 10px; text-decoration: line-through; }
+    #slide-9 .pipe-layers { display: flex; flex-direction: column; gap: 5px; }
+    #slide-9 .pipe-layer { background: rgba(255,255,255,0.05); border: 1px solid rgba(203,213,225,0.18); border-radius: 4px; padding: 5px 8px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--light-text); }
+    #slide-9 .pipe-arrow { align-self: center; color: var(--teal-bright); font-size: 22px; font-weight: 700; flex-shrink: 0; }
+    #slide-9 .pipe-out { display: flex; flex-direction: column; gap: 6px; }
+    #slide-9 .pipe-act { border: 1px solid rgba(203,213,225,0.25); border-radius: 4px; padding: 8px; font-weight: 700; font-size: 15px; color: var(--light-text); }
+    #slide-9 .pipe-act.pick { border-color: var(--teal-bright); background: rgba(45,212,191,0.14); color: #ffffff; }
+    #slide-9 .pipe-act small { display: block; font-size: 11.5px; font-weight: 400; color: var(--light-muted); margin-top: 2px; }
+    #slide-9 .pipe-params { font-size: 12.5px; color: var(--light-muted); margin-top: 8px; }
+    #slide-9.active .pipe-layer { animation: pipe-glow 3.5s linear infinite; }
+    #slide-9.active .pipe-layer:nth-child(2) { animation-delay: 0.5s; }
+    #slide-9.active .pipe-layer:nth-child(3) { animation-delay: 1.0s; }
+    #slide-9.active .pipe-layer:nth-child(4) { animation-delay: 1.5s; }
+    #slide-9.active .pipe-layer:nth-child(5) { animation-delay: 2.0s; }
+    #slide-9.active .pipe-layer:nth-child(6) { animation-delay: 2.5s; }
+    #slide-9.active .pipe-layer:nth-child(7) { animation-delay: 3.0s; }
+    @keyframes pipe-glow { 0% { border-color: rgba(203,213,225,0.18); background: rgba(255,255,255,0.05); } 8% { border-color: var(--teal-bright); background: rgba(45,212,191,0.14); } 20% { border-color: rgba(203,213,225,0.18); background: rgba(255,255,255,0.05); } 100% { border-color: rgba(203,213,225,0.18); background: rgba(255,255,255,0.05); } }
+    /* Slide 10 four-number loop */
+    #slide-10 .s10-flow { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; }
+    #slide-10 .s10-scene { flex: 0 0 240px; position: relative; height: 210px; background: var(--navy-800); border: 1px solid rgba(203,213,225,0.18); border-radius: 6px; overflow: hidden; }
+    #slide-10 .s10-lane { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(203,213,225,0.18); }
+    #slide-10 .s10-link { position: absolute; height: 0; border-top: 2px dashed; }
+    #slide-10 #s10-link-hz { border-color: rgba(239,68,68,0.65); }
+    #slide-10 #s10-link-cn { border-color: rgba(245,179,1,0.65); }
+    #slide-10 .s10-entity { position: absolute; width: 24px; height: 24px; transform: translateX(-50%); transition: left 0.5s ease, top 0.5s ease; }
+    #slide-10 .s10-coin { border-radius: 50%; background: var(--gold); }
+    #slide-10 .s10-hazard { border-radius: 5px; background: var(--hazard); }
+    #slide-10 .s10-ship { background: var(--ship); clip-path: polygon(50% 0%, 100% 100%, 50% 78%, 0% 100%); }
+    #slide-10 .s10-nums { flex: 0 0 200px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: center; }
+    #slide-10 .s10-num { background: var(--navy-800); border: 1px solid rgba(203,213,225,0.18); border-radius: 6px; padding: 8px 6px; text-align: center; }
+    #slide-10 .s10-num.hz { border-color: rgba(239,68,68,0.5); }
+    #slide-10 .s10-num.cn { border-color: rgba(245,179,1,0.5); }
+    #slide-10 .s10-num b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 17px; color: #ffffff; }
+    #slide-10 .s10-num span { font-size: 11.5px; color: var(--light-muted); font-family: 'JetBrains Mono', monospace; }
+    #slide-10 .s10-net { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; background: var(--navy-800); border: 1px solid rgba(203,213,225,0.18); border-radius: 6px; padding: 10px; }
+    #slide-10 .s10-netrow { display: flex; gap: 6px; }
+    #slide-10 .s10-node { width: 15px; height: 15px; border-radius: 50%; background: var(--teal); border: 2px solid var(--teal-bright); }
+    #slide-10 .s10-node.out { background: transparent; }
+    #slide-10 .s10-node.out.pick { background: var(--teal-bright); }
+    #slide-10 .s10-netcap { font-size: 12px; color: var(--light-muted); font-family: 'JetBrains Mono', monospace; text-align: center; }
+    #slide-10 .s10-out { flex: 0 0 120px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+    #slide-10 .s10-act { border: 1px solid rgba(203,213,225,0.25); border-radius: 4px; padding: 8px; text-align: center; font-weight: 700; font-size: 14px; color: var(--light-text); transition: background 0.3s, border-color 0.3s; }
+    #slide-10 .s10-act.pick { border-color: var(--teal-bright); background: rgba(45,212,191,0.14); color: #ffffff; }
+    #slide-10 .s10-state { font-size: 13px; color: var(--light-muted); margin-top: 8px; text-align: center; }
+    #slide-10 .s10-vs { display: flex; gap: 10px; margin-top: 12px; }
+    #slide-10 .s10-vs div { flex: 1; background: var(--navy-800); border: 1px solid rgba(203,213,225,0.18); border-radius: 6px; padding: 10px 12px; font-size: 14.5px; color: var(--light-text); text-align: center; }
+    #slide-10 .s10-vs b { color: #ffffff; font-family: 'JetBrains Mono', monospace; }
+    /* Slide 11 step-through */
+    #slide-11 .rl-board { position: relative; height: 132px; background: var(--navy-800); border: 1px solid rgba(203,213,225,0.18); border-radius: 6px; margin-top: 14px; overflow: hidden; }
+    #slide-11 .rl-lane { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(203,213,225,0.18); }
+    #slide-11 .rl-entity { position: absolute; width: 26px; height: 26px; transform: translateX(-50%); transition: left 0.45s ease, top 0.45s ease, opacity 0.3s; }
+    #slide-11 .rl-coin { border-radius: 50%; background: var(--gold); }
+    #slide-11 .rl-hazard { border-radius: 5px; background: var(--hazard); }
+    #slide-11 .rl-ship { background: var(--ship); clip-path: polygon(50% 0%, 100% 100%, 50% 78%, 0% 100%); }
+    #slide-11 .rl-panel { display: flex; align-items: center; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
+    #slide-11 .rl-step { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-muted); }
+    #slide-11 .rl-reward { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: #ffffff; }
+    #slide-11 .rl-reward.neg { color: var(--hazard); }
+    #slide-11 .rl-reward.pos { color: var(--teal-bright); }
+    #slide-11 .rl-total { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-text); }
+    #slide-11 .rl-caption { font-size: 16px; color: var(--light-text); margin-top: 8px; min-height: 24px; }
+    #slide-11 .rl-memory { font-size: 14px; color: var(--gold); margin-top: 4px; min-height: 21px; }
+    #slide-11 .rl-done { font-size: 16px; font-weight: 700; color: var(--teal-bright); margin-top: 6px; display: none; }
+    #slide-11 .rl-done.show { display: block; }
+    #slide-11 .rl-controls { display: flex; gap: 8px; margin-left: auto; }
+    #slide-11 .rl-controls button { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 16px; cursor: pointer; }
+    #slide-11 .rl-controls button:hover { background: rgba(45,212,191,0.12); }
+    #slide-11 .rl-controls button:disabled { opacity: 0.35; cursor: default; }
+    /* Slide 14 name + manuscript */
+    #slide-14 .name-row { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    #slide-14 .name-row label { font-size: 16px; font-weight: 600; color: var(--light-text); }
+    #slide-14 .name-row input { font-family: inherit; font-size: 16px; padding: 10px 12px; border-radius: 4px; border: 1px solid rgba(203,213,225,0.35); background: rgba(255,255,255,0.06); color: #ffffff; width: 220px; }
+    #slide-14 .name-row input::placeholder { color: var(--light-muted); }
+    #slide-14 .name-row .demo-btn { margin-top: 0; }
+    /* Slide 16 stage widget */
+    #slide-16 .stage-wrap2 { display: flex; gap: 22px; margin-top: 12px; align-items: flex-start; }
+    #slide-16 .stage-left { flex: 0 0 330px; }
+    #slide-16 .stage-left .exit-list { flex-direction: column; margin-top: 0; }
+    #slide-16 .stage-left .bigline { margin-top: 18px; }
+    #slide-16 .stage-right { flex: 1; min-width: 0; }
+    #slide-16 .stage-right canvas { display: block; width: 100%; max-width: 540px; height: auto; border: 1px solid rgba(203,213,225,0.18); border-radius: 6px; background: #0b1a2c; }
+    #slide-16 .stage-cap { font-size: 16px; font-weight: 700; color: #ffffff; margin-bottom: 6px; }
+    #slide-16 .stage-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    #slide-16 .stage-btns button, #slide-16 .stage-upload-label { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 14px; cursor: pointer; }
+    #slide-16 .stage-btns button:hover, #slide-16 .stage-upload-label:hover { background: rgba(45,212,191,0.12); }
+    #slide-16 .stage-btns button.primary { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    #slide-16 .stage-btns button.primary:hover { background: var(--teal-hover); }
+    #slide-16 .stage-status { font-size: 13.5px; color: var(--light-muted); margin-top: 8px; min-height: 20px; line-height: 1.5; }
+    #slide-16 .stage-fine { font-size: 12.5px; color: var(--light-muted); margin-top: 6px; line-height: 1.55; }
+    #slide-16 .stage-cam { display: none; margin-top: 8px; }
+    #slide-16 .stage-cam.show { display: block; }
+    #slide-16 .stage-cam video { width: 100%; max-width: 260px; border-radius: 6px; border: 1px solid rgba(203,213,225,0.3); }
+
     @media (max-width: 960px) {
       body { overflow: auto; }
       .kbd-hint { display: none; }
@@ -404,6 +561,18 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       .lanes { height: 130px; }
       .listen-btn { font-size: 11px; padding: 4px 8px; }
       .listen-group { top: 10px; right: 12px; }
+    }
+    @media (max-width: 960px) {
+      #slide-4 .mission-row { flex-direction: column; }
+      #slide-4 .stage-fig { flex: 0 0 auto; width: 240px; }
+      #slide-9 .pipe { flex-direction: column; }
+      #slide-9 .pipe-input, #slide-9 .pipe-output { flex: 0 0 auto; }
+      #slide-9 .pipe-frame { width: 72px; height: 144px; }
+      #slide-10 .s10-flow { flex-wrap: wrap; }
+      #slide-10 .s10-scene { flex-basis: 100%; }
+      #slide-16 .stage-wrap2 { flex-direction: column; }
+      #slide-16 .stage-left { flex: 0 0 auto; width: 100%; }
+      #slide-16 .stage-left .exit-list { flex-direction: row; }
     }
     @media print {
       body { background: #ffffff; overflow: visible; height: auto; }
@@ -493,24 +662,14 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-3" data-notes="先别急着看答案，投个票：换一个没见过的关卡，谁能活下来——你、你教出来的机器人，还是谁都活不下来？把你的答案记在心里。光凭感觉猜不准，科研和打游戏的区别就在这里：我们要有示范、有模型、有没见过的测试关卡、有公平的比较。讲到最后，我们再回来看这个投票，对照实测结果，看看你的直觉对不对。">
+      <section class="slide" id="slide-3" data-notes="先别急着看答案，先看一眼：这个游戏就是这样动的，机器人自己躲障碍、吃金币，不用你动手。再投个票：换一个没见过的关卡，谁能活下来——你、你教出来的机器人，还是谁都活不下来？把你的答案记在心里。光凭感觉猜不准，科研和打游戏的区别就在这里：我们要有示范、有模型、有没见过的测试关卡、有公平的比较。讲到最后，我们再回来看这个投票，对照实测结果，看看你的直觉对不对。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-03.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-03.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Tonight&rsquo;s game &middot; Agent Arcade</p>
           <h2>Three lanes. Dodge. <span class="accent">Collect.</span></h2>
-          <div class="lanes">
-            <div class="lane">
-              <div class="marker" style="top: 18px;"><span class="dot hazard"></span><span class="tag">Hazard &minus;12</span></div>
-              <span class="lane-label">Lane 1</span>
-            </div>
-            <div class="lane">
-              <div class="marker" style="top: 76px;"><span class="dot ship"></span><span class="tag">You</span></div>
-              <span class="lane-label">Lane 2</span>
-            </div>
-            <div class="lane">
-              <div class="marker" style="top: 40px;"><span class="dot coin"></span><span class="tag">Coin +10</span></div>
-              <span class="lane-label">Lane 3</span>
-            </div>
+          <div class="s3-demo">
+            <canvas id="s3-canvas" width="960" height="220" aria-label="Live demo: the expert policy playing Agent Arcade"></canvas>
+            <div class="s3-hud"><span>Score <b id="s3-score">0.00</b></span><span>Lives <b id="s3-lives">3</b></span><span>Step <b id="s3-step">0</b></span><span>Expert: <b id="s3-action">STAY</b></span><span class="s3-policy">Expert (teacher) &middot; auto-playing</span></div>
           </div>
           <ul class="tight">
             <li><b>Three actions:</b> LEFT &middot; STAY &middot; RIGHT</li>
@@ -521,19 +680,36 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-4" data-notes="今晚的任务是一条线走到底，分五步：先玩，留下你的示范；再说清楚模型和循环；然后训练；再到没见过的关卡上公平测试；最后写一句数据撑得住的结论。每一步的动作都会变成下一步的证据，这不是两节不相干的编程课，而是一次完整的研究。今晚结束，你会带走四样东西：你的游戏数据、一份训好的策略、一张公平实验的收据、一段一句话的研究结论。">
+      <section class="slide" id="slide-4" data-notes="今晚的任务是一条线走到底，分六步：先玩，留下你的示范；再说清楚模型和循环；然后训练；再到没见过的关卡上公平测试；再写一句数据撑得住的结论；最后一步，把结论写成一篇短论文，投给学术会议。每一步的动作都会变成下一步的证据，这不是两节不相干的编程课，而是一次完整的研究。一篇论文能把你带上国际讲台，讲台上的经历写进大学申请，是实实在在的东西。今晚结束，你会带走五样东西：你的游戏数据、一份训好的策略、一张公平实验的收据、一段一句话的研究结论、还有一篇可以投稿的短论文。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-04.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-04.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The mission</p>
           <h2>Turn your play into a bot</h2>
-          <ol class="steps">
-            <li><b>Collect demonstrations</b> &mdash; play, and record every move.</li>
-            <li><b>State the model and the loop</b> &mdash; what the bot sees, what it does.</li>
-            <li><b>Train</b> &mdash; turn the demonstrations into a policy.</li>
-            <li><b>Fair test</b> &mdash; a level the bot has never seen.</li>
-            <li><b>Write a claim the numbers can carry.</b></li>
-          </ol>
+          <div class="mission-row">
+            <ol class="steps">
+              <li><b>Collect demonstrations</b> &mdash; play, and record every move.</li>
+              <li><b>State the model and the loop</b> &mdash; what the bot sees, what it does.</li>
+              <li><b>Train</b> &mdash; turn the demonstrations into a policy.</li>
+              <li><b>Fair test</b> &mdash; a level the bot has never seen.</li>
+              <li><b>Write a claim the numbers can carry.</b></li>
+              <li><b>Publish it</b> &mdash; write the claim up as a short manuscript, and submit it to a conference.</li>
+            </ol>
+            <figure class="stage-fig">
+              <svg viewBox="0 0 300 240" role="img" aria-label="A manuscript rising to a podium on a stage, with spotlights and an audience">
+                <rect x="6" y="6" width="288" height="228" rx="10" fill="#17354b" stroke="rgba(203,213,225,0.25)"/>
+                <polygon class="stage-beam" points="70,10 130,10 150,120 110,120" fill="#2dd4bf"/>
+                <polygon class="stage-beam" points="170,10 230,10 190,120 150,120" fill="#2dd4bf"/>
+                <rect x="6" y="196" width="288" height="38" rx="8" fill="#0b1622"/>
+                <polygon points="118,196 182,196 172,138 128,138" fill="#146b74"/>
+                <rect x="124" y="130" width="52" height="9" rx="2" fill="#0f545c"/>
+                <g class="stage-paper"><rect x="132" y="96" width="36" height="46" rx="2" fill="#f8fafc"/><rect x="137" y="104" width="26" height="3" fill="#64748b"/><rect x="137" y="112" width="26" height="3" fill="#64748b"/><rect x="137" y="120" width="18" height="3" fill="#64748b"/></g>
+                <g fill="#0f1e2e"><circle cx="40" cy="196" r="13"/><path d="M22 234 a18 18 0 0 1 36 0 z"/><circle cx="90" cy="196" r="13"/><path d="M72 234 a18 18 0 0 1 36 0 z"/><circle cx="140" cy="196" r="13"/><path d="M122 234 a18 18 0 0 1 36 0 z"/><circle cx="190" cy="196" r="13"/><path d="M172 234 a18 18 0 0 1 36 0 z"/><circle cx="240" cy="196" r="13"/><path d="M222 234 a18 18 0 0 1 36 0 z"/></g>
+              </svg>
+              <figcaption><b>Paper &rarr; stage &rarr; audience.</b></figcaption>
+            </figure>
+          </div>
           <p class="bigline">A bot that survives a level <span class="accent">it has never seen.</span></p>
+          <p class="sub">That manuscript can take you to an international stage &mdash; and that stage counts on a college application.</p>
         </div>
       </section>
 
@@ -543,16 +719,16 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
           <p class="kicker">Game rules &middot; 90-second briefing</p>
           <h2>Every step earns +0.02. <span class="accent">Events add a bonus or a penalty.</span></h2>
           <div class="exit-list" style="margin-top: 14px;">
-            <div class="exit-item"><div class="n">Choose</div><div class="big">LEFT &middot; STAY &middot; RIGHT</div></div>
-            <div class="exit-item"><div class="n">Survive</div><div class="big">+0.02</div><p>every decision step</p></div>
-            <div class="exit-item"><div class="n">Collect</div><div class="big">Coin +10</div></div>
-            <div class="exit-item"><div class="n">Avoid</div><div class="big">Hazard &minus;12</div></div>
+            <div class="exit-item"><div class="n">Choose</div><div class="mini-scene"><div class="mini-lanes"><i></i><i></i><i></i></div><div class="mini-ship anim-choose-ship" style="left: 64px; top: 17px;"></div></div><div class="big">LEFT &middot; STAY &middot; RIGHT</div></div>
+            <div class="exit-item"><div class="n">Survive</div><div class="mini-scene" style="display: flex; align-items: center; justify-content: center; gap: 10px;"><span class="tick t1">+0.02</span><span class="tick t2">+0.02</span><span class="tick t3">+0.02</span></div><div class="big">+0.02</div><p>every decision step</p></div>
+            <div class="exit-item"><div class="n">Collect</div><div class="mini-scene"><div class="mini-lanes"><i></i><i></i><i></i></div><div class="mini-coin anim-collect-coin" style="left: 115px; top: 18px;"></div><div class="mini-ship anim-collect-ship" style="left: 14px; top: 17px;"></div><span class="mini-float anim-collect-plus" style="left: 102px; top: 0; color: var(--gold);">+10</span></div><div class="big">Coin +10</div></div>
+            <div class="exit-item"><div class="n">Avoid</div><div class="mini-scene"><div class="mini-lanes"><i></i><i></i><i></i></div><div class="mini-flash anim-avoid-flash"></div><div class="mini-hazard" style="left: 65px; top: 18px;"></div><div class="mini-ship anim-avoid-ship" style="left: 14px; top: 17px;"></div><span class="mini-float anim-avoid-minus" style="left: 52px; top: 0; color: var(--hazard);">&minus;12</span></div><div class="big">Hazard &minus;12</div></div>
           </div>
-          <div class="row-formula">CSV reward for one row = +0.02 survival + event reward &nbsp;&middot;&nbsp; no event &rarr; 0.020 &nbsp;&middot;&nbsp; coin &rarr; 10.020 &nbsp;&middot;&nbsp; hazard &rarr; &minus;11.980</div>
+          <div class="row-formula">CSV reward for one row = +0.02 survival + event reward &nbsp;&middot;&nbsp; no event &rarr; 0.020 &nbsp;&middot;&nbsp; <span class="mini-coin"></span> coin &rarr; 10.020 &nbsp;&middot;&nbsp; <span class="mini-hazard"></span> hazard &rarr; &minus;11.980</div>
           <ul class="tight">
-            <li><b>Play the demonstration rows</b> &mdash; do not hand-edit them, add a row, or remove one.</li>
-            <li><b>Do not test on the level you trained on.</b></li>
-            <li><b>STAY is a real action</b> &mdash; doing nothing is not missing data.</li>
+            <li><span class="rule-ico struck">&#9998;</span><b>Play the demonstration rows</b> &mdash; do not hand-edit them, add a row, or remove one.</li>
+            <li><span class="rule-ico">&ne;</span><b>Do not test on the level you trained on.</b></li>
+            <li><span class="rule-ico">&#10074;&#10074;</span><b>STAY is a real action</b> &mdash; doing nothing is not missing data.</li>
           </ul>
         </div>
       </section>
@@ -665,6 +841,37 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         <div class="slide-inner">
           <p class="kicker">Imitation, method 2 &middot; Live demo</p>
           <h2>A small CNN <span class="accent">watches pictures</span></h2>
+          <div class="pipe">
+            <div class="pipe-panel pipe-input">
+              <div class="pipe-label">Input</div>
+              <img class="pipe-frame" src="/assets/python-ai-research/slide09-frame.png" alt="One real 48 by 24 game frame: a gold coin on the left, red hazards, and the cyan ship at the bottom center" width="96" height="192">
+              <div class="pipe-frame-cap">One real game frame<br>48 &times; 24 pixels</div>
+              <span class="pipe-nosensor">&times; no sensor numbers</span>
+            </div>
+            <span class="pipe-arrow">&rarr;</span>
+            <div class="pipe-panel pipe-model">
+              <div class="pipe-label">Model &middot; small CNN &middot; ~150,000 parameters</div>
+              <div class="pipe-layers">
+                <div class="pipe-layer">Conv &middot; 16 filters &middot; 3&times;3</div>
+                <div class="pipe-layer">Pool &middot; 2&times;2</div>
+                <div class="pipe-layer">Conv &middot; 32 filters &middot; 3&times;3</div>
+                <div class="pipe-layer">Pool &middot; 2&times;2</div>
+                <div class="pipe-layer">Flatten &middot; 2,304</div>
+                <div class="pipe-layer">Dense &middot; 64</div>
+                <div class="pipe-layer">Dense &middot; 3 &middot; softmax</div>
+              </div>
+            </div>
+            <span class="pipe-arrow">&rarr;</span>
+            <div class="pipe-panel pipe-output">
+              <div class="pipe-label">Output</div>
+              <div class="pipe-out">
+                <div class="pipe-act pick">LEFT<small>teacher&rsquo;s move for this frame</small></div>
+                <div class="pipe-act">STAY</div>
+                <div class="pipe-act">RIGHT</div>
+              </div>
+              <div class="pipe-params">The model guesses<br>the teacher&rsquo;s move.</div>
+            </div>
+          </div>
           <ul class="tight">
             <li><b>48 &times; 24 pictures</b> in. About <b>150,000 parameters.</b></li>
             <li>About <b>90% action accuracy</b> &mdash; it guesses the teacher&rsquo;s move.</li>
@@ -680,6 +887,35 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         <div class="slide-inner">
           <p class="kicker">Imitation, method 3</p>
           <h2>Four numbers <span class="accent">are enough</span></h2>
+          <div class="s10-flow">
+            <div class="s10-scene" id="s10-scene">
+              <div class="s10-lane" style="left: 40px;"></div><div class="s10-lane" style="left: 120px;"></div><div class="s10-lane" style="left: 200px;"></div>
+              <div class="s10-link" id="s10-link-hz"></div><div class="s10-link" id="s10-link-cn"></div>
+              <div class="s10-entity s10-hazard" id="s10-hazard" style="left: 40px; top: 84px;"></div>
+              <div class="s10-entity s10-coin" id="s10-coin" style="left: 200px; top: 46px;"></div>
+              <div class="s10-entity s10-ship" id="s10-ship" style="left: 120px; top: 170px;"></div>
+            </div>
+            <div class="s10-nums">
+              <div class="s10-num hz"><b id="s10-obsdx">&minus;0.50</b><span>obs_dx</span></div>
+              <div class="s10-num hz"><b id="s10-obsd">0.35</b><span>obs_distance</span></div>
+              <div class="s10-num cn"><b id="s10-coindx">+0.50</b><span>coin_dx</span></div>
+              <div class="s10-num cn"><b id="s10-coind">0.62</b><span>coin_distance</span></div>
+            </div>
+            <div class="s10-net">
+              <div class="s10-netrow"><div class="s10-node"></div><div class="s10-node"></div><div class="s10-node"></div><div class="s10-node"></div></div>
+              <div class="s10-netrow"><div class="s10-node"></div><div class="s10-node"></div><div class="s10-node"></div></div>
+              <div class="s10-netrow"><div class="s10-node"></div><div class="s10-node"></div><div class="s10-node"></div></div>
+              <div class="s10-netrow"><div class="s10-node out" data-s10-out="0"></div><div class="s10-node out" data-s10-out="1"></div><div class="s10-node out" data-s10-out="2"></div></div>
+              <div class="s10-netcap">4 &rarr; 64 &rarr; 64 &rarr; 3<br>4,675 parameters</div>
+            </div>
+            <div class="s10-out">
+              <div class="s10-act" data-s10-act="0">LEFT</div>
+              <div class="s10-act pick" data-s10-act="1">STAY</div>
+              <div class="s10-act" data-s10-act="2">RIGHT</div>
+            </div>
+          </div>
+          <p class="s10-state" id="s10-state">State 1 of 3 &mdash; hazard close on the left, coin far on the right. The network stays.</p>
+          <div class="s10-vs"><div><b>4 numbers</b> &rarr; <b>236.6</b> in ~6 s</div><div>Picture (CNN) &rarr; <b>215</b> in ~100 s</div></div>
           <ul class="tight">
             <li>A small network that sees <b>only 4 numbers</b> &mdash; the same 4 sensors.</li>
             <li>Game score: <b>236.6</b>.</li>
@@ -689,7 +925,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-11" data-notes="前面都是照着老师学，现在换一条路：没有老师，没有示范，只有奖励。强化学习让机器人自己玩五百局，试错，记住什么管用。金币加十分，撞障碍扣十二分，一分钟左右。注意循环：看一眼、比一比、选一步、动一下，环境变了，下一眼又不一样。动作会改变下一个输入，这就是 agent 这个词的意思。待会儿现场看它从乱撞学到会玩。">
+      <section class="slide" id="slide-11" data-notes="前面都是照着老师学，现在换一条路：没有老师，没有示范，只有奖励。强化学习让机器人自己玩五百局，试错，记住什么管用。金币加十分，撞障碍扣十二分，一分钟左右。注意循环：看一眼、选一步、动一下、得奖励、记住它，环境变了，下一眼又不一样。动作会改变下一个输入，这就是 agent 这个词的意思。我一步一步带你走：每点一下，看一次奖励是涨还是跌，撞过一次，它就记住了。待会儿现场看它从乱撞学到会玩。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-11.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-11.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The other way &middot; Live demo</p>
@@ -699,11 +935,29 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
             <li><b>Q-learning:</b> the bot plays <b>500 games</b> &mdash; tries, fails, and remembers what worked.</li>
             <li>Coin <span class="num">+10</span> &middot; Hazard <span class="num">&minus;12</span> &middot; about <b>1 minute.</b></li>
           </ul>
-          <div class="loop-strip" role="img" aria-label="Agent loop: observe 4 sensors, compare nearest examples, vote, act, then observe again">
+          <div class="loop-strip" role="img" aria-label="Reinforcement learning loop: observe 4 sensors, choose an action, act, get a reward, update what the policy remembers">
             <div class="loop-node"><b>&#9312; OBSERVE</b><span>4 sensors</span></div><span class="loop-arrow">&rarr;</span>
-            <div class="loop-node"><b>&#9313; COMPARE</b><span>nearest examples</span></div><span class="loop-arrow">&rarr;</span>
-            <div class="loop-node"><b>&#9314; VOTE</b><span>LEFT &middot; STAY &middot; RIGHT</span></div><span class="loop-arrow">&rarr;</span>
-            <div class="loop-node"><b>&#9315; ACT</b><span>move one lane</span></div><span class="loop-arrow">&#8635;</span>
+            <div class="loop-node"><b>&#9313; CHOOSE</b><span>an action</span></div><span class="loop-arrow">&rarr;</span>
+            <div class="loop-node"><b>&#9314; ACT</b><span>move one lane</span></div><span class="loop-arrow">&rarr;</span>
+            <div class="loop-node"><b>&#9315; REWARD</b><span>+0.02 / +10 / &minus;12</span></div><span class="loop-arrow">&rarr;</span>
+            <div class="loop-node"><b>&#9316; UPDATE</b><span>remember what worked</span></div><span class="loop-arrow">&#8635;</span>
+          </div>
+          <div class="rl-widget" id="rl-widget">
+            <div class="rl-board" id="rl-board">
+              <div class="rl-lane" style="left: 16.7%;"></div><div class="rl-lane" style="left: 50%;"></div><div class="rl-lane" style="left: 83.3%;"></div>
+              <div class="rl-entity rl-hazard" id="rl-hazard" style="opacity: 0;"></div>
+              <div class="rl-entity rl-coin" id="rl-coin" style="opacity: 0;"></div>
+              <div class="rl-entity rl-ship" id="rl-ship" style="left: 50%; top: 92px;"></div>
+            </div>
+            <div class="rl-panel">
+              <span class="rl-step" id="rl-step">Step 0 of 8</span>
+              <span class="rl-reward" id="rl-reward">&mdash;</span>
+              <span class="rl-total" id="rl-total">Total: 0.00</span>
+              <span class="rl-controls"><button type="button" id="rl-back">Back</button><button type="button" id="rl-next">Next step</button><button type="button" id="rl-reset">Reset</button></span>
+            </div>
+            <p class="rl-caption" id="rl-caption">Press Next step to play the first move. The bot starts by guessing.</p>
+            <p class="rl-memory" id="rl-memory"></p>
+            <p class="rl-done" id="rl-done">After 500 games of this, the bot has learned which moves raise the reward &mdash; final score 249.0.</p>
           </div>
           <a class="demo-btn" href="/agent-arcade/rl-web.html" target="_blank" rel="noopener">&#9654; Open the live demo &mdash; watch it learn</a>
         </div>
@@ -725,6 +979,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
             <tr><td>&pi;0 (zero-shot)</td><td>Pictures + language, 3B params, no training on this game</td><td>&mdash;</td><td class="num">5.3</td></tr>
           </table>
           <p class="meta">&pi;0 ran zero-shot: no training on this game. Each step, the first value of its action chunk is read as left / stay / right.</p>
+          <p class="meta" style="margin-top: 6px;">All scores are means on unseen test levels &mdash; the same 10 test seeds (CNN: 5-game mean over 5 of them).</p>
           <p class="bigline">No teacher, one minute &mdash; nearly the expert, past the 70-minute heavyweight. <span class="accent">Accuracy is not the game score.</span></p>
         </div>
       </section>
@@ -740,10 +995,11 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
             <li>Game score is the secondary outcome &mdash; accuracy on unseen levels comes first.</li>
           </ul>
           <p class="bigline">Never test on the level <span class="accent">you trained on.</span></p>
+          <p class="meta" style="margin-top: 10px;">The question here is not seen versus unseen &mdash; slide 12 already tested on unseen levels. It is how many different levels the training data should come from: 1 seed or 12 seeds.</p>
         </div>
       </section>
 
-      <section class="slide" id="slide-14" data-notes="最后怎么写结论？四个部分：范围、结果、局限、下一步。比如说：在这个三车道游戏里，用两百四十行数据，用最近邻模型。十二个关卡训出来的，在没见过的关卡上能拿多少分。一个关卡训出来的，又能拿多少分。然后收住：这个结论只对这一个游戏、这一个模型成立。如果结果跟你的预测不一样，照实写。一个意外的结果，只要比较是公平的、下一步是清楚的，就是有价值的。">
+      <section class="slide" id="slide-14" data-notes="最后怎么写结论？四个部分：范围、结果、局限、下一步。比如说：在这个三车道游戏里，用两百四十行数据，用最近邻模型。十二个关卡训出来的，在没见过的关卡上能拿多少分。一个关卡训出来的，又能拿多少分。然后收住：这个结论只对这一个游戏、这一个模型成立。如果结果跟你的预测不一样，照实写。一个意外的结果，只要比较是公平的、下一步是清楚的，就是有价值的。写完结论，还可以把它变成一篇真正的短论文：下面输入你的名字，打开论文页，你的名字就会印在作者栏里。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-14.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-14.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The write-up</p>
@@ -753,6 +1009,11 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
           </ul>
           <div class="claim-box">In this three-lane game, the agent trained on <span class="hl">[12 / 1]</span> seed(s) achieved <span class="hl">[A]%</span> vs <span class="hl">[B]%</span> unseen-level accuracy with 240 rows each.</div>
           <p class="bigline">A score means something only when you can say <span class="accent">what it was scored against.</span></p>
+          <div class="name-row">
+            <label for="author-name-input">Type your name:</label>
+            <input id="author-name-input" type="text" placeholder="Your name" autocomplete="name" maxlength="60">
+            <button class="demo-btn" id="open-manuscript-btn" type="button">Open the manuscript &mdash; put your name on it</button>
+          </div>
         </div>
       </section>
 
@@ -770,15 +1031,35 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-16" data-notes="机器人玩了，但研究是你们做的。你们造了标签、读了代码、检查了模型、设计了公平的比较，还划清了证据到哪里为止。最后留一个问题。下次机器人搞砸了，你先查什么？数据够不够，传感器对不对，模型的行为，代码，还是实验设计？把这条线带走：从一个能观察的问题出发，建一个公平的测试，让证据决定你能说什么。谢谢大家。">
+      <section class="slide" id="slide-16" data-notes="机器人玩了，但研究是你们做的。你们造了标签、读了代码、检查了模型、设计了公平的比较，还划清了证据到哪里为止。最后留一个问题。下次机器人搞砸了，你先查什么？数据够不够，传感器对不对，模型的行为，代码，还是实验设计？把这条线带走：从一个能观察的问题出发，建一个公平的测试，让证据决定你能说什么。最后，看一眼你自己站在讲台上的样子：拍张照片，或者传一张照片，你就会站在海报旁边，像真的去讲过一样。工作是你做的，讲台也是你的。谢谢大家。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-16.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-16.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Exit ticket</p>
           <h2>The bot played. <span class="accent">You did the research.</span></h2>
-          <div class="exit-list">
-            <div class="exit-item"><div class="n">Taught</div><p>One thing you taught the bot.</p></div>
-            <div class="exit-item"><div class="n">Tested</div><p>One thing you tested.</p></div>
-            <div class="exit-item"><div class="n">Still doubt</div><p>One thing you still doubt.</p></div>
+          <div class="stage-wrap2">
+            <div class="stage-left">
+              <div class="exit-list">
+                <div class="exit-item"><div class="n">Taught</div><p>One thing you taught the bot.</p></div>
+                <div class="exit-item"><div class="n">Tested</div><p>One thing you tested.</p></div>
+                <div class="exit-item"><div class="n">Still doubt</div><p>One thing you still doubt.</p></div>
+              </div>
+              <p class="bigline">Next time the robot messes up, <span class="accent">what do you check first?</span></p>
+            </div>
+            <div class="stage-right">
+              <div class="stage-cap">See yourself on the stage</div>
+              <canvas id="stage-canvas" width="900" height="480" aria-label="You on stage presenting your Agent Arcade poster"></canvas>
+              <div class="stage-btns">
+                <button type="button" id="stage-camera">Take a photo</button>
+                <label class="stage-upload-label" for="stage-upload">Upload a photo</label>
+                <button type="button" id="stage-random">Random face</button>
+                <button type="button" class="primary" id="stage-download">Download</button>
+                <button type="button" class="primary" id="stage-share">Share</button>
+              </div>
+              <input type="file" id="stage-upload" accept="image/*" hidden>
+              <div class="stage-cam" id="stage-cam"><video id="stage-video" autoplay playsinline></video><div class="stage-btns"><button type="button" id="stage-capture">Capture this frame</button><button type="button" id="stage-stopcam">Stop camera</button></div></div>
+              <p class="stage-status" id="stage-status">Your photo appears on the presenter. Nothing is uploaded.</p>
+              <p class="stage-fine">Live composite preview: an illustrated stage with your photo, made in your browser. Not an AI-generated image. Your photo stays in your browser &mdash; it is never sent anywhere.</p>
+            </div>
           </div>
           <p class="meta">Thank you &mdash; questions welcome.<br>Slides: cnpcshangbo.github.io/slides/python-ai-research/</p>
         </div>
@@ -805,6 +1086,198 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     </div>
   </footer>
 
+  <script>
+(function attachEnvironment(root) {
+  "use strict";
+
+  const ACTION = Object.freeze({ LEFT: -1, STAY: 0, RIGHT: 1 });
+
+  function actionName(action) {
+    return action < 0 ? "LEFT" : action > 0 ? "RIGHT" : "STAY";
+  }
+
+  function clamp(value, low, high) {
+    return Math.max(low, Math.min(high, value));
+  }
+
+  
+  function rngFor(seed) {
+    let value = seed >>> 0;
+    return function random() {
+      value |= 0;
+      value = (value + 0x6d2b79f5) | 0;
+      let mixed = Math.imul(value ^ (value >>> 15), 1 | value);
+      mixed = mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed) ^ mixed;
+      return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function makeWorld(seed) {
+    return {
+      seed,
+      rand: rngFor(seed),
+      step: 0,
+      lane: 1,
+      score: 0,
+      lives: 3,
+      entities: [],
+      done: false,
+      lastReward: 0,
+      coins: 0,
+      hits: 0,
+    };
+  }
+
+  function spawn(world) {
+    const lane = Math.floor(world.rand() * 3);
+    const type = world.rand() < 0.58 ? "coin" : "hazard";
+    world.entities.push({ lane, type, y: -0.05, hit: false });
+
+    if (type === "hazard" && world.rand() < 0.18) {
+      const safeLane = (lane + 1 + Math.floor(world.rand() * 2)) % 3;
+      world.entities.push({ lane: safeLane, type: "coin", y: -0.13, hit: false });
+    }
+  }
+
+  function stateOf(world) {
+    const ahead = world.entities.filter((entity) => !entity.hit && entity.y < 0.91);
+    const nearest = (type) => ahead
+      .filter((entity) => entity.type === type)
+      .sort((a, b) => b.y - a.y)[0];
+    const obstacle = nearest("hazard");
+    const coin = nearest("coin");
+
+    return {
+      obsDx: obstacle ? (obstacle.lane - world.lane) / 2 : 0,
+      obsD: obstacle ? clamp((0.88 - obstacle.y) / 0.93, 0, 1) : 1,
+      coinDx: coin ? (coin.lane - world.lane) / 2 : 0,
+      coinD: coin ? clamp((0.88 - coin.y) / 0.93, 0, 1) : 1,
+      player: world.lane / 2,
+    };
+  }
+
+  
+  function vector(state) {
+    return [state.obsDx, state.obsD, state.coinDx, state.coinD];
+  }
+
+  
+  function expert(state, world) {
+    if (state.obsD < 0.31 && Math.abs(state.obsDx) < 0.08) {
+      if (Math.abs(state.coinDx) > 0.08 && state.coinD < 0.46) {
+        return Math.sign(state.coinDx);
+      }
+      return world.lane === 0 ? ACTION.RIGHT
+        : world.lane === 2 ? ACTION.LEFT
+          : world.step % 2 ? ACTION.RIGHT : ACTION.LEFT;
+    }
+    if (state.coinD < 0.58 && Math.abs(state.coinDx) > 0.08) {
+      return Math.sign(state.coinDx);
+    }
+    return ACTION.STAY;
+  }
+
+  function stepWorld(world, action) {
+    if (world.done) return 0;
+
+    world.step += 1;
+    world.lane = clamp(world.lane + action, 0, 2);
+    if (world.step % 8 === 0) spawn(world);
+
+    const speed = 0.038 + Math.min(0.018, world.step / 22000);
+    for (const entity of world.entities) entity.y += speed;
+
+    let reward = 0.02;
+    for (const entity of world.entities) {
+      const collision = !entity.hit
+        && entity.y >= 0.80
+        && entity.y <= 0.94
+        && entity.lane === world.lane;
+      if (!collision) continue;
+
+      entity.hit = true;
+      if (entity.type === "coin") {
+        reward += 10;
+        world.score += 10;
+        world.coins += 1;
+      } else {
+        reward -= 12;
+        world.score = Math.max(0, world.score - 12);
+        world.lives -= 1;
+        world.hits += 1;
+      }
+    }
+
+    world.entities = world.entities.filter((entity) => !entity.hit && entity.y < 1.04);
+    world.score += 0.02;
+    world.lastReward = reward;
+    if (world.step >= 450 || world.lives <= 0) world.done = true;
+    return reward;
+  }
+
+  function collectExpert(seeds, total) {
+    const rows = [];
+    const each = Math.ceil(total / seeds.length);
+
+    for (const seed of seeds) {
+      let world = makeWorld(seed);
+      for (let i = 0; i < 34; i += 1) stepWorld(world, expert(stateOf(world), world));
+
+      for (let i = 0; i < each && rows.length < total; i += 1) {
+        if (world.done) world = makeWorld(seed + 997 + i);
+        const state = stateOf(world);
+        const action = expert(state, world);
+        rows.push({ x: vector(state), action, seed: world.seed });
+        stepWorld(world, action);
+      }
+    }
+    return rows.slice(0, total);
+  }
+
+  function collectBalanced(seeds, perAction) {
+    const bins = { [-1]: [], [0]: [], [1]: [] };
+    let seedIndex = 0;
+    let guard = 0;
+    let world = makeWorld(seeds[0]);
+
+    while (
+      (bins[-1].length < perAction || bins[0].length < perAction || bins[1].length < perAction)
+      && guard++ < 60000
+    ) {
+      if (world.done) {
+        seedIndex = (seedIndex + 1) % seeds.length;
+        world = makeWorld(seeds[seedIndex] + guard);
+      }
+      const state = stateOf(world);
+      const action = expert(state, world);
+      if (bins[action].length < perAction) {
+        bins[action].push({ x: vector(state), action, seed: world.seed });
+      }
+      stepWorld(world, action);
+    }
+
+    return bins[-1].concat(bins[0], bins[1]);
+  }
+
+  const api = {
+    ACTION,
+    actionName,
+    clamp,
+    rngFor,
+    makeWorld,
+    spawn,
+    stateOf,
+    vector,
+    expert,
+    stepWorld,
+    collectExpert,
+    collectBalanced,
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (root) Object.assign(root.AgentArcade ||= {}, api);
+})(typeof window !== "undefined" ? window : null);
+  </script>
   <script>
     (function () {
       var TOTAL = 16;
@@ -904,6 +1377,9 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         stopAudio();
         if (idx === 5) { setRowReveal(0); }
         if (idx === 7) { setKnnStep(0); }
+        if (idx === 2) { s3Start(); } else { s3Stop(); }
+        if (idx === 9) { s10Start(); } else { s10Stop(); }
+        if (idx === 15) { stageDraw(); }
         for (var i = 0; i < slides.length; i++) {
           if (i === idx) { slides[i].classList.add("active"); }
           else { slides[i].classList.remove("active"); }
@@ -943,12 +1419,13 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       prevBtn.addEventListener("click", function () { goPrev(); });
       nextBtn.addEventListener("click", function () { goNext(); });
       deck.addEventListener("click", function (e) {
-        if (e.target.closest("a, button, video")) { return; }
+        if (e.target.closest("a, button, video, input, label, textarea, select")) { return; }
         var r = deck.getBoundingClientRect();
         var frac = (e.clientX - r.left) / r.width;
         if (frac < 0.22) { goPrev(); } else { goNext(); }
       });
       document.addEventListener("keydown", function (e) {
+        if (e.target && e.target.closest && e.target.closest("input, textarea, select")) { return; }
         if (e.key === "ArrowLeft") { goPrev(); }
         if (e.key === "ArrowRight") { goNext(); }
         if (e.key === "f" || e.key === "F") { toggleFull(); }
@@ -982,6 +1459,563 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       if (knnNextBtn) { knnNextBtn.addEventListener("click", function () { setKnnStep(knnStep + 1); }); }
       var knnAllBtn = document.querySelector("[data-knn-all]");
       if (knnAllBtn) { knnAllBtn.addEventListener("click", function () { setKnnStep(16); }); }
+
+      var s3Canvas = document.getElementById("s3-canvas");
+      var s3Score = document.getElementById("s3-score");
+      var s3Lives = document.getElementById("s3-lives");
+      var s3Step = document.getElementById("s3-step");
+      var s3Action = document.getElementById("s3-action");
+      var s3World = null;
+      var s3Timer = null;
+      var s3Seeds = [503, 509, 521, 523, 541, 547, 557, 563, 577, 587];
+      var s3SeedIdx = 0;
+      function s3Draw() {
+        if (!s3Canvas) { return; }
+        var ctx = s3Canvas.getContext("2d");
+        var W = s3Canvas.width;
+        var H = s3Canvas.height;
+        ctx.fillStyle = "#0b1a2c";
+        ctx.fillRect(0, 0, W, H);
+        var laneW = W / 3;
+        ctx.strokeStyle = "rgba(226,232,240,0.14)";
+        ctx.lineWidth = 1;
+        var i;
+        for (i = 1; i < 3; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * laneW, 0);
+          ctx.lineTo(i * laneW, H);
+          ctx.stroke();
+        }
+        function laneX(lane) { return (lane + 0.5) * laneW; }
+        function entY(y) { return (y + 0.06) / 1.12 * H; }
+        if (s3World) {
+          s3World.entities.forEach(function (en) {
+            var x = laneX(en.lane);
+            var y = entY(en.y);
+            if (en.type === "coin") {
+              ctx.fillStyle = "#f5b301";
+              ctx.beginPath();
+              ctx.arc(x, y, 9, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillStyle = "#ef4444";
+              ctx.fillRect(x - 9, y - 9, 18, 18);
+            }
+          });
+          var sx = laneX(s3World.lane);
+          var sy = H * 0.86;
+          ctx.fillStyle = "#22d3ee";
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - 13);
+          ctx.lineTo(sx + 11, sy + 10);
+          ctx.lineTo(sx, sy + 5);
+          ctx.lineTo(sx - 11, sy + 10);
+          ctx.closePath();
+          ctx.fill();
+        }
+        if (s3Score) { s3Score.textContent = s3World ? s3World.score.toFixed(2) : "0.00"; }
+        if (s3Lives) { s3Lives.textContent = s3World ? String(s3World.lives) : "3"; }
+        if (s3Step) { s3Step.textContent = s3World ? String(s3World.step) : "0"; }
+      }
+      function laneHazardY(world, lane) {
+        var y = null;
+        world.entities.forEach(function (en) {
+          if (!en.hit && en.type === "hazard" && en.lane === lane) {
+            if (y === null || en.y > y) { y = en.y; }
+          }
+        });
+        return y;
+      }
+      function destSafe(world, destLane) {
+        var y = laneHazardY(world, destLane);
+        return y === null || y < 0.70;
+      }
+      function expertV2(state, world) {
+        if (state.obsD < 0.31 && Math.abs(state.obsDx) < 0.08) {
+          if (Math.abs(state.coinDx) > 0.08 && state.coinD < 0.46) {
+            return Math.sign(state.coinDx);
+          }
+          return world.lane === 0 ? 1 : (world.lane === 2 ? -1 : (world.step % 2 ? 1 : -1));
+        }
+        if (state.coinD < 0.58 && Math.abs(state.coinDx) > 0.08) {
+          var dest = world.lane + Math.sign(state.coinDx);
+          if (destSafe(world, dest)) { return Math.sign(state.coinDx); }
+          return 0;
+        }
+        return 0;
+      }
+      function s3Tick() {
+        if (!window.AgentArcade) { return; }
+        if (!s3World || s3World.done) {
+          s3World = window.AgentArcade.makeWorld(s3Seeds[s3SeedIdx]);
+          s3SeedIdx = (s3SeedIdx + 1) % s3Seeds.length;
+        }
+        var k;
+        for (k = 0; k < 2; k++) {
+          var st = window.AgentArcade.stateOf(s3World);
+          var a = expertV2(st, s3World);
+          window.AgentArcade.stepWorld(s3World, a);
+          if (s3World.step >= 300) { s3World.done = true; }
+          if (s3Action) { s3Action.textContent = window.AgentArcade.actionName(a); }
+          if (s3World.done) { break; }
+        }
+        s3Draw();
+      }
+      function s3Start() {
+        if (!s3Canvas || !window.AgentArcade) { return; }
+        if (s3Timer) { return; }
+        s3Tick();
+        s3Timer = setInterval(s3Tick, 100);
+      }
+      function s3Stop() {
+        if (s3Timer) { clearInterval(s3Timer); s3Timer = null; }
+      }
+      var S10_STATES = [
+        { ship: 1, hz: 0, hzTop: 84, cn: 2, cnTop: 46, nums: ["\u22120.50", "0.35", "+0.50", "0.62"], action: 1, caption: "State 1 of 3 \u2014 hazard close on the left, coin far on the right. The network stays." },
+        { ship: 1, hz: 2, hzTop: 26, cn: 2, cnTop: 66, nums: ["+0.50", "0.78", "+0.50", "0.46"], action: 2, caption: "State 2 of 3 \u2014 hazard far on the right, coin close on the right. The network moves right." },
+        { ship: 2, hz: 2, hzTop: 104, cn: 0, cnTop: 34, nums: ["0.00", "0.19", "\u22121.00", "0.73"], action: 0, caption: "State 3 of 3 \u2014 hazard right on top of the ship, coin far on the left. The network moves left." }
+      ];
+      var s10Index = 0;
+      var s10Timer = null;
+      function s10LaneX(lane) { return [40, 120, 200][lane]; }
+      function s10Show(i) {
+        var s = S10_STATES[i];
+        var ship = document.getElementById("s10-ship");
+        var hz = document.getElementById("s10-hazard");
+        var cn = document.getElementById("s10-coin");
+        if (ship) { ship.style.left = s10LaneX(s.ship) + "px"; ship.style.top = "170px"; }
+        if (hz) { hz.style.left = s10LaneX(s.hz) + "px"; hz.style.top = s.hzTop + "px"; }
+        if (cn) { cn.style.left = s10LaneX(s.cn) + "px"; cn.style.top = s.cnTop + "px"; }
+        var ids = ["s10-obsdx", "s10-obsd", "s10-coindx", "s10-coind"];
+        ids.forEach(function (id, j) { var el = document.getElementById(id); if (el) { el.textContent = s.nums[j]; } });
+        document.querySelectorAll("#slide-10 .s10-act").forEach(function (el) {
+          el.classList.toggle("pick", Number(el.getAttribute("data-s10-act")) === s.action);
+        });
+        document.querySelectorAll("#slide-10 .s10-node.out").forEach(function (el) {
+          el.classList.toggle("pick", Number(el.getAttribute("data-s10-out")) === s.action);
+        });
+        var cap = document.getElementById("s10-state");
+        if (cap) { cap.textContent = s.caption; }
+        var lhz = document.getElementById("s10-link-hz");
+        var lcn = document.getElementById("s10-link-cn");
+        if (lhz) { var x1 = s10LaneX(s.ship); var x2 = s10LaneX(s.hz); lhz.style.left = Math.min(x1, x2) + "px"; lhz.style.width = Math.abs(x2 - x1) + "px"; lhz.style.top = (s.hzTop + 12) + "px"; }
+        if (lcn) { var y1 = s10LaneX(s.ship); var y2 = s10LaneX(s.cn); lcn.style.left = Math.min(y1, y2) + "px"; lcn.style.width = Math.abs(y2 - y1) + "px"; lcn.style.top = (s.cnTop + 12) + "px"; }
+      }
+      function s10Start() {
+        if (!document.getElementById("s10-ship")) { return; }
+        if (s10Timer) { return; }
+        s10Show(s10Index);
+        s10Timer = setInterval(function () { s10Index = (s10Index + 1) % S10_STATES.length; s10Show(s10Index); }, 2400);
+      }
+      function s10Stop() {
+        if (s10Timer) { clearInterval(s10Timer); s10Timer = null; }
+      }
+      var RL_STEPS = [
+        { ship: 1, action: "STAY", reward: 0.02, caption: "The bot stays put and survives: +0.02.", memory: "" },
+        { ship: 0, action: "LEFT", reward: 0.02, caption: "It tries left, and survives: +0.02.", memory: "" },
+        { ship: 1, hazard: 1, action: "RIGHT", reward: -12, caption: "It moves right into a hazard: -12.", memory: "In this situation, RIGHT = bad \u2014 remembered." },
+        { ship: 0, action: "LEFT", reward: 0.02, caption: "Back to the left, and survives: +0.02.", memory: "" },
+        { ship: 0, coin: 0, action: "LEFT", reward: 10, caption: "Left again, and a coin is waiting there: +10.", memory: "" },
+        { ship: 0, action: "STAY", reward: 0.02, caption: "It stays, and survives: +0.02.", memory: "" },
+        { ship: 0, hazard: 2, hazardTop: 30, action: "STAY", reward: 0.02, caption: "Same hazard on the right as step 3. This time the bot does not go right: +0.02. It remembered.", memory: "Same situation as step 3 \u2014 this time it did not go right." },
+        { ship: 1, coin: 1, action: "RIGHT", reward: 10, caption: "Now right is safe, and a coin waits there: +10.", memory: "" }
+      ];
+      var rlIndex = 0;
+      function rlLaneX(lane) { return ["16.7%", "50%", "83.3%"][lane]; }
+      function rlFmt(r) {
+        if (r > 0) { return "+" + r; }
+        if (r < 0) { return "\u2212" + Math.abs(r); }
+        return "0";
+      }
+      function rlShow() {
+        var stepEl = document.getElementById("rl-step");
+        var rewEl = document.getElementById("rl-reward");
+        var totEl = document.getElementById("rl-total");
+        var capEl = document.getElementById("rl-caption");
+        var memEl = document.getElementById("rl-memory");
+        var doneEl = document.getElementById("rl-done");
+        var backBtn = document.getElementById("rl-back");
+        var nextBtn = document.getElementById("rl-next");
+        var ship = document.getElementById("rl-ship");
+        var hz = document.getElementById("rl-hazard");
+        var cn = document.getElementById("rl-coin");
+        var total = 0;
+        var i;
+        for (i = 0; i < rlIndex; i++) { total += RL_STEPS[i].reward; }
+        if (rlIndex === 0) {
+          if (stepEl) { stepEl.textContent = "Step 0 of 8"; }
+          if (rewEl) { rewEl.textContent = "\u2014"; rewEl.className = "rl-reward"; }
+          if (capEl) { capEl.textContent = "Press Next step to play the first move. The bot starts by guessing."; }
+          if (memEl) { memEl.textContent = ""; }
+          if (ship) { ship.style.left = "50%"; }
+          if (hz) { hz.style.opacity = "0"; }
+          if (cn) { cn.style.opacity = "0"; }
+        } else {
+          var s = RL_STEPS[rlIndex - 1];
+          if (stepEl) { stepEl.textContent = "Step " + rlIndex + " of 8 \u2014 " + s.action; }
+          if (rewEl) { rewEl.textContent = rlFmt(s.reward); rewEl.className = "rl-reward " + (s.reward > 0 ? "pos" : (s.reward < 0 ? "neg" : "")); }
+          if (capEl) { capEl.textContent = s.caption; }
+          if (memEl) { memEl.textContent = s.memory; }
+          if (ship) { ship.style.left = rlLaneX(s.ship); }
+          if (hz) {
+            if (s.hazard === null || s.hazard === undefined) { hz.style.opacity = "0"; }
+            else { hz.style.opacity = "1"; hz.style.left = rlLaneX(s.hazard); hz.style.top = (s.hazardTop || 88) + "px"; }
+          }
+          if (cn) {
+            if (s.coin === null || s.coin === undefined) { cn.style.opacity = "0"; }
+            else { cn.style.opacity = "1"; cn.style.left = rlLaneX(s.coin); cn.style.top = (s.coinTop || 88) + "px"; }
+          }
+        }
+        if (totEl) { totEl.textContent = "Total: " + (total < 0 ? "\u2212" : "") + Math.abs(total).toFixed(2); }
+        if (doneEl) { doneEl.classList.toggle("show", rlIndex === RL_STEPS.length); }
+        if (backBtn) { backBtn.disabled = (rlIndex === 0); }
+        if (nextBtn) { nextBtn.disabled = (rlIndex === RL_STEPS.length); }
+      }
+      function rlStep(d) {
+        rlIndex = Math.max(0, Math.min(RL_STEPS.length, rlIndex + d));
+        rlShow();
+      }
+      function rlInit() {
+        var w = document.getElementById("rl-widget");
+        if (w) { w.addEventListener("click", function (e) { e.stopPropagation(); }); }
+        var backBtn = document.getElementById("rl-back");
+        var nextBtn = document.getElementById("rl-next");
+        var resetBtn = document.getElementById("rl-reset");
+        if (backBtn) { backBtn.addEventListener("click", function () { rlStep(-1); }); }
+        if (nextBtn) { nextBtn.addEventListener("click", function () { rlStep(1); }); }
+        if (resetBtn) { resetBtn.addEventListener("click", function () { rlIndex = 0; rlShow(); }); }
+        rlShow();
+      }
+      rlInit();
+      var authorInput = document.getElementById("author-name-input");
+      var manuscriptBtn = document.getElementById("open-manuscript-btn");
+      function getAuthorName() {
+        try { return window.localStorage.getItem("agent-arcade-author") || ""; } catch (err) { return ""; }
+      }
+      function setAuthorName(name) {
+        try { window.localStorage.setItem("agent-arcade-author", name); } catch (err) { return; }
+      }
+      if (authorInput) {
+        var savedName = getAuthorName();
+        if (savedName) { authorInput.value = savedName; }
+        authorInput.addEventListener("input", function () { setAuthorName(authorInput.value.trim()); });
+        authorInput.addEventListener("click", function (e) { e.stopPropagation(); });
+      }
+      if (manuscriptBtn) {
+        manuscriptBtn.addEventListener("click", function () {
+          var name = authorInput ? authorInput.value.trim() : getAuthorName();
+          if (name) { setAuthorName(name); }
+          var url = "../agent-arcade/manuscript.html";
+          if (name) { url += "?author=" + encodeURIComponent(name); }
+          window.open(url, "_blank", "noopener");
+        });
+      }
+      function roundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+      function wrapText(ctx, text, x, y, maxW, lh) {
+        var words = text.split(" ");
+        var line = "";
+        var yy = y;
+        words.forEach(function (word) {
+          var test = line ? line + " " + word : word;
+          if (ctx.measureText(test).width > maxW && line) {
+            ctx.fillText(line, x, yy);
+            line = word;
+            yy += lh;
+          } else { line = test; }
+        });
+        if (line) { ctx.fillText(line, x, yy); }
+      }
+      var stageCanvas = document.getElementById("stage-canvas");
+      var stageStatus = document.getElementById("stage-status");
+      var stageFace = { kind: "random", variant: 0, img: null };
+      var stageLogo = new Image();
+      var stageLogoReady = false;
+      stageLogo.onload = function () { stageLogoReady = true; stageDraw(); };
+      stageLogo.onerror = function () { stageLogoReady = false; stageDraw(); };
+      stageLogo.src = "/assets/python-ai-research/mpa-logo.png";
+      var STAGE_FACES = [
+        { skin: "#f1c27d", hair: "#2f2a26", hairStyle: "short", glasses: false },
+        { skin: "#e0ac69", hair: "#111111", hairStyle: "long", glasses: false },
+        { skin: "#c68642", hair: "#3b2f2f", hairStyle: "short", glasses: true },
+        { skin: "#ffdbac", hair: "#7a4a21", hairStyle: "long", glasses: true }
+      ];
+      function stageAuthor() {
+        var name = "";
+        try { name = window.localStorage.getItem("agent-arcade-author") || ""; } catch (err) { name = ""; }
+        return name;
+      }
+      function stageSetStatus(msg) { if (stageStatus) { stageStatus.textContent = msg; } }
+      function stageDrawFace(ctx, cx, cy, r) {
+        if (stageFace.kind === "photo" && stageFace.img) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          var img = stageFace.img;
+          var s = Math.max(img.width / (2 * r), img.height / (2 * r));
+          var dw = img.width / s;
+          var dh = img.height / s;
+          ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+          ctx.restore();
+        } else {
+          var f = STAGE_FACES[stageFace.variant % STAGE_FACES.length];
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.fillStyle = f.skin;
+          ctx.fill();
+          ctx.clip();
+          ctx.fillStyle = f.hair;
+          if (f.hairStyle === "long") {
+            ctx.fillRect(cx - r, cy - r, 2 * r, r * 0.75);
+            ctx.beginPath();
+            ctx.arc(cx, cy - r * 0.35, r * 0.92, Math.PI, 0);
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(cx, cy - r * 0.3, r * 0.95, Math.PI, 0);
+            ctx.fill();
+          }
+          ctx.restore();
+          ctx.fillStyle = "#222222";
+          ctx.beginPath(); ctx.arc(cx - r * 0.34, cy - r * 0.05, r * 0.09, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + r * 0.34, cy - r * 0.05, r * 0.09, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#222222";
+          ctx.lineWidth = Math.max(2, r * 0.07);
+          ctx.beginPath(); ctx.arc(cx, cy + r * 0.25, r * 0.38, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+          if (f.glasses) {
+            ctx.strokeStyle = "#222222";
+            ctx.lineWidth = Math.max(2, r * 0.06);
+            ctx.beginPath(); ctx.arc(cx - r * 0.34, cy - r * 0.05, r * 0.22, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx + r * 0.34, cy - r * 0.05, r * 0.22, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx - r * 0.12, cy - r * 0.05); ctx.lineTo(cx + r * 0.12, cy - r * 0.05); ctx.stroke();
+          }
+        }
+        ctx.strokeStyle = "rgba(255,255,255,0.85)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      function stageBubble(ctx, x, y, w, h, text, tx, ty) {
+        ctx.fillStyle = "#f8fafc";
+        roundRectPath(ctx, x, y, w, h, 12);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(x + 18, y + h - 2);
+        ctx.lineTo(x + 34, y + h - 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#0f1e2e";
+        ctx.font = "600 14px Inter, sans-serif";
+        ctx.fillText(text, x + 14, y + h / 2 + 5);
+      }
+      function stageDraw() {
+        if (!stageCanvas) { return; }
+        var ctx = stageCanvas.getContext("2d");
+        var W = stageCanvas.width;
+        var H = stageCanvas.height;
+        ctx.clearRect(0, 0, W, H);
+        var bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, "#12283e");
+        bg.addColorStop(1, "#0b1a2c");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#17354b";
+        ctx.fillRect(0, 0, 46, H);
+        ctx.fillRect(W - 46, 0, 46, H);
+        ctx.fillStyle = "#f5b301";
+        ctx.fillRect(46, 0, 4, H);
+        ctx.fillRect(W - 50, 0, 4, H);
+        ctx.fillStyle = "#0f1e2e";
+        ctx.fillRect(0, 398, W, 82);
+        ctx.fillStyle = "#2dd4bf";
+        ctx.fillRect(0, 398, W, 3);
+        ctx.fillStyle = "#f8fafc";
+        roundRectPath(ctx, 56, 56, 330, 300, 8);
+        ctx.fill();
+        ctx.fillStyle = "#0f1e2e";
+        ctx.font = "700 21px Inter, sans-serif";
+        wrapText(ctx, "From Recorded Demonstrations to an Inspectable Game-Playing Agent", 76, 92, 290, 26);
+        var author = stageAuthor();
+        ctx.font = "400 16px Inter, sans-serif";
+        ctx.fillStyle = "#334155";
+        ctx.fillText(author ? "By " + author : "By a workshop participant", 76, 210);
+        ctx.fillText("Merit Point Academy AI Workshop", 76, 236);
+        ctx.fillStyle = "#f5b301";
+        ctx.fillRect(76, 262, 146, 16);
+        ctx.fillStyle = "#2dd4bf";
+        ctx.fillRect(76, 288, 135, 16);
+        ctx.fillStyle = "#334155";
+        ctx.font = "400 13px Inter, sans-serif";
+        ctx.fillText("1 seed \u2014 91.0%", 230, 275);
+        ctx.fillText("12 seeds \u2014 84.3%", 219, 301);
+        ctx.fillStyle = "#64748b";
+        ctx.fillText("Unseen-level accuracy \u00b7 600 expert-labeled actions", 76, 330);
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.moveTo(545, 205); ctx.lineTo(655, 205); ctx.lineTo(675, 398); ctx.lineTo(525, 398); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath(); ctx.moveTo(588, 205); ctx.lineTo(612, 205); ctx.lineTo(600, 250); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#2dd4bf";
+        ctx.fillRect(596, 208, 8, 46);
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 15; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(552, 238); ctx.lineTo(478, 272); ctx.stroke();
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(590, 186, 20, 22);
+        stageDrawFace(ctx, 600, 150, 42);
+        stageBubble(ctx, 680, 78, 180, 46, "How did you train it?", 648, 148);
+        stageBubble(ctx, 396, 300, 130, 44, "Great work!", 520, 400);
+        var ax = [430, 510, 590, 670, 750, 830];
+        var ai;
+        for (ai = 0; ai < ax.length; ai++) {
+          ctx.fillStyle = ai % 2 ? "#243449" : "#0f1e2e";
+          ctx.beginPath(); ctx.arc(ax[ai], 480, 34, Math.PI, 0); ctx.fill();
+          ctx.beginPath(); ctx.arc(ax[ai], 425, 21, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "#f8fafc";
+        roundRectPath(ctx, 56, 424, 320, 44, 10);
+        ctx.fill();
+        if (stageLogoReady) {
+          ctx.drawImage(stageLogo, 64, 428, 36, 36);
+          ctx.fillStyle = "#0f1e2e";
+          ctx.font = "700 16px Inter, sans-serif";
+          ctx.fillText("Merit Point Academy", 108, 443);
+          ctx.fillStyle = "#64748b";
+          ctx.font = "400 11px Inter, sans-serif";
+          ctx.fillText("AI Workshop \u00b7 5 December 2026", 108, 459);
+        } else {
+          ctx.fillStyle = "#0f1e2e";
+          ctx.font = "700 16px Inter, sans-serif";
+          ctx.fillText("Merit Point Academy", 70, 443);
+          ctx.fillStyle = "#64748b";
+          ctx.font = "400 11px Inter, sans-serif";
+          ctx.fillText("AI Workshop \u00b7 5 December 2026", 70, 459);
+        }
+      }
+      var stageStream = null;
+      var camBtn = document.getElementById("stage-camera");
+      var camBox = document.getElementById("stage-cam");
+      var camVideo = document.getElementById("stage-video");
+      var capBtn = document.getElementById("stage-capture");
+      var stopBtn = document.getElementById("stage-stopcam");
+      function stageStopCam() {
+        if (stageStream) { stageStream.getTracks().forEach(function (t) { t.stop(); }); stageStream = null; }
+        if (camBox) { camBox.classList.remove("show"); }
+      }
+      if (camBtn) {
+        camBtn.addEventListener("click", function () {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            stageSetStatus("Camera is not available in this browser. Upload a photo or try a random face instead.");
+            return;
+          }
+          navigator.mediaDevices.getUserMedia({ video: true }).then(function (stream) {
+            stageStream = stream;
+            if (camVideo) { camVideo.srcObject = stream; }
+            if (camBox) { camBox.classList.add("show"); }
+            stageSetStatus("Camera on. Frame your face, then tap Capture this frame.");
+          }).catch(function () {
+            stageSetStatus("Camera was not allowed. Upload a photo or try a random face instead.");
+          });
+        });
+      }
+      if (capBtn) {
+        capBtn.addEventListener("click", function () {
+          if (!camVideo || !stageStream) { return; }
+          var tmp = document.createElement("canvas");
+          tmp.width = camVideo.videoWidth || 640;
+          tmp.height = camVideo.videoHeight || 480;
+          tmp.getContext("2d").drawImage(camVideo, 0, 0, tmp.width, tmp.height);
+          var img = new Image();
+          img.onload = function () { stageFace = { kind: "photo", variant: 0, img: img }; stageDraw(); stageSetStatus("Photo captured. It stays in your browser."); };
+          img.src = tmp.toDataURL("image/png");
+          stageStopCam();
+        });
+      }
+      if (stopBtn) { stopBtn.addEventListener("click", stageStopCam); }
+      var uploadInput = document.getElementById("stage-upload");
+      if (uploadInput) {
+        uploadInput.addEventListener("change", function () {
+          var file = uploadInput.files && uploadInput.files[0];
+          if (!file) { return; }
+          var reader = new FileReader();
+          reader.onload = function () {
+            var img = new Image();
+            img.onload = function () { stageFace = { kind: "photo", variant: 0, img: img }; stageDraw(); stageSetStatus("Photo loaded. It stays in your browser."); };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      var randBtn = document.getElementById("stage-random");
+      if (randBtn) {
+        randBtn.addEventListener("click", function () {
+          stageFace = { kind: "random", variant: stageFace.variant + 1, img: null };
+          stageDraw();
+          stageSetStatus("Random illustrated face " + ((stageFace.variant % STAGE_FACES.length) + 1) + " of " + STAGE_FACES.length + ".");
+        });
+      }
+      function stageExportBlob(done) {
+        if (!stageCanvas) { return; }
+        stageCanvas.toBlob(function (blob) {
+          if (!blob) { stageSetStatus("This browser could not make the picture file. Try a screenshot instead."); return; }
+          done(blob);
+        }, "image/png");
+      }
+      function stageDownloadBlob(blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "merit-point-on-stage.png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      }
+      var dlBtn = document.getElementById("stage-download");
+      if (dlBtn) {
+        dlBtn.addEventListener("click", function () {
+          stageExportBlob(function (blob) {
+            stageDownloadBlob(blob);
+            stageSetStatus("Downloaded as merit-point-on-stage.png. Post it to WeChat from your photos.");
+          });
+        });
+      }
+      var shareBtn = document.getElementById("stage-share");
+      if (shareBtn) {
+        shareBtn.addEventListener("click", function () {
+          stageExportBlob(function (blob) {
+            var file = new File([blob], "merit-point-on-stage.png", { type: "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              navigator.share({ files: [file], title: "See yourself on the stage" }).then(function () {
+                stageSetStatus("Shared. On a phone, the share sheet includes WeChat when it is installed.");
+              }).catch(function () { stageSetStatus("Share was cancelled. The picture is still on this slide."); });
+            } else {
+              stageDownloadBlob(blob);
+              stageSetStatus("Sharing is not available here, so the picture was downloaded instead. Post it to WeChat from your photos.");
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(window.location.href).catch(function () {});
+              }
+            }
+          });
+        });
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { stageDraw(); });
+      }
+      stageDraw();
       window.addEventListener("hashchange", function () { show(hashToIndex()); });
       show(hashToIndex());
     })();
