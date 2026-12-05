@@ -16,6 +16,18 @@
   button { font-size: 18px; padding: 12px 28px; border: 0; border-radius: 10px; background: #0e7c5b; color: #fff; cursor: pointer; }
   button:disabled { background: #9aa7b8; cursor: default; }
   #status { font-size: 16px; margin: 12px 0 0; min-height: 24px; }
+  .loadrow { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; }
+  .spinner { width: 18px; height: 18px; flex-shrink: 0; border-radius: 50%; border: 3px solid #cbd5e1; border-top-color: #0e7c5b; animation: spin 0.9s linear infinite; }
+  .spinner.idle { visibility: hidden; animation: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .bar { flex: 1; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .barfill { height: 100%; width: 0%; background: #0e7c5b; border-radius: 999px; transition: width 0.25s ease; }
+  .barfill.err { background: #d33; }
+  .pct { font-size: 14px; color: #5a6b84; min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+  #start.training { background: #0e7c5b; }
+  #start.training .i18n-zh, #start.training .i18n-en { display: none; }
+  #start.training::after { content: "⏳ 训练中…"; }
+  html[data-lang="en"] #start.training::after { content: "⏳ Training…"; }
   .lang-switch { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 10px; }
   .lang-switch button { padding: 5px 14px; border: 1px solid rgba(255,255,255,.65); border-radius: 999px; background: transparent; color: #fff; cursor: pointer; font-size: 14px; }
   .lang-switch button.active { background: #fff; color: #14213d; border-color: #fff; }
@@ -67,6 +79,7 @@
 <main>
   <div class="card">
     <button id="start" disabled><span class="i18n-zh" lang="zh">▶ 开始训练</span><span class="i18n-en" lang="en">▶ Start training</span></button>
+    <div class="loadrow"><span class="spinner" id="spinner" aria-hidden="true"></span><div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="barfill" id="barfill"></div></div><span class="pct" id="pct">0%</span></div>
     <p id="status"><span class="i18n-zh" lang="zh">正在加载 TensorFlow.js 与示范数据……加载好后点“开始训练”。</span><span class="i18n-en" lang="en">Loading TensorFlow.js + demo data… Click “Start training” when it is ready.</span></p>
   </div>
 
@@ -256,18 +269,49 @@ var IDX2ACT = [-1, 0, 1];
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-function unpackDataset(packed, n) {
-  /* bit-packed CHW (ch*1152 + r*24 + c, MSB-first) -> Float32Array HWC. */
+/* Loading / training progress bar. The bar + % are plain HTML in the
+   first card, so they paint before any script runs (while tf.min.js is
+   still downloading). setProgress() only touches the bar, never the
+   status text (#status is owned by renderStatus()/setStatus). */
+function setProgress(p) {
+  p = Math.max(0, Math.min(100, p));
+  document.getElementById("barfill").style.width = p + "%";
+  document.getElementById("bar").setAttribute("aria-valuenow", Math.round(p));
+  document.getElementById("pct").textContent = Math.round(p) + "%";
+}
+function setBusy(on) {
+  document.getElementById("spinner").classList.toggle("idle", !on);
+}
+function setBarError() {
+  document.getElementById("barfill").classList.add("err");
+}
+/* Yield until the browser has had a chance to repaint (rAF, with a
+   timer fallback so a hidden tab can never stall training). */
+function nextPaint() {
+  return Promise.race([tf.nextFrame(), sleep(250)]);
+}
+
+async function unpackDataset(packed, n, onChunk) {
+  /* bit-packed CHW (ch*1152 + r*24 + c, MSB-first) -> Float32Array HWC.
+     Chunked with an await between chunks: unpacking 4,800 frames used
+     to run as one synchronous loop and froze the page for seconds with
+     the progress bar stuck. onChunk(done, n) reports progress. */
   var out = new Float32Array(n * 3456);
-  for (var f = 0; f < n; f++) {
-    var base = f * 432;
-    for (var b = 0; b < 3456; b++) {
-      var byte = packed[base + (b >> 3)];
-      if (((byte >> (7 - (b & 7))) & 1) === 0) continue;
-      var ch = (b / 1152) | 0, rem = b % 1152;
-      var r = (rem / 24) | 0, c = rem % 24;
-      out[f * 3456 + (r * 24 + c) * 3 + ch] = 1;
+  var CHUNK = 400;
+  for (var f0 = 0; f0 < n; f0 += CHUNK) {
+    var f1 = Math.min(n, f0 + CHUNK);
+    for (var f = f0; f < f1; f++) {
+      var base = f * 432;
+      for (var b = 0; b < 3456; b++) {
+        var byte = packed[base + (b >> 3)];
+        if (((byte >> (7 - (b & 7))) & 1) === 0) continue;
+        var ch = (b / 1152) | 0, rem = b % 1152;
+        var r = (rem / 24) | 0, c = rem % 24;
+        out[f * 3456 + (r * 24 + c) * 3 + ch] = 1;
+      }
     }
+    if (onChunk) onChunk(f1, n);
+    await sleep(0);
   }
   return out;
 }
@@ -318,8 +362,36 @@ function buildModel() {
   return m;
 }
 
+async function fetchBin(url, onFrac) {
+  /* Fetch a .bin file with byte-level progress when the server sends a
+     content-length (GitHub Pages does); otherwise onFrac is only called
+     once, at completion, and the caller falls back to per-file steps. */
+  var r = await fetch(url);
+  if (!r.ok) throw new Error("HTTP " + r.status + " " + url);
+  var total = parseInt(r.headers.get("content-length") || "0", 10) || 0;
+  if (!r.body || typeof r.body.getReader !== "function") {
+    var buf0 = await r.arrayBuffer();
+    if (onFrac) onFrac(buf0.byteLength, total);
+    return new Uint8Array(buf0);
+  }
+  var reader = r.body.getReader();
+  var chunks = [], loaded = 0;
+  for (;;) {
+    var res = await reader.read();
+    if (res.done) break;
+    chunks.push(res.value); loaded += res.value.length;
+    if (onFrac) onFrac(loaded, total);
+  }
+  var out = new Uint8Array(loaded), off = 0;
+  for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].length; }
+  return out;
+}
+
 async function bootTf() {
   try {
+    setBusy(true); setProgress(2);
+    setStatus("正在启动 TensorFlow.js……", "Starting TensorFlow.js…");
+    await sleep(0);
     var params = new URLSearchParams(location.search);
     var want = params.get("backend") || "webgl";
     if (tf.setWasmPaths) tf.setWasmPaths("vendor/");
@@ -341,15 +413,59 @@ async function bootTf() {
       }
     }
     if (!ok) throw new Error("WEBGL_UNAVAILABLE");
-    setStatus("正在加载示范数据（2,400 张老师示范，约 2 MB）……", "Loading demo data…");
+    setProgress(15);
+    setStatus("TensorFlow.js 已加载（后端 " + tfBackend + "），正在下载示范数据……",
+      "TensorFlow.js ready (backend " + tfBackend + "). Downloading demo data…");
+    await sleep(0);
     var t0 = performance.now();
     var man = await (await fetch("data/manifest.json")).json();
-    var trF = new Uint8Array(await (await fetch("data/train_frames.bin")).arrayBuffer());
-    var trY = new Int8Array(await (await fetch("data/train_labels.bin")).arrayBuffer());
-    var teF = new Uint8Array(await (await fetch("data/test_frames.bin")).arrayBuffer());
-    var teY = new Int8Array(await (await fetch("data/test_labels.bin")).arrayBuffer());
-    var xTr = unpackDataset(trF, man.train_n);
-    var xTe = unpackDataset(teF, man.test_n);
+    setProgress(20); await sleep(0);
+    /* Download the four .bin files one at a time (~2.3 MB total).
+       Each file owns an 8-point slice of the bar (20 -> 52); inside a
+       file the bar moves with the bytes actually received. */
+    var FILES = [
+      ["data/train_frames.bin", "train_frames.bin"],
+      ["data/train_labels.bin", "train_labels.bin"],
+      ["data/test_frames.bin", "test_frames.bin"],
+      ["data/test_labels.bin", "test_labels.bin"],
+    ];
+    var bins = [];
+    for (var fi = 0; fi < FILES.length; fi++) {
+      var fname = FILES[fi][1];
+      var base = 20 + fi * 8, span = 8;
+      bins.push(await fetchBin(FILES[fi][0], function (loaded, total) {
+        var frac = total > 0 ? loaded / total : 0;
+        setProgress(base + span * frac);
+        setStatus("正在下载示范数据（" + fname + "，已下载 " + Math.round(loaded / 1024) + " KB" +
+          (total > 0 ? " / " + Math.round(total / 1024) + " KB" : "") + "）……",
+          "Downloading demo data (" + fname + ", " + Math.round(loaded / 1024) + " KB" +
+          (total > 0 ? " / " + Math.round(total / 1024) + " KB" : "") + " downloaded)…");
+      }));
+      setProgress(base + span);
+    }
+    var trF = bins[0];
+    var trY = new Int8Array(bins[1]);
+    var teF = bins[2];
+    var teY = new Int8Array(bins[3]);
+    setProgress(52);
+    setStatus("正在解开训练图片（0 / " + man.train_n + " 张）……",
+      "Unpacking training pictures (0 / " + man.train_n + ")…");
+    var xTr = await unpackDataset(trF, man.train_n, function (done, n) {
+      setProgress(52 + 30 * done / n);
+      setStatus("正在解开训练图片（" + done + " / " + n + " 张）……",
+        "Unpacking training pictures (" + done + " / " + n + ")…");
+    });
+    setStatus("正在解开测试图片（0 / " + man.test_n + " 张）……",
+      "Unpacking test pictures (0 / " + man.test_n + ")…");
+    var xTe = await unpackDataset(teF, man.test_n, function (done, n) {
+      setProgress(82 + 6 * done / n);
+      setStatus("正在解开测试图片（" + done + " / " + n + " 张）……",
+        "Unpacking test pictures (" + done + " / " + n + ")…");
+    });
+    setProgress(88);
+    setStatus("正在搭建模型（约 152,803 个参数）……",
+      "Building the model (~152,803 parameters)…");
+    await sleep(0);
     tfData = {
       xs: tf.tensor4d(xTr, [man.train_n, 48, 24, 3]),
       ys: tf.tensor1d(Array.from(trY), "float32"),
@@ -368,12 +484,14 @@ async function bootTf() {
     tfModel.weights.forEach(function (w) { params_n += w.shape.reduce(function (a, b) { return a * b; }, 1); });
     tfReady = true;
     document.getElementById("start").disabled = false;
+    setBusy(false); setProgress(100);
     console.log("[TFJS] ready backend=" + tfBackend + " params=" + params_n +
       " data_load=" + ((performance.now() - t0) / 1000).toFixed(1) + "s");
     window.__BC_READY__ = { backend: tfBackend, params: params_n };
     setStatus("就绪（后端 " + tfBackend + "）。点“开始训练”，训练就在你的浏览器里跑，不上传任何数据。",
       "Ready (backend " + tfBackend + "). Click Start — training runs right here in your browser.");
   } catch (e) {
+    setBusy(false); setBarError(); setProgress(100);
     if (e && e.message === "WEBGL_UNAVAILABLE") {
       setStatus("这台设备不支持 WebGL（浏览器显卡加速），无法在浏览器里训练。请换一台有显卡的电脑，用 Chrome 或 Edge 打开。",
         "This device has no WebGL (browser GPU acceleration), so in-browser training is not possible here. Please open this page in Chrome or Edge on a computer with a GPU.");
@@ -498,17 +616,24 @@ function renderDone() {
 
 function handleDone(d) {
   if (gameTimer) clearInterval(gameTimer);
-  document.getElementById("start").disabled = false;
+  var btn = document.getElementById("start");
+  btn.disabled = false;
+  btn.classList.remove("training");
+  setBusy(false); setProgress(100);
   lastDone = d;
   setStatus("训练结束！Done! 准确率 " + Math.round(d.acc * 100) + "%，5 局平均分 " + d.score5 + "。",
     "Final accuracy " + Math.round(d.acc * 100) + "%, mean score " + d.score5 + " over 5 unseen levels.");
   renderDone();
 }
 
-function finalEval(t0) {
+async function finalEval(t0) {
   var accInfo = testAccuracy();
   var scores = [], total = 0;
   for (var s = 0; s < 5; s++) {
+    setStatus("正在用最终模型实战评估（第 " + (s + 1) + " / 5 局）……",
+      "Evaluating the final model in live play (game " + (s + 1) + " / 5)…");
+    setProgress(90 + (s / 5) * 10);
+    await nextPaint();
     var w = makeWorld(TEST_SEEDS[s]);
     for (var i = 0; i < 300; i++) {
       if (w.done) break;
@@ -516,6 +641,7 @@ function finalEval(t0) {
     }
     scores.push(Math.round(w.score * 10) / 10);
     total += w.score;
+    setProgress(90 + ((s + 1) / 5) * 10);
   }
   return { type: "done", acc: +accInfo.acc.toFixed(4),
     per_class: accInfo.per.map(function (p) { return +p.toFixed(3); }),
@@ -525,7 +651,10 @@ function finalEval(t0) {
 
 async function runBC() {
   var btn = document.getElementById("start");
-  btn.disabled = true; lossPts = []; accPts = []; gameQueue = [];
+  btn.disabled = true;
+  btn.classList.add("training");
+  setBusy(true); setProgress(0);
+  lossPts = []; accPts = []; gameQueue = [];
   if (gameTimer) clearInterval(gameTimer);
   gameTimer = setInterval(pumpGame, 66);
   try {
@@ -536,8 +665,12 @@ async function runBC() {
        as 25, so ?epochs=3 still showed "第 3 / 25 轮". Show the epochs
        value actually in use. */
     document.getElementById("epochTotal").textContent = EPOCHS;
-    setStatus("训练中……共 " + EPOCHS + " 轮，4,800 张图，152,803 个参数。",
-      "Training " + EPOCHS + " epochs on 4,800 frames, 152,803 parameters.");
+    /* The first epoch also compiles the model on the GPU, which takes
+       several seconds with no epoch line yet — say so up front, and let
+       the message paint before the compile starts. */
+    setStatus("正在准备第 1 轮（共 " + EPOCHS + " 轮，4,800 张图，152,803 个参数）：首次编译模型，需要几秒钟，请稍等……",
+      "Preparing epoch 1 of " + EPOCHS + " (4,800 frames, 152,803 parameters): compiling the model for the first time — this takes a few seconds, please wait…");
+    await nextPaint();
     var t0 = performance.now();
     var history = [];
     for (var ep = 1; ep <= EPOCHS; ep++) {
@@ -561,9 +694,15 @@ async function runBC() {
       console.log("[TFJS] epoch " + ep + " loss " + ev.loss + " val_acc " + valAcc.toFixed(4) +
         " acc " + ev.acc + " " + ev.elapsed + "s");
       handleEpoch(ev);
-      await sleep(0);
+      /* Training epochs own 0-90% of the bar; the final 5-game
+         evaluation owns the last 10% (see finalEval). */
+      setProgress((ep / EPOCHS) * 90);
+      await nextPaint();
     }
-    var done = finalEval(t0);
+    setStatus("训练完成！正在用 5 局实战评估最终模型……",
+      "Training done! Evaluating the final model over 5 games…");
+    setProgress(90); await nextPaint();
+    var done = await finalEval(t0);
     done.history = history;
     done.backend = tfBackend;
     console.log("[TFJS] DONE " + JSON.stringify(done));
@@ -572,6 +711,8 @@ async function runBC() {
   } catch (e) {
     if (gameTimer) clearInterval(gameTimer);
     btn.disabled = false;
+    btn.classList.remove("training");
+    setBusy(false); setBarError();
     setStatus("出错了：" + (e && e.message ? e.message : e), "Error: " + (e && e.message ? e.message : e));
     console.log("[TFJS] run failed: " + (e && e.stack ? e.stack : e));
   }
