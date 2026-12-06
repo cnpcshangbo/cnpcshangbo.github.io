@@ -303,15 +303,15 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     :fullscreen .slide h2,
     :-webkit-full-screen .slide h2 { font-size: 44px; }
     /* Slide 6: staged sensor reveal, ported from the Aug workshop deck */
-    #slide-7 { padding: 18px 48px; }
-    #slide-7 .kicker { margin-bottom: 6px; }
-    #slide-7 h2 { margin-bottom: 8px; }
-    #slide-7 .row-reveal { opacity: 0; visibility: hidden; transition: opacity .42s ease, visibility .42s; }
-    #slide-7 .row-reveal.is-visible { opacity: 1; visibility: visible; }
+    #slide-6 { padding: 18px 48px; }
+    #slide-6 .kicker { margin-bottom: 6px; }
+    #slide-6 h2 { margin-bottom: 8px; }
+    #slide-6 .row-reveal { opacity: 0; visibility: hidden; transition: opacity .42s ease, visibility .42s; }
+    #slide-6 .row-reveal.is-visible { opacity: 1; visibility: visible; }
     .row-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 14px; margin-top: 10px; align-items: start; }
     .row-diagram { background: #fdfaee; border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; padding: 8px; }
     .row-diagram svg { width: 100%; display: block; }
-    #slide-7 table.score th, #slide-7 table.score td { padding: 6px 10px; }
+    #slide-6 table.score th, #slide-6 table.score td { padding: 6px 10px; }
     .row-controls { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
     .row-controls button {
       font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 12px;
@@ -319,69 +319,69 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       border: 1px solid var(--teal-bright); background: transparent; color: var(--teal-bright);
     }
     .row-controls button:hover { background: rgba(215, 44, 123, 0.12); }
-    #slide-7 .row-formula { font-size: 15px; padding: 10px 14px; margin-top: 10px; }
-    #slide-7 .bigline { margin-top: 12px; }
+    #slide-6 .row-formula { font-size: 15px; padding: 10px 14px; margin-top: 10px; }
+    #slide-6 .bigline { margin-top: 12px; }
     /* Slide 8: k-NN teaching projection, ported from the Aug workshop deck */
-    #slide-10 .knn-layout { display: grid; grid-template-columns: 2.05fr 0.95fr; gap: 12px; margin-top: 10px; }
-    #slide-10 .knn-plot { position: relative; height: 280px; border: 1px solid #bdd0dc; border-radius: 12px; background-color: #fbfdff; background-image: linear-gradient(#dce8ef 1px, transparent 1px), linear-gradient(90deg, #dce8ef 1px, transparent 1px); background-size: 56px 56px; overflow: hidden; }
-    #slide-10 .knn-axis { position: absolute; background: #314e67; z-index: 1; }
-    #slide-10 .knn-axis-x { left: 26px; right: 10px; bottom: 22px; height: 2px; }
-    #slide-10 .knn-axis-y { left: 26px; top: 9px; bottom: 22px; width: 2px; }
-    #slide-10 .knn-axis-label { position: absolute; color: #476178; font: 800 12px 'JetBrains Mono', ui-monospace, monospace; z-index: 2; }
-    #slide-10 .knn-axis-label.x { right: 11px; bottom: 5px; }
-    #slide-10 .knn-axis-label.y { left: 5px; top: 6px; writing-mode: vertical-rl; transform: rotate(180deg); }
-    #slide-10 .knn-point { position: absolute; width: 16px; height: 16px; transform: translate(-50%, -50%) scale(.45); opacity: 0; z-index: 4; transition: opacity .35s ease, transform .35s ease, filter .25s ease; }
-    #slide-10 .knn-point .knn-mark { display: block; width: 100%; height: 100%; background: currentColor; box-shadow: 0 0 0 2px #fff, 0 2px 5px rgba(2, 15, 57, 0.27); }
-    #slide-10 .knn-point.action-left { color: #d72c7b; }
-    #slide-10 .knn-point.action-left .knn-mark { border-radius: 50%; }
-    #slide-10 .knn-point.action-stay { color: #f6c028; }
-    #slide-10 .knn-point.action-stay .knn-mark { border-radius: 2px; }
-    #slide-10 .knn-point.action-right { color: #020f39; }
-    #slide-10 .knn-point.action-right .knn-mark { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-    #slide-10 .knn-point.is-visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    #slide-10 .knn-point.is-muted { opacity: .16; filter: saturate(.25); }
-    #slide-10 .knn-point.is-neighbor { filter: saturate(1.15); }
-    #slide-10 .knn-point.is-active { z-index: 9; filter: none; }
-    #slide-10 .knn-point.is-active .knn-mark { animation: knn-pulse .85s ease both; }
-    #slide-10 .knn-num { position: absolute; left: 50%; top: -14px; transform: translateX(-50%) scale(.65); display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #020f39; color: #fff; font: 900 11px 'JetBrains Mono', ui-monospace, monospace; opacity: 0; transition: opacity .2s, transform .2s; }
-    #slide-10 .knn-point.is-counted .knn-num { opacity: 1; transform: translateX(-50%) scale(1); }
-    #slide-10 .knn-query { position: absolute; left: 59%; top: 48%; z-index: 10; transform: translate(-50%, -50%) scale(.4); opacity: 0; color: #020f39; font: 900 26px/1 'JetBrains Mono', ui-monospace, monospace; text-shadow: 0 0 0 #fff, 0 0 5px #fff; transition: opacity .35s, transform .35s; }
-    #slide-10 .knn-query.is-visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    #slide-10 .knn-query-label { position: absolute; left: 59%; top: calc(48% + 48px); transform: translateX(-50%); z-index: 10; padding: 2px 6px; border-radius: 5px; background: #020f39; color: #fff; font: 800 11px 'JetBrains Mono', ui-monospace, monospace; opacity: 0; transition: opacity .3s; }
-    #slide-10 .knn-query-label.is-visible { opacity: 1; }
-    #slide-10 .knn-ring { position: absolute; left: 59%; top: 48%; width: 207px; height: 207px; border: 3px dashed #020f39; border-radius: 50%; transform: translate(-50%, -50%) scale(.25); opacity: 0; z-index: 3; background: rgba(215, 44, 123, 0.06); transition: opacity .42s, transform .5s cubic-bezier(.2, .8, .2, 1); }
-    #slide-10 .knn-ring.is-visible { opacity: .82; transform: translate(-50%, -50%) scale(1); }
-    #slide-10 .knn-side { display: flex; flex-direction: column; gap: 6px; }
-    #slide-10 .knn-card { border: 1px solid #dbe4ea; border-radius: 10px; background: #fff; padding: 7px 10px; color: #020f39; }
-    #slide-10 .knn-card h3 { font-size: 14px; margin: 0 0 4px; color: #020f39; }
-    #slide-10 .knn-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
-    #slide-10 .knn-legend span { display: flex; align-items: center; gap: 5px; color: #64748b; font: 800 11px 'JetBrains Mono', ui-monospace, monospace; opacity: .22; transition: opacity .3s; }
-    #slide-10 .knn-legend span.is-visible { opacity: 1; }
-    #slide-10 .knn-key { display: inline-block; width: 10px; height: 10px; background: currentColor; flex-shrink: 0; }
-    #slide-10 .knn-key.left { color: #d72c7b; border-radius: 50%; }
-    #slide-10 .knn-key.stay { color: #f6c028; }
-    #slide-10 .knn-key.right { color: #020f39; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-    #slide-10 .knn-k { opacity: 0; transform: translateY(4px); transition: opacity .3s, transform .3s; }
-    #slide-10 .knn-k.is-visible { opacity: 1; transform: none; }
-    #slide-10 .knn-k-num { font: 900 14px 'JetBrains Mono', ui-monospace, monospace; color: #020f39; }
-    #slide-10 .knn-k p { font-size: 12px; margin: 3px 0 0; color: #425c70; line-height: 1.35; }
-    #slide-10 .knn-status { min-height: 28px; color: #425c70; font-size: 12.5px; line-height: 1.3; }
-    #slide-10 .knn-votes { opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
-    #slide-10 .knn-votes.is-visible { opacity: 1; transform: none; }
-    #slide-10 .knn-vote { display: grid; grid-template-columns: 34px 1fr 36px; align-items: center; gap: 6px; margin: 3px 0; color: #385065; font: 800 11px 'JetBrains Mono', ui-monospace, monospace; }
-    #slide-10 .knn-vote-bar { height: 7px; border-radius: 99px; background: #e5edf2; overflow: hidden; }
-    #slide-10 .knn-vote-bar i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .7s ease; }
-    #slide-10 .knn-votes.is-visible .left i { width: 17%; background: #d72c7b; }
-    #slide-10 .knn-votes.is-visible .stay i { width: 33%; background: #f6c028; }
-    #slide-10 .knn-votes.is-visible .right i { width: 50%; background: #020f39; }
-    #slide-10 .knn-vote-note { font-size: 11px; margin: 4px 0 0; color: #64748b; line-height: 1.35; }
-    #slide-10 .knn-result { opacity: 0; transform: scale(.88); padding: 7px; border-radius: 9px; background: rgba(215, 44, 123, 0.10); color: #bf2c70; text-align: center; font: 900 14px 'JetBrains Mono', ui-monospace, monospace; transition: opacity .35s, transform .35s; }
-    #slide-10 .knn-result.is-visible { opacity: 1; transform: scale(1); }
-    #slide-10 .knn-controls { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
-    #slide-10 .knn-controls button { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 12px Inter, -apple-system, sans-serif; padding: 5px 12px; cursor: pointer; }
-    #slide-10 .knn-controls button:hover { background: rgba(215, 44, 123, 0.12); }
-    #slide-10 .knn-foot { text-align: center; color: var(--light-muted); font-size: 12.5px; margin: 6px 0 0; line-height: 1.5; }
-    #slide-10 .knn-foot b { color: var(--light-text); }
+    #slide-9 .knn-layout { display: grid; grid-template-columns: 2.05fr 0.95fr; gap: 12px; margin-top: 10px; }
+    #slide-9 .knn-plot { position: relative; height: 280px; border: 1px solid #bdd0dc; border-radius: 12px; background-color: #fbfdff; background-image: linear-gradient(#dce8ef 1px, transparent 1px), linear-gradient(90deg, #dce8ef 1px, transparent 1px); background-size: 56px 56px; overflow: hidden; }
+    #slide-9 .knn-axis { position: absolute; background: #314e67; z-index: 1; }
+    #slide-9 .knn-axis-x { left: 26px; right: 10px; bottom: 22px; height: 2px; }
+    #slide-9 .knn-axis-y { left: 26px; top: 9px; bottom: 22px; width: 2px; }
+    #slide-9 .knn-axis-label { position: absolute; color: #476178; font: 800 12px 'JetBrains Mono', ui-monospace, monospace; z-index: 2; }
+    #slide-9 .knn-axis-label.x { right: 11px; bottom: 5px; }
+    #slide-9 .knn-axis-label.y { left: 5px; top: 6px; writing-mode: vertical-rl; transform: rotate(180deg); }
+    #slide-9 .knn-point { position: absolute; width: 16px; height: 16px; transform: translate(-50%, -50%) scale(.45); opacity: 0; z-index: 4; transition: opacity .35s ease, transform .35s ease, filter .25s ease; }
+    #slide-9 .knn-point .knn-mark { display: block; width: 100%; height: 100%; background: currentColor; box-shadow: 0 0 0 2px #fff, 0 2px 5px rgba(2, 15, 57, 0.27); }
+    #slide-9 .knn-point.action-left { color: #d72c7b; }
+    #slide-9 .knn-point.action-left .knn-mark { border-radius: 50%; }
+    #slide-9 .knn-point.action-stay { color: #f6c028; }
+    #slide-9 .knn-point.action-stay .knn-mark { border-radius: 2px; }
+    #slide-9 .knn-point.action-right { color: #020f39; }
+    #slide-9 .knn-point.action-right .knn-mark { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    #slide-9 .knn-point.is-visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #slide-9 .knn-point.is-muted { opacity: .16; filter: saturate(.25); }
+    #slide-9 .knn-point.is-neighbor { filter: saturate(1.15); }
+    #slide-9 .knn-point.is-active { z-index: 9; filter: none; }
+    #slide-9 .knn-point.is-active .knn-mark { animation: knn-pulse .85s ease both; }
+    #slide-9 .knn-num { position: absolute; left: 50%; top: -14px; transform: translateX(-50%) scale(.65); display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #020f39; color: #fff; font: 900 11px 'JetBrains Mono', ui-monospace, monospace; opacity: 0; transition: opacity .2s, transform .2s; }
+    #slide-9 .knn-point.is-counted .knn-num { opacity: 1; transform: translateX(-50%) scale(1); }
+    #slide-9 .knn-query { position: absolute; left: 59%; top: 48%; z-index: 10; transform: translate(-50%, -50%) scale(.4); opacity: 0; color: #020f39; font: 900 26px/1 'JetBrains Mono', ui-monospace, monospace; text-shadow: 0 0 0 #fff, 0 0 5px #fff; transition: opacity .35s, transform .35s; }
+    #slide-9 .knn-query.is-visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #slide-9 .knn-query-label { position: absolute; left: 59%; top: calc(48% + 48px); transform: translateX(-50%); z-index: 10; padding: 2px 6px; border-radius: 5px; background: #020f39; color: #fff; font: 800 11px 'JetBrains Mono', ui-monospace, monospace; opacity: 0; transition: opacity .3s; }
+    #slide-9 .knn-query-label.is-visible { opacity: 1; }
+    #slide-9 .knn-ring { position: absolute; left: 59%; top: 48%; width: 207px; height: 207px; border: 3px dashed #020f39; border-radius: 50%; transform: translate(-50%, -50%) scale(.25); opacity: 0; z-index: 3; background: rgba(215, 44, 123, 0.06); transition: opacity .42s, transform .5s cubic-bezier(.2, .8, .2, 1); }
+    #slide-9 .knn-ring.is-visible { opacity: .82; transform: translate(-50%, -50%) scale(1); }
+    #slide-9 .knn-side { display: flex; flex-direction: column; gap: 6px; }
+    #slide-9 .knn-card { border: 1px solid #dbe4ea; border-radius: 10px; background: #fff; padding: 7px 10px; color: #020f39; }
+    #slide-9 .knn-card h3 { font-size: 14px; margin: 0 0 4px; color: #020f39; }
+    #slide-9 .knn-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    #slide-9 .knn-legend span { display: flex; align-items: center; gap: 5px; color: #64748b; font: 800 11px 'JetBrains Mono', ui-monospace, monospace; opacity: .22; transition: opacity .3s; }
+    #slide-9 .knn-legend span.is-visible { opacity: 1; }
+    #slide-9 .knn-key { display: inline-block; width: 10px; height: 10px; background: currentColor; flex-shrink: 0; }
+    #slide-9 .knn-key.left { color: #d72c7b; border-radius: 50%; }
+    #slide-9 .knn-key.stay { color: #f6c028; }
+    #slide-9 .knn-key.right { color: #020f39; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    #slide-9 .knn-k { opacity: 0; transform: translateY(4px); transition: opacity .3s, transform .3s; }
+    #slide-9 .knn-k.is-visible { opacity: 1; transform: none; }
+    #slide-9 .knn-k-num { font: 900 14px 'JetBrains Mono', ui-monospace, monospace; color: #020f39; }
+    #slide-9 .knn-k p { font-size: 12px; margin: 3px 0 0; color: #425c70; line-height: 1.35; }
+    #slide-9 .knn-status { min-height: 28px; color: #425c70; font-size: 12.5px; line-height: 1.3; }
+    #slide-9 .knn-votes { opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
+    #slide-9 .knn-votes.is-visible { opacity: 1; transform: none; }
+    #slide-9 .knn-vote { display: grid; grid-template-columns: 34px 1fr 36px; align-items: center; gap: 6px; margin: 3px 0; color: #385065; font: 800 11px 'JetBrains Mono', ui-monospace, monospace; }
+    #slide-9 .knn-vote-bar { height: 7px; border-radius: 99px; background: #e5edf2; overflow: hidden; }
+    #slide-9 .knn-vote-bar i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .7s ease; }
+    #slide-9 .knn-votes.is-visible .left i { width: 17%; background: #d72c7b; }
+    #slide-9 .knn-votes.is-visible .stay i { width: 33%; background: #f6c028; }
+    #slide-9 .knn-votes.is-visible .right i { width: 50%; background: #020f39; }
+    #slide-9 .knn-vote-note { font-size: 11px; margin: 4px 0 0; color: #64748b; line-height: 1.35; }
+    #slide-9 .knn-result { opacity: 0; transform: scale(.88); padding: 7px; border-radius: 9px; background: rgba(215, 44, 123, 0.10); color: #bf2c70; text-align: center; font: 900 14px 'JetBrains Mono', ui-monospace, monospace; transition: opacity .35s, transform .35s; }
+    #slide-9 .knn-result.is-visible { opacity: 1; transform: scale(1); }
+    #slide-9 .knn-controls { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+    #slide-9 .knn-controls button { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 12px Inter, -apple-system, sans-serif; padding: 5px 12px; cursor: pointer; }
+    #slide-9 .knn-controls button:hover { background: rgba(215, 44, 123, 0.12); }
+    #slide-9 .knn-foot { text-align: center; color: var(--light-muted); font-size: 12.5px; margin: 6px 0 0; line-height: 1.5; }
+    #slide-9 .knn-foot b { color: var(--light-text); }
     @keyframes knn-pulse { 0% { transform: scale(1); box-shadow: 0 0 0 2px #fff, 0 0 0 0 rgba(2, 15, 57, 0.6); } 45% { transform: scale(1.8); box-shadow: 0 0 0 2px #fff, 0 0 0 12px rgba(2, 15, 57, 0); } 100% { transform: scale(1); box-shadow: 0 0 0 2px #fff, 0 2px 5px rgba(2, 15, 57, 0.27); } }
     /* Slide 11: agent-loop strip, from the Aug workshop deck */
     .loop-strip { display: flex; align-items: stretch; gap: 6px; margin-top: 16px; }
@@ -402,45 +402,34 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     #slide-3 .s3-side ul.tight { margin-top: 0; }
     #slide-3 .bigline { margin-top: 12px; }
     #slide-3 .demo-btn { margin-top: 12px; }
-    /* Slide 4 mission + stage */
-    #slide-4 .mission-row { display: flex; gap: 28px; align-items: center; margin-top: 6px; }
-    #slide-4 .mission-row ol.steps { flex: 1; min-width: 0; margin-top: 0; }
-    #slide-4 .mission-row ol.steps li { font-size: 23px; line-height: 1.45; padding: 11px 0 11px 56px; }
-    #slide-4 .mission-row ol.steps li::before { width: 38px; height: 38px; line-height: 38px; font-size: 19px; top: 10px; }
-    #slide-4 .stage-fig { flex: 0 0 290px; text-align: center; }
-    #slide-4 .stage-fig svg { width: 100%; height: auto; display: block; }
-    #slide-4 .stage-fig figcaption { font-size: 13px; color: var(--light-muted); margin-top: 6px; }
-    #slide-4 .stage-fig figcaption b { color: var(--light-text); }
-    #slide-4.active .stage-paper { animation: stage-rise 3.2s ease-in-out infinite; }
-    #slide-4.active .stage-beam { animation: stage-beam 3.2s ease-in-out infinite; }
     @keyframes stage-rise { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
     @keyframes stage-beam { 0%, 100% { opacity: 0.28; } 50% { opacity: 0.55; } }
     /* Slide 5 rule animations */
-    #slide-6 .mini-scene { position: relative; height: 56px; margin: 8px auto 4px; width: 150px; }
-    #slide-6 .mini-lanes { position: absolute; inset: 0; display: flex; }
-    #slide-6 .mini-lanes i { flex: 1; border-left: 1px dashed rgba(2, 15, 57, 0.25); }
-    #slide-6 .mini-lanes i:first-child { border-left: 0; }
-    #slide-6 .mini-coin { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: var(--gold); }
-    #slide-6 .mini-hazard { position: absolute; width: 20px; height: 20px; border-radius: 4px; background: var(--hazard); }
-    #slide-6 .mini-ship { position: absolute; width: 22px; height: 22px; background: var(--ship); clip-path: polygon(50% 0%, 100% 100%, 50% 78%, 0% 100%); }
-    #slide-6 .mini-float { position: absolute; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; opacity: 0; background: #020f39; padding: 2px 7px; border-radius: 99px; }
-    #slide-6 .mini-flash { position: absolute; inset: 0; background: var(--hazard); border-radius: 4px; opacity: 0; }
-    #slide-6 .tick { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: var(--teal-bright); }
-    #slide-6 .row-formula .mini-coin, #slide-6 .row-formula .mini-hazard { position: static; display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin: 0 2px; }
-    #slide-6 ul.tight li { padding-left: 34px; }
-    #slide-6 ul.tight li::before { display: none; }
-    #slide-6 .rule-ico { position: absolute; left: 0; top: 9px; display: inline-block; width: 22px; height: 22px; line-height: 21px; text-align: center; border: 1px solid rgba(2, 15, 57, 0.35); border-radius: 4px; color: var(--teal-bright); font-size: 13px; font-weight: 700; }
-    #slide-6 .rule-ico.struck { text-decoration: line-through; }
-    #slide-6.active .anim-collect-ship { animation: s5-collect-ship 2.6s ease-in-out infinite; }
-    #slide-6.active .anim-collect-coin { animation: s5-collect-coin 2.6s ease-in-out infinite; }
-    #slide-6.active .anim-collect-plus { animation: s5-float-up 2.6s ease-in-out infinite; }
-    #slide-6.active .anim-avoid-ship { animation: s5-avoid-ship 2.6s ease-in-out infinite; }
-    #slide-6.active .anim-avoid-flash { animation: s5-flash 2.6s ease-in-out infinite; }
-    #slide-6.active .anim-avoid-minus { animation: s5-float-up 2.6s ease-in-out infinite; }
-    #slide-6.active .anim-choose-ship { animation: s5-choose 3.6s ease-in-out infinite; }
-    #slide-6.active .tick { animation: s5-tick 2.7s linear infinite; }
-    #slide-6.active .tick.t2 { animation-delay: 0.9s; }
-    #slide-6.active .tick.t3 { animation-delay: 1.8s; }
+    #slide-5 .mini-scene { position: relative; height: 56px; margin: 8px auto 4px; width: 150px; }
+    #slide-5 .mini-lanes { position: absolute; inset: 0; display: flex; }
+    #slide-5 .mini-lanes i { flex: 1; border-left: 1px dashed rgba(2, 15, 57, 0.25); }
+    #slide-5 .mini-lanes i:first-child { border-left: 0; }
+    #slide-5 .mini-coin { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: var(--gold); }
+    #slide-5 .mini-hazard { position: absolute; width: 20px; height: 20px; border-radius: 4px; background: var(--hazard); }
+    #slide-5 .mini-ship { position: absolute; width: 22px; height: 22px; background: var(--ship); clip-path: polygon(50% 0%, 100% 100%, 50% 78%, 0% 100%); }
+    #slide-5 .mini-float { position: absolute; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; opacity: 0; background: #020f39; padding: 2px 7px; border-radius: 99px; }
+    #slide-5 .mini-flash { position: absolute; inset: 0; background: var(--hazard); border-radius: 4px; opacity: 0; }
+    #slide-5 .tick { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: var(--teal-bright); }
+    #slide-5 .row-formula .mini-coin, #slide-5 .row-formula .mini-hazard { position: static; display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin: 0 2px; }
+    #slide-5 ul.tight li { padding-left: 34px; }
+    #slide-5 ul.tight li::before { display: none; }
+    #slide-5 .rule-ico { position: absolute; left: 0; top: 9px; display: inline-block; width: 22px; height: 22px; line-height: 21px; text-align: center; border: 1px solid rgba(2, 15, 57, 0.35); border-radius: 4px; color: var(--teal-bright); font-size: 13px; font-weight: 700; }
+    #slide-5 .rule-ico.struck { text-decoration: line-through; }
+    #slide-5.active .anim-collect-ship { animation: s5-collect-ship 2.6s ease-in-out infinite; }
+    #slide-5.active .anim-collect-coin { animation: s5-collect-coin 2.6s ease-in-out infinite; }
+    #slide-5.active .anim-collect-plus { animation: s5-float-up 2.6s ease-in-out infinite; }
+    #slide-5.active .anim-avoid-ship { animation: s5-avoid-ship 2.6s ease-in-out infinite; }
+    #slide-5.active .anim-avoid-flash { animation: s5-flash 2.6s ease-in-out infinite; }
+    #slide-5.active .anim-avoid-minus { animation: s5-float-up 2.6s ease-in-out infinite; }
+    #slide-5.active .anim-choose-ship { animation: s5-choose 3.6s ease-in-out infinite; }
+    #slide-5.active .tick { animation: s5-tick 2.7s linear infinite; }
+    #slide-5.active .tick.t2 { animation-delay: 0.9s; }
+    #slide-5.active .tick.t3 { animation-delay: 1.8s; }
     @keyframes s5-collect-ship { 0% { left: 14px; } 45% { left: 114px; } 55% { left: 114px; } 100% { left: 14px; } }
     @keyframes s5-collect-coin { 0%, 40% { transform: scale(1); opacity: 1; } 55% { transform: scale(1.5); opacity: 1; } 70%, 100% { transform: scale(0); opacity: 0; } }
     @keyframes s5-float-up { 0%, 55% { opacity: 0; transform: translateY(6px); } 75% { opacity: 1; transform: translateY(-8px); } 100% { opacity: 0; transform: translateY(-18px); } }
@@ -449,130 +438,130 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     @keyframes s5-choose { 0%, 15% { left: 64px; } 30%, 50% { left: 14px; } 65%, 85% { left: 114px; } 100% { left: 64px; } }
     @keyframes s5-tick { 0% { opacity: 0.25; } 12% { opacity: 1; } 30% { opacity: 0.25; } 100% { opacity: 0.25; } }
     /* Slide 9 CNN pipeline */
-    #slide-11 .pipe { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; }
-    #slide-11 .pipe-panel { background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; padding: 12px; text-align: center; }
-    #slide-11 .pipe-input { flex: 0 0 168px; }
-    #slide-11 .pipe-model { flex: 1; }
-    #slide-11 .pipe-output { flex: 0 0 190px; }
-    #slide-11 .pipe-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal-bright); margin-bottom: 8px; }
-    #slide-11 .pipe-frame { width: 96px; height: 192px; image-rendering: pixelated; border-radius: 4px; border: 1px solid rgba(2, 15, 57, 0.3); }
-    #slide-11 .pipe-frame-cap { font-size: 12.5px; color: var(--light-muted); margin-top: 6px; }
-    #slide-11 .pipe-nosensor { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--light-muted); border: 1px dashed rgba(2, 15, 57, 0.4); border-radius: 99px; padding: 3px 10px; text-decoration: line-through; }
-    #slide-11 .pipe-layers { display: flex; flex-direction: column; gap: 5px; }
-    #slide-11 .pipe-layer { background: rgba(2, 15, 57, 0.05); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 4px; padding: 5px 8px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--light-text); }
-    #slide-11 .pipe-arrow { align-self: center; color: var(--teal-bright); font-size: 22px; font-weight: 700; flex-shrink: 0; }
-    #slide-11 .pipe-out { display: flex; flex-direction: column; gap: 6px; }
-    #slide-11 .pipe-act { border: 1px solid rgba(2, 15, 57, 0.25); border-radius: 4px; padding: 8px; font-weight: 700; font-size: 15px; color: var(--light-text); }
-    #slide-11 .pipe-act.pick { border-color: var(--teal-bright); background: rgba(215, 44, 123, 0.14); color: #020f39; }
-    #slide-11 .pipe-act small { display: block; font-size: 11.5px; font-weight: 400; color: var(--light-muted); margin-top: 2px; }
-    #slide-11 .pipe-params { font-size: 12.5px; color: var(--light-muted); margin-top: 8px; }
-    #slide-11.active .pipe-layer { animation: pipe-glow 3.5s linear infinite; }
-    #slide-11.active .pipe-layer:nth-child(2) { animation-delay: 0.5s; }
-    #slide-11.active .pipe-layer:nth-child(3) { animation-delay: 1.0s; }
-    #slide-11.active .pipe-layer:nth-child(4) { animation-delay: 1.5s; }
-    #slide-11.active .pipe-layer:nth-child(5) { animation-delay: 2.0s; }
-    #slide-11.active .pipe-layer:nth-child(6) { animation-delay: 2.5s; }
-    #slide-11.active .pipe-layer:nth-child(7) { animation-delay: 3.0s; }
+    #slide-10 .pipe { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; }
+    #slide-10 .pipe-panel { background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; padding: 12px; text-align: center; }
+    #slide-10 .pipe-input { flex: 0 0 168px; }
+    #slide-10 .pipe-model { flex: 1; }
+    #slide-10 .pipe-output { flex: 0 0 190px; }
+    #slide-10 .pipe-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal-bright); margin-bottom: 8px; }
+    #slide-10 .pipe-frame { width: 96px; height: 192px; image-rendering: pixelated; border-radius: 4px; border: 1px solid rgba(2, 15, 57, 0.3); }
+    #slide-10 .pipe-frame-cap { font-size: 12.5px; color: var(--light-muted); margin-top: 6px; }
+    #slide-10 .pipe-nosensor { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--light-muted); border: 1px dashed rgba(2, 15, 57, 0.4); border-radius: 99px; padding: 3px 10px; text-decoration: line-through; }
+    #slide-10 .pipe-layers { display: flex; flex-direction: column; gap: 5px; }
+    #slide-10 .pipe-layer { background: rgba(2, 15, 57, 0.05); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 4px; padding: 5px 8px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--light-text); }
+    #slide-10 .pipe-arrow { align-self: center; color: var(--teal-bright); font-size: 22px; font-weight: 700; flex-shrink: 0; }
+    #slide-10 .pipe-out { display: flex; flex-direction: column; gap: 6px; }
+    #slide-10 .pipe-act { border: 1px solid rgba(2, 15, 57, 0.25); border-radius: 4px; padding: 8px; font-weight: 700; font-size: 15px; color: var(--light-text); }
+    #slide-10 .pipe-act.pick { border-color: var(--teal-bright); background: rgba(215, 44, 123, 0.14); color: #020f39; }
+    #slide-10 .pipe-act small { display: block; font-size: 11.5px; font-weight: 400; color: var(--light-muted); margin-top: 2px; }
+    #slide-10 .pipe-params { font-size: 12.5px; color: var(--light-muted); margin-top: 8px; }
+    #slide-10.active .pipe-layer { animation: pipe-glow 3.5s linear infinite; }
+    #slide-10.active .pipe-layer:nth-child(2) { animation-delay: 0.5s; }
+    #slide-10.active .pipe-layer:nth-child(3) { animation-delay: 1.0s; }
+    #slide-10.active .pipe-layer:nth-child(4) { animation-delay: 1.5s; }
+    #slide-10.active .pipe-layer:nth-child(5) { animation-delay: 2.0s; }
+    #slide-10.active .pipe-layer:nth-child(6) { animation-delay: 2.5s; }
+    #slide-10.active .pipe-layer:nth-child(7) { animation-delay: 3.0s; }
     @keyframes pipe-glow { 0% { border-color: rgba(2, 15, 57, 0.18); background: rgba(2, 15, 57, 0.05); } 8% { border-color: var(--teal-bright); background: rgba(215, 44, 123, 0.14); } 20% { border-color: rgba(2, 15, 57, 0.18); background: rgba(2, 15, 57, 0.05); } 100% { border-color: rgba(2, 15, 57, 0.18); background: rgba(2, 15, 57, 0.05); } }
     /* Slide 9 vertical fit (1280x720 fullscreen): tighten spacing so the demo button stays on stage */
-    #slide-11 { padding: 12px 48px; }
-    #slide-11 .kicker { margin-bottom: 6px; }
-    #slide-11 h2 { margin-bottom: 6px; }
-    #slide-11 .pipe { margin-top: 6px; }
-    #slide-11 .pipe-panel { padding: 10px; }
-    #slide-11 .pipe-label { margin-bottom: 6px; }
-    #slide-11 .pipe-frame { width: 66px; height: 132px; }
-    #slide-11 .pipe-frame-cap { margin-top: 4px; }
-    #slide-11 .pipe-nosensor { margin-top: 6px; font-size: 11px; padding: 3px 8px; white-space: nowrap; }
-    #slide-11 .pipe-layers { gap: 4px; }
-    #slide-11 .pipe-layer { padding: 4px 8px; }
-    #slide-11 .pipe-params { margin-top: 6px; }
-    #slide-11 ul.tight { margin-top: 4px; }
-    #slide-11 ul.tight li { padding: 2px 0 2px 26px; line-height: 1.45; }
-    #slide-11 .demo-btn { margin-top: 12px; padding: 8px 20px; }
+    #slide-10 { padding: 12px 48px; }
+    #slide-10 .kicker { margin-bottom: 6px; }
+    #slide-10 h2 { margin-bottom: 6px; }
+    #slide-10 .pipe { margin-top: 6px; }
+    #slide-10 .pipe-panel { padding: 10px; }
+    #slide-10 .pipe-label { margin-bottom: 6px; }
+    #slide-10 .pipe-frame { width: 66px; height: 132px; }
+    #slide-10 .pipe-frame-cap { margin-top: 4px; }
+    #slide-10 .pipe-nosensor { margin-top: 6px; font-size: 11px; padding: 3px 8px; white-space: nowrap; }
+    #slide-10 .pipe-layers { gap: 4px; }
+    #slide-10 .pipe-layer { padding: 4px 8px; }
+    #slide-10 .pipe-params { margin-top: 6px; }
+    #slide-10 ul.tight { margin-top: 4px; }
+    #slide-10 ul.tight li { padding: 2px 0 2px 26px; line-height: 1.45; }
+    #slide-10 .demo-btn { margin-top: 12px; padding: 8px 20px; }
     /* NotebookLM image slides (hybrid deck) */
     .slide.img-slide { padding: 0; }
     .slide.img-slide .nb-img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .slide.img-slide .nb-patch { position: absolute; background: #f5f3e1; z-index: 2; }
-    #slide-5 .nb-patch { left: 33.8%; top: 65.0%; width: 22.9%; height: 7.8%; }
+    #slide-4 .nb-patch { left: 33.8%; top: 65.0%; width: 22.9%; height: 7.8%; }
     /* slide 14 (scoreboard image): its header runs to the top-right corner, so the
        Listen buttons sit bottom-left over the scoreboard's empty 8th-row cell instead */
-    #slide-14 .listen-group { top: auto; bottom: 18px; left: 22px; right: auto; }
+    #slide-13 .listen-group { top: auto; bottom: 18px; left: 22px; right: auto; }
     /* Slide 10 four-number loop */
-    #slide-12 .s10-flow { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; }
-    #slide-12 .s10-scene { flex: 0 0 240px; position: relative; height: 210px; background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; overflow: hidden; }
-    #slide-12 .s10-lane { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(2, 15, 57, 0.18); }
-    #slide-12 .s10-link { position: absolute; height: 0; border-top: 2px dashed; }
-    #slide-12 #s10-link-hz { border-color: rgba(215, 44, 123, 0.65); }
-    #slide-12 #s10-link-cn { border-color: rgba(246, 192, 40, 0.65); }
-    #slide-12 .s10-entity { position: absolute; width: 24px; height: 24px; transform: translateX(-50%); transition: left 0.5s ease, top 0.5s ease; }
-    #slide-12 .s10-coin { border-radius: 50%; background: var(--gold); }
-    #slide-12 .s10-hazard { border-radius: 5px; background: var(--hazard); }
-    #slide-12 .s10-ship { background: var(--ship); clip-path: polygon(50% 0%, 100% 100%, 50% 78%, 0% 100%); }
-    #slide-12 .s10-nums { flex: 0 0 200px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: center; }
-    #slide-12 .s10-num { background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; padding: 8px 6px; text-align: center; }
-    #slide-12 .s10-num.hz { border-color: rgba(215, 44, 123, 0.5); }
-    #slide-12 .s10-num.cn { border-color: rgba(246, 192, 40, 0.5); }
-    #slide-12 .s10-num b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 17px; color: #020f39; }
-    #slide-12 .s10-num span { font-size: 11.5px; color: var(--light-muted); font-family: 'JetBrains Mono', monospace; }
-    #slide-12 .s10-net { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; padding: 10px; }
-    #slide-12 .s10-netrow { display: flex; gap: 6px; }
-    #slide-12 .s10-node { width: 15px; height: 15px; border-radius: 50%; background: var(--teal); border: 2px solid var(--teal-bright); }
-    #slide-12 .s10-node.out { background: transparent; }
-    #slide-12 .s10-node.out.pick { background: var(--teal-bright); }
-    #slide-12 .s10-netcap { font-size: 12px; color: var(--light-muted); font-family: 'JetBrains Mono', monospace; text-align: center; }
-    #slide-12 .s10-out { flex: 0 0 120px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
-    #slide-12 .s10-act { border: 1px solid rgba(2, 15, 57, 0.25); border-radius: 4px; padding: 8px; text-align: center; font-weight: 700; font-size: 14px; color: var(--light-text); transition: background 0.3s, border-color 0.3s; }
-    #slide-12 .s10-act.pick { border-color: var(--teal-bright); background: rgba(215, 44, 123, 0.14); color: #020f39; }
-    #slide-12 .s10-state { font-size: 13px; color: var(--light-muted); margin-top: 8px; text-align: center; }
-    #slide-12 .s10-vs { display: flex; gap: 10px; margin-top: 12px; }
-    #slide-12 .s10-vs div { flex: 1; background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; padding: 10px 12px; font-size: 14.5px; color: var(--light-text); text-align: center; }
-    #slide-12 .s10-vs b { color: #020f39; font-family: 'JetBrains Mono', monospace; }
+    #slide-11 .s10-flow { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; }
+    #slide-11 .s10-scene { flex: 0 0 240px; position: relative; height: 210px; background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; overflow: hidden; }
+    #slide-11 .s10-lane { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(2, 15, 57, 0.18); }
+    #slide-11 .s10-link { position: absolute; height: 0; border-top: 2px dashed; }
+    #slide-11 #s10-link-hz { border-color: rgba(215, 44, 123, 0.65); }
+    #slide-11 #s10-link-cn { border-color: rgba(246, 192, 40, 0.65); }
+    #slide-11 .s10-entity { position: absolute; width: 24px; height: 24px; transform: translateX(-50%); transition: left 0.5s ease, top 0.5s ease; }
+    #slide-11 .s10-coin { border-radius: 50%; background: var(--gold); }
+    #slide-11 .s10-hazard { border-radius: 5px; background: var(--hazard); }
+    #slide-11 .s10-ship { background: var(--ship); clip-path: polygon(50% 0%, 100% 100%, 50% 78%, 0% 100%); }
+    #slide-11 .s10-nums { flex: 0 0 200px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: center; }
+    #slide-11 .s10-num { background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; padding: 8px 6px; text-align: center; }
+    #slide-11 .s10-num.hz { border-color: rgba(215, 44, 123, 0.5); }
+    #slide-11 .s10-num.cn { border-color: rgba(246, 192, 40, 0.5); }
+    #slide-11 .s10-num b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 17px; color: #020f39; }
+    #slide-11 .s10-num span { font-size: 11.5px; color: var(--light-muted); font-family: 'JetBrains Mono', monospace; }
+    #slide-11 .s10-net { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; padding: 10px; }
+    #slide-11 .s10-netrow { display: flex; gap: 6px; }
+    #slide-11 .s10-node { width: 15px; height: 15px; border-radius: 50%; background: var(--teal); border: 2px solid var(--teal-bright); }
+    #slide-11 .s10-node.out { background: transparent; }
+    #slide-11 .s10-node.out.pick { background: var(--teal-bright); }
+    #slide-11 .s10-netcap { font-size: 12px; color: var(--light-muted); font-family: 'JetBrains Mono', monospace; text-align: center; }
+    #slide-11 .s10-out { flex: 0 0 120px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+    #slide-11 .s10-act { border: 1px solid rgba(2, 15, 57, 0.25); border-radius: 4px; padding: 8px; text-align: center; font-weight: 700; font-size: 14px; color: var(--light-text); transition: background 0.3s, border-color 0.3s; }
+    #slide-11 .s10-act.pick { border-color: var(--teal-bright); background: rgba(215, 44, 123, 0.14); color: #020f39; }
+    #slide-11 .s10-state { font-size: 13px; color: var(--light-muted); margin-top: 8px; text-align: center; }
+    #slide-11 .s10-vs { display: flex; gap: 10px; margin-top: 12px; }
+    #slide-11 .s10-vs div { flex: 1; background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; padding: 10px 12px; font-size: 14.5px; color: var(--light-text); text-align: center; }
+    #slide-11 .s10-vs b { color: #020f39; font-family: 'JetBrains Mono', monospace; }
     /* Slide 11 step-through */
-    #slide-13 .rl-board { position: relative; height: 132px; background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; margin-top: 14px; overflow: hidden; }
-    #slide-13 .rl-lane { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(2, 15, 57, 0.18); }
-    #slide-13 .rl-entity { position: absolute; width: 26px; height: 26px; transform: translateX(-50%); transition: left 0.45s ease, top 0.45s ease, opacity 0.3s; }
-    #slide-13 .rl-coin { border-radius: 50%; background: var(--gold); }
-    #slide-13 .rl-hazard { border-radius: 5px; background: var(--hazard); }
-    #slide-13 .rl-ship { background: var(--ship); clip-path: polygon(50% 0%, 100% 100%, 50% 78%, 0% 100%); }
-    #slide-13 .rl-panel { display: flex; align-items: center; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
-    #slide-13 .rl-step { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-muted); }
-    #slide-13 .rl-reward { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: #020f39; }
-    #slide-13 .rl-reward.neg { color: var(--hazard); }
-    #slide-13 .rl-reward.pos { color: #020f39; }
-    #slide-13 .rl-total { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-text); }
-    #slide-13 .rl-caption { font-size: 16px; color: var(--light-text); margin-top: 8px; min-height: 24px; }
-    #slide-13 .rl-memory { font-size: 14px; color: var(--teal-bright); margin-top: 4px; min-height: 21px; }
-    #slide-13 .rl-done { font-size: 16px; font-weight: 700; color: var(--teal-bright); margin-top: 6px; display: none; }
-    #slide-13 .rl-done.show { display: block; }
-    #slide-13 .rl-controls { display: flex; gap: 8px; margin-left: auto; }
-    #slide-13 .rl-controls button { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 16px; cursor: pointer; }
-    #slide-13 .rl-controls button:hover { background: rgba(215, 44, 123, 0.12); }
-    #slide-13 .rl-controls button:disabled { opacity: 0.35; cursor: default; }
+    #slide-12 .rl-board { position: relative; height: 132px; background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; margin-top: 14px; overflow: hidden; }
+    #slide-12 .rl-lane { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(2, 15, 57, 0.18); }
+    #slide-12 .rl-entity { position: absolute; width: 26px; height: 26px; transform: translateX(-50%); transition: left 0.45s ease, top 0.45s ease, opacity 0.3s; }
+    #slide-12 .rl-coin { border-radius: 50%; background: var(--gold); }
+    #slide-12 .rl-hazard { border-radius: 5px; background: var(--hazard); }
+    #slide-12 .rl-ship { background: var(--ship); clip-path: polygon(50% 0%, 100% 100%, 50% 78%, 0% 100%); }
+    #slide-12 .rl-panel { display: flex; align-items: center; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
+    #slide-12 .rl-step { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-muted); }
+    #slide-12 .rl-reward { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: #020f39; }
+    #slide-12 .rl-reward.neg { color: var(--hazard); }
+    #slide-12 .rl-reward.pos { color: #020f39; }
+    #slide-12 .rl-total { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-text); }
+    #slide-12 .rl-caption { font-size: 16px; color: var(--light-text); margin-top: 8px; min-height: 24px; }
+    #slide-12 .rl-memory { font-size: 14px; color: var(--teal-bright); margin-top: 4px; min-height: 21px; }
+    #slide-12 .rl-done { font-size: 16px; font-weight: 700; color: var(--teal-bright); margin-top: 6px; display: none; }
+    #slide-12 .rl-done.show { display: block; }
+    #slide-12 .rl-controls { display: flex; gap: 8px; margin-left: auto; }
+    #slide-12 .rl-controls button { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 16px; cursor: pointer; }
+    #slide-12 .rl-controls button:hover { background: rgba(215, 44, 123, 0.12); }
+    #slide-12 .rl-controls button:disabled { opacity: 0.35; cursor: default; }
     /* Slide 14 name + manuscript */
-    #slide-16 .name-row { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
-    #slide-16 .name-row label { font-size: 16px; font-weight: 600; color: var(--light-text); }
-    #slide-16 .name-row input { font-family: inherit; font-size: 16px; padding: 10px 12px; border-radius: 4px; border: 1px solid rgba(2, 15, 57, 0.35); background: rgba(2, 15, 57, 0.06); color: #020f39; width: 220px; }
-    #slide-16 .name-row input::placeholder { color: var(--light-muted); }
-    #slide-16 .name-row .demo-btn { margin-top: 0; }
+    #slide-15 .name-row { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    #slide-15 .name-row label { font-size: 16px; font-weight: 600; color: var(--light-text); }
+    #slide-15 .name-row input { font-family: inherit; font-size: 16px; padding: 10px 12px; border-radius: 4px; border: 1px solid rgba(2, 15, 57, 0.35); background: rgba(2, 15, 57, 0.06); color: #020f39; width: 220px; }
+    #slide-15 .name-row input::placeholder { color: var(--light-muted); }
+    #slide-15 .name-row .demo-btn { margin-top: 0; }
     /* Slide 16 stage widget */
-    #slide-19 .stage-wrap2 { display: flex; gap: 22px; margin-top: 12px; align-items: flex-start; }
-    #slide-19 .stage-left { flex: 0 0 330px; }
-    #slide-19 .stage-left .exit-list { flex-direction: column; margin-top: 0; }
-    #slide-19 .stage-left .bigline { margin-top: 18px; }
-    #slide-19 .stage-right { flex: 1; min-width: 0; }
-    #slide-19 .stage-right canvas { display: block; width: 100%; max-width: 540px; height: auto; border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; background: #f8f2e2; }
-    #slide-19 .stage-cap { font-size: 16px; font-weight: 700; color: #020f39; margin-bottom: 6px; }
-    #slide-19 .stage-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    #slide-19 .stage-btns button, #slide-19 .stage-upload-label { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 14px; cursor: pointer; }
-    #slide-19 .stage-btns button:hover, #slide-19 .stage-upload-label:hover { background: rgba(215, 44, 123, 0.12); }
-    #slide-19 .stage-btns button.primary { background: var(--teal); border-color: var(--teal); color: #ffffff; }
-    #slide-19 .stage-btns button.primary:hover { background: var(--teal-hover); }
-    #slide-19 .stage-status { font-size: 13.5px; color: var(--light-muted); margin-top: 8px; min-height: 20px; line-height: 1.5; }
-    #slide-19 .stage-fine { font-size: 12.5px; color: var(--light-muted); margin-top: 6px; line-height: 1.55; }
-    #slide-19 .stage-cam { display: none; margin-top: 8px; }
-    #slide-19 .stage-cam.show { display: block; }
-    #slide-19 .stage-cam video { width: 100%; max-width: 260px; border-radius: 6px; border: 1px solid rgba(2, 15, 57, 0.3); }
+    #slide-18 .stage-wrap2 { display: flex; gap: 22px; margin-top: 12px; align-items: flex-start; }
+    #slide-18 .stage-left { flex: 0 0 330px; }
+    #slide-18 .stage-left .exit-list { flex-direction: column; margin-top: 0; }
+    #slide-18 .stage-left .bigline { margin-top: 18px; }
+    #slide-18 .stage-right { flex: 1; min-width: 0; }
+    #slide-18 .stage-right canvas { display: block; width: 100%; max-width: 540px; height: auto; border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; background: #f8f2e2; }
+    #slide-18 .stage-cap { font-size: 16px; font-weight: 700; color: #020f39; margin-bottom: 6px; }
+    #slide-18 .stage-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    #slide-18 .stage-btns button, #slide-18 .stage-upload-label { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 14px; cursor: pointer; }
+    #slide-18 .stage-btns button:hover, #slide-18 .stage-upload-label:hover { background: rgba(215, 44, 123, 0.12); }
+    #slide-18 .stage-btns button.primary { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    #slide-18 .stage-btns button.primary:hover { background: var(--teal-hover); }
+    #slide-18 .stage-status { font-size: 13.5px; color: var(--light-muted); margin-top: 8px; min-height: 20px; line-height: 1.5; }
+    #slide-18 .stage-fine { font-size: 12.5px; color: var(--light-muted); margin-top: 6px; line-height: 1.55; }
+    #slide-18 .stage-cam { display: none; margin-top: 8px; }
+    #slide-18 .stage-cam.show { display: block; }
+    #slide-18 .stage-cam video { width: 100%; max-width: 260px; border-radius: 6px; border: 1px solid rgba(2, 15, 57, 0.3); }
 
     @media (max-width: 960px) {
       body { overflow: auto; }
@@ -585,8 +574,8 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       .slide .sub { font-size: 16px; }
       .cards-grid { grid-template-columns: 1fr; }
       .row-grid { grid-template-columns: 1fr; }
-      #slide-10 .knn-layout { grid-template-columns: 1fr; }
-      #slide-10 .knn-plot { height: 240px; }
+      #slide-9 .knn-layout { grid-template-columns: 1fr; }
+      #slide-9 .knn-plot { height: 240px; }
       .loop-strip { flex-wrap: wrap; }
       .slide-indicator { min-width: 150px; }
       table.score { font-size: 13px; }
@@ -595,16 +584,14 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       .listen-group { top: 10px; right: 12px; }
     }
     @media (max-width: 960px) {
-      #slide-4 .mission-row { flex-direction: column; }
-      #slide-4 .stage-fig { flex: 0 0 auto; width: 240px; }
-      #slide-11 .pipe { flex-direction: column; }
-      #slide-11 .pipe-input, #slide-11 .pipe-output { flex: 0 0 auto; }
-      #slide-11 .pipe-frame { width: 72px; height: 144px; }
-      #slide-12 .s10-flow { flex-wrap: wrap; }
-      #slide-12 .s10-scene { flex-basis: 100%; }
-      #slide-19 .stage-wrap2 { flex-direction: column; }
-      #slide-19 .stage-left { flex: 0 0 auto; width: 100%; }
-      #slide-19 .stage-left .exit-list { flex-direction: row; }
+      #slide-10 .pipe { flex-direction: column; }
+      #slide-10 .pipe-input, #slide-10 .pipe-output { flex: 0 0 auto; }
+      #slide-10 .pipe-frame { width: 72px; height: 144px; }
+      #slide-11 .s10-flow { flex-wrap: wrap; }
+      #slide-11 .s10-scene { flex-basis: 100%; }
+      #slide-18 .stage-wrap2 { flex-direction: column; }
+      #slide-18 .stage-left { flex: 0 0 auto; width: 100%; }
+      #slide-18 .stage-left .exit-list { flex-direction: row; }
       #slide-3 .s3-row { flex-direction: column; align-items: stretch; gap: 12px; }
       #slide-3 .s3-demo { flex: 0 0 auto; width: 100%; }
       #slide-3 .s3-side { width: 100%; }
@@ -621,15 +608,15 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         border: 1px solid #cbd5e1;
         margin-bottom: 16px;
       }
-      #slide-7 .row-reveal { opacity: 1 !important; visibility: visible !important; }
-      #slide-10 .knn-point, #slide-10 .knn-query, #slide-10 .knn-query-label, #slide-10 .knn-ring,
-      #slide-10 .knn-k, #slide-10 .knn-votes, #slide-10 .knn-result { opacity: 1 !important; visibility: visible !important; }
-      #slide-10 .knn-point, #slide-10 .knn-query, #slide-10 .knn-ring { transform: translate(-50%, -50%) scale(1) !important; }
-      #slide-10 .knn-legend span { opacity: 1 !important; }
-      #slide-10 .knn-point .knn-num { opacity: 1 !important; transform: translateX(-50%) scale(1) !important; }
-      #slide-10 .knn-vote.left i { width: 17% !important; }
-      #slide-10 .knn-vote.stay i { width: 33% !important; }
-      #slide-10 .knn-vote.right i { width: 50% !important; }
+      #slide-6 .row-reveal { opacity: 1 !important; visibility: visible !important; }
+      #slide-9 .knn-point, #slide-9 .knn-query, #slide-9 .knn-query-label, #slide-9 .knn-ring,
+      #slide-9 .knn-k, #slide-9 .knn-votes, #slide-9 .knn-result { opacity: 1 !important; visibility: visible !important; }
+      #slide-9 .knn-point, #slide-9 .knn-query, #slide-9 .knn-ring { transform: translate(-50%, -50%) scale(1) !important; }
+      #slide-9 .knn-legend span { opacity: 1 !important; }
+      #slide-9 .knn-point .knn-num { opacity: 1 !important; transform: translateX(-50%) scale(1) !important; }
+      #slide-9 .knn-vote.left i { width: 17% !important; }
+      #slide-9 .knn-vote.stay i { width: 33% !important; }
+      #slide-9 .knn-vote.right i { width: 50% !important; }
     }
   </style>
 </head>
@@ -713,46 +700,13 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-4" data-notes="今晚的任务是一条线走到底，分六步：先玩，留下你的示范；再说清楚模型和循环；然后训练；再到没见过的关卡上公平测试；再写一句数据撑得住的结论；最后一步，把你自己的结论写成一篇短论文，投给学术会议。每一步的动作都会变成下一步的证据，这不是两节不相干的编程课，而是一次完整的研究。一篇论文能把你带上国际讲台，讲台上的经历写进大学申请，是实实在在的东西。今晚结束，你会带走五样东西：你的游戏数据、一份训好的策略、一张公平实验的收据、一段一句话的研究结论、还有一篇短论文的写法，填上你自己的结果就能投稿。">
-        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-04.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-04.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
-        <div class="slide-inner">
-          <p class="kicker">The mission</p>
-          <h2>Turn your play into a bot</h2>
-          <div class="mission-row">
-            <ol class="steps">
-              <li><b>Collect demonstrations</b></li>
-              <li><b>State the model and the loop</b></li>
-              <li><b>Train</b></li>
-              <li><b>Fair test</b></li>
-              <li><b>Write a claim the numbers can carry.</b></li>
-              <li><b>Publish it</b> &mdash; write your own claim up as a short manuscript, in the same form, and submit it to a conference.</li>
-            </ol>
-            <figure class="stage-fig">
-              <svg viewBox="0 0 300 240" role="img" aria-label="A manuscript rising to a podium on a stage, with spotlights and an audience">
-                <rect x="6" y="6" width="288" height="228" rx="10" fill="#020f39" stroke="rgba(2, 15, 57, 0.25)"/>
-                <polygon class="stage-beam" points="70,10 130,10 150,120 110,120" fill="#d72c7b"/>
-                <polygon class="stage-beam" points="170,10 230,10 190,120 150,120" fill="#d72c7b"/>
-                <rect x="6" y="196" width="288" height="38" rx="8" fill="#010f3c"/>
-                <polygon points="118,196 182,196 172,138 128,138" fill="#d72c7b"/>
-                <rect x="124" y="130" width="52" height="9" rx="2" fill="#bf2c70"/>
-                <g class="stage-paper"><rect x="132" y="96" width="36" height="46" rx="2" fill="#f8f2e2"/><rect x="137" y="104" width="26" height="3" fill="#020f39"/><rect x="137" y="112" width="26" height="3" fill="#020f39"/><rect x="137" y="120" width="18" height="3" fill="#020f39"/></g>
-                <g fill="#f8f2e2"><circle cx="40" cy="196" r="13"/><path d="M22 234 a18 18 0 0 1 36 0 z"/><circle cx="90" cy="196" r="13"/><path d="M72 234 a18 18 0 0 1 36 0 z"/><circle cx="140" cy="196" r="13"/><path d="M122 234 a18 18 0 0 1 36 0 z"/><circle cx="190" cy="196" r="13"/><path d="M172 234 a18 18 0 0 1 36 0 z"/><circle cx="240" cy="196" r="13"/><path d="M222 234 a18 18 0 0 1 36 0 z"/></g>
-              </svg>
-              <figcaption><b>Paper &rarr; stage &rarr; audience.</b></figcaption>
-            </figure>
-          </div>
-          <p class="bigline">A bot that survives a level <span class="accent">it has never seen.</span></p>
-          <p class="sub">A manuscript in that form can take you to an international stage &mdash; and that stage counts on a college application.</p>
-        </div>
-      </section>
-
-      <section class="slide img-slide" id="slide-5" data-notes="今晚的路线是五关：先玩游戏，留下你的示范；再训一个小模型，照着你学；然后试试没有老师的强化学习；再到没见过的关卡上公平测试；最后一步，把结论写成一篇短论文的样子，填上你自己的结果就能投稿。每一关的产出，都是下一关的证据。">
+      <section class="slide img-slide" id="slide-4" data-notes="今晚的路线是五关：先玩游戏，留下你的示范；再训一个小模型，照着你学；然后试试没有老师的强化学习；再到没见过的关卡上公平测试；最后一步，把结论写成一篇短论文的样子，填上你自己的结果就能投稿。每一关的产出，都是下一关的证据。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-05-nb2.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-05-nb2.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-2.png" alt="Roadmap of five levels: play the game, train a small model, reinforcement learning, the fair test, and write the claim as a manuscript">
           <div class="nb-patch" aria-hidden="true"></div>
       </section>
 
-      <section class="slide" id="slide-6" data-notes="先把规则讲清楚，90 秒。机器人每做一次决定，先得 0.02 分保底；吃到金币加 10 分，撞到障碍扣 12 分。所以数据表里大多数行都是 0.020，只有出事的那行是 10.020 或者负 11.980。记住三条规矩：第一，示范数据只能玩出来，不能手改；第二，一行就是一行，不能加也不能删；第三，千万别拿训过的关卡当考场。不动也算一个动作，STAY 是正经标签，不是缺数据。">
+      <section class="slide" id="slide-5" data-notes="先把规则讲清楚，90 秒。机器人每做一次决定，先得 0.02 分保底；吃到金币加 10 分，撞到障碍扣 12 分。所以数据表里大多数行都是 0.020，只有出事的那行是 10.020 或者负 11.980。记住三条规矩：第一，示范数据只能玩出来，不能手改；第二，一行就是一行，不能加也不能删；第三，千万别拿训过的关卡当考场。不动也算一个动作，STAY 是正经标签，不是缺数据。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-05.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-05.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Game rules &middot; 90-second briefing</p>
@@ -772,7 +726,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-7" data-notes="这一页是关键：游戏画面怎么变成一张研究表格。先别看缩写，看图。粉色的横线是障碍物在左边，所以 obs_dx 是负的；粉色的竖线很短，说明障碍很近，obs_distance 接近零。蓝色的横线说金币在右边，coin_dx 是正的。四个数字就是 state：障碍物左右、障碍物远近、金币左右、金币远近。这些数都是归一化过的相对位置，不是屏幕像素。最后读底下那一行：四个数字是输入，RIGHT 是人给的标签，0.02 是这一步的奖励。一行就是一次决定，不是一整局。">
+      <section class="slide" id="slide-6" data-notes="这一页是关键：游戏画面怎么变成一张研究表格。先别看缩写，看图。粉色的横线是障碍物在左边，所以 obs_dx 是负的；粉色的竖线很短，说明障碍很近，obs_distance 接近零。蓝色的横线说金币在右边，coin_dx 是正的。四个数字就是 state：障碍物左右、障碍物远近、金币左右、金币远近。这些数都是归一化过的相对位置，不是屏幕像素。最后读底下那一行：四个数字是输入，RIGHT 是人给的标签，0.02 是这一步的奖励。一行就是一次决定，不是一整局。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-06.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-06.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Open the black box &middot; picture &rarr; numbers &rarr; decision</p>
@@ -810,12 +764,12 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-            <section class="slide img-slide" id="slide-8" data-notes="三种照着老师学的办法，都在这一页上。最近邻是照抄：找最像的九个示范投票。小卷积网络是看图学：只给它看四十八乘二十四的小图。传感器网络只读四个数字：障碍物左右、障碍物远近、金币左右、金币远近。三种办法用的都是同一批示范，待会儿一个一个拆开看。">
+            <section class="slide img-slide" id="slide-7" data-notes="三种照着老师学的办法，都在这一页上。最近邻是照抄：找最像的九个示范投票。小卷积网络是看图学：只给它看四十八乘二十四的小图。传感器网络只读四个数字：障碍物左右、障碍物远近、金币左右、金币远近。三种办法用的都是同一批示范，待会儿一个一个拆开看。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-08-nb4.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-08-nb4.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-4.png" alt="Three ways to copy the teacher: nearest neighbors, a small CNN that watches pictures, and a sensor network that reads four numbers">
       </section>
 
-      <section class="slide" id="slide-9" data-notes="再说一遍这一行是什么：四个数字是输入，人的动作 LEFT、STAY、RIGHT 是标签。奖励也记在表里，但只是结果，不用来训练这个 k-NN 模型。什么意思呢？人犯的错也会被原样学过去——模型不会判断哪个示范是对的，它只会照抄。所以示范的质量就是模型的上限。想用奖励来筛掉坏动作，那是另一种方法，强化学习，待会儿就讲到。">
+      <section class="slide" id="slide-8" data-notes="再说一遍这一行是什么：四个数字是输入，人的动作 LEFT、STAY、RIGHT 是标签。奖励也记在表里，但只是结果，不用来训练这个 k-NN 模型。什么意思呢？人犯的错也会被原样学过去——模型不会判断哪个示范是对的，它只会照抄。所以示范的质量就是模型的上限。想用奖励来筛掉坏动作，那是另一种方法，强化学习，待会儿就讲到。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-07.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-07.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The data &middot; What the bot learns from</p>
@@ -830,7 +784,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-10" data-notes="模型长这样。先把四维的数据暂时画在两个维度上看：粉点是 LEFT 的示范，金色是 STAY，蓝色是 RIGHT，黑星是机器人没见过的新局面。取最近的 9 个邻居投票：LEFT 两个，STAY 三个，RIGHT 四个，再按距离加权，RIGHT 占一半，胜出。真正的策略在四维空间里做同样的事。训练就是记住，预测就是比较。">
+      <section class="slide" id="slide-9" data-notes="模型长这样。先把四维的数据暂时画在两个维度上看：粉点是 LEFT 的示范，金色是 STAY，蓝色是 RIGHT，黑星是机器人没见过的新局面。取最近的 9 个邻居投票：LEFT 两个，STAY 三个，RIGHT 四个，再按距离加权，RIGHT 占一半，胜出。真正的策略在四维空间里做同样的事。训练就是记住，预测就是比较。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-08.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-08.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Imitation, method 1</p>
@@ -880,7 +834,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-11" data-notes="换个办法：不用四个数字，只给机器人看图。一张很小的图，宽四十八，高二十四，十五万个参数的小卷积网络，照着老师学。它猜老师动作的准确率大概九成，在你的浏览器里一百秒左右就能训完。注意，它手里没有传感器数字，只有图片。待会儿我现场跑给你看。">
+      <section class="slide" id="slide-10" data-notes="换个办法：不用四个数字，只给机器人看图。一张很小的图，宽四十八，高二十四，十五万个参数的小卷积网络，照着老师学。它猜老师动作的准确率大概九成，在你的浏览器里一百秒左右就能训完。注意，它手里没有传感器数字，只有图片。待会儿我现场跑给你看。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-09.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-09.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Imitation, method 2 &middot; Live demo</p>
@@ -926,7 +880,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-12" data-notes="再看一个反直觉的结果：只用四个数字的小网络，得分 236.6，比看图的 CNN 的 215 还高，训练只要六秒。输入选得好，比模型堆得大更管用。选输入本身就是研究：四个数够不够？多一个传感器会不会更好？这就是下一页对照表要回答的问题。">
+      <section class="slide" id="slide-11" data-notes="再看一个反直觉的结果：只用四个数字的小网络，得分 236.6，比看图的 CNN 的 215 还高，训练只要六秒。输入选得好，比模型堆得大更管用。选输入本身就是研究：四个数够不够？多一个传感器会不会更好？这就是下一页对照表要回答的问题。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-10.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-10.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Imitation, method 3</p>
@@ -969,7 +923,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-13" data-notes="前面都是照着老师学，现在换一条路：没有老师，没有示范，只有奖励。强化学习让机器人自己玩五百局，试错，记住什么管用。金币加十分，撞障碍扣十二分，一分钟左右。注意循环：看一眼、选一步、动一下、得奖励、记住它，环境变了，下一眼又不一样。动作会改变下一个输入，这就是 agent 这个词的意思。我一步一步带你走：每点一下，看一次奖励是涨还是跌，撞过一次，它就记住了。待会儿现场看它从乱撞学到会玩。">
+      <section class="slide" id="slide-12" data-notes="前面都是照着老师学，现在换一条路：没有老师，没有示范，只有奖励。强化学习让机器人自己玩五百局，试错，记住什么管用。金币加十分，撞障碍扣十二分，一分钟左右。注意循环：看一眼、选一步、动一下、得奖励、记住它，环境变了，下一眼又不一样。动作会改变下一个输入，这就是 agent 这个词的意思。我一步一步带你走：每点一下，看一次奖励是涨还是跌，撞过一次，它就记住了。待会儿现场看它从乱撞学到会玩。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-11.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-11.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The other way &middot; Live demo</p>
@@ -1007,17 +961,17 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-            <section class="slide img-slide" id="slide-14" data-notes="同一局游戏，八种玩法。老师满分二百五。强化学习二百四十九，只差一分，而且没有老师，只用了一分钟。重量级模型训了七十分钟，二百四十一点一。四个传感器，二百三十六点六。最近邻模型，二百三十五点四。看图的小网络，二百一十五。最后一行是派零，一个三十亿参数的大模型，但它在这个游戏上完全没训过，只拿了五点三。大模型没训过，也玩不好。同一个派零，拿同样的 240 个示范训了两万步，涨到三十七点四——涨了七倍，但还是远远比不上 SmolVLA 的二百四十一点一。两点提醒：第一，没有老师也能接近老师。第二，准确率不等于游戏分，猜得准不等于玩得好。">
+            <section class="slide img-slide" id="slide-13" data-notes="同一局游戏，八种玩法。老师满分二百五。强化学习二百四十九，只差一分，而且没有老师，只用了一分钟。重量级模型训了七十分钟，二百四十一点一。四个传感器，二百三十六点六。最近邻模型，二百三十五点四。看图的小网络，二百一十五。最后一行是派零，一个三十亿参数的大模型，但它在这个游戏上完全没训过，只拿了五点三。大模型没训过，也玩不好。同一个派零，拿同样的 240 个示范训了两万步，涨到三十七点四——涨了七倍，但还是远远比不上 SmolVLA 的二百四十一点一。两点提醒：第一，没有老师也能接近老师。第二，准确率不等于游戏分，猜得准不等于玩得好。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-12.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-12.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-6.png" alt="Scoreboard on 10 unseen levels: expert 250.0, reinforcement learning 249.0, SmolVLA 241.1, 4-number network 236.6, nearest neighbors 235.4, small CNN 215.0, pi-zero zero-shot 5.3, pi-zero fine-tuned 37.4">
       </section>
 
-            <section class="slide img-slide" id="slide-15" data-notes="问题来了：关卡越多样，机器人就越厉害吗？公平的比法是：两边都是 240 行数据，只改一个变量——一边来自一个关卡，另一边分到十二个关卡；测试都用二十个没见过的关卡、六百个专家标好的动作。如果一边给了两千四百行，另一边只有两百四十行，那就没法比了，因为数据量也变了。八月那场课上实际跑出来的结果是：一个关卡百分之九十一点零，十二个关卡百分之八十四点三——多样性没有自动赢。为什么？可能是铺得太散，每个局面分到的例子变少了。但这只是个假说，不是定论，下一轮实验才能验证。">
+            <section class="slide img-slide" id="slide-14" data-notes="问题来了：关卡越多样，机器人就越厉害吗？公平的比法是：两边都是 240 行数据，只改一个变量——一边来自一个关卡，另一边分到十二个关卡；测试都用二十个没见过的关卡、六百个专家标好的动作。如果一边给了两千四百行，另一边只有两百四十行，那就没法比了，因为数据量也变了。八月那场课上实际跑出来的结果是：一个关卡百分之九十一点零，十二个关卡百分之八十四点三——多样性没有自动赢。为什么？可能是铺得太散，每个局面分到的例子变少了。但这只是个假说，不是定论，下一轮实验才能验证。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-13.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-13.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-7.png" alt="Same 240 demonstration rows: trained on 1 level, 91.0 percent accuracy on 20 unseen levels; trained on 12 levels, 84.3 percent">
       </section>
 
-      <section class="slide" id="slide-16" data-notes="最后怎么写结论？四个部分：范围、结果、局限、下一步。比如说：在这个三车道游戏里，用两百四十行数据，用最近邻模型。十二个关卡训出来的，在没见过的关卡上能拿多少分。一个关卡训出来的，又能拿多少分。然后收住：这个结论只对这一个游戏、这一个模型成立。如果结果跟你的预测不一样，照实写。一个意外的结果，只要比较是公平的、下一步是清楚的，就是有价值的。写完结论，还可以把它变成一篇真正的短论文：下面输入你的名字，打开论文页，你的名字就会印在作者栏里。">
+      <section class="slide" id="slide-15" data-notes="最后怎么写结论？四个部分：范围、结果、局限、下一步。比如说：在这个三车道游戏里，用两百四十行数据，用最近邻模型。十二个关卡训出来的，在没见过的关卡上能拿多少分。一个关卡训出来的，又能拿多少分。然后收住：这个结论只对这一个游戏、这一个模型成立。如果结果跟你的预测不一样，照实写。一个意外的结果，只要比较是公平的、下一步是清楚的，就是有价值的。写完结论，还可以把它变成一篇真正的短论文：下面输入你的名字，打开论文页，你的名字就会印在作者栏里。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-14.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-14.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The write-up</p>
@@ -1035,7 +989,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-17" data-notes="下课别急着走，四个链接都在这页上。先玩游戏本身，再点开两个演示：一个是照着老师学的小卷积网络，一个是自己试错的强化学习，都在浏览器里跑，不用装东西。回去可以接着玩：换个思路，比如多给示范，或者改改奖励，看看分数怎么变。你的下一轮实验，从这里开始。">
+      <section class="slide" id="slide-16" data-notes="下课别急着走，四个链接都在这页上。先玩游戏本身，再点开两个演示：一个是照着老师学的小卷积网络，一个是自己试错的强化学习，都在浏览器里跑，不用装东西。回去可以接着玩：换个思路，比如多给示范，或者改改奖励，看看分数怎么变。你的下一轮实验，从这里开始。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-15.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-15.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">After class</p>
@@ -1049,12 +1003,12 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-            <section class="slide img-slide" id="slide-18" data-notes="三句话带走。第一，输入选得好，比模型堆得大更管用：四个传感器能赢三十亿参数的大模型。第二，准确率高不等于玩得好，拿没见过的关卡考才算数。第三，结论要写成短论文的样子：范围、结果、局限、下一步，填上你自己的实验、数据和结论。">
+            <section class="slide img-slide" id="slide-17" data-notes="三句话带走。第一，输入选得好，比模型堆得大更管用：四个传感器能赢三十亿参数的大模型。第二，准确率高不等于玩得好，拿没见过的关卡考才算数。第三，结论要写成短论文的样子：范围、结果、局限、下一步，填上你自己的实验、数据和结论。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-18-nb8.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-18-nb8.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-8.png" alt="Three takeaways: choose your inputs, guard the fair test, write the claim">
       </section>
 
-      <section class="slide" id="slide-19" data-notes="机器人玩了，但研究是你们做的。你们造了标签、读了代码、检查了模型、设计了公平的比较，还划清了证据到哪里为止。最后留一个问题。下次机器人搞砸了，你先查什么？数据够不够，传感器对不对，模型的行为，代码，还是实验设计？把这条线带走：从一个能观察的问题出发，建一个公平的测试，让证据决定你能说什么。最后，看一眼你自己站在讲台上的样子：拍张照片，或者传一张照片，你就会站在海报旁边，像真的去讲过一样。工作是你做的，讲台也是你的。谢谢大家。">
+      <section class="slide" id="slide-18" data-notes="机器人玩了，但研究是你们做的。你们造了标签、读了代码、检查了模型、设计了公平的比较，还划清了证据到哪里为止。最后留一个问题。下次机器人搞砸了，你先查什么？数据够不够，传感器对不对，模型的行为，代码，还是实验设计？把这条线带走：从一个能观察的问题出发，建一个公平的测试，让证据决定你能说什么。最后，看一眼你自己站在讲台上的样子：拍张照片，或者传一张照片，你就会站在海报旁边，像真的去讲过一样。工作是你做的，讲台也是你的。谢谢大家。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-16.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-16.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Exit ticket</p>
@@ -1101,7 +1055,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     <div class="transport-row">
       <div class="nav-controls">
         <button class="nav-btn" id="btn-prev" type="button">&larr; Prev</button>
-        <span class="slide-indicator" id="counter">Slide 1 of 19</span>
+        <span class="slide-indicator" id="counter">Slide 1 of 18</span>
         <button class="nav-btn" id="btn-next" type="button">Next &rarr;</button>
       </div>
       <span class="credit-inline">Adapted from the <a href="https://courses.hopeembark.org/ai-toolbox/workshop-2026-08-20/#/title" target="_blank" rel="noopener">Agent Arcade workshop deck</a> &mdash; Hope Embark, 20 Aug 2026</span>
@@ -1303,7 +1257,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
   </script>
   <script>
     (function () {
-      var TOTAL = 19;
+      var TOTAL = 18;
       var slides = document.querySelectorAll(".slide");
       var deck = document.getElementById("deck");
       var counter = document.getElementById("counter");
@@ -1319,7 +1273,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       var rowStage = 0;
       var knnStep = 0;
       function setRowReveal(stage) {
-        var slide = document.getElementById("slide-7");
+        var slide = document.getElementById("slide-6");
         if (!slide) { return; }
         rowStage = Math.max(0, Math.min(3, Number(stage) || 0));
         slide.querySelectorAll(".row-reveal").forEach(function (el) {
@@ -1327,7 +1281,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         });
       }
       function setKnnStep(step) {
-        var sec = document.getElementById("slide-10");
+        var sec = document.getElementById("slide-9");
         if (!sec) { return; }
         step = Math.max(0, Math.min(16, Number(step) || 0));
         knnStep = step;
@@ -1373,13 +1327,13 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         }
       }
       function goNext() {
-        if (current === 6 && rowStage < 3) { setRowReveal(rowStage + 1); return; }
-        if (current === 9 && knnStep < 16) { setKnnStep(knnStep + 1); return; }
+        if (current === 5 && rowStage < 3) { setRowReveal(rowStage + 1); return; }
+        if (current === 8 && knnStep < 16) { setKnnStep(knnStep + 1); return; }
         show(current + 1);
       }
       function goPrev() {
-        if (current === 6 && rowStage > 0) { setRowReveal(rowStage - 1); return; }
-        if (current === 9 && knnStep > 0) { setKnnStep(knnStep - 1); return; }
+        if (current === 5 && rowStage > 0) { setRowReveal(rowStage - 1); return; }
+        if (current === 8 && knnStep > 0) { setKnnStep(knnStep - 1); return; }
         show(current - 1);
       }
       function stopAudio() {
@@ -1398,11 +1352,11 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         if (idx > TOTAL - 1) { idx = TOTAL - 1; }
         current = idx;
         stopAudio();
-        if (idx === 6) { setRowReveal(0); }
-        if (idx === 9) { setKnnStep(0); }
+        if (idx === 5) { setRowReveal(0); }
+        if (idx === 8) { setKnnStep(0); }
         if (idx === 2) { s3Start(); } else { s3Stop(); }
-        if (idx === 11) { s10Start(); } else { s10Stop(); }
-        if (idx === 18) { stageDraw(); }
+        if (idx === 10) { s10Start(); } else { s10Stop(); }
+        if (idx === 17) { stageDraw(); }
         for (var i = 0; i < slides.length; i++) {
           if (i === idx) { slides[i].classList.add("active"); }
           else { slides[i].classList.remove("active"); }
@@ -1694,10 +1648,10 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         if (cn) { cn.style.left = s10LaneX(s.cn) + "px"; cn.style.top = s.cnTop + "px"; }
         var ids = ["s10-obsdx", "s10-obsd", "s10-coindx", "s10-coind"];
         ids.forEach(function (id, j) { var el = document.getElementById(id); if (el) { el.textContent = s.nums[j]; } });
-        document.querySelectorAll("#slide-12 .s10-act").forEach(function (el) {
+        document.querySelectorAll("#slide-11 .s10-act").forEach(function (el) {
           el.classList.toggle("pick", Number(el.getAttribute("data-s10-act")) === s.action);
         });
-        document.querySelectorAll("#slide-12 .s10-node.out").forEach(function (el) {
+        document.querySelectorAll("#slide-11 .s10-node.out").forEach(function (el) {
           el.classList.toggle("pick", Number(el.getAttribute("data-s10-out")) === s.action);
         });
         var cap = document.getElementById("s10-state");
