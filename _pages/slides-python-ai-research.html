@@ -446,6 +446,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
        Listen buttons sit bottom-left over the scoreboard's empty 8th-row cell instead */
     #slide-15 .listen-group { top: auto; bottom: 18px; left: 22px; right: auto; }
     #slide-12 .listen-group { top: auto; bottom: 18px; left: 22px; right: auto; }
+    #slide-12 .demo-btn { position: absolute; bottom: 18px; right: 22px; z-index: 5; margin-top: 0; }
     /* Slide 13: 3D CNN shading animation */
     #slide-13 { padding: 18px 48px 20px; }
     #slide-13 .cnn3d-wrap { position: relative; margin-top: 10px; }
@@ -922,6 +923,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
             <section class="slide img-slide" id="slide-12" data-notes="换个办法：不用四个数字，只给机器人看图。一张很小的图，宽四十八，高二十四，十五万个参数的小卷积网络，照着老师学。它猜老师动作的准确率大概九成，在你的浏览器里一百秒左右就能训完。注意，它手里没有传感器数字，只有图片。待会儿我现场跑给你看。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-09.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-09.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-cnn.png" alt="Inside the bot's eyes: one tiny 48 by 24 picture becomes a move — Conv 16 filters 3 by 3, pool, Conv 32 filters 3 by 3, pool, flatten 2,304 numbers, Dense 64, Dense 3 with softmax; three equal output bars for LEFT, STAY, RIGHT; the teacher's correct move for this frame is LEFT; total 152,803 parameters">
+        <a class="demo-btn" href="/agent-arcade/bc.html" target="_blank" rel="noopener">&#9654; Open the live demo &mdash; train it yourself</a>
       </section>
       <section class="slide" id="slide-13" data-notes="这一页把卷积打开给你看，是立体的。先看输入：一张四十八乘二十四的小图，金色是金币，粉色是障碍，青色是飞船。再看第一层卷积：十六个三乘三的小窗口滑过整张图，每个窗口改写一次深浅，这里只给你看其中三张，挑的是反应最强的三张。池化是每两乘两留一个最强的，图缩一半。第二层卷积三十二个，再池化一次，图只剩十二乘六。注意深浅就是数值：越高越深，算出来的就是真的值。后面压平、 dense、三选一，在上一页那张图上有。记住一句话：卷积就是一个小窗口滑过去，把深浅一层一层改写。">
         <div class="slide-inner">
