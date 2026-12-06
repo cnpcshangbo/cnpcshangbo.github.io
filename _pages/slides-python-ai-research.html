@@ -437,48 +437,6 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     @keyframes s5-flash { 0%, 38% { opacity: 0; } 46% { opacity: 0.45; } 70% { opacity: 0; } 100% { opacity: 0; } }
     @keyframes s5-choose { 0%, 15% { left: 64px; } 30%, 50% { left: 14px; } 65%, 85% { left: 114px; } 100% { left: 64px; } }
     @keyframes s5-tick { 0% { opacity: 0.25; } 12% { opacity: 1; } 30% { opacity: 0.25; } 100% { opacity: 0.25; } }
-    /* Slide 9 CNN pipeline */
-    #slide-12 .pipe { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; }
-    #slide-12 .pipe-panel { background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; padding: 12px; text-align: center; }
-    #slide-12 .pipe-input { flex: 0 0 168px; }
-    #slide-12 .pipe-model { flex: 1; }
-    #slide-12 .pipe-output { flex: 0 0 190px; }
-    #slide-12 .pipe-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal-bright); margin-bottom: 8px; }
-    #slide-12 .pipe-frame { width: 96px; height: 192px; image-rendering: pixelated; border-radius: 4px; border: 1px solid rgba(2, 15, 57, 0.3); }
-    #slide-12 .pipe-frame-cap { font-size: 12.5px; color: var(--light-muted); margin-top: 6px; }
-    #slide-12 .pipe-nosensor { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--light-muted); border: 1px dashed rgba(2, 15, 57, 0.4); border-radius: 99px; padding: 3px 10px; text-decoration: line-through; }
-    #slide-12 .pipe-layers { display: flex; flex-direction: column; gap: 5px; }
-    #slide-12 .pipe-layer { background: rgba(2, 15, 57, 0.05); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 4px; padding: 5px 8px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--light-text); }
-    #slide-12 .pipe-arrow { align-self: center; color: var(--teal-bright); font-size: 22px; font-weight: 700; flex-shrink: 0; }
-    #slide-12 .pipe-out { display: flex; flex-direction: column; gap: 6px; }
-    #slide-12 .pipe-act { border: 1px solid rgba(2, 15, 57, 0.25); border-radius: 4px; padding: 8px; font-weight: 700; font-size: 15px; color: var(--light-text); }
-    #slide-12 .pipe-act.pick { border-color: var(--teal-bright); background: rgba(215, 44, 123, 0.14); color: #020f39; }
-    #slide-12 .pipe-act small { display: block; font-size: 11.5px; font-weight: 400; color: var(--light-muted); margin-top: 2px; }
-    #slide-12 .pipe-params { font-size: 12.5px; color: var(--light-muted); margin-top: 8px; }
-    #slide-12.active .pipe-layer { animation: pipe-glow 3.5s linear infinite; }
-    #slide-12.active .pipe-layer:nth-child(2) { animation-delay: 0.5s; }
-    #slide-12.active .pipe-layer:nth-child(3) { animation-delay: 1.0s; }
-    #slide-12.active .pipe-layer:nth-child(4) { animation-delay: 1.5s; }
-    #slide-12.active .pipe-layer:nth-child(5) { animation-delay: 2.0s; }
-    #slide-12.active .pipe-layer:nth-child(6) { animation-delay: 2.5s; }
-    #slide-12.active .pipe-layer:nth-child(7) { animation-delay: 3.0s; }
-    @keyframes pipe-glow { 0% { border-color: rgba(2, 15, 57, 0.18); background: rgba(2, 15, 57, 0.05); } 8% { border-color: var(--teal-bright); background: rgba(215, 44, 123, 0.14); } 20% { border-color: rgba(2, 15, 57, 0.18); background: rgba(2, 15, 57, 0.05); } 100% { border-color: rgba(2, 15, 57, 0.18); background: rgba(2, 15, 57, 0.05); } }
-    /* Slide 9 vertical fit (1280x720 fullscreen): tighten spacing so the demo button stays on stage */
-    #slide-12 { padding: 12px 48px; }
-    #slide-12 .kicker { margin-bottom: 6px; }
-    #slide-12 h2 { margin-bottom: 6px; }
-    #slide-12 .pipe { margin-top: 6px; }
-    #slide-12 .pipe-panel { padding: 10px; }
-    #slide-12 .pipe-label { margin-bottom: 6px; }
-    #slide-12 .pipe-frame { width: 66px; height: 132px; }
-    #slide-12 .pipe-frame-cap { margin-top: 4px; }
-    #slide-12 .pipe-nosensor { margin-top: 6px; font-size: 11px; padding: 3px 8px; white-space: nowrap; }
-    #slide-12 .pipe-layers { gap: 4px; }
-    #slide-12 .pipe-layer { padding: 4px 8px; }
-    #slide-12 .pipe-params { margin-top: 6px; }
-    #slide-12 ul.tight { margin-top: 4px; }
-    #slide-12 ul.tight li { padding: 2px 0 2px 26px; line-height: 1.45; }
-    #slide-12 .demo-btn { margin-top: 12px; padding: 8px 20px; }
     /* NotebookLM image slides (hybrid deck) */
     .slide.img-slide { padding: 0; }
     .slide.img-slide .nb-img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -487,6 +445,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     /* slide 14 (scoreboard image): its header runs to the top-right corner, so the
        Listen buttons sit bottom-left over the scoreboard's empty 8th-row cell instead */
     #slide-14 .listen-group { top: auto; bottom: 18px; left: 22px; right: auto; }
+    #slide-12 .listen-group { top: auto; bottom: 18px; left: 22px; right: auto; }
     /* Slide 10 four-number loop */
     #slide-10 .s10-flow { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; }
     #slide-10 .s10-scene { flex: 0 0 240px; position: relative; height: 210px; background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; overflow: hidden; }
@@ -612,9 +571,6 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
       .listen-group { top: 10px; right: 12px; }
     }
     @media (max-width: 960px) {
-      #slide-12 .pipe { flex-direction: column; }
-      #slide-12 .pipe-input, #slide-12 .pipe-output { flex: 0 0 auto; }
-      #slide-12 .pipe-frame { width: 72px; height: 144px; }
       #slide-10 .s10-flow { flex-wrap: wrap; }
       #slide-10 .s10-scene { flex-basis: 100%; }
       #slide-19 .stage-wrap2 { flex-direction: column; }
@@ -948,50 +904,9 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-12" data-notes="换个办法：不用四个数字，只给机器人看图。一张很小的图，宽四十八，高二十四，十五万个参数的小卷积网络，照着老师学。它猜老师动作的准确率大概九成，在你的浏览器里一百秒左右就能训完。注意，它手里没有传感器数字，只有图片。待会儿我现场跑给你看。">
+            <section class="slide img-slide" id="slide-12" data-notes="换个办法：不用四个数字，只给机器人看图。一张很小的图，宽四十八，高二十四，十五万个参数的小卷积网络，照着老师学。它猜老师动作的准确率大概九成，在你的浏览器里一百秒左右就能训完。注意，它手里没有传感器数字，只有图片。待会儿我现场跑给你看。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-09.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-09.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
-        <div class="slide-inner">
-          <p class="kicker">Imitation, method 2 &middot; Live demo</p>
-          <h2>A small CNN <span class="accent">watches pictures</span></h2>
-          <div class="pipe">
-            <div class="pipe-panel pipe-input">
-              <div class="pipe-label">Input</div>
-              <img class="pipe-frame" src="/assets/python-ai-research/slide09-frame.png" alt="One real 48 by 24 game frame: a gold coin on the left, red hazards, and the cyan ship at the bottom center" width="66" height="132">
-              <div class="pipe-frame-cap">One real game frame<br>48 &times; 24 pixels</div>
-              <span class="pipe-nosensor">&times; no sensor numbers</span>
-            </div>
-            <span class="pipe-arrow">&rarr;</span>
-            <div class="pipe-panel pipe-model">
-              <div class="pipe-label">Model &middot; small CNN &middot; ~150,000 parameters</div>
-              <div class="pipe-layers">
-                <div class="pipe-layer">Conv &middot; 16 filters &middot; 3&times;3</div>
-                <div class="pipe-layer">Pool &middot; 2&times;2</div>
-                <div class="pipe-layer">Conv &middot; 32 filters &middot; 3&times;3</div>
-                <div class="pipe-layer">Pool &middot; 2&times;2</div>
-                <div class="pipe-layer">Flatten &middot; 2,304</div>
-                <div class="pipe-layer">Dense &middot; 64</div>
-                <div class="pipe-layer">Dense &middot; 3 &middot; softmax</div>
-              </div>
-            </div>
-            <span class="pipe-arrow">&rarr;</span>
-            <div class="pipe-panel pipe-output">
-              <div class="pipe-label">Output</div>
-              <div class="pipe-out">
-                <div class="pipe-act pick">LEFT<small>teacher&rsquo;s move for this frame</small></div>
-                <div class="pipe-act">STAY</div>
-                <div class="pipe-act">RIGHT</div>
-              </div>
-              <div class="pipe-params">The model guesses<br>the teacher&rsquo;s move.</div>
-            </div>
-          </div>
-          <ul class="tight">
-            <li><b>48 &times; 24 pictures</b> in. About <b>150,000 parameters.</b></li>
-            <li>About <b>90% action accuracy</b> &mdash; it guesses the teacher&rsquo;s move.</li>
-            <li>Trains <b>in your browser in about 100 seconds</b> &mdash; no server.</li>
-            <li>It only sees pictures. <b>No sensor numbers.</b></li>
-          </ul>
-          <a class="demo-btn" href="/agent-arcade/bc.html" target="_blank" rel="noopener">&#9654; Open the live demo &mdash; train it yourself</a>
-        </div>
+        <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-cnn.png" alt="Inside the bot's eyes: one tiny 48 by 24 picture becomes a move — Conv 16 filters 3 by 3, pool, Conv 32 filters 3 by 3, pool, flatten 2,304 numbers, Dense 64, Dense 3 with softmax; three equal output bars for LEFT, STAY, RIGHT; the teacher's correct move for this frame is LEFT; total 152,803 parameters">
       </section>
 
       <section class="slide" id="slide-13" data-notes="前面都是照着老师学，现在换一条路：没有老师，没有示范，只有奖励。强化学习让机器人自己玩五百局，试错，记住什么管用。金币加十分，撞障碍扣十二分，一分钟左右。注意循环：看一眼、选一步、动一下、得奖励、记住它，环境变了，下一眼又不一样。动作会改变下一个输入，这就是 agent 这个词的意思。我一步一步带你走：每点一下，看一次奖励是涨还是跌，撞过一次，它就记住了。待会儿现场看它从乱撞学到会玩。">
