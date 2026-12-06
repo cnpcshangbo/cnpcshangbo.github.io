@@ -444,8 +444,9 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     #slide-4 .nb-patch { left: 33.8%; top: 65.0%; width: 22.9%; height: 7.8%; }
     /* slide 15 (scoreboard image): its header runs to the top-right corner, so the
        Listen buttons sit bottom-left over the scoreboard's empty 8th-row cell instead */
-    #slide-15 .listen-group { top: auto; bottom: 18px; left: 22px; right: auto; }
+    #slide-16 .listen-group { top: auto; bottom: 18px; left: 22px; right: auto; }
     #slide-12 .listen-group { top: auto; bottom: 18px; left: 22px; right: auto; }
+    #slide-14 .listen-group { top: auto; bottom: 18px; left: 22px; right: auto; }
     #slide-12 .demo-btn { position: absolute; bottom: 18px; right: 22px; z-index: 5; margin-top: 0; }
     /* Slide 13: 3D CNN shading animation */
     #slide-13 { padding: 18px 48px 20px; }
@@ -521,50 +522,50 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     #slide-11 .anim-caption { font-size: 16px; color: var(--light-text); margin-top: 8px; min-height: 24px; }
     #slide-11 .anim-note { font-size: 12.5px; color: var(--light-muted); margin-top: 4px; }
     /* Slide 11 step-through */
-    #slide-14 .rl-board { position: relative; height: 132px; background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; margin-top: 14px; overflow: hidden; }
-    #slide-14 .rl-lane { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(2, 15, 57, 0.18); }
-    #slide-14 .rl-entity { position: absolute; width: 26px; height: 26px; transform: translateX(-50%); transition: left 0.45s ease, top 0.45s ease, opacity 0.3s; }
-    #slide-14 .rl-coin { border-radius: 50%; background: var(--gold); }
-    #slide-14 .rl-hazard { border-radius: 5px; background: var(--hazard); }
-    #slide-14 .rl-ship { background: var(--ship); clip-path: polygon(50% 0%, 100% 100%, 50% 78%, 0% 100%); }
-    #slide-14 .rl-panel { display: flex; align-items: center; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
-    #slide-14 .rl-step { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-muted); }
-    #slide-14 .rl-reward { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: #020f39; }
-    #slide-14 .rl-reward.neg { color: var(--hazard); }
-    #slide-14 .rl-reward.pos { color: #020f39; }
-    #slide-14 .rl-total { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-text); }
-    #slide-14 .rl-caption { font-size: 16px; color: var(--light-text); margin-top: 8px; min-height: 24px; }
-    #slide-14 .rl-memory { font-size: 14px; color: var(--teal-bright); margin-top: 4px; min-height: 21px; }
-    #slide-14 .rl-done { font-size: 16px; font-weight: 700; color: var(--teal-bright); margin-top: 6px; display: none; }
-    #slide-14 .rl-done.show { display: block; }
-    #slide-14 .rl-controls { display: flex; gap: 8px; margin-left: auto; }
-    #slide-14 .rl-controls button { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 16px; cursor: pointer; }
-    #slide-14 .rl-controls button:hover { background: rgba(215, 44, 123, 0.12); }
-    #slide-14 .rl-controls button:disabled { opacity: 0.35; cursor: default; }
-    /* Slide 14 name + manuscript */
-    #slide-17 .name-row { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
-    #slide-17 .name-row label { font-size: 16px; font-weight: 600; color: var(--light-text); }
-    #slide-17 .name-row input { font-family: inherit; font-size: 16px; padding: 10px 12px; border-radius: 4px; border: 1px solid rgba(2, 15, 57, 0.35); background: rgba(2, 15, 57, 0.06); color: #020f39; width: 220px; }
-    #slide-17 .name-row input::placeholder { color: var(--light-muted); }
-    #slide-17 .name-row .demo-btn { margin-top: 0; }
-    /* Slide 16 stage widget */
-    #slide-20 .stage-wrap2 { display: flex; gap: 22px; margin-top: 12px; align-items: flex-start; }
-    #slide-20 .stage-left { flex: 0 0 330px; }
-    #slide-20 .stage-left .exit-list { flex-direction: column; margin-top: 0; }
-    #slide-20 .stage-left .bigline { margin-top: 18px; }
-    #slide-20 .stage-right { flex: 1; min-width: 0; }
-    #slide-20 .stage-right canvas { display: block; width: 100%; max-width: 540px; height: auto; border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; background: #f8f2e2; }
-    #slide-20 .stage-cap { font-size: 16px; font-weight: 700; color: #020f39; margin-bottom: 6px; }
-    #slide-20 .stage-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    #slide-20 .stage-btns button, #slide-20 .stage-upload-label { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 14px; cursor: pointer; }
-    #slide-20 .stage-btns button:hover, #slide-20 .stage-upload-label:hover { background: rgba(215, 44, 123, 0.12); }
-    #slide-20 .stage-btns button.primary { background: var(--teal); border-color: var(--teal); color: #ffffff; }
-    #slide-20 .stage-btns button.primary:hover { background: var(--teal-hover); }
-    #slide-20 .stage-status { font-size: 13.5px; color: var(--light-muted); margin-top: 8px; min-height: 20px; line-height: 1.5; }
-    #slide-20 .stage-fine { font-size: 12.5px; color: var(--light-muted); margin-top: 6px; line-height: 1.55; }
-    #slide-20 .stage-cam { display: none; margin-top: 8px; }
-    #slide-20 .stage-cam.show { display: block; }
-    #slide-20 .stage-cam video { width: 100%; max-width: 260px; border-radius: 6px; border: 1px solid rgba(2, 15, 57, 0.3); }
+    #slide-15 .rl-board { position: relative; height: 132px; background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; margin-top: 14px; overflow: hidden; }
+    #slide-15 .rl-lane { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(2, 15, 57, 0.18); }
+    #slide-15 .rl-entity { position: absolute; width: 26px; height: 26px; transform: translateX(-50%); transition: left 0.45s ease, top 0.45s ease, opacity 0.3s; }
+    #slide-15 .rl-coin { border-radius: 50%; background: var(--gold); }
+    #slide-15 .rl-hazard { border-radius: 5px; background: var(--hazard); }
+    #slide-15 .rl-ship { background: var(--ship); clip-path: polygon(50% 0%, 100% 100%, 50% 78%, 0% 100%); }
+    #slide-15 .rl-panel { display: flex; align-items: center; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
+    #slide-15 .rl-step { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-muted); }
+    #slide-15 .rl-reward { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: #020f39; }
+    #slide-15 .rl-reward.neg { color: var(--hazard); }
+    #slide-15 .rl-reward.pos { color: #020f39; }
+    #slide-15 .rl-total { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-text); }
+    #slide-15 .rl-caption { font-size: 16px; color: var(--light-text); margin-top: 8px; min-height: 24px; }
+    #slide-15 .rl-memory { font-size: 14px; color: var(--teal-bright); margin-top: 4px; min-height: 21px; }
+    #slide-15 .rl-done { font-size: 16px; font-weight: 700; color: var(--teal-bright); margin-top: 6px; display: none; }
+    #slide-15 .rl-done.show { display: block; }
+    #slide-15 .rl-controls { display: flex; gap: 8px; margin-left: auto; }
+    #slide-15 .rl-controls button { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 16px; cursor: pointer; }
+    #slide-15 .rl-controls button:hover { background: rgba(215, 44, 123, 0.12); }
+    #slide-15 .rl-controls button:disabled { opacity: 0.35; cursor: default; }
+    /* Slide 18 name + manuscript */
+    #slide-18 .name-row { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    #slide-18 .name-row label { font-size: 16px; font-weight: 600; color: var(--light-text); }
+    #slide-18 .name-row input { font-family: inherit; font-size: 16px; padding: 10px 12px; border-radius: 4px; border: 1px solid rgba(2, 15, 57, 0.35); background: rgba(2, 15, 57, 0.06); color: #020f39; width: 220px; }
+    #slide-18 .name-row input::placeholder { color: var(--light-muted); }
+    #slide-18 .name-row .demo-btn { margin-top: 0; }
+    /* Slide 21 stage widget */
+    #slide-21 .stage-wrap2 { display: flex; gap: 22px; margin-top: 12px; align-items: flex-start; }
+    #slide-21 .stage-left { flex: 0 0 330px; }
+    #slide-21 .stage-left .exit-list { flex-direction: column; margin-top: 0; }
+    #slide-21 .stage-left .bigline { margin-top: 18px; }
+    #slide-21 .stage-right { flex: 1; min-width: 0; }
+    #slide-21 .stage-right canvas { display: block; width: 100%; max-width: 540px; height: auto; border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; background: #f8f2e2; }
+    #slide-21 .stage-cap { font-size: 16px; font-weight: 700; color: #020f39; margin-bottom: 6px; }
+    #slide-21 .stage-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    #slide-21 .stage-btns button, #slide-21 .stage-upload-label { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 14px; cursor: pointer; }
+    #slide-21 .stage-btns button:hover, #slide-21 .stage-upload-label:hover { background: rgba(215, 44, 123, 0.12); }
+    #slide-21 .stage-btns button.primary { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    #slide-21 .stage-btns button.primary:hover { background: var(--teal-hover); }
+    #slide-21 .stage-status { font-size: 13.5px; color: var(--light-muted); margin-top: 8px; min-height: 20px; line-height: 1.5; }
+    #slide-21 .stage-fine { font-size: 12.5px; color: var(--light-muted); margin-top: 6px; line-height: 1.55; }
+    #slide-21 .stage-cam { display: none; margin-top: 8px; }
+    #slide-21 .stage-cam.show { display: block; }
+    #slide-21 .stage-cam video { width: 100%; max-width: 260px; border-radius: 6px; border: 1px solid rgba(2, 15, 57, 0.3); }
 
     @media (max-width: 960px) {
       body { overflow: auto; }
@@ -589,9 +590,9 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     @media (max-width: 960px) {
       #slide-10 .s10-flow { flex-wrap: wrap; }
       #slide-10 .s10-scene { flex-basis: 100%; }
-      #slide-20 .stage-wrap2 { flex-direction: column; }
-      #slide-20 .stage-left { flex: 0 0 auto; width: 100%; }
-      #slide-20 .stage-left .exit-list { flex-direction: row; }
+      #slide-21 .stage-wrap2 { flex-direction: column; }
+      #slide-21 .stage-left { flex: 0 0 auto; width: 100%; }
+      #slide-21 .stage-left .exit-list { flex-direction: row; }
       #slide-3 .s3-row { flex-direction: column; align-items: stretch; gap: 12px; }
       #slide-3 .s3-demo { flex: 0 0 auto; width: 100%; }
       #slide-3 .s3-side { width: 100%; }
@@ -944,7 +945,11 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-14" data-notes="前面都是照着老师学，现在换一条路：没有老师，没有示范，只有奖励。强化学习让机器人自己玩五百局，试错，记住什么管用。金币加十分，撞障碍扣十二分，一分钟左右。注意循环：看一眼、选一步、动一下、得奖励、记住它，环境变了，下一眼又不一样。动作会改变下一个输入，这就是 agent 这个词的意思。我一步一步带你走：每点一下，看一次奖励是涨还是跌，撞过一次，它就记住了。待会儿现场看它从乱撞学到会玩。">
+      <section class="slide img-slide" id="slide-14" data-notes="换一条路：没有老师，没有示范，只有奖励。五个步骤转成一个圈：看一眼，选一步，动一下，得奖励，记住它。机器人自己玩五百局，试错，记住什么管用，一分钟左右。下一页，我一步一步带你走。">
+        <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-14-nb5.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-14-nb5.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
+        <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-5.png" alt="Reinforcement learning, Q-learning: no teacher, no demonstrations. Five steps in a loop: OBSERVE, CHOOSE, ACT, REWARD, UPDATE. 500 games played, about 1 minute of total training time">
+      </section>
+      <section class="slide" id="slide-15" data-notes="前面都是照着老师学，现在换一条路：没有老师，没有示范，只有奖励。强化学习让机器人自己玩五百局，试错，记住什么管用。金币加十分，撞障碍扣十二分，一分钟左右。注意循环：看一眼、选一步、动一下、得奖励、记住它，环境变了，下一眼又不一样。动作会改变下一个输入，这就是 agent 这个词的意思。我一步一步带你走：每点一下，看一次奖励是涨还是跌，撞过一次，它就记住了。待会儿现场看它从乱撞学到会玩。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-11.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-11.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The other way &middot; Live demo</p>
@@ -982,17 +987,17 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-            <section class="slide img-slide" id="slide-15" data-notes="同一局游戏，八种玩法。老师满分二百五。强化学习二百四十九，只差一分，而且没有老师，只用了一分钟。重量级模型训了七十分钟，二百四十一点一。四个传感器，二百三十六点六。最近邻模型，二百三十五点四。看图的小网络，二百一十五。最后一行是派零，一个三十亿参数的大模型，但它在这个游戏上完全没训过，只拿了五点三。大模型没训过，也玩不好。同一个派零，拿同样的 240 个示范训了两万步，涨到三十七点四——涨了七倍，但还是远远比不上 SmolVLA 的二百四十一点一。两点提醒：第一，没有老师也能接近老师。第二，准确率不等于游戏分，猜得准不等于玩得好。">
+            <section class="slide img-slide" id="slide-16" data-notes="同一局游戏，八种玩法。老师满分二百五。强化学习二百四十九，只差一分，而且没有老师，只用了一分钟。重量级模型训了七十分钟，二百四十一点一。四个传感器，二百三十六点六。最近邻模型，二百三十五点四。看图的小网络，二百一十五。最后一行是派零，一个三十亿参数的大模型，但它在这个游戏上完全没训过，只拿了五点三。大模型没训过，也玩不好。同一个派零，拿同样的 240 个示范训了两万步，涨到三十七点四——涨了七倍，但还是远远比不上 SmolVLA 的二百四十一点一。两点提醒：第一，没有老师也能接近老师。第二，准确率不等于游戏分，猜得准不等于玩得好。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-12.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-12.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-6.png" alt="Scoreboard on 10 unseen levels: expert 250.0, reinforcement learning 249.0, SmolVLA 241.1, 4-number network 236.6, nearest neighbors 235.4, small CNN 215.0, pi-zero zero-shot 5.3, pi-zero fine-tuned 37.4">
       </section>
 
-            <section class="slide img-slide" id="slide-16" data-notes="问题来了：关卡越多样，机器人就越厉害吗？公平的比法是：两边都是 240 行数据，只改一个变量——一边来自一个关卡，另一边分到十二个关卡；测试都用二十个没见过的关卡、六百个专家标好的动作。如果一边给了两千四百行，另一边只有两百四十行，那就没法比了，因为数据量也变了。八月那场课上实际跑出来的结果是：一个关卡百分之九十一点零，十二个关卡百分之八十四点三——多样性没有自动赢。为什么？可能是铺得太散，每个局面分到的例子变少了。但这只是个假说，不是定论，下一轮实验才能验证。">
+            <section class="slide img-slide" id="slide-17" data-notes="问题来了：关卡越多样，机器人就越厉害吗？公平的比法是：两边都是 240 行数据，只改一个变量——一边来自一个关卡，另一边分到十二个关卡；测试都用二十个没见过的关卡、六百个专家标好的动作。如果一边给了两千四百行，另一边只有两百四十行，那就没法比了，因为数据量也变了。八月那场课上实际跑出来的结果是：一个关卡百分之九十一点零，十二个关卡百分之八十四点三——多样性没有自动赢。为什么？可能是铺得太散，每个局面分到的例子变少了。但这只是个假说，不是定论，下一轮实验才能验证。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-13.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-13.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-7.png" alt="Same 240 demonstration rows: trained on 1 level, 91.0 percent accuracy on 20 unseen levels; trained on 12 levels, 84.3 percent">
       </section>
 
-      <section class="slide" id="slide-17" data-notes="最后怎么写结论？四个部分：范围、结果、局限、下一步。比如说：在这个三车道游戏里，用两百四十行数据，用最近邻模型。十二个关卡训出来的，在没见过的关卡上能拿多少分。一个关卡训出来的，又能拿多少分。然后收住：这个结论只对这一个游戏、这一个模型成立。如果结果跟你的预测不一样，照实写。一个意外的结果，只要比较是公平的、下一步是清楚的，就是有价值的。写完结论，还可以把它变成一篇真正的短论文：下面输入你的名字，打开论文页，你的名字就会印在作者栏里。">
+      <section class="slide" id="slide-18" data-notes="最后怎么写结论？四个部分：范围、结果、局限、下一步。比如说：在这个三车道游戏里，用两百四十行数据，用最近邻模型。十二个关卡训出来的，在没见过的关卡上能拿多少分。一个关卡训出来的，又能拿多少分。然后收住：这个结论只对这一个游戏、这一个模型成立。如果结果跟你的预测不一样，照实写。一个意外的结果，只要比较是公平的、下一步是清楚的，就是有价值的。写完结论，还可以把它变成一篇真正的短论文：下面输入你的名字，打开论文页，你的名字就会印在作者栏里。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-14.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-14.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The write-up</p>
@@ -1010,7 +1015,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-18" data-notes="下课别急着走，四个链接都在这页上。先玩游戏本身，再点开两个演示：一个是照着老师学的小卷积网络，一个是自己试错的强化学习，都在浏览器里跑，不用装东西。回去可以接着玩：换个思路，比如多给示范，或者改改奖励，看看分数怎么变。你的下一轮实验，从这里开始。">
+      <section class="slide" id="slide-19" data-notes="下课别急着走，四个链接都在这页上。先玩游戏本身，再点开两个演示：一个是照着老师学的小卷积网络，一个是自己试错的强化学习，都在浏览器里跑，不用装东西。回去可以接着玩：换个思路，比如多给示范，或者改改奖励，看看分数怎么变。你的下一轮实验，从这里开始。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-15.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-15.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">After class</p>
@@ -1024,12 +1029,12 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-            <section class="slide img-slide" id="slide-19" data-notes="三句话带走。第一，输入选得好，比模型堆得大更管用：四个传感器能赢三十亿参数的大模型。第二，准确率高不等于玩得好，拿没见过的关卡考才算数。第三，结论要写成短论文的样子：范围、结果、局限、下一步，填上你自己的实验、数据和结论。">
+            <section class="slide img-slide" id="slide-20" data-notes="三句话带走。第一，输入选得好，比模型堆得大更管用：四个传感器能赢三十亿参数的大模型。第二，准确率高不等于玩得好，拿没见过的关卡考才算数。第三，结论要写成短论文的样子：范围、结果、局限、下一步，填上你自己的实验、数据和结论。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-18-nb8.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-18-nb8.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-8.png" alt="Three takeaways: choose your inputs, guard the fair test, write the claim">
       </section>
 
-      <section class="slide" id="slide-20" data-notes="机器人玩了，但研究是你们做的。你们造了标签、读了代码、检查了模型、设计了公平的比较，还划清了证据到哪里为止。最后留一个问题。下次机器人搞砸了，你先查什么？数据够不够，传感器对不对，模型的行为，代码，还是实验设计？把这条线带走：从一个能观察的问题出发，建一个公平的测试，让证据决定你能说什么。最后，看一眼你自己站在讲台上的样子：拍张照片，或者传一张照片，你就会站在海报旁边，像真的去讲过一样。工作是你做的，讲台也是你的。谢谢大家。">
+      <section class="slide" id="slide-21" data-notes="机器人玩了，但研究是你们做的。你们造了标签、读了代码、检查了模型、设计了公平的比较，还划清了证据到哪里为止。最后留一个问题。下次机器人搞砸了，你先查什么？数据够不够，传感器对不对，模型的行为，代码，还是实验设计？把这条线带走：从一个能观察的问题出发，建一个公平的测试，让证据决定你能说什么。最后，看一眼你自己站在讲台上的样子：拍张照片，或者传一张照片，你就会站在海报旁边，像真的去讲过一样。工作是你做的，讲台也是你的。谢谢大家。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-16.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-16.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Exit ticket</p>
@@ -1076,7 +1081,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     <div class="transport-row">
       <div class="nav-controls">
         <button class="nav-btn" id="btn-prev" type="button">&larr; Prev</button>
-        <span class="slide-indicator" id="counter">Slide 1 of 18</span>
+        <span class="slide-indicator" id="counter">Slide 1 of 21</span>
         <button class="nav-btn" id="btn-next" type="button">Next &rarr;</button>
       </div>
       <span class="credit-inline">Adapted from the <a href="https://courses.hopeembark.org/ai-toolbox/workshop-2026-08-20/#/title" target="_blank" rel="noopener">Agent Arcade workshop deck</a> &mdash; Hope Embark, 20 Aug 2026</span>
@@ -1280,7 +1285,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
   <script src="/assets/python-ai-research/OrbitControls.js"></script>
   <script>
     (function () {
-      var TOTAL = 20;
+      var TOTAL = 21;
       var slides = document.querySelectorAll(".slide");
       var deck = document.getElementById("deck");
       var counter = document.getElementById("counter");
@@ -1646,7 +1651,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         if (idx === 9) { s10Start(); } else { s10Stop(); }
         if (idx === 10) { animSetStep(0); }
         if (idx === 12) { cnn3dSetStep(0); }
-        if (idx === 19) { stageDraw(); }
+        if (idx === 20) { stageDraw(); }
         for (var i = 0; i < slides.length; i++) {
           if (i === idx) { slides[i].classList.add("active"); }
           else { slides[i].classList.remove("active"); }
