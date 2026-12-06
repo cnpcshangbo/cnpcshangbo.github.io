@@ -442,10 +442,25 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     .slide.img-slide .nb-img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .slide.img-slide .nb-patch { position: absolute; background: #f5f3e1; z-index: 2; }
     #slide-4 .nb-patch { left: 33.8%; top: 65.0%; width: 22.9%; height: 7.8%; }
-    /* slide 14 (scoreboard image): its header runs to the top-right corner, so the
+    /* slide 15 (scoreboard image): its header runs to the top-right corner, so the
        Listen buttons sit bottom-left over the scoreboard's empty 8th-row cell instead */
-    #slide-14 .listen-group { top: auto; bottom: 18px; left: 22px; right: auto; }
+    #slide-15 .listen-group { top: auto; bottom: 18px; left: 22px; right: auto; }
     #slide-12 .listen-group { top: auto; bottom: 18px; left: 22px; right: auto; }
+    /* Slide 13: 3D CNN shading animation */
+    #slide-13 { padding: 18px 48px 20px; }
+    #slide-13 .cnn3d-wrap { position: relative; margin-top: 10px; }
+    #slide-13 .cnn3d-canvas { height: 260px; border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; background: #f8f2e2; overflow: hidden; touch-action: none; }
+    #slide-13 .cnn3d-canvas canvas { display: block; }
+    #slide-13 .cnn3d-fallback[hidden] { display: none; }
+    #slide-13 .cnn3d-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; font-size: 16px; color: var(--light-muted); }
+    #slide-13 .cnn3d-caption { font-size: 17px; font-weight: 600; color: #020f39; margin-top: 6px; min-height: 26px; }
+    #slide-13 .cnn3d-controls { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    #slide-13 .cnn3d-step { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-muted); margin-right: auto; }
+    #slide-13 .cnn3d-controls button { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 16px; cursor: pointer; }
+    #slide-13 .cnn3d-controls button:hover { background: rgba(215, 44, 123, 0.12); }
+    #slide-13 .cnn3d-controls button:disabled { opacity: 0.35; cursor: default; }
+    #slide-13 .cnn3d-note { font-size: 13.5px; color: var(--light-muted); margin-top: 6px; line-height: 1.55; }
+    @media (max-width: 960px) { #slide-13 .cnn3d-canvas { height: 230px; } }
     /* Slide 10 four-number loop */
     #slide-10 .s10-flow { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; }
     #slide-10 .s10-scene { flex: 0 0 240px; position: relative; height: 210px; background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; overflow: hidden; }
@@ -505,50 +520,50 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     #slide-11 .anim-caption { font-size: 16px; color: var(--light-text); margin-top: 8px; min-height: 24px; }
     #slide-11 .anim-note { font-size: 12.5px; color: var(--light-muted); margin-top: 4px; }
     /* Slide 11 step-through */
-    #slide-13 .rl-board { position: relative; height: 132px; background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; margin-top: 14px; overflow: hidden; }
-    #slide-13 .rl-lane { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(2, 15, 57, 0.18); }
-    #slide-13 .rl-entity { position: absolute; width: 26px; height: 26px; transform: translateX(-50%); transition: left 0.45s ease, top 0.45s ease, opacity 0.3s; }
-    #slide-13 .rl-coin { border-radius: 50%; background: var(--gold); }
-    #slide-13 .rl-hazard { border-radius: 5px; background: var(--hazard); }
-    #slide-13 .rl-ship { background: var(--ship); clip-path: polygon(50% 0%, 100% 100%, 50% 78%, 0% 100%); }
-    #slide-13 .rl-panel { display: flex; align-items: center; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
-    #slide-13 .rl-step { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-muted); }
-    #slide-13 .rl-reward { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: #020f39; }
-    #slide-13 .rl-reward.neg { color: var(--hazard); }
-    #slide-13 .rl-reward.pos { color: #020f39; }
-    #slide-13 .rl-total { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-text); }
-    #slide-13 .rl-caption { font-size: 16px; color: var(--light-text); margin-top: 8px; min-height: 24px; }
-    #slide-13 .rl-memory { font-size: 14px; color: var(--teal-bright); margin-top: 4px; min-height: 21px; }
-    #slide-13 .rl-done { font-size: 16px; font-weight: 700; color: var(--teal-bright); margin-top: 6px; display: none; }
-    #slide-13 .rl-done.show { display: block; }
-    #slide-13 .rl-controls { display: flex; gap: 8px; margin-left: auto; }
-    #slide-13 .rl-controls button { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 16px; cursor: pointer; }
-    #slide-13 .rl-controls button:hover { background: rgba(215, 44, 123, 0.12); }
-    #slide-13 .rl-controls button:disabled { opacity: 0.35; cursor: default; }
+    #slide-14 .rl-board { position: relative; height: 132px; background: var(--navy-800); border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; margin-top: 14px; overflow: hidden; }
+    #slide-14 .rl-lane { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(2, 15, 57, 0.18); }
+    #slide-14 .rl-entity { position: absolute; width: 26px; height: 26px; transform: translateX(-50%); transition: left 0.45s ease, top 0.45s ease, opacity 0.3s; }
+    #slide-14 .rl-coin { border-radius: 50%; background: var(--gold); }
+    #slide-14 .rl-hazard { border-radius: 5px; background: var(--hazard); }
+    #slide-14 .rl-ship { background: var(--ship); clip-path: polygon(50% 0%, 100% 100%, 50% 78%, 0% 100%); }
+    #slide-14 .rl-panel { display: flex; align-items: center; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
+    #slide-14 .rl-step { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-muted); }
+    #slide-14 .rl-reward { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: #020f39; }
+    #slide-14 .rl-reward.neg { color: var(--hazard); }
+    #slide-14 .rl-reward.pos { color: #020f39; }
+    #slide-14 .rl-total { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--light-text); }
+    #slide-14 .rl-caption { font-size: 16px; color: var(--light-text); margin-top: 8px; min-height: 24px; }
+    #slide-14 .rl-memory { font-size: 14px; color: var(--teal-bright); margin-top: 4px; min-height: 21px; }
+    #slide-14 .rl-done { font-size: 16px; font-weight: 700; color: var(--teal-bright); margin-top: 6px; display: none; }
+    #slide-14 .rl-done.show { display: block; }
+    #slide-14 .rl-controls { display: flex; gap: 8px; margin-left: auto; }
+    #slide-14 .rl-controls button { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 16px; cursor: pointer; }
+    #slide-14 .rl-controls button:hover { background: rgba(215, 44, 123, 0.12); }
+    #slide-14 .rl-controls button:disabled { opacity: 0.35; cursor: default; }
     /* Slide 14 name + manuscript */
-    #slide-16 .name-row { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
-    #slide-16 .name-row label { font-size: 16px; font-weight: 600; color: var(--light-text); }
-    #slide-16 .name-row input { font-family: inherit; font-size: 16px; padding: 10px 12px; border-radius: 4px; border: 1px solid rgba(2, 15, 57, 0.35); background: rgba(2, 15, 57, 0.06); color: #020f39; width: 220px; }
-    #slide-16 .name-row input::placeholder { color: var(--light-muted); }
-    #slide-16 .name-row .demo-btn { margin-top: 0; }
+    #slide-17 .name-row { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    #slide-17 .name-row label { font-size: 16px; font-weight: 600; color: var(--light-text); }
+    #slide-17 .name-row input { font-family: inherit; font-size: 16px; padding: 10px 12px; border-radius: 4px; border: 1px solid rgba(2, 15, 57, 0.35); background: rgba(2, 15, 57, 0.06); color: #020f39; width: 220px; }
+    #slide-17 .name-row input::placeholder { color: var(--light-muted); }
+    #slide-17 .name-row .demo-btn { margin-top: 0; }
     /* Slide 16 stage widget */
-    #slide-19 .stage-wrap2 { display: flex; gap: 22px; margin-top: 12px; align-items: flex-start; }
-    #slide-19 .stage-left { flex: 0 0 330px; }
-    #slide-19 .stage-left .exit-list { flex-direction: column; margin-top: 0; }
-    #slide-19 .stage-left .bigline { margin-top: 18px; }
-    #slide-19 .stage-right { flex: 1; min-width: 0; }
-    #slide-19 .stage-right canvas { display: block; width: 100%; max-width: 540px; height: auto; border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; background: #f8f2e2; }
-    #slide-19 .stage-cap { font-size: 16px; font-weight: 700; color: #020f39; margin-bottom: 6px; }
-    #slide-19 .stage-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    #slide-19 .stage-btns button, #slide-19 .stage-upload-label { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 14px; cursor: pointer; }
-    #slide-19 .stage-btns button:hover, #slide-19 .stage-upload-label:hover { background: rgba(215, 44, 123, 0.12); }
-    #slide-19 .stage-btns button.primary { background: var(--teal); border-color: var(--teal); color: #ffffff; }
-    #slide-19 .stage-btns button.primary:hover { background: var(--teal-hover); }
-    #slide-19 .stage-status { font-size: 13.5px; color: var(--light-muted); margin-top: 8px; min-height: 20px; line-height: 1.5; }
-    #slide-19 .stage-fine { font-size: 12.5px; color: var(--light-muted); margin-top: 6px; line-height: 1.55; }
-    #slide-19 .stage-cam { display: none; margin-top: 8px; }
-    #slide-19 .stage-cam.show { display: block; }
-    #slide-19 .stage-cam video { width: 100%; max-width: 260px; border-radius: 6px; border: 1px solid rgba(2, 15, 57, 0.3); }
+    #slide-20 .stage-wrap2 { display: flex; gap: 22px; margin-top: 12px; align-items: flex-start; }
+    #slide-20 .stage-left { flex: 0 0 330px; }
+    #slide-20 .stage-left .exit-list { flex-direction: column; margin-top: 0; }
+    #slide-20 .stage-left .bigline { margin-top: 18px; }
+    #slide-20 .stage-right { flex: 1; min-width: 0; }
+    #slide-20 .stage-right canvas { display: block; width: 100%; max-width: 540px; height: auto; border: 1px solid rgba(2, 15, 57, 0.18); border-radius: 6px; background: #f8f2e2; }
+    #slide-20 .stage-cap { font-size: 16px; font-weight: 700; color: #020f39; margin-bottom: 6px; }
+    #slide-20 .stage-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    #slide-20 .stage-btns button, #slide-20 .stage-upload-label { border: 1px solid var(--teal-bright); border-radius: 999px; background: transparent; color: var(--teal-bright); font: 700 13px Inter, -apple-system, sans-serif; padding: 7px 14px; cursor: pointer; }
+    #slide-20 .stage-btns button:hover, #slide-20 .stage-upload-label:hover { background: rgba(215, 44, 123, 0.12); }
+    #slide-20 .stage-btns button.primary { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+    #slide-20 .stage-btns button.primary:hover { background: var(--teal-hover); }
+    #slide-20 .stage-status { font-size: 13.5px; color: var(--light-muted); margin-top: 8px; min-height: 20px; line-height: 1.5; }
+    #slide-20 .stage-fine { font-size: 12.5px; color: var(--light-muted); margin-top: 6px; line-height: 1.55; }
+    #slide-20 .stage-cam { display: none; margin-top: 8px; }
+    #slide-20 .stage-cam.show { display: block; }
+    #slide-20 .stage-cam video { width: 100%; max-width: 260px; border-radius: 6px; border: 1px solid rgba(2, 15, 57, 0.3); }
 
     @media (max-width: 960px) {
       body { overflow: auto; }
@@ -573,9 +588,9 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
     @media (max-width: 960px) {
       #slide-10 .s10-flow { flex-wrap: wrap; }
       #slide-10 .s10-scene { flex-basis: 100%; }
-      #slide-19 .stage-wrap2 { flex-direction: column; }
-      #slide-19 .stage-left { flex: 0 0 auto; width: 100%; }
-      #slide-19 .stage-left .exit-list { flex-direction: row; }
+      #slide-20 .stage-wrap2 { flex-direction: column; }
+      #slide-20 .stage-left { flex: 0 0 auto; width: 100%; }
+      #slide-20 .stage-left .exit-list { flex-direction: row; }
       #slide-3 .s3-row { flex-direction: column; align-items: stretch; gap: 12px; }
       #slide-3 .s3-demo { flex: 0 0 auto; width: 100%; }
       #slide-3 .s3-side { width: 100%; }
@@ -908,8 +923,26 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-09.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-09.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-cnn.png" alt="Inside the bot's eyes: one tiny 48 by 24 picture becomes a move — Conv 16 filters 3 by 3, pool, Conv 32 filters 3 by 3, pool, flatten 2,304 numbers, Dense 64, Dense 3 with softmax; three equal output bars for LEFT, STAY, RIGHT; the teacher's correct move for this frame is LEFT; total 152,803 parameters">
       </section>
+      <section class="slide" id="slide-13" data-notes="这一页把卷积打开给你看，是立体的。先看输入：一张四十八乘二十四的小图，金色是金币，粉色是障碍，青色是飞船。再看第一层卷积：十六个三乘三的小窗口滑过整张图，每个窗口改写一次深浅，这里只给你看其中三张，挑的是反应最强的三张。池化是每两乘两留一个最强的，图缩一半。第二层卷积三十二个，再池化一次，图只剩十二乘六。注意深浅就是数值：越高越深，算出来的就是真的值。后面压平、 dense、三选一，在上一页那张图上有。记住一句话：卷积就是一个小窗口滑过去，把深浅一层一层改写。">
+        <div class="slide-inner">
+          <p class="kicker">Small CNN &middot; in 3D</p>
+          <h2>Watch the shading change</h2>
+          <div class="cnn3d-wrap" id="cnn3d-wrap">
+            <div class="cnn3d-canvas" id="cnn3d-canvas"></div>
+            <div class="cnn3d-fallback" id="cnn3d-fallback" hidden>3D could not start in this browser &mdash; the static slide before this one shows the same layers.</div>
+          </div>
+          <p class="cnn3d-caption" id="cnn3d-caption"></p>
+          <div class="cnn3d-controls">
+            <span class="cnn3d-step" id="cnn3d-step-label"></span>
+            <button type="button" id="cnn3d-back">Back</button>
+            <button type="button" id="cnn3d-next">Next step</button>
+            <button type="button" id="cnn3d-reset">Reset</button>
+          </div>
+          <p class="cnn3d-note">3D view &mdash; 3 of 16 (then 32) feature maps shown, the ones with the strongest response. Heights and shades are the real values from the trained network (conv1 max 2.90, conv2 max 7.36), scaled per stage so you can see the pattern. The input grid is the real 48&times;24 frame: gold = coin, pink = hazard, cyan = ship. Drag to rotate &middot; scroll to zoom.</p>
+        </div>
+      </section>
 
-      <section class="slide" id="slide-13" data-notes="前面都是照着老师学，现在换一条路：没有老师，没有示范，只有奖励。强化学习让机器人自己玩五百局，试错，记住什么管用。金币加十分，撞障碍扣十二分，一分钟左右。注意循环：看一眼、选一步、动一下、得奖励、记住它，环境变了，下一眼又不一样。动作会改变下一个输入，这就是 agent 这个词的意思。我一步一步带你走：每点一下，看一次奖励是涨还是跌，撞过一次，它就记住了。待会儿现场看它从乱撞学到会玩。">
+      <section class="slide" id="slide-14" data-notes="前面都是照着老师学，现在换一条路：没有老师，没有示范，只有奖励。强化学习让机器人自己玩五百局，试错，记住什么管用。金币加十分，撞障碍扣十二分，一分钟左右。注意循环：看一眼、选一步、动一下、得奖励、记住它，环境变了，下一眼又不一样。动作会改变下一个输入，这就是 agent 这个词的意思。我一步一步带你走：每点一下，看一次奖励是涨还是跌，撞过一次，它就记住了。待会儿现场看它从乱撞学到会玩。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-11.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-11.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The other way &middot; Live demo</p>
@@ -947,17 +980,17 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-            <section class="slide img-slide" id="slide-14" data-notes="同一局游戏，八种玩法。老师满分二百五。强化学习二百四十九，只差一分，而且没有老师，只用了一分钟。重量级模型训了七十分钟，二百四十一点一。四个传感器，二百三十六点六。最近邻模型，二百三十五点四。看图的小网络，二百一十五。最后一行是派零，一个三十亿参数的大模型，但它在这个游戏上完全没训过，只拿了五点三。大模型没训过，也玩不好。同一个派零，拿同样的 240 个示范训了两万步，涨到三十七点四——涨了七倍，但还是远远比不上 SmolVLA 的二百四十一点一。两点提醒：第一，没有老师也能接近老师。第二，准确率不等于游戏分，猜得准不等于玩得好。">
+            <section class="slide img-slide" id="slide-15" data-notes="同一局游戏，八种玩法。老师满分二百五。强化学习二百四十九，只差一分，而且没有老师，只用了一分钟。重量级模型训了七十分钟，二百四十一点一。四个传感器，二百三十六点六。最近邻模型，二百三十五点四。看图的小网络，二百一十五。最后一行是派零，一个三十亿参数的大模型，但它在这个游戏上完全没训过，只拿了五点三。大模型没训过，也玩不好。同一个派零，拿同样的 240 个示范训了两万步，涨到三十七点四——涨了七倍，但还是远远比不上 SmolVLA 的二百四十一点一。两点提醒：第一，没有老师也能接近老师。第二，准确率不等于游戏分，猜得准不等于玩得好。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-12.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-12.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-6.png" alt="Scoreboard on 10 unseen levels: expert 250.0, reinforcement learning 249.0, SmolVLA 241.1, 4-number network 236.6, nearest neighbors 235.4, small CNN 215.0, pi-zero zero-shot 5.3, pi-zero fine-tuned 37.4">
       </section>
 
-            <section class="slide img-slide" id="slide-15" data-notes="问题来了：关卡越多样，机器人就越厉害吗？公平的比法是：两边都是 240 行数据，只改一个变量——一边来自一个关卡，另一边分到十二个关卡；测试都用二十个没见过的关卡、六百个专家标好的动作。如果一边给了两千四百行，另一边只有两百四十行，那就没法比了，因为数据量也变了。八月那场课上实际跑出来的结果是：一个关卡百分之九十一点零，十二个关卡百分之八十四点三——多样性没有自动赢。为什么？可能是铺得太散，每个局面分到的例子变少了。但这只是个假说，不是定论，下一轮实验才能验证。">
+            <section class="slide img-slide" id="slide-16" data-notes="问题来了：关卡越多样，机器人就越厉害吗？公平的比法是：两边都是 240 行数据，只改一个变量——一边来自一个关卡，另一边分到十二个关卡；测试都用二十个没见过的关卡、六百个专家标好的动作。如果一边给了两千四百行，另一边只有两百四十行，那就没法比了，因为数据量也变了。八月那场课上实际跑出来的结果是：一个关卡百分之九十一点零，十二个关卡百分之八十四点三——多样性没有自动赢。为什么？可能是铺得太散，每个局面分到的例子变少了。但这只是个假说，不是定论，下一轮实验才能验证。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-13.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-13.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-7.png" alt="Same 240 demonstration rows: trained on 1 level, 91.0 percent accuracy on 20 unseen levels; trained on 12 levels, 84.3 percent">
       </section>
 
-      <section class="slide" id="slide-16" data-notes="最后怎么写结论？四个部分：范围、结果、局限、下一步。比如说：在这个三车道游戏里，用两百四十行数据，用最近邻模型。十二个关卡训出来的，在没见过的关卡上能拿多少分。一个关卡训出来的，又能拿多少分。然后收住：这个结论只对这一个游戏、这一个模型成立。如果结果跟你的预测不一样，照实写。一个意外的结果，只要比较是公平的、下一步是清楚的，就是有价值的。写完结论，还可以把它变成一篇真正的短论文：下面输入你的名字，打开论文页，你的名字就会印在作者栏里。">
+      <section class="slide" id="slide-17" data-notes="最后怎么写结论？四个部分：范围、结果、局限、下一步。比如说：在这个三车道游戏里，用两百四十行数据，用最近邻模型。十二个关卡训出来的，在没见过的关卡上能拿多少分。一个关卡训出来的，又能拿多少分。然后收住：这个结论只对这一个游戏、这一个模型成立。如果结果跟你的预测不一样，照实写。一个意外的结果，只要比较是公平的、下一步是清楚的，就是有价值的。写完结论，还可以把它变成一篇真正的短论文：下面输入你的名字，打开论文页，你的名字就会印在作者栏里。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-14.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-14.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">The write-up</p>
@@ -975,7 +1008,7 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-      <section class="slide" id="slide-17" data-notes="下课别急着走，四个链接都在这页上。先玩游戏本身，再点开两个演示：一个是照着老师学的小卷积网络，一个是自己试错的强化学习，都在浏览器里跑，不用装东西。回去可以接着玩：换个思路，比如多给示范，或者改改奖励，看看分数怎么变。你的下一轮实验，从这里开始。">
+      <section class="slide" id="slide-18" data-notes="下课别急着走，四个链接都在这页上。先玩游戏本身，再点开两个演示：一个是照着老师学的小卷积网络，一个是自己试错的强化学习，都在浏览器里跑，不用装东西。回去可以接着玩：换个思路，比如多给示范，或者改改奖励，看看分数怎么变。你的下一轮实验，从这里开始。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-15.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-15.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">After class</p>
@@ -989,12 +1022,12 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         </div>
       </section>
 
-            <section class="slide img-slide" id="slide-18" data-notes="三句话带走。第一，输入选得好，比模型堆得大更管用：四个传感器能赢三十亿参数的大模型。第二，准确率高不等于玩得好，拿没见过的关卡考才算数。第三，结论要写成短论文的样子：范围、结果、局限、下一步，填上你自己的实验、数据和结论。">
+            <section class="slide img-slide" id="slide-19" data-notes="三句话带走。第一，输入选得好，比模型堆得大更管用：四个传感器能赢三十亿参数的大模型。第二，准确率高不等于玩得好，拿没见过的关卡考才算数。第三，结论要写成短论文的样子：范围、结果、局限、下一步，填上你自己的实验、数据和结论。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-18-nb8.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-18-nb8.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <img class="nb-img" src="/assets/python-ai-research/notebooklm/nb-8.png" alt="Three takeaways: choose your inputs, guard the fair test, write the claim">
       </section>
 
-      <section class="slide" id="slide-19" data-notes="机器人玩了，但研究是你们做的。你们造了标签、读了代码、检查了模型、设计了公平的比较，还划清了证据到哪里为止。最后留一个问题。下次机器人搞砸了，你先查什么？数据够不够，传感器对不对，模型的行为，代码，还是实验设计？把这条线带走：从一个能观察的问题出发，建一个公平的测试，让证据决定你能说什么。最后，看一眼你自己站在讲台上的样子：拍张照片，或者传一张照片，你就会站在海报旁边，像真的去讲过一样。工作是你做的，讲台也是你的。谢谢大家。">
+      <section class="slide" id="slide-20" data-notes="机器人玩了，但研究是你们做的。你们造了标签、读了代码、检查了模型、设计了公平的比较，还划清了证据到哪里为止。最后留一个问题。下次机器人搞砸了，你先查什么？数据够不够，传感器对不对，模型的行为，代码，还是实验设计？把这条线带走：从一个能观察的问题出发，建一个公平的测试，让证据决定你能说什么。最后，看一眼你自己站在讲台上的样子：拍张照片，或者传一张照片，你就会站在海报旁边，像真的去讲过一样。工作是你做的，讲台也是你的。谢谢大家。">
         <div class="listen-group"><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration-en/slide-16.mp3" data-label="Listen">&#9654; Listen</button><button class="listen-btn" type="button" data-audio="/assets/python-ai-research-narration/slide-16.mp3" data-label="&#21548;">&#9654; &#21548;</button></div>
         <div class="slide-inner">
           <p class="kicker">Exit ticket</p>
@@ -1241,9 +1274,11 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
   if (root) Object.assign(root.AgentArcade ||= {}, api);
 })(typeof window !== "undefined" ? window : null);
   </script>
+  <script src="/assets/python-ai-research/three.min.js"></script>
+  <script src="/assets/python-ai-research/OrbitControls.js"></script>
   <script>
     (function () {
-      var TOTAL = 19;
+      var TOTAL = 20;
       var slides = document.querySelectorAll(".slide");
       var deck = document.getElementById("deck");
       var counter = document.getElementById("counter");
@@ -1312,16 +1347,279 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
           else { status.textContent = "RIGHT has the largest weighted vote, so the policy moves right."; }
         }
       }
+      /* Slide 13: 3D CNN shading animation. All feature-map values are the
+         real activations of the trained TinyCNN (152,803 params) run on the
+         real 48x24 frame shown on slide 12. Representative maps are the 3
+         filters with the strongest response (highest max) in each conv
+         layer. Heights are scaled per stage (see the slide note). */
+      var CNN3D_DATA = {"frame":[[0,17,3],[0,17,4],[0,17,5],[0,18,3],[0,18,4],[0,18,5],[0,19,3],[0,19,4],[0,19,5],[1,4,11],[1,4,12],[1,4,13],[1,5,11],[1,5,12],[1,5,13],[1,6,11],[1,6,12],[1,6,13],[1,30,19],[1,30,20],[1,30,21],[1,31,19],[1,31,20],[1,31,21],[1,32,19],[1,32,20],[1,32,21],[2,39,10],[2,39,11],[2,39,12],[2,39,13],[2,39,14],[2,40,10],[2,40,11],[2,40,12],[2,40,13],[2,40,14],[2,41,10],[2,41,11],[2,41,12],[2,41,13],[2,41,14]],"logits":[10.4,3.49,-5.47],"stages":{"conv1":{"idx":[7,14,12],"global_max":2.898,"maps":[[[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.28,0.774,0.909,0.649,0.155,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.575,1.613,2.149,1.594,0.556,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.646,2.215,2.898,2.271,0.702,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.386,1.46,2.008,1.642,0.567,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.091,0.622,0.768,0.697,0.166,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.159,0.16,0.349,0.209,0.209,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.255,0.0,0.132,0.0,0.191,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.296,0.0,0.017,0.0,0.217,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.156,0.0,0.0,0.0,0.027,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.061,0.0,0.0,0.0,0.045,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.28,0.774,0.909,0.649,0.155,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.575,1.613,2.149,1.594,0.556,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.646,2.215,2.898,2.271,0.702,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.386,1.46,2.008,1.642,0.567,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.091,0.622,0.768,0.697,0.166,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.006,0.15,0.0,0.0,0.0,0.0,0.0,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.144,0.309,0.0,0.0,0.0,0.0,0.0,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.285,0.409,0.254,0.254,0.254,0.0,0.0,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.158,0.178,0.132,0.132,0.132,0.0,0.0,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02]],[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.168,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.36,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.287,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.033,0.0,0.0,0.0,0.093,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.059,0.212,0.46,0.315,0.162,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.218,0.756,1.116,0.811,0.273,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.417,1.261,1.937,1.434,0.589,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.272,0.963,1.39,1.033,0.341,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.113,0.419,0.735,0.536,0.23,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.168,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.36,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.287,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.033,0.0,0.0,0.0,0.093,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.033,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.025,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.038,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.317,0.609,0.741,0.419,0.127,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.638,1.144,1.666,1.023,0.518,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.639,1.101,1.734,1.09,0.628,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.316,0.53,0.921,0.6,0.386,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.052,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.306,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.206,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.038,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.317,0.609,0.741,0.419,0.127,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.638,1.144,1.666,1.023,0.518,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.639,1.101,1.734,1.09,0.628,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.316,0.53,0.921,0.6,0.386,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.227,0.266,0.236,0.236,0.236,0.005,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.21,0.29,0.533,0.533,0.533,0.319,0.239,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.348,0.336,0.832,0.832,0.832,0.48,0.492,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.116,0.066,0.592,0.592,0.592,0.471,0.522,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.134,0.042,0.295,0.295,0.295,0.156,0.248,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]]]},"pool1":{"idx":[7,14,12],"global_max":2.898,"maps":[[[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.774,0.909,0.155,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,2.215,2.898,0.702,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,1.46,2.008,0.567,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.255,0.349,0.209,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.296,0.017,0.217,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.061,0.02,0.045,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.774,0.909,0.155],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,2.215,2.898,0.702],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,1.46,2.008,0.567],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.15,0.0,0.0,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.285,0.409,0.254,0.0,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.158,0.178,0.132,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02]],[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.168,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.36,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.033,0.0,0.093,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.756,1.116,0.273,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,1.261,1.937,0.589,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.419,0.735,0.23,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.168,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.36,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.033,0.0,0.093],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.033,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.025,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.03,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.038,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,1.144,1.666,0.518,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,1.101,1.734,0.628,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.306,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.206,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.038,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.144,1.666,0.518],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.101,1.734,0.628],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.227,0.533,0.533,0.319,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.348,0.832,0.832,0.522,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.134,0.295,0.295,0.248,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]]]},"conv2":{"idx":[22,12,8],"global_max":7.359,"maps":[[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.066,0.022,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,1.025,3.788,2.318,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,1.88,7.359,6.46,1.516,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,1.068,3.875,3.615,1.116,0.056,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.013,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.335,0.107,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.662,1.199,0.29,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.109,0.279,1.59,1.523,0.309,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.125,0.332,0.774,0.579,0.075,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.066,0.022,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.025,3.788,2.318,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.88,7.359,6.46,1.555],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.068,3.875,3.615,1.155],[0.0,0.0,0.0,0.016,0.095,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.323,0.7,0.421,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.728,1.774,1.95,0.847,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.654,1.642,2.033,1.341,0.461,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.18,0.438,0.511,0.311,0.098,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.474,0.428,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.696,3.761,2.577,0.41,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,2.187,6.963,4.938,0.992,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,1.264,3.956,2.882,0.61,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.346,0.229,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.476,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.461,0.0,0.0,0.0,0.107,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.703,0.654,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.25,0.388,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.474,0.45],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.696,3.761,2.6],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.187,6.963,4.961],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.264,3.956,2.905],[0.0,0.0,0.0,0.0,0.275,0.788,0.966,0.648,0.114,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.575,2.029,2.55,1.808,0.391,0.0,0.0,0.0],[0.0,0.0,0.0,0.095,1.153,3.335,4.127,2.862,0.747,0.0,0.0,0.0],[0.0,0.0,0.0,0.124,1.122,2.725,3.243,2.122,0.567,0.0,0.0,0.0],[0.0,0.0,0.0,0.016,0.277,0.6,0.669,0.427,0.095,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.006,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.015],[0.006,0.0,0.0,0.0,0.097,4.26,0.069,0.0,0.0,0.0,0.0,0.015],[0.006,0.0,0.0,0.0,0.746,6.004,2.705,0.0,0.0,0.0,0.0,0.015],[0.006,0.0,0.0,0.0,0.133,1.906,0.613,0.0,0.0,0.0,0.0,0.015],[0.006,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.015],[0.006,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.015],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.015],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.015],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.015],[0.0,0.0,1.076,0.941,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.015],[0.0,0.0,0.377,0.27,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.015],[0.006,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.015],[0.006,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.006,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.006,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.097,4.26,0.069,0.0],[0.006,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.746,6.004,2.705,0.0],[0.006,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.133,1.906,0.613,0.0],[0.006,0.0,0.0,0.014,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.015],[0.006,0.0,0.0,0.268,0.471,0.077,0.0,0.0,0.0,0.0,0.0,0.015],[0.006,0.0,0.0,0.517,1.282,2.023,1.296,0.719,0.0,0.0,0.0,0.015],[0.006,0.0,0.0,0.325,0.7,1.32,0.985,0.592,0.0,0.0,0.0,0.015],[0.006,0.0,0.0,0.0,0.066,0.173,0.107,0.0,0.0,0.0,0.0,0.015],[0.042,0.031,0.031,0.031,0.031,0.031,0.031,0.031,0.031,0.031,0.031,0.083]]]},"pool2":{"idx":[22,12,8],"global_max":7.359,"maps":[[[0.0,0.0,0.066,0.0,0.0,0.0],[0.0,0.0,7.359,6.46,0.0,0.0],[0.0,0.0,3.875,3.615,0.056,0.0],[0.0,0.013,0.0,0.0,0.0,0.0],[0.0,1.199,0.29,0.0,0.0,0.0],[0.332,1.59,0.309,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,3.788,2.318],[0.0,0.0,0.0,0.0,7.359,6.46],[0.0,0.323,0.7,0.0,0.0,0.0],[0.0,0.728,2.033,1.341,0.0,0.0],[0.0,0.18,0.511,0.311,0.0,0.0]],[[0.0,0.0,0.0,0.474,0.0,0.0],[0.0,0.0,2.187,6.963,0.992,0.0],[0.0,0.0,1.264,3.956,0.61,0.0],[0.346,0.0,0.0,0.0,0.0,0.0],[0.476,0.0,0.107,0.0,0.0,0.0],[0.703,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.696,3.761],[0.0,0.0,0.0,0.0,2.187,6.963],[0.0,0.0,2.029,2.55,0.391,0.0],[0.0,0.124,3.335,4.127,0.747,0.0],[0.0,0.016,0.6,0.669,0.095,0.0]],[[0.006,0.0,0.0,0.0,0.0,0.015],[0.006,0.0,6.004,2.705,0.0,0.015],[0.006,0.0,1.906,0.613,0.0,0.015],[0.006,0.0,0.0,0.0,0.0,0.015],[0.0,0.0,0.0,0.0,0.0,0.015],[0.0,1.076,0.0,0.0,0.0,0.015],[0.006,0.0,0.0,0.0,0.0,0.015],[0.006,0.0,0.0,0.0,4.26,0.069],[0.006,0.0,0.0,0.0,6.004,2.705],[0.006,0.268,0.471,0.0,0.0,0.015],[0.006,0.517,2.023,1.296,0.0,0.015],[0.042,0.031,0.173,0.107,0.031,0.083]]]}}};
+      var CNN3D_MAX_STEP = 5;
+      var cnn3dStep = 0;
+      var cnn3dInit = false;
+      var cnn3dFailed = false;
+      var cnn3dRenderer = null, cnn3dScene = null, cnn3dCamera = null, cnn3dControls = null;
+      var cnn3dStageGroups = [];
+      var cnn3dConv1Stack = null;
+      var cnn3dKernel = null;
+      var cnn3dSweepToken = 0;
+      var cnn3dCaptions = [
+        "INPUT \u2014 one tiny picture, 48 wide \u00d7 24 tall. Gold = coin, pink = hazard, cyan = ship.",
+        "CONV 1 \u2014 16 filters of 3\u00d73 slide over the picture. Each filter rewrites the shading. (3 of 16 maps shown.)",
+        "POOL 1 \u2014 keep the strongest value in each 2\u00d72. The picture halves: 24 \u00d7 12.",
+        "CONV 2 \u2014 32 filters combine the patterns. (3 of 32 maps shown.)",
+        "POOL 2 \u2014 the strongest wins again. Now 12 \u00d7 6.",
+        "The rest \u2014 flatten 2,304 numbers, dense 64, three scores \u2014 is on the previous slide."
+      ];
+      var CNN3D_INPUT_COLORS = ["#f6c028", "#ff3b30", "#00d4ff"];
+      var CNN3D_EMPTY_COLOR = "#eae3d0";
+      function cnn3dShade(v, max) {
+        var t = max > 0 ? Math.sqrt(Math.min(1, Math.max(0, v / max))) : 0;
+        var lo = [232, 224, 205], hi = [2, 15, 57], c = [];
+        for (var i = 0; i < 3; i++) { c.push(Math.round(lo[i] + (hi[i] - lo[i]) * t)); }
+        return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+      }
+      function cnn3dBuildGrid(rows, cols, colorAt, heightAt) {
+        var geo = new THREE.BoxGeometry(0.92, 1, 0.92);
+        var mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+        var mesh = new THREE.InstancedMesh(geo, mat, rows * cols);
+        var m = new THREE.Matrix4(), q = new THREE.Quaternion();
+        var s = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color();
+        var i = 0;
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            var h = Math.max(0.05, heightAt(r, c));
+            p.set(c - (cols - 1) / 2, h / 2, r - (rows - 1) / 2);
+            s.set(1, h, 1);
+            m.compose(p, q, s);
+            mesh.setMatrixAt(i, m);
+            mesh.setColorAt(i, col.set(colorAt(r, c)));
+            i++;
+          }
+        }
+        mesh.instanceMatrix.needsUpdate = true;
+        if (mesh.instanceColor) { mesh.instanceColor.needsUpdate = true; }
+        var g = new THREE.Group();
+        g.add(mesh);
+        var tray = new THREE.Mesh(
+          new THREE.BoxGeometry(cols + 0.6, 0.3, rows + 0.6),
+          new THREE.MeshLambertMaterial({ color: 0xd8cfb8 }));
+        tray.position.set(0, -0.15, 0);
+        g.add(tray);
+        return g;
+      }
+      function cnn3dLabel(text) {
+        var cv = document.createElement("canvas");
+        cv.width = 256; cv.height = 64;
+        var cx = cv.getContext("2d");
+        cx.fillStyle = "#fdfaee"; cx.fillRect(0, 0, 256, 64);
+        cx.strokeStyle = "rgba(2,15,57,0.35)"; cx.strokeRect(1, 1, 254, 62);
+        cx.fillStyle = "#020f39"; cx.font = "bold 28px Inter, sans-serif";
+        cx.textAlign = "center"; cx.textBaseline = "middle";
+        cx.fillText(text, 128, 34);
+        var tex = new THREE.CanvasTexture(cv);
+        var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+        sp.scale.set(15, 3.75, 1);
+        return sp;
+      }
+      function cnn3dInputGrid() {
+        var D = CNN3D_DATA;
+        var active = {};
+        for (var i = 0; i < D.frame.length; i++) {
+          active[D.frame[i][1] + "," + D.frame[i][2]] = D.frame[i][0];
+        }
+        return cnn3dBuildGrid(48, 24,
+          function (r, c) {
+            var ch = active[r + "," + c];
+            return ch === undefined ? CNN3D_EMPTY_COLOR : CNN3D_INPUT_COLORS[ch];
+          },
+          function (r, c) { return active[r + "," + c] === undefined ? 0.35 : 1.2; });
+      }
+      function cnn3dMapStack(stageKey, spread, pooled) {
+        var D = CNN3D_DATA;
+        var st = D.stages[stageKey];
+        var g = new THREE.Group();
+        for (var mi = 0; mi < st.maps.length; mi++) {
+          var map = st.maps[mi];
+          var rows = map.length, cols = map[0].length;
+          var max = st.global_max;
+          var sub = cnn3dBuildGrid(rows, cols,
+            (function (mm, mx) { return function (r, c) { return cnn3dShade(mm[r][c], mx); }; })(map, max),
+            (function (mm, mx) { return function (r, c) { return 0.35 + (mm[r][c] / mx) * 6.0; }; })(map, max));
+          sub.position.set(spread.dx * (mi - 1), spread.dy * (mi - 1), spread.dz * (mi - 1));
+          var lab = cnn3dLabel("filter " + st.idx[mi] + (pooled ? " \u00b7 pooled" : ""));
+          lab.position.set(spread.dx * (mi - 1), 4.4, -(rows - 1) / 2 - 5 + spread.dz * (mi - 1));
+          sub.add(lab);
+          g.add(sub);
+        }
+        return g;
+      }
+      function cnn3dBuildStages() {
+        var D = CNN3D_DATA;
+        var groups = [];
+        var g0 = new THREE.Group();
+        g0.add(cnn3dInputGrid());
+        groups.push(g0);
+        var g1 = new THREE.Group();
+        var input2 = cnn3dInputGrid();
+        input2.position.set(-42, 0, 0);
+        g1.add(input2);
+        var kgeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(3.4, 2.6, 3.4));
+        cnn3dKernel = new THREE.LineSegments(kgeo, new THREE.LineBasicMaterial({ color: 0xd72c7b }));
+        cnn3dKernel.position.set(0, 1.3, 0);
+        input2.add(cnn3dKernel);
+        var c1 = cnn3dMapStack("conv1", { dx: 28, dy: 2, dz: 6 }, false);
+        c1.position.set(10, 0, 0);
+        c1.visible = false;
+        g1.add(c1);
+        cnn3dConv1Stack = c1;
+        groups.push(g1);
+        groups.push(cnn3dMapStack("pool1", { dx: 14, dy: 1.5, dz: 5 }, true));
+        groups.push(cnn3dMapStack("conv2", { dx: 14, dy: 1.5, dz: 5 }, false));
+        groups.push(cnn3dMapStack("pool2", { dx: 8, dy: 1, dz: 3 }, true));
+        return groups;
+      }
+      function cnn3dFail() {
+        cnn3dFailed = true;
+        var f = document.getElementById("cnn3d-fallback");
+        if (f) { f.hidden = false; }
+      }
+      function cnn3dRender() {
+        if (cnn3dRenderer && cnn3dScene && cnn3dCamera) { cnn3dRenderer.render(cnn3dScene, cnn3dCamera); }
+      }
+      function cnn3dFit(step) {
+        var table = [
+          { t: [0, 0.5, 0], d: 58 },
+          { t: [-2, 1, 0], d: 105 },
+          { t: [0, 1, 0], d: 55 },
+          { t: [0, 1, 0], d: 55 },
+          { t: [0, 0.5, 0], d: 38 },
+          { t: [0, 0.5, 0], d: 38 }
+        ];
+        var f = table[step];
+        var dir = new THREE.Vector3(0.5, 0.45, 1).normalize();
+        cnn3dCamera.position.set(f.t[0] + dir.x * f.d, f.t[1] + dir.y * f.d, f.t[2] + dir.z * f.d);
+        cnn3dControls.target.set(f.t[0], f.t[1], f.t[2]);
+        cnn3dControls.update();
+      }
+      function cnn3dOnResize() {
+        if (!cnn3dRenderer) { return; }
+        var wrap = document.getElementById("cnn3d-canvas");
+        if (!wrap) { return; }
+        var w = wrap.clientWidth, h = wrap.clientHeight;
+        if (!w || !h) { return; }
+        cnn3dCamera.aspect = w / h;
+        cnn3dCamera.updateProjectionMatrix();
+        cnn3dRenderer.setSize(w, h);
+        cnn3dRender();
+      }
+      function cnn3dStartSweep() {
+        var token = ++cnn3dSweepToken;
+        if (cnn3dConv1Stack) { cnn3dConv1Stack.visible = false; }
+        if (cnn3dKernel) { cnn3dKernel.visible = true; }
+        var t0 = performance.now();
+        var dur = 2400;
+        var rows = [4, 12, 20, 28, 36, 44];
+        function frame(now) {
+          if (token !== cnn3dSweepToken || cnn3dStep !== 1) { return; }
+          var t = Math.min(1, (now - t0) / dur);
+          var pass = Math.min(5, Math.floor(t * 6));
+          var pt = (t * 6) - pass;
+          cnn3dKernel.position.set(-11.5 + pt * 23, 1.3, rows[pass] - 23.5);
+          cnn3dRender();
+          if (t < 1) { requestAnimationFrame(frame); }
+          else {
+            if (cnn3dConv1Stack) { cnn3dConv1Stack.visible = true; }
+            if (cnn3dKernel) { cnn3dKernel.visible = false; }
+            cnn3dRender();
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      function cnn3dInitScene() {
+        if (cnn3dInit) { return; }
+        cnn3dInit = true;
+        var wrap = document.getElementById("cnn3d-canvas");
+        if (!wrap || typeof THREE === "undefined") { cnn3dFail(); return; }
+        try {
+          var w = wrap.clientWidth || 900, h = wrap.clientHeight || 420;
+          cnn3dRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+          cnn3dRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          cnn3dRenderer.setSize(w, h);
+          cnn3dRenderer.setClearColor(0x000000, 0);
+          wrap.appendChild(cnn3dRenderer.domElement);
+          cnn3dScene = new THREE.Scene();
+          cnn3dCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 2000);
+          cnn3dScene.add(new THREE.AmbientLight(0xffffff, 0.85));
+          var dl = new THREE.DirectionalLight(0xffffff, 0.9);
+          dl.position.set(40, 80, 50);
+          cnn3dScene.add(dl);
+          cnn3dStageGroups = cnn3dBuildStages();
+          for (var i = 0; i < cnn3dStageGroups.length; i++) {
+            cnn3dScene.add(cnn3dStageGroups[i]);
+            cnn3dStageGroups[i].visible = false;
+          }
+          cnn3dControls = new THREE.OrbitControls(cnn3dCamera, cnn3dRenderer.domElement);
+          cnn3dControls.enableDamping = false;
+          cnn3dControls.addEventListener("change", cnn3dRender);
+          window.addEventListener("resize", cnn3dOnResize);
+          var sx = 0, sy = 0, moved = false;
+          wrap.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; moved = false; });
+          wrap.addEventListener("pointermove", function (e) { if (Math.abs(e.clientX - sx) > 6 || Math.abs(e.clientY - sy) > 6) { moved = true; } });
+          wrap.addEventListener("click", function (e) { if (moved) { e.stopPropagation(); } });
+        } catch (err) {
+          cnn3dFail();
+        }
+      }
+      function cnn3dSetStep(step) {
+        step = Math.max(0, Math.min(CNN3D_MAX_STEP, Number(step) || 0));
+        cnn3dStep = step;
+        cnn3dSweepToken++;
+        if (!cnn3dInit) { cnn3dInitScene(); }
+        if (!cnn3dFailed) {
+          for (var i = 0; i < cnn3dStageGroups.length; i++) {
+            cnn3dStageGroups[i].visible = (i === step) || (step === 5 && i === 4);
+          }
+          cnn3dFit(step);
+          cnn3dRender();
+          setTimeout(cnn3dOnResize, 80);
+          if (step === 1) { cnn3dStartSweep(); }
+        }
+        var cap = document.getElementById("cnn3d-caption");
+        if (cap) { cap.textContent = cnn3dCaptions[step]; }
+        var lab = document.getElementById("cnn3d-step-label");
+        if (lab) { lab.textContent = "Step " + step + " of " + CNN3D_MAX_STEP; }
+        var back = document.getElementById("cnn3d-back");
+        var next = document.getElementById("cnn3d-next");
+        if (back) { back.disabled = (step === 0); }
+        if (next) { next.disabled = (step === CNN3D_MAX_STEP); }
+      }
+      (function () {
+        var back = document.getElementById("cnn3d-back");
+        var next = document.getElementById("cnn3d-next");
+        var reset = document.getElementById("cnn3d-reset");
+        if (back) { back.addEventListener("click", function () { cnn3dSetStep(cnn3dStep - 1); }); }
+        if (next) { next.addEventListener("click", function () { cnn3dSetStep(cnn3dStep + 1); }); }
+        if (reset) { reset.addEventListener("click", function () { cnn3dSetStep(0); }); }
+      })();
+      window.__cnn3d = {
+        data: CNN3D_DATA,
+        step: function () { return cnn3dStep; },
+        ready: function () { return cnn3dInit && !cnn3dFailed; },
+        failed: function () { return cnn3dFailed; },
+        value: function (stage, map, r, c) { return CNN3D_DATA.stages[stage].maps[map][r][c]; }
+      };
       function goNext() {
         if (current === 5 && rowStage < 3) { setRowReveal(rowStage + 1); return; }
         if (current === 8 && knnStep < 16) { setKnnStep(knnStep + 1); return; }
         if (current === 10 && animStep < ANIM_MAX_STEP) { animSetStep(animStep + 1); return; }
+        if (current === 12 && cnn3dStep < CNN3D_MAX_STEP) { cnn3dSetStep(cnn3dStep + 1); return; }
         show(current + 1);
       }
       function goPrev() {
         if (current === 5 && rowStage > 0) { setRowReveal(rowStage - 1); return; }
         if (current === 8 && knnStep > 0) { setKnnStep(knnStep - 1); return; }
         if (current === 10 && animStep > 0) { animSetStep(animStep - 1); return; }
+        if (current === 12 && cnn3dStep > 0) { cnn3dSetStep(cnn3dStep - 1); return; }
         show(current - 1);
       }
       function stopAudio() {
@@ -1345,7 +1643,8 @@ title: "Teach the Bot — Python for AI Research (slides) | Bo Shang"
         if (idx === 2) { s3Start(); } else { s3Stop(); }
         if (idx === 9) { s10Start(); } else { s10Stop(); }
         if (idx === 10) { animSetStep(0); }
-        if (idx === 18) { stageDraw(); }
+        if (idx === 12) { cnn3dSetStep(0); }
+        if (idx === 19) { stageDraw(); }
         for (var i = 0; i < slides.length; i++) {
           if (i === idx) { slides[i].classList.add("active"); }
           else { slides[i].classList.remove("active"); }
