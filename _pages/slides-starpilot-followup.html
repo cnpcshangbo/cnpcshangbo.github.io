@@ -1,0 +1,484 @@
+---
+layout: null
+permalink: /slides/starpilot-followup/
+title: "Starpilot follow-up — what I did with your data since the onsite | Bo Shang"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Starpilot follow-up: what I did with your data since the onsite | Bo Shang, Ph.D.</title>
+  <meta name="description" content="Follow-up to the Starpilot onsite of December 3, 2026: a re-check of my own results on Starpilot's public data, three corrections, the measured action definition, a scene-camera witness for pose failures, and the design of the wrist-only split. 12 slides. No new model was trained.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-950: #0b1622; --navy-900: #0f1e2e; --navy-800: #17354b;
+      --teal: #146b74; --teal-bright: #2dd4bf; --amber: #fbbf24;
+      --light-text: #e2e8f0; --light-muted: #94a3b8; --line: rgba(203, 213, 225, 0.18);
+      --s-blue: #338ced; --s-orange: #e76624; --s-aqua: #00a888;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--navy-950); color: var(--light-text);
+      display: flex; flex-direction: column; overflow: hidden; -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 8px 16px; background: var(--navy-900); border-bottom: 1px solid var(--line); flex-shrink: 0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .bar-btn {
+      font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--light-text); text-decoration: none;
+      padding: 6px 10px; border: 1px solid rgba(203, 213, 225, 0.24); border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05); cursor: pointer; white-space: nowrap;
+    }
+    .bar-btn:hover:not(:disabled) { background: var(--navy-800); border-color: var(--teal-bright); color: #fff; }
+    .bar-btn:disabled { opacity: 0.35; cursor: default; }
+    .bar-btn:focus-visible { outline: 2px solid var(--teal-bright); outline-offset: 2px; }
+    .deck-title { font-size: 13px; font-weight: 600; }
+    .deck-title span { color: var(--light-muted); font-weight: 400; }
+    .stage-wrap { flex: 1; position: relative; overflow: hidden; min-height: 0; }
+    .stage {
+      position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px;
+      background: var(--navy-900); border-radius: 4px; overflow: hidden;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55); transform-origin: center center;
+    }
+    .slide { position: absolute; inset: 0; padding: 40px 56px 34px; display: none; flex-direction: column; }
+    .slide.on { display: flex; }
+    .kicker { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal-bright); }
+    h2 { font-size: 34px; line-height: 1.16; letter-spacing: -0.01em; color: #fff; margin: 8px 0 18px; text-wrap: balance; }
+    .sub { font-size: 19px; color: var(--light-muted); margin-top: -8px; margin-bottom: 18px; }
+    ul.pts { list-style: none; }
+    ul.pts li { font-size: 18px; line-height: 1.5; margin-bottom: 11px; padding-left: 20px; position: relative; }
+    ul.pts li:before { content: ""; position: absolute; left: 0; top: 11px; width: 7px; height: 7px; border-radius: 50%; background: var(--teal-bright); }
+    ul.pts.small li { font-size: 16px; margin-bottom: 9px; }
+    b { color: #fff; font-weight: 600; }
+    ol.arc { list-style: none; counter-reset: a; margin-top: 4px; }
+    ol.arc li { counter-increment: a; font-size: 20px; line-height: 1.5; margin-bottom: 10px; padding-left: 40px; position: relative; }
+    ol.arc li:before {
+      content: counter(a); position: absolute; left: 0; top: 2px; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--teal); color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+    .foot { margin-top: auto; padding-top: 12px; font-size: 14px; line-height: 1.5; color: var(--light-muted); }
+    .thesis { font-size: 21px; font-weight: 600; color: #fff; border-left: 3px solid var(--teal-bright); padding-left: 14px; line-height: 1.4; margin-top: 18px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; flex: 1; min-height: 0; }
+    .cols > table { align-self: start; }
+    .cols.wide-left { grid-template-columns: 1.25fr 1fr; }
+    .cols.wide-right { grid-template-columns: 1fr 1.2fr; }
+    .card { background: var(--navy-800); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; }
+    .card h3 { font-size: 16px; color: #fff; margin-bottom: 8px; }
+    .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .tiles.three { grid-template-columns: repeat(3, 1fr); }
+    .tile { background: var(--navy-800); border: 1px solid var(--line); border-radius: 6px; padding: 18px 16px; }
+    .tile strong { display: block; font-size: 34px; font-weight: 700; color: var(--teal-bright); letter-spacing: -0.01em; line-height: 1.1; }
+    .tile span { display: block; font-size: 15px; line-height: 1.45; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 12.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--light-muted); padding: 0 12px 8px 0; border-bottom: 1px solid var(--line); }
+    td { font-size: 16px; line-height: 1.45; padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    table.tight td { font-size: 15px; padding: 8px 12px 8px 0; }
+    .tag { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 3px; padding: 2px 7px; white-space: nowrap; color: var(--teal-bright); border: 1px solid rgba(45, 212, 191, 0.5); }
+    .tag.warn { color: var(--amber); border-color: rgba(251, 191, 36, 0.5); }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .formula { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 16.5px; line-height: 2; color: #fff; white-space: nowrap; }
+    .formula i { color: var(--light-muted); font-style: normal; }
+    /* grouped vertical bars */
+    .vchart { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    .legend { display: flex; gap: 18px; font-size: 14px; color: var(--light-text); margin-bottom: 10px; flex-wrap: wrap; }
+    .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+    .plot { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; border-bottom: 1px solid rgba(203, 213, 225, 0.35); position: relative; min-height: 0; }
+    .grp { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 100%; }
+    .vbar { width: 84px; border-radius: 4px 4px 0 0; position: relative; }
+    .vbar em { position: absolute; top: -26px; left: 0; right: 0; text-align: center; font-style: normal; font-size: 17px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+    .xlabels { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; text-align: center; font-size: 15px; color: var(--light-text); padding-top: 8px; line-height: 1.4; }
+    .xlabels small { display: block; color: var(--light-muted); font-size: 13px; }
+    .axis-note { font-size: 13px; color: var(--light-muted); margin-bottom: 26px; }
+    /* horizontal bars */
+    .hrow { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 15px; }
+    .hrow .lab { text-align: right; color: var(--light-text); }
+    .hbar { height: 20px; border-radius: 0 4px 4px 0; background: var(--s-blue); display: inline-block; vertical-align: middle; }
+    .hrow .val { font-size: 14.5px; font-weight: 600; color: #fff; margin-left: 8px; font-variant-numeric: tabular-nums; }
+    .fig { background: var(--navy-900); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; align-self: start; }
+    .fig img { display: block; width: 100%; height: auto; }
+    .qs p { font-size: 17px; line-height: 1.5; margin-bottom: 13px; padding-left: 34px; position: relative; }
+    .qs p > i { position: absolute; left: 0; top: 0; font-style: normal; font-weight: 700; color: var(--teal-bright); }
+    a { color: var(--teal-bright); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .bottombar { background: var(--navy-900); border-top: 1px solid var(--line); flex-shrink: 0; }
+    .progress { height: 3px; background: rgba(255, 255, 255, 0.08); }
+    .progress div { height: 100%; width: 0; background: var(--teal-bright); transition: width 0.2s ease; }
+    .transport { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 16px; flex-wrap: wrap; }
+    .nav { display: flex; align-items: center; gap: 10px; }
+    .counter { font-family: 'JetBrains Mono', monospace; font-size: 12px; min-width: 300px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hint { color: var(--light-muted); font-size: 11.5px; }
+    :fullscreen .topbar, :fullscreen .bottombar { display: none; }
+    :fullscreen .stage { border-radius: 0; box-shadow: none; }
+    @media (max-width: 760px) { .hint { display: none; } .counter { min-width: 150px; } .deck-title span { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .progress div { transition: none; } }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/presentations/" class="bar-btn">&larr; Presentations</a>
+      <span class="deck-title">Starpilot follow-up <span>&middot; December 7, 2026 &middot; Bo Shang</span></span>
+    </div>
+    <button class="bar-btn" id="btn-full" type="button">Fullscreen</button>
+  </header>
+
+  <main class="stage-wrap" id="wrap">
+    <div class="stage" id="stage">
+
+      <section class="slide" data-title="Follow-up">
+        <div class="kicker">Starpilot &middot; Follow-up to the December 3 onsite &middot; December 7, 2026</div>
+        <h2>What I did with your data since the onsite</h2>
+        <p class="sub">Bo Shang &middot; candidate, Founding Head of Data Engineering</p>
+        <ol class="arc">
+          <li>I re-checked my own results and <b>corrected three things</b> I showed you</li>
+          <li>The model I showed has <b>not learned its own training set</b>: not overfitting, not fitted</li>
+          <li>Two of my onsite questions, <b>answered from the data</b></li>
+          <li>The scene cameras work as an <b>independent witness</b> for pose failures</li>
+          <li>The split you asked for: <b>designed and gated</b>, not yet run</li>
+          <li>Questions only you can answer</li>
+        </ol>
+        <p class="foot">Everything here is analysis of your public data (umiSample, egosample) and evaluation of checkpoints that already existed. No new model was trained.</p>
+      </section>
+
+      <section class="slide" data-title="In one slide">
+        <div class="kicker">The short version</div>
+        <h2>Four numbers from re-checking the data</h2>
+        <div class="tiles">
+          <div class="tile"><strong>75 vs 63 mm</strong><span>Model versus &ldquo;stay still&rdquo;: position error after one second, on the episodes the model <b>trained on</b>.</span></div>
+          <div class="tile"><strong>0.65%</strong><span>of frames carry <b>73%</b> of arm 2&rsquo;s action energy and nearly double its normalisation scale.</span></div>
+          <div class="tile"><strong>3.37 m vs 8 cm</strong><span>Episode 7: what the published pose says the gripper travelled, versus what the scene camera saw.</span></div>
+          <div class="tile"><strong>1 frame</strong><span>The lag between an action label and the motion it describes. Actions are in the <b>gripper frame</b>.</span></div>
+        </div>
+        <p class="thesis">The quality gate has to cover the labels and the metrics as well as the poses. That includes my own metrics.</p>
+        <p class="foot">Sources: <a href="https://huggingface.co/datasets/starpilot-ai/umiSample" target="_blank" rel="noopener">starpilot-ai/umiSample</a> (31 episodes, 119,267 frames) &middot; SmolVLA checkpoints from the run shown on December 3 (1,500 and 5,000 steps).</p>
+      </section>
+
+      <section class="slide" data-title="Corrections">
+        <div class="kicker">Corrections to my December 3 slides</div>
+        <h2>Three things I showed you that do not hold as stated</h2>
+        <table>
+          <thead><tr><th style="width:27%">Shown on December 3</th><th style="width:43%">What I found</th><th>Now</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>&ldquo;Episode 10 trajectory error improved to <b>94.8 mm</b>&rdquo;</td>
+              <td>My metric added gripper-frame steps as if they were world-frame. Fed the <b>ground-truth</b> actions, it reports 45&ndash;50 mm of error.</td>
+              <td><span class="tag warn">Withdrawn</span><br>Re-scored with correct integration: next slide.</td>
+            </tr>
+            <tr>
+              <td>&ldquo;The accelerometer reads zero on <b>58%</b> of frames: a pipeline zero-fill&rdquo;</td>
+              <td>It is 56.5% of arm-frames and never partial. Each wrist IMU is all-zero or alive for a <b>whole episode</b>, in a fixed pattern per cell.</td>
+              <td><span class="tag warn">Revised</span><br>Not per-frame filling. Sensor absent or not recorded: a question for you.</td>
+            </tr>
+            <tr>
+              <td>&ldquo;The bottleneck is <b>data scale</b>, not the pipeline&rdquo;</td>
+              <td>That run drew 80,000 samples from 102,909 training frames: <b>less than one pass</b> over the data.</td>
+              <td><span class="tag warn">Not supported</span><br>Too short to blame the data. The recipe must pass a fit test first.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="foot">Not yet re-checked: the second (&ldquo;full policy&rdquo;) run from the onsite appendix. It was trained on a different machine and still needs the corrected metric.</p>
+      </section>
+
+      <section class="slide" data-title="Re-scored">
+        <div class="kicker">Checking for overfitting</div>
+        <h2>Re-scored correctly, the model loses to standing still, even on its own training data</h2>
+        <div class="cols wide-left">
+          <div class="vchart" role="img" aria-label="Bar chart: position error after one second. Trained-on episodes: stay still 63 mm, model at 1,500 steps 81 mm, model at 5,000 steps 75 mm. Held-out episodes: stay still 69 mm, model at 1,500 steps 91 mm, model at 5,000 steps 88 mm.">
+            <div class="legend">
+              <span><i style="background:var(--s-blue)"></i>Stay still</span>
+              <span><i style="background:var(--s-orange)"></i>Model, 1,500 steps</span>
+              <span><i style="background:var(--s-aqua)"></i>Model, 5,000 steps</span>
+            </div>
+            <div class="axis-note">Position error after 1 second, mm &middot; lower is better</div>
+            <div class="plot">
+              <div class="grp">
+                <div class="vbar" style="height:62.5%;background:var(--s-blue)" title="Stay still, trained-on episodes: 62.5 mm"><em>63</em></div>
+                <div class="vbar" style="height:80.9%;background:var(--s-orange)" title="Model 1,500 steps, trained-on episodes: 80.9 mm"><em>81</em></div>
+                <div class="vbar" style="height:75.0%;background:var(--s-aqua)" title="Model 5,000 steps, trained-on episodes: 75.0 mm"><em>75</em></div>
+              </div>
+              <div class="grp">
+                <div class="vbar" style="height:69.5%;background:var(--s-blue)" title="Stay still, held-out episodes: 69.5 mm"><em>69</em></div>
+                <div class="vbar" style="height:90.8%;background:var(--s-orange)" title="Model 1,500 steps, held-out episodes: 90.8 mm"><em>91</em></div>
+                <div class="vbar" style="height:88.3%;background:var(--s-aqua)" title="Model 5,000 steps, held-out episodes: 88.3 mm"><em>88</em></div>
+              </div>
+            </div>
+            <div class="xlabels">
+              <div>Episodes it trained on<small>1, 9, 14, 24, 29 &middot; 729 windows</small></div>
+              <div>Held-out episodes<small>2, 10, 15, 25, 30 &middot; 528 windows</small></div>
+            </div>
+          </div>
+          <div>
+            <ul class="pts small">
+              <li><b>Metric:</b> integrate the predicted 50-step chunk on SE(3) from the last measured pose; windows with a flagged pose failure excluded. Ground-truth actions score 0.9 mm on it.</li>
+              <li><b>Model minus stay-still, 5,000 steps:</b> +12.5 mm on trained-on episodes (95% interval 10.2 to 14.7), +18.8 mm on held-out (15.6 to 21.9).</li>
+              <li><b>Predicted versus true motion:</b> correlation +0.10 on trained-on episodes, +0.07 on held-out.</li>
+              <li><b>Reading:</b> a train-to-held-out gap of about 6 mm exists, but both sides fail. There is nothing to overfit yet.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Action definition">
+        <div class="kicker">My onsite question &ldquo;what frame is the action in?&rdquo;, answered from the data</div>
+        <h2>What an action is in umiSample</h2>
+        <div class="cols">
+          <div>
+            <div class="card">
+              <div class="formula">action[t].xyz &nbsp;= R(q[t&minus;1])<sup>T</sup> &middot; (p[t] &minus; p[t&minus;1])<br>action[t].rot &nbsp;= rotvec(q[t&minus;1]<sup>&minus;1</sup> &middot; q[t])<br>action[t].grip = gripper_distance_m[t]</div>
+              <p style="font-size:14px;color:var(--light-muted);margin-top:10px;line-height:1.5">p, q: the gripper position and orientation in <span class="mono">observation.state</span>. Measured on all 62 arm-episodes; not stated in the dataset card.</p>
+            </div>
+            <p class="thesis" style="font-size:18px">Suggested fix: three lines in the dataset card.</p>
+          </div>
+          <ul class="pts small">
+            <li><b>Gripper frame, not world frame.</b> Each step is expressed in the gripper&rsquo;s own axes at the previous frame.</li>
+            <li><b>One frame behind.</b> <span class="mono">action[t]</span> describes the motion that ended at frame t. Median mismatch at this alignment is 0.6 mm; at any other lag it is 2.3 to 3.6 mm.</li>
+            <li><b>It reconstructs the path.</b> Integrated this way, the actions reproduce the recorded trajectory to 0.2&ndash;0.6 mm over five seconds.</li>
+            <li><b>The gripper channel is the current width</b> already present in the state (correlation 0.99999).</li>
+            <li><b>Why it matters:</b> the first thing a policy is asked to predict is partly what it was just shown, and anyone summing actions the obvious way gets the wrong path. I did.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Bad frames dominate">
+        <div class="kicker">Label quality</div>
+        <h2>A few hundred frames dominate training and scoring</h2>
+        <div class="tiles three">
+          <div class="tile"><strong>770 frames</strong><span>of 119,267 (0.65%) have a gripper moving faster than 1.5 m/s.</span></div>
+          <div class="tile"><strong>73%</strong><span>of arm 2&rsquo;s squared action energy sits in those frames.</span></div>
+          <div class="tile"><strong>&times;1.9</strong><span>Arm 2&rsquo;s normalisation scale with them (9.3&ndash;10.1 mm) versus without (4.9&ndash;5.3 mm).</span></div>
+        </div>
+        <div class="cols" style="margin-top:22px">
+          <table class="tight">
+            <thead><tr><th>Reported speed</th><th class="num">Arm-frames</th><th class="num">Typical acceleration</th></tr></thead>
+            <tbody>
+              <tr><td>1.0 &ndash; 1.5 m/s</td><td class="num">1,237</td><td class="num">6 m/s&sup2;</td></tr>
+              <tr><td>1.5 &ndash; 3.0 m/s</td><td class="num">414</td><td class="num">45 &ndash; 69 m/s&sup2;</td></tr>
+              <tr><td>above 3.0 m/s</td><td class="num">297</td><td class="num">142 m/s&sup2;</td></tr>
+            </tbody>
+          </table>
+          <ul class="pts small">
+            <li>Below 1.5 m/s the motion looks like a hand. Above it, accelerations of 5 to 14 g look like tracking glitches.</li>
+            <li>The 414 frames I only called &ldquo;fast&rdquo; onsite behave like the teleports. An <b>acceleration limit near 3 g</b> separates the two populations better than a speed threshold.</li>
+            <li>Still uncalibrated: there is no ground truth. It needs your QA labels.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Camera witness">
+        <div class="kicker">Using the fixed cameras as ground truth</div>
+        <h2>The scene camera as an independent witness: episode 7</h2>
+        <div class="cols wide-left" style="gap:24px">
+          <div class="fig"><img src="/assets/starpilot-followup/witness_ep7.png" alt="Three stacked time series for episode 7, 28 to 52 seconds. Top: published pose speed; arm 2 rises above 10 metres per second between 39 and 45 seconds while arm 1 stays low. Middle: image speed of both grippers in the scene camera stays ordinary throughout. Bottom: disagreement between camera and projected pose rises from tens of pixels to about a thousand pixels for arm 2 only."></div>
+          <ul class="pts small">
+            <li><b>Published pose, arm 2:</b> travels 3.37 m during the outage.</li>
+            <li><b>Scene camera <span class="mono">base_0</span>:</b> the gripper moves 45 px, about 8 cm.</li>
+            <li><b>Disagreement:</b> 10&ndash;40 px normally, about 1,000 px in the outage, for arm 2 only.</li>
+            <li><b>How:</b> a classical feature tracker on the gripper plus a simple camera model fitted on the clean part of the same episode. No calibration file, no learned model.</li>
+            <li><b>Limits:</b> a crude tracker. It catches metre-scale failures, not centimetre ones, and it has run on one episode.</li>
+          </ul>
+        </div>
+        <p class="foot">This is a gate stage that needs nothing beyond what the cells already record.</p>
+      </section>
+
+      <section class="slide" data-title="What the model uses">
+        <div class="kicker">Input check on the existing checkpoint</div>
+        <h2>The model leans on the state more than on any camera</h2>
+        <div class="cols wide-left">
+          <div role="img" aria-label="Bar chart of extra error after one second when an input is swapped for another episode's: task sentence 1.0 mm, wrist depth 1.0, scene cameras 3.4, wrist RGB 4.1, all wrist views 5.3, all images 9.6, 46-D state 10.4, everything 16.9.">
+            <div class="axis-note" style="margin-bottom:12px">Extra error after 1 second when this input is swapped for another episode&rsquo;s, mm &middot; 5,000-step checkpoint, trained-on episodes</div>
+            <div class="hrow"><span class="lab">Task sentence</span><span><span class="hbar" style="width:5.3%"></span><span class="val">+1.0</span></span></div>
+            <div class="hrow"><span class="lab">Wrist depth</span><span><span class="hbar" style="width:5.3%"></span><span class="val">+1.0</span></span></div>
+            <div class="hrow"><span class="lab">Scene cameras</span><span><span class="hbar" style="width:18.1%"></span><span class="val">+3.4</span></span></div>
+            <div class="hrow"><span class="lab">Wrist RGB</span><span><span class="hbar" style="width:21.8%"></span><span class="val">+4.1</span></span></div>
+            <div class="hrow"><span class="lab">All wrist views</span><span><span class="hbar" style="width:28.2%"></span><span class="val">+5.3</span></span></div>
+            <div class="hrow"><span class="lab">All images</span><span><span class="hbar" style="width:51.1%"></span><span class="val">+9.6</span></span></div>
+            <div class="hrow"><span class="lab">46-D state</span><span><span class="hbar" style="width:55.3%"></span><span class="val">+10.4</span></span></div>
+            <div class="hrow"><span class="lab">Everything</span><span><span class="hbar" style="width:89.9%"></span><span class="val">+16.9</span></span></div>
+            <p style="font-size:14px;color:var(--light-muted);margin-top:14px;line-height:1.5">Caution: these are effects inside a model that has not fitted. They show what this checkpoint leans on, not what a trained policy would need.</p>
+          </div>
+          <div class="card" style="align-self:start">
+            <h3>The state can give the cell away</h3>
+            <table class="tight">
+              <thead><tr><th>Cell</th><th>Arm 1 IMU</th><th>Arm 2 IMU</th></tr></thead>
+              <tbody>
+                <tr><td>Cell-01</td><td>alive</td><td>alive</td></tr>
+                <tr><td>Cell-02</td><td>alive</td><td>all zero</td></tr>
+                <tr><td>Cell-03</td><td>all zero</td><td>all zero</td></tr>
+                <tr><td>Cell-04</td><td>all zero</td><td>alive</td></tr>
+                <tr><td>Cell-05</td><td>all zero</td><td>all zero</td></tr>
+              </tbody>
+            </table>
+            <p style="font-size:14.5px;line-height:1.5;margin-top:12px">Each cell holds one task cycle, so a model can read the task from the state without looking at an image.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="The split">
+        <div class="kicker">The split you asked for</div>
+        <h2>Wrist cameras in, scene cameras as the check: what the data allows</h2>
+        <div class="cols wide-right">
+          <ul class="pts small">
+            <li><b>A cell is a task.</b> No task appears in two cells, so &ldquo;new scene&rdquo; and &ldquo;new task&rdquo; cannot be separated with umiSample.</li>
+            <li><b>My earlier held-out episodes were close neighbours:</b> each had training episodes from the same operator, cell and day.</li>
+            <li><b>Episodes 7 and 8</b> are two cuts of one recording and must stay together.</li>
+            <li><b>Hardest fair test available:</b> a new operator on a new day inside a known cell.</li>
+            <li><b>Inputs compared:</b> all six views, wrist RGB only, wrist RGB + depth, scene only. Gripper width is the only state in every arm.</li>
+          </ul>
+          <div class="card" style="align-self:start">
+            <h3>Proposed split: 24 train / 7 held out</h3>
+            <table class="tight">
+              <thead><tr><th>Cell</th><th>Held out</th><th>Why</th></tr></thead>
+              <tbody>
+                <tr><td>Cell-01</td><td>ep 6</td><td>only operator_11 episode, only one from July 19</td></tr>
+                <tr><td>Cell-02</td><td>ep 7 + 8</td><td>one recording; only operator_06 material</td></tr>
+                <tr><td>Cell-03</td><td>ep 21 + 22</td><td>both operator_03, both July 19</td></tr>
+                <tr><td>Cell-04</td><td>ep 28</td><td>only operator_08 episode in the cell</td></tr>
+                <tr><td>Cell-05</td><td>ep 30</td><td>weak: one operator, one day in this cell</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="foot">In the wrist-only arm the scene cameras are never a model input. They are used to check the labels and to score.</p>
+      </section>
+
+      <section class="slide" data-title="Gate 0">
+        <div class="kicker">Before any camera comparison &middot; <span class="tag">Designed, not run</span></div>
+        <h2>Gate 0: prove the recipe can learn before comparing cameras</h2>
+        <div class="cols">
+          <ul class="pts">
+            <li><b>Why:</b> comparing wrist-only against all-views says nothing while both lose to standing still.</li>
+            <li><b>What:</b> one cell (Cell-03, 8 training episodes), all views, with the label alignment and normalisation fixed.</li>
+            <li><b>Pass:</b> on its own training episodes, error after one second at least 30% below &ldquo;stay still&rdquo;.</li>
+          </ul>
+          <ul class="pts">
+            <li><b>If it fails:</b> fix the recipe (label shift, clean normalisation, 10 Hz targets). No camera experiments until it passes.</li>
+            <li><b>If it passes:</b> run the input arms on the group-aware split, at the step count the gate needed.</li>
+            <li><b>Cost:</b> about 9 GPU-hours for the gate and about 40 for the arms, on one RTX 5090.</li>
+          </ul>
+        </div>
+        <p class="thesis">A model that cannot fit its training set cannot tell you which camera matters.</p>
+      </section>
+
+      <section class="slide" data-title="Questions for you">
+        <div class="kicker">What only you can answer</div>
+        <h2>Five questions</h2>
+        <div class="qs">
+          <p><i>1.</i><b>What tracks the gripper pose in the cells?</b> In the scene views of Cells 01 and 02 each gripper carries a three-lobed tracker puck, and one sibling dataset is typed <span class="mono">pika_gripper</span>. If pose comes from base stations, the scene cameras are a fully independent check. This is my inference; it is not in the dataset cards.</p>
+          <p><i>2.</i><b>Cell IMUs:</b> in Cells 02 to 05 one or both wrist IMUs read zero for whole episodes. Not installed, or not recorded?</p>
+          <p><i>3.</i><b>egosample card:</b> the README says 375 episodes, 107 clips, 38.4 hours. The repository holds 222 episodes in 101 runs, 37.7 hours. Which is intended?</p>
+          <p><i>4.</i><b>Could one task be recorded in two cells?</b> A few such episodes would separate scene from task, which is the test this split is really after.</p>
+          <p><i>5.</i><b>QA labels:</b> is there a set of frames your reviewers marked good or bad that I can calibrate the gate thresholds against?</p>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Where this stands">
+        <div class="kicker">Status</div>
+        <h2>Where this stands</h2>
+        <div class="tiles three" style="align-items:stretch">
+          <div class="card"><h3>Done since December 3</h3>
+            <ul class="pts small">
+              <li>Existing checkpoints re-scored with a corrected metric</li>
+              <li>Action definition measured on all 62 arm-episodes</li>
+              <li>Bad-frame impact on labels and normalisation quantified</li>
+              <li>Scene-camera witness prototyped on episode 7</li>
+              <li>Group-aware split and Gate 0 designed</li>
+            </ul></div>
+          <div class="card"><h3>Not done</h3>
+            <ul class="pts small">
+              <li>No new model trained</li>
+              <li>Second onsite run not yet re-scored</li>
+              <li>Camera witness run on one episode only</li>
+              <li>Gate thresholds still uncalibrated</li>
+            </ul></div>
+          <div class="card"><h3>Next</h3>
+            <ul class="pts small">
+              <li>Gate 0, then the input arms</li>
+              <li>Camera witness over all 31 episodes</li>
+              <li>One cleaned, pooled set across the 22 public pose datasets, with a quality report</li>
+            </ul></div>
+        </div>
+        <p class="thesis">The same rule as the gate: if a result of mine does not hold up, I say so and rebuild it.</p>
+        <p class="foot">Data: <a href="https://huggingface.co/datasets/starpilot-ai/umiSample" target="_blank" rel="noopener">starpilot-ai/umiSample</a> and <a href="https://huggingface.co/datasets/starpilot-ai/egosample" target="_blank" rel="noopener">starpilot-ai/egosample</a> (CC-BY-4.0) &middot; Earlier deck: <a href="/slides/starpilot-onsite/">December 3 onsite walkthrough</a></p>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="bottombar">
+    <div class="progress"><div id="progress"></div></div>
+    <div class="transport">
+      <div class="nav">
+        <button class="bar-btn" id="btn-prev" type="button">&larr; Prev</button>
+        <span class="counter" id="counter"></span>
+        <button class="bar-btn" id="btn-next" type="button">Next &rarr;</button>
+      </div>
+      <span class="hint">&larr; / &rarr; keys to move &middot; click the slide to advance &middot; F for fullscreen</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var stage = document.getElementById('stage');
+      var wrap = document.getElementById('wrap');
+      var slides = Array.prototype.slice.call(stage.querySelectorAll('.slide'));
+      var counter = document.getElementById('counter');
+      var progress = document.getElementById('progress');
+      var prev = document.getElementById('btn-prev');
+      var next = document.getElementById('btn-next');
+      var cur = 0;
+      function fit() {
+        var pad = document.fullscreenElement ? 0 : 20;
+        var s = Math.min((wrap.clientWidth - pad) / 1280, (wrap.clientHeight - pad) / 720);
+        stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+      }
+      function show(i, push) {
+        cur = Math.max(0, Math.min(slides.length - 1, i));
+        slides.forEach(function (el, k) { el.classList.toggle('on', k === cur); });
+        counter.textContent = 'Slide ' + (cur + 1) + ' of ' + slides.length + ' · ' + slides[cur].getAttribute('data-title');
+        progress.style.width = ((cur + 1) / slides.length * 100) + '%';
+        prev.disabled = cur === 0;
+        next.disabled = cur === slides.length - 1;
+        if (push) { history.replaceState(null, '', '#slide-' + (cur + 1)); }
+      }
+      function fromHash() {
+        var m = /^#slide-(\d+)$/.exec(location.hash);
+        return m ? parseInt(m[1], 10) - 1 : 0;
+      }
+      function full() {
+        if (document.fullscreenElement) { document.exitFullscreen(); }
+        else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+      }
+      prev.addEventListener('click', function () { show(cur - 1, true); });
+      next.addEventListener('click', function () { show(cur + 1, true); });
+      document.getElementById('btn-full').addEventListener('click', full);
+      stage.addEventListener('click', function (e) {
+        if (e.target.closest('a')) { return; }
+        var r = stage.getBoundingClientRect();
+        show(cur + ((e.clientX - r.left) < r.width * 0.2 ? -1 : 1), true);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(cur + 1, true); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1, true); }
+        else if (e.key === 'Home') { show(0, true); }
+        else if (e.key === 'End') { show(slides.length - 1, true); }
+        else if (e.key === 'f' || e.key === 'F') { full(); }
+      });
+      window.addEventListener('resize', fit);
+      document.addEventListener('fullscreenchange', function () { setTimeout(fit, 60); });
+      window.addEventListener('hashchange', function () { show(fromHash(), false); });
+      fit();
+      show(fromHash(), false);
+    })();
+  </script>
+</body>
+</html>
