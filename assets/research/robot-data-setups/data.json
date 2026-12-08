@@ -1,0 +1,2352 @@
+{
+ "inventory": {
+  "gripper_datasets": [
+   {
+    "dataset": "umiSample",
+    "family": "A2 fixed cell, second generation (46-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 46,
+    "cameras": {
+     "left_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "left_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "base_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "base_1_camera_rgb_image": [
+      480,
+      640
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 0,
+    "depth_streams": 2,
+    "episodes": 31,
+    "frames": 119267,
+    "minutes": 66.25944444444444,
+    "tasks": 7,
+    "arm_steps": 238472,
+    "arm_steps_over_1p5": 711,
+    "imu_arm_episodes": 62,
+    "imu_arm_episodes_all_zero": 36,
+    "has_pose_abs": true,
+    "extra_columns": []
+   },
+   {
+    "dataset": "YAMGripper_Bathroom_VanityRestock",
+    "family": "A2 fixed cell, second generation (46-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 46,
+    "cameras": {
+     "left_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "left_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "base_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "base_1_camera_rgb_image": [
+      480,
+      640
+     ],
+     "base_2_camera_rgb_image": [
+      480,
+      640
+     ],
+     "base_3_camera_rgb_image": [
+      480,
+      640
+     ]
+    },
+    "n_scene": 4,
+    "n_fisheye": 0,
+    "depth_streams": 2,
+    "episodes": 2,
+    "frames": 3197,
+    "minutes": 1.776111111111111,
+    "tasks": 2,
+    "arm_steps": 6390,
+    "arm_steps_over_1p5": 0,
+    "imu_arm_episodes": 4,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": true,
+    "extra_columns": []
+   },
+   {
+    "dataset": "YAMGripper_BlackShirtFolding",
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "robot_type": "pika_gripper",
+    "state_dim": 32,
+    "cameras": {
+     "realsense_rgb": [
+      480,
+      848
+     ],
+     "realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "scene_rgb": [
+      1024,
+      1024
+     ],
+     "scene_rgb_2": [
+      1024,
+      1024
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 2,
+    "depth_streams": 2,
+    "episodes": 1,
+    "frames": 4098,
+    "minutes": 2.2766666666666664,
+    "tasks": 1,
+    "arm_steps": 8194,
+    "arm_steps_over_1p5": 107,
+    "imu_arm_episodes": 2,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": []
+   },
+   {
+    "dataset": "YAMGripper_Cafe_HotDrinks",
+    "family": "A2 fixed cell, second generation (46-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 46,
+    "cameras": {
+     "left_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "left_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "base_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "base_1_camera_rgb_image": [
+      480,
+      640
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 0,
+    "depth_streams": 2,
+    "episodes": 2,
+    "frames": 2617,
+    "minutes": 1.453888888888889,
+    "tasks": 2,
+    "arm_steps": 5230,
+    "arm_steps_over_1p5": 0,
+    "imu_arm_episodes": 4,
+    "imu_arm_episodes_all_zero": 2,
+    "has_pose_abs": true,
+    "extra_columns": []
+   },
+   {
+    "dataset": "YAMGripper_Kitchen_FreezerFilling",
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 32,
+    "cameras": {
+     "realsense_rgb": [
+      480,
+      848
+     ],
+     "realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "scene_rgb": [
+      1024,
+      1024
+     ],
+     "scene_rgb_2": [
+      1024,
+      1024
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 2,
+    "depth_streams": 2,
+    "episodes": 1,
+    "frames": 1398,
+    "minutes": 0.7766666666666667,
+    "tasks": 1,
+    "arm_steps": 2794,
+    "arm_steps_over_1p5": 155,
+    "imu_arm_episodes": 2,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": []
+   },
+   {
+    "dataset": "YAMGripper_Kitchen_FridgeFilling",
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 32,
+    "cameras": {
+     "realsense_rgb": [
+      480,
+      848
+     ],
+     "realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "scene_rgb": [
+      1024,
+      1024
+     ],
+     "scene_rgb_2": [
+      1024,
+      1024
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 2,
+    "depth_streams": 2,
+    "episodes": 1,
+    "frames": 6902,
+    "minutes": 3.8344444444444443,
+    "tasks": 1,
+    "arm_steps": 13802,
+    "arm_steps_over_1p5": 137,
+    "imu_arm_episodes": 2,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": []
+   },
+   {
+    "dataset": "YAMGripper_Kitchen_WashUp",
+    "family": "A2 fixed cell, second generation (46-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 46,
+    "cameras": {
+     "left_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "left_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "base_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "base_1_camera_rgb_image": [
+      480,
+      640
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 0,
+    "depth_streams": 2,
+    "episodes": 2,
+    "frames": 3862,
+    "minutes": 2.145555555555555,
+    "tasks": 2,
+    "arm_steps": 7720,
+    "arm_steps_over_1p5": 1,
+    "imu_arm_episodes": 4,
+    "imu_arm_episodes_all_zero": 4,
+    "has_pose_abs": true,
+    "extra_columns": []
+   },
+   {
+    "dataset": "YAMGripper_LivingRoom_BananaPacking",
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 32,
+    "cameras": {
+     "realsense_rgb": [
+      480,
+      848
+     ],
+     "realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "scene_rgb": [
+      1024,
+      1024
+     ],
+     "scene_rgb_2": [
+      1024,
+      1024
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 2,
+    "depth_streams": 2,
+    "episodes": 1,
+    "frames": 2845,
+    "minutes": 1.5805555555555555,
+    "tasks": 1,
+    "arm_steps": 5688,
+    "arm_steps_over_1p5": 33,
+    "imu_arm_episodes": 2,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": []
+   },
+   {
+    "dataset": "YAMGripper_LivingRoom_CucumberUnpacking",
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 32,
+    "cameras": {
+     "realsense_rgb": [
+      480,
+      848
+     ],
+     "realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "scene_rgb": [
+      1024,
+      1024
+     ],
+     "scene_rgb_2": [
+      1024,
+      1024
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 2,
+    "depth_streams": 2,
+    "episodes": 1,
+    "frames": 3160,
+    "minutes": 1.7555555555555555,
+    "tasks": 1,
+    "arm_steps": 6318,
+    "arm_steps_over_1p5": 0,
+    "imu_arm_episodes": 2,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": []
+   },
+   {
+    "dataset": "YAMGripper_LivingRoom_GarbagePacking",
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 32,
+    "cameras": {
+     "realsense_rgb": [
+      480,
+      848
+     ],
+     "realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "scene_rgb": [
+      1024,
+      1024
+     ],
+     "scene_rgb_2": [
+      1024,
+      1024
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 2,
+    "depth_streams": 2,
+    "episodes": 1,
+    "frames": 2191,
+    "minutes": 1.2172222222222222,
+    "tasks": 1,
+    "arm_steps": 4380,
+    "arm_steps_over_1p5": 348,
+    "imu_arm_episodes": 2,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": []
+   },
+   {
+    "dataset": "YAMGripper_MatFolding",
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "robot_type": "pika_gripper",
+    "state_dim": 32,
+    "cameras": {
+     "realsense_rgb": [
+      480,
+      848
+     ],
+     "realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "scene_rgb": [
+      1024,
+      1024
+     ],
+     "scene_rgb_2": [
+      1024,
+      1024
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 2,
+    "depth_streams": 2,
+    "episodes": 1,
+    "frames": 1163,
+    "minutes": 0.6461111111111111,
+    "tasks": 1,
+    "arm_steps": 2324,
+    "arm_steps_over_1p5": 66,
+    "imu_arm_episodes": 2,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": []
+   },
+   {
+    "dataset": "YAMGripper_Office_DeskTidy",
+    "family": "A2 fixed cell, second generation (46-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 46,
+    "cameras": {
+     "left_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "left_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "base_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "base_1_camera_rgb_image": [
+      480,
+      640
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 0,
+    "depth_streams": 2,
+    "episodes": 2,
+    "frames": 3105,
+    "minutes": 1.725,
+    "tasks": 2,
+    "arm_steps": 6206,
+    "arm_steps_over_1p5": 0,
+    "imu_arm_episodes": 4,
+    "imu_arm_episodes_all_zero": 4,
+    "has_pose_abs": true,
+    "extra_columns": []
+   },
+   {
+    "dataset": "YAMGripper_Office_PhoneStand",
+    "family": "A2 fixed cell, second generation (46-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 46,
+    "cameras": {
+     "left_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "left_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "base_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "base_1_camera_rgb_image": [
+      480,
+      640
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 0,
+    "depth_streams": 2,
+    "episodes": 1,
+    "frames": 1982,
+    "minutes": 1.1011111111111112,
+    "tasks": 1,
+    "arm_steps": 3962,
+    "arm_steps_over_1p5": 2,
+    "imu_arm_episodes": 2,
+    "imu_arm_episodes_all_zero": 1,
+    "has_pose_abs": true,
+    "extra_columns": []
+   },
+   {
+    "dataset": "YAMGripper_PinkPoloFolding",
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "robot_type": "pika_gripper",
+    "state_dim": 32,
+    "cameras": {
+     "realsense_rgb": [
+      480,
+      848
+     ],
+     "realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb": [
+      480,
+      848
+     ],
+     "arm2_realsense_rgb_depth": [
+      480,
+      848
+     ],
+     "scene_rgb": [
+      1024,
+      1024
+     ],
+     "scene_rgb_2": [
+      1024,
+      1024
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 2,
+    "depth_streams": 2,
+    "episodes": 1,
+    "frames": 4119,
+    "minutes": 2.2883333333333336,
+    "tasks": 1,
+    "arm_steps": 8236,
+    "arm_steps_over_1p5": 64,
+    "imu_arm_episodes": 2,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": []
+   },
+   {
+    "dataset": "cell1_20260509_5foldingepisodes",
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 32,
+    "cameras": {
+     "left_wrist_0_camera_rgb_image": [
+      480,
+      848
+     ],
+     "left_wrist_0_camera_rgb_image_depth": [
+      480,
+      848
+     ],
+     "right_wrist_0_camera_rgb_image": [
+      480,
+      848
+     ],
+     "right_wrist_0_camera_rgb_image_depth": [
+      480,
+      848
+     ],
+     "base_0_camera_rgb_image": [
+      1024,
+      1024
+     ],
+     "base_1_camera_rgb_image": [
+      1024,
+      1024
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 2,
+    "depth_streams": 2,
+    "episodes": 4,
+    "frames": 9542,
+    "minutes": 5.301111111111111,
+    "tasks": 1,
+    "arm_steps": 19076,
+    "arm_steps_over_1p5": 3,
+    "imu_arm_episodes": 8,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": []
+   },
+   {
+    "dataset": "cell1_20260512_electronics-packing_esp-cable-2servoblue-bb-jumpersff-mm-prototypeboar",
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 32,
+    "cameras": {
+     "left_wrist_0_camera_rgb_image": [
+      480,
+      848
+     ],
+     "left_wrist_0_camera_rgb_image_depth": [
+      480,
+      848
+     ],
+     "right_wrist_0_camera_rgb_image": [
+      480,
+      848
+     ],
+     "right_wrist_0_camera_rgb_image_depth": [
+      480,
+      848
+     ],
+     "base_0_camera_rgb_image": [
+      800,
+      1280
+     ],
+     "base_1_camera_rgb_image": [
+      1024,
+      1024
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 1,
+    "depth_streams": 2,
+    "episodes": 5,
+    "frames": 15396,
+    "minutes": 8.553333333333335,
+    "tasks": 1,
+    "arm_steps": 30782,
+    "arm_steps_over_1p5": 32,
+    "imu_arm_episodes": 10,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": []
+   },
+   {
+    "dataset": "cell1_20260513_electronics-packing_esp-cable-2bb-jumpersmf-ff-dcy-dc_unpacking",
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 32,
+    "cameras": {
+     "left_wrist_0_camera_rgb_image": [
+      480,
+      848
+     ],
+     "left_wrist_0_camera_rgb_image_depth": [
+      480,
+      848
+     ],
+     "right_wrist_0_camera_rgb_image": [
+      480,
+      848
+     ],
+     "right_wrist_0_camera_rgb_image_depth": [
+      480,
+      848
+     ],
+     "base_0_camera_rgb_image": [
+      800,
+      1280
+     ],
+     "base_1_camera_rgb_image": [
+      1024,
+      1024
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 1,
+    "depth_streams": 2,
+    "episodes": 8,
+    "frames": 14466,
+    "minutes": 8.036666666666667,
+    "tasks": 1,
+    "arm_steps": 28916,
+    "arm_steps_over_1p5": 37,
+    "imu_arm_episodes": 16,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": []
+   },
+   {
+    "dataset": "cell1_20260515_blue-short-sleeve-polo_folding_unfolding_fault_episode-1-4",
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 32,
+    "cameras": {
+     "left_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "left_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "base_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "base_1_camera_rgb_image": [
+      768,
+      1024
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 0,
+    "depth_streams": 2,
+    "episodes": 4,
+    "frames": 4700,
+    "minutes": 2.611111111111111,
+    "tasks": 1,
+    "arm_steps": 9392,
+    "arm_steps_over_1p5": 4,
+    "imu_arm_episodes": 8,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": []
+   },
+   {
+    "dataset": "cell1_20260518_electronics-packing_2esp-cable-bb-jumpersmm-2dcy_unpacking_unfolding",
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 32,
+    "cameras": {
+     "left_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "left_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "base_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "base_1_camera_rgb_image": [
+      768,
+      1024
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 0,
+    "depth_streams": 2,
+    "episodes": 1,
+    "frames": 2287,
+    "minutes": 1.2705555555555557,
+    "tasks": 1,
+    "arm_steps": 4572,
+    "arm_steps_over_1p5": 3,
+    "imu_arm_episodes": 2,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": []
+   },
+   {
+    "dataset": "cell1_20260519_hossam_t-shirt-folding_20260519_173721",
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "robot_type": "starpilot_yam_gripper",
+    "state_dim": 32,
+    "cameras": {
+     "left_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "left_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "right_wrist_0_camera_rgb_image_depth": [
+      480,
+      640
+     ],
+     "base_0_camera_rgb_image": [
+      480,
+      640
+     ],
+     "base_1_camera_rgb_image": [
+      768,
+      1024
+     ]
+    },
+    "n_scene": 2,
+    "n_fisheye": 0,
+    "depth_streams": 2,
+    "episodes": 2,
+    "frames": 1348,
+    "minutes": 0.7488888888888888,
+    "tasks": 1,
+    "arm_steps": 2692,
+    "arm_steps_over_1p5": 10,
+    "imu_arm_episodes": 4,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": []
+   },
+   {
+    "dataset": "mobile_umi_test",
+    "family": "B mobile rig: head stereo camera + wrist cameras + marker cubes",
+    "robot_type": "vio_rig_handheld_bimanual",
+    "state_dim": 23,
+    "cameras": {
+     "stereo_left": [
+      400,
+      640
+     ],
+     "stereo_right": [
+      400,
+      640
+     ],
+     "wrist_A": [
+      400,
+      640
+     ],
+     "wrist_B": [
+      400,
+      640
+     ]
+    },
+    "n_scene": 0,
+    "n_fisheye": 0,
+    "depth_streams": 0,
+    "episodes": 1,
+    "frames": 900,
+    "minutes": 0.5,
+    "tasks": 1,
+    "arm_steps": 1798,
+    "arm_steps_over_1p5": 0,
+    "imu_arm_episodes": 0,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": [
+     "observation.head.pose_world",
+     "observation.gripper_A.pose_world",
+     "observation.gripper_A.pose_head",
+     "observation.gripper_A.opening",
+     "observation.imu_A",
+     "observation.gripper_B.pose_world",
+     "observation.gripper_B.pose_head",
+     "observation.gripper_B.opening",
+     "observation.imu_B",
+     "valid",
+     "pose_source",
+     "head_vo_inliers",
+     "exposure_t"
+    ]
+   },
+   {
+    "dataset": "mobile_umi_test_3",
+    "family": "B mobile rig: head stereo camera + wrist cameras + marker cubes",
+    "robot_type": "vio_rig_handheld_bimanual",
+    "state_dim": 23,
+    "cameras": {
+     "stereo_left": [
+      400,
+      640
+     ],
+     "stereo_right": [
+      400,
+      640
+     ],
+     "wrist_A": [
+      400,
+      640
+     ],
+     "wrist_B": [
+      400,
+      640
+     ]
+    },
+    "n_scene": 0,
+    "n_fisheye": 0,
+    "depth_streams": 0,
+    "episodes": 3,
+    "frames": 4099,
+    "minutes": 2.277222222222222,
+    "tasks": 3,
+    "arm_steps": 6673,
+    "arm_steps_over_1p5": 4,
+    "imu_arm_episodes": 0,
+    "imu_arm_episodes_all_zero": 0,
+    "has_pose_abs": false,
+    "extra_columns": [
+     "observation.head.pose_world",
+     "observation.gripper_A.pose_world",
+     "observation.gripper_A.pose_head",
+     "observation.gripper_A.opening",
+     "observation.imu_A",
+     "observation.gripper_B.pose_world",
+     "observation.gripper_B.pose_head",
+     "observation.gripper_B.opening",
+     "observation.imu_B",
+     "valid",
+     "pose_source",
+     "head_vo_inliers",
+     "exposure_t"
+    ]
+   }
+  ],
+  "gripper_families": [
+   {
+    "family": "A1 fixed cell, first generation (32-D state)",
+    "datasets": 14,
+    "episodes": 32,
+    "frames": 73615,
+    "minutes": 40.897222222222226,
+    "tasks": 14,
+    "arm_steps": 147166,
+    "over": 999,
+    "imu_n": 64,
+    "imu_dead": 0,
+    "over_pct": 0.6788252721416631
+   },
+   {
+    "family": "A2 fixed cell, second generation (46-D state)",
+    "datasets": 6,
+    "episodes": 40,
+    "frames": 134030,
+    "minutes": 74.46111111111111,
+    "tasks": 16,
+    "arm_steps": 267980,
+    "over": 714,
+    "imu_n": 80,
+    "imu_dead": 47,
+    "over_pct": 0.2664377938652138
+   },
+   {
+    "family": "B mobile rig: head stereo camera + wrist cameras + marker cubes",
+    "datasets": 2,
+    "episodes": 4,
+    "frames": 4999,
+    "minutes": 2.777222222222222,
+    "tasks": 4,
+    "arm_steps": 8471,
+    "over": 4,
+    "imu_n": 0,
+    "imu_dead": 0,
+    "over_pct": 0.047219926809113445
+   }
+  ],
+  "head_camera": {
+   "egosample": {
+    "segments": 222,
+    "runs": 101,
+    "hours": 37.67315138888888,
+    "devices": 36,
+    "jobs": 51,
+    "segment_s_median": 300.0195,
+    "segment_s_max": 3237.451,
+    "by_category": [
+     {
+      "category": "(no label)",
+      "runs": 28,
+      "segments": 65,
+      "hours": 18.566732777777776
+     },
+     {
+      "category": "Creative Workshops",
+      "runs": 7,
+      "segments": 13,
+      "hours": 2.629961111111111
+     },
+     {
+      "category": "Construction and Hardware",
+      "runs": 7,
+      "segments": 25,
+      "hours": 2.126274722222222
+     },
+     {
+      "category": "Clothing and Fashion",
+      "runs": 7,
+      "segments": 17,
+      "hours": 1.863431111111111
+     },
+     {
+      "category": "Repair Services",
+      "runs": 5,
+      "segments": 17,
+      "hours": 1.6262430555555556
+     },
+     {
+      "category": "Agriculture and Farming",
+      "runs": 3,
+      "segments": 4,
+      "hours": 1.4991344444444445
+     },
+     {
+      "category": "Food and Beverage",
+      "runs": 3,
+      "segments": 9,
+      "hours": 1.4351752777777778
+     },
+     {
+      "category": "Industrial Manufacturing",
+      "runs": 5,
+      "segments": 12,
+      "hours": 1.4277113888888888
+     },
+     {
+      "category": "Animal Care",
+      "runs": 4,
+      "segments": 7,
+      "hours": 1.4088652777777777
+     },
+     {
+      "category": "Printing and Design",
+      "runs": 7,
+      "segments": 13,
+      "hours": 1.1725666666666668
+     },
+     {
+      "category": "Retail and Consumer Goods",
+      "runs": 6,
+      "segments": 13,
+      "hours": 1.1191144444444445
+     },
+     {
+      "category": "Energy and Utilities",
+      "runs": 7,
+      "segments": 8,
+      "hours": 1.0157786111111111
+     },
+     {
+      "category": "Laboratory / Scientific",
+      "runs": 5,
+      "segments": 9,
+      "hours": 0.5828866666666667
+     },
+     {
+      "category": "Cleaning and Sanitation",
+      "runs": 3,
+      "segments": 3,
+      "hours": 0.49939333333333336
+     },
+     {
+      "category": "Automotive and Transport",
+      "runs": 3,
+      "segments": 3,
+      "hours": 0.3670675
+     },
+     {
+      "category": "Beauty and Personal Care",
+      "runs": 1,
+      "segments": 4,
+      "hours": 0.332815
+     }
+    ]
+   },
+   "ego_sample_v0_1_2": {
+    "segments": 879,
+    "runs": 165,
+    "hours": 100.25997472222224,
+    "devices": 43,
+    "jobs": 48,
+    "segment_s_median": 390.006,
+    "segment_s_max": 600.033,
+    "by_category": [
+     {
+      "category": "Automotive and Transport",
+      "runs": 16,
+      "segments": 176,
+      "hours": 26.10958722222222
+     },
+     {
+      "category": "Clothing and Fashion",
+      "runs": 22,
+      "segments": 151,
+      "hours": 17.488961666666665
+     },
+     {
+      "category": "Creative Workshops",
+      "runs": 19,
+      "segments": 114,
+      "hours": 11.266563611111112
+     },
+     {
+      "category": "Food and Beverage",
+      "runs": 13,
+      "segments": 64,
+      "hours": 6.719797499999999
+     },
+     {
+      "category": "Printing and Design",
+      "runs": 15,
+      "segments": 63,
+      "hours": 6.375490833333333
+     },
+     {
+      "category": "Laboratory / Scientific",
+      "runs": 9,
+      "segments": 54,
+      "hours": 6.192560833333333
+     },
+     {
+      "category": "Construction and Hardware",
+      "runs": 12,
+      "segments": 55,
+      "hours": 5.299281388888889
+     },
+     {
+      "category": "Repair Services",
+      "runs": 18,
+      "segments": 62,
+      "hours": 4.596225277777778
+     },
+     {
+      "category": "Industrial Manufacturing",
+      "runs": 8,
+      "segments": 29,
+      "hours": 3.8401936111111112
+     },
+     {
+      "category": "Retail and Consumer Goods",
+      "runs": 8,
+      "segments": 41,
+      "hours": 3.801343333333333
+     },
+     {
+      "category": "Cleaning and Sanitation",
+      "runs": 11,
+      "segments": 21,
+      "hours": 2.7301291666666665
+     },
+     {
+      "category": "Backyard / Yard",
+      "runs": 2,
+      "segments": 15,
+      "hours": 2.47743
+     },
+     {
+      "category": "Animal Care",
+      "runs": 3,
+      "segments": 10,
+      "hours": 1.3166233333333333
+     },
+     {
+      "category": "Energy and Utilities",
+      "runs": 6,
+      "segments": 13,
+      "hours": 1.0927994444444444
+     },
+     {
+      "category": "Agriculture and Farming",
+      "runs": 1,
+      "segments": 4,
+      "hours": 0.5832638888888888
+     },
+     {
+      "category": "Beauty and Personal Care",
+      "runs": 2,
+      "segments": 7,
+      "hours": 0.3697236111111111
+     }
+    ]
+   },
+   "ego_sample_v0_1_3": {
+    "segments": 876,
+    "runs": 165,
+    "hours": 99.903365,
+    "devices": 43,
+    "jobs": 47,
+    "segment_s_median": 401.39599999999996,
+    "segment_s_max": 600.033,
+    "by_category": [
+     {
+      "category": "Automotive and Transport",
+      "runs": 16,
+      "segments": 173,
+      "hours": 25.7529775
+     },
+     {
+      "category": "Clothing and Fashion",
+      "runs": 22,
+      "segments": 151,
+      "hours": 17.488961666666665
+     },
+     {
+      "category": "Creative Workshops",
+      "runs": 18,
+      "segments": 112,
+      "hours": 10.999906388888888
+     },
+     {
+      "category": "Food and Beverage",
+      "runs": 13,
+      "segments": 64,
+      "hours": 6.719797499999999
+     },
+     {
+      "category": "Printing and Design",
+      "runs": 15,
+      "segments": 63,
+      "hours": 6.375490833333333
+     },
+     {
+      "category": "Laboratory / Scientific",
+      "runs": 9,
+      "segments": 54,
+      "hours": 6.192560833333333
+     },
+     {
+      "category": "Construction and Hardware",
+      "runs": 10,
+      "segments": 52,
+      "hours": 4.999288611111111
+     },
+     {
+      "category": "Repair Services",
+      "runs": 18,
+      "segments": 62,
+      "hours": 4.596225277777778
+     },
+     {
+      "category": "Industrial Manufacturing",
+      "runs": 8,
+      "segments": 29,
+      "hours": 3.8401936111111112
+     },
+     {
+      "category": "Retail and Consumer Goods",
+      "runs": 8,
+      "segments": 41,
+      "hours": 3.801343333333333
+     },
+     {
+      "category": "Cleaning and Sanitation",
+      "runs": 11,
+      "segments": 21,
+      "hours": 2.7301291666666665
+     },
+     {
+      "category": "Backyard / Yard",
+      "runs": 2,
+      "segments": 15,
+      "hours": 2.47743
+     },
+     {
+      "category": "Animal Care",
+      "runs": 3,
+      "segments": 10,
+      "hours": 1.3166233333333333
+     },
+     {
+      "category": "Energy and Utilities",
+      "runs": 6,
+      "segments": 13,
+      "hours": 1.0927994444444444
+     },
+     {
+      "category": "Agriculture and Farming",
+      "runs": 1,
+      "segments": 4,
+      "hours": 0.5832638888888888
+     },
+     {
+      "category": "(no label)",
+      "runs": 3,
+      "segments": 5,
+      "hours": 0.56665
+     },
+     {
+      "category": "Beauty and Personal Care",
+      "runs": 2,
+      "segments": 7,
+      "hours": 0.3697236111111111
+     }
+    ]
+   },
+   "handTrackingSample": {
+    "segments": 120,
+    "runs": 44,
+    "hours": 8.450126666666666,
+    "devices": 27,
+    "jobs": 25,
+    "segment_s_median": 255.0,
+    "segment_s_max": 300.017,
+    "by_category": [
+     {
+      "category": "Creative Workshops",
+      "runs": 8,
+      "segments": 18,
+      "hours": 1.4194225
+     },
+     {
+      "category": "Repair Services",
+      "runs": 6,
+      "segments": 17,
+      "hours": 1.0935469444444443
+     },
+     {
+      "category": "Automotive and Transport",
+      "runs": 3,
+      "segments": 14,
+      "hours": 0.9333244444444444
+     },
+     {
+      "category": "Printing and Design",
+      "runs": 5,
+      "segments": 13,
+      "hours": 0.9331947222222222
+     },
+     {
+      "category": "Retail and Consumer Goods",
+      "runs": 4,
+      "segments": 12,
+      "hours": 0.9166438888888888
+     },
+     {
+      "category": "Laboratory / Scientific",
+      "runs": 3,
+      "segments": 9,
+      "hours": 0.6583383333333332
+     },
+     {
+      "category": "Food and Beverage",
+      "runs": 4,
+      "segments": 9,
+      "hours": 0.6166383333333333
+     },
+     {
+      "category": "Clothing and Fashion",
+      "runs": 2,
+      "segments": 6,
+      "hours": 0.45416666666666666
+     },
+     {
+      "category": "Energy and Utilities",
+      "runs": 1,
+      "segments": 6,
+      "hours": 0.4166808333333333
+     },
+     {
+      "category": "Cleaning and Sanitation",
+      "runs": 4,
+      "segments": 6,
+      "hours": 0.3583238888888889
+     },
+     {
+      "category": "Industrial Manufacturing",
+      "runs": 1,
+      "segments": 4,
+      "hours": 0.29990277777777774
+     },
+     {
+      "category": "Animal Care",
+      "runs": 2,
+      "segments": 4,
+      "hours": 0.21666555555555556
+     },
+     {
+      "category": "Agriculture and Farming",
+      "runs": 1,
+      "segments": 2,
+      "hours": 0.13327777777777777
+     }
+    ],
+    "labels_downloaded": 120,
+    "segments_in_repo": 120
+   },
+   "overlap": {
+    "runs_union_egosample_v012": 234,
+    "runs_in_both": 32,
+    "egosample_hours_in_runs_not_in_v012": 29.661138611111113,
+    "v012_hours_in_runs_not_in_egosample": 84.93846555555557,
+    "handtracking_runs_in_v012": 44,
+    "handtracking_runs_in_egosample": 7,
+    "handtracking_runs": 44,
+    "union_hours_lower": 129.92111333333335,
+    "union_hours_upper": 137.9331261111111
+   },
+   "scores_v012": {
+    "quality": {
+     "count": 879.0,
+     "mean": 0.9367610921501707,
+     "std": 0.03619942594706393,
+     "min": 0.636,
+     "25%": 0.912,
+     "50%": 0.941,
+     "75%": 0.954,
+     "max": 1.0
+    },
+    "hand_score": {
+     "count": 879.0,
+     "mean": 0.867606598407281,
+     "std": 0.08603573462782205,
+     "min": 0.2857,
+     "25%": 0.8182,
+     "50%": 0.8738,
+     "75%": 0.9296,
+     "max": 1.0
+    },
+    "difficulty": {
+     "hard": 483,
+     "medium": 345,
+     "easy": 51
+    },
+    "hands_requested": 287,
+    "task_description_filled": 5,
+    "operator_id_filled": 5
+   },
+   "hand_tracks_v012": {
+    "segments": 278,
+    "stride": [
+     6
+    ],
+    "hours_covered": 21.927208333333333,
+    "hours_of_those_segments": 31.10935648148148,
+    "frames_covered": 4736277,
+    "frames_detected": 789432,
+    "frames_interpolated": 3946845,
+    "share_frames_with_a_hand": 0.9717926126364653,
+    "hand_boxes": 1760418
+   },
+   "egosample_unlabelled": {
+    "segments": 65,
+    "hours": 18.56673277777778
+   }
+  }
+ },
+ "mobile_gap_geometry": {
+  "mobile_umi_test_A": {
+   "angle_pct_50_90_99": [
+    5.170152425765991,
+    10.164192581176758,
+    12.937552394866943
+   ],
+   "gaps": [],
+   "marker": 900,
+   "missing": 0,
+   "imu": 0
+  },
+  "mobile_umi_test_B": {
+   "angle_pct_50_90_99": [
+    8.300139427185059,
+    15.988025093078614,
+    19.735000152587894
+   ],
+   "gaps": [],
+   "marker": 855,
+   "missing": 0,
+   "imu": 45
+  },
+  "mobile_umi_test_3_A": {
+   "angle_pct_50_90_99": [
+    7.7360124588012695,
+    18.943542098999025,
+    31.737276802063
+   ],
+   "gaps": [
+    [
+     166,
+     1,
+     30.18108367919922,
+     0.5381414294242859
+    ],
+    [
+     666,
+     1,
+     36.98909378051758,
+     0.16315945982933044
+    ],
+    [
+     941,
+     1,
+     34.79536437988281,
+     0.1368873417377472
+    ]
+   ],
+   "marker": 3342,
+   "missing": 579,
+   "imu": 178
+  },
+  "mobile_umi_test_3_B": {
+   "angle_pct_50_90_99": [
+    10.049525260925293,
+    18.51099472045899,
+    33.8046647644043
+   ],
+   "gaps": [
+    [
+     58,
+     1,
+     38.52134704589844,
+     0.4627264142036438
+    ],
+    [
+     597,
+     1,
+     37.03078842163086,
+     0.3699164092540741
+    ]
+   ],
+   "marker": 3003,
+   "missing": 935,
+   "imu": 161
+  }
+ },
+ "hand_tracks_qc_all_120_segments": {
+  "segments": 120,
+  "runs": 44,
+  "cameras": 27,
+  "frames": 1780759,
+  "hours": 8.452648148148148,
+  "segments_by_fps": {
+   "30": 6,
+   "60": 114
+  },
+  "frames_match_labels": true,
+  "field_names": [
+   "frame_idx;mano.betas;mano.cam_t;mano.global_orient;mano.hand_pose;pose;pose.box;pose.is_right;pose.kp2d;pose.kp3d;pose.mano"
+  ],
+  "detections": 2341750,
+  "hand_hours": 10.91127314814815,
+  "assumed_true_focal_px": 600.0,
+  "focal_in_files_px": 37500.0,
+  "reproj_px_median_worst_segment": 0.16636600471085447,
+  "reproj_px_max": 2.1824622457301657,
+  "share_frames_with_hand": 0.7891629355797163,
+  "share_frames_left_and_right": 0.4277243579844325,
+  "share_frames_more_than_two": 0.052646652354417414,
+  "share_frames_same_side_twice": 0.08244742831567888,
+  "share_frames_two_boxes_overlapping": 0.05565323550238971,
+  "share_det_beyond_reach": 0.044275435037899005,
+  "share_det_points_back": 0.09024959965837515,
+  "share_det_points_back_within_reach": 0.06207280879683997,
+  "share_det_far_or_points_back": 0.10634824383473898,
+  "share_det_huge_and_very_near": 0.05100886089463008,
+  "share_frames_with_wearer_candidate": 0.7533860561704308,
+  "share_frames_more_than_two_wearer_candidates": 0.015363112021334724,
+  "share_det_box_at_border": 0.08974484893776022,
+  "share_det_any_keypoint_outside": 0.0467765559944486,
+  "share_det_5plus_keypoints_outside": 0.020923668196861322,
+  "tracks": 182105,
+  "tracks_per_minute_of_video": 359.06893084130985,
+  "steps": 2159645,
+  "share_steps_wrist_jump": 0.0,
+  "share_steps_orientation_jump": 0.030484639836639817,
+  "share_steps_side_flip": 0.018158539945222478,
+  "steps_wrist_jump": 0,
+  "steps_orientation_jump": 65836,
+  "steps_side_flip": 39216,
+  "flagged_steps_per_minute_of_hand_time": 160.4640121179463,
+  "share_det_in_tracks_with_both_side_labels": 0.30409864417636384,
+  "share_det_minority_side_label": 0.021082950784669586,
+  "share_det_in_tracks_ge_0.5s": 0.7163019109640226,
+  "share_det_in_tracks_ge_1s": 0.6064955695526849,
+  "share_det_in_tracks_ge_2s": 0.4815586633927618,
+  "share_det_in_tracks_ge_5s": 0.3063619088288673,
+  "share_det_in_bridged_tracks_ge_1s": 0.8354474217999359,
+  "share_det_in_bridged_tracks_ge_5s": 0.5183836874132594,
+  "bridges": 133382,
+  "track_ends": 181962,
+  "share_track_ends_new_track_next_frame": 0.09823479627614556,
+  "track_ends_per_minute_of_hand_time": 277.94190089675345,
+  "bridge_gap_hist_1_2_3to5_6to12": [
+   57683,
+   24509,
+   29879,
+   21311
+  ],
+  "share_steps_orientation_jump_no_side_flip": 0.012327025969545921,
+  "share_steps_orientation_jump_gt_90_no_side_flip": 0.0033181379347068615,
+  "share_steps_side_flip_careful": 0.011499112122594222,
+  "steps_side_flip_careful": 24834,
+  "share_side_flips_with_orientation_jump": 0.9999490004079967,
+  "share_rows_exact_straight_line_fill": 0.0,
+  "fill_by_frame_mod_6": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "share_det_usable_0.5s": 0.6276054232945447,
+  "share_det_usable_1s": 0.5319500373652183,
+  "share_det_usable_2s": 0.4242408455215117,
+  "usable_hand_hours_0.5s": 6.826263888888889,
+  "usable_hand_hours_1s": 5.778416666666667,
+  "usable_hand_hours_2s": 4.603898148148148,
+  "share_frames_with_usable_hand_0.5s": 0.5612595528086619,
+  "share_frames_with_usable_hand_1s": 0.48235892672731123,
+  "share_frames_with_usable_hand_2s": 0.3922743055068092,
+  "share_frames_with_usable_left_and_right_0.5s": 0.25984032651245903,
+  "share_frames_with_usable_left_and_right_1s": 0.2148920769177637,
+  "share_frames_with_usable_left_and_right_2s": 0.1648471241757026,
+  "share_det_flagged_or_far": 0.12926273086367032,
+  "range_m_median_of_segment_medians": 0.4481177659538648,
+  "range_m_5th_95th_median": [
+   0.2851847899375749,
+   0.7438519715941089
+  ],
+  "jitter_depth_mm_median": 2.952200000000002,
+  "jitter_depth_mm_p95": 17.029539999999997,
+  "jitter_sideways_mm_median": 2.0500000000003435,
+  "jitter_sideways_mm_p95": 11.123487784290173,
+  "jitter_depth_relative_median": 0.0078077928472568186,
+  "bone_m_median": 0.09468605939111868,
+  "move_mm_per_frame_median": 7.116735464235546,
+  "move_mm_per_frame_p90": 22.597296498862555,
+  "orientation_deg_per_frame_no_flip_median": 3.071093008887005,
+  "orientation_deg_per_frame_no_flip_p90": 8.596731951299393,
+  "orientation_deg_per_frame_no_flip_p99": 33.248649599221714,
+  "orientation_deg_per_frame_median": 3.144800586112277,
+  "orientation_deg_per_frame_p99": 163.11191918265408,
+  "per_segment": {
+   "coverage_pct_min_25_50_75_max": [
+    0.10217948717948717,
+    0.6969507575757576,
+    0.8403964351139244,
+    0.9143371212121212,
+    0.9977776543141286
+   ],
+   "usable_frames_1s_pct_min_25_50_75_max": [
+    0.0,
+    0.2086078681642841,
+    0.4835808682022895,
+    0.709296098815423,
+    0.9803655223511978
+   ],
+   "usable_share_of_hand_time_min_25_50_75_max": [
+    0.0,
+    0.2317211753190204,
+    0.4684290443068678,
+    0.6461773933847329,
+    0.9434973209936678
+   ],
+   "flagged_step_share_min_50_max": [
+    0.0064398411505849525,
+    0.05114928487995808,
+    0.5521676989042401
+   ],
+   "segments_with_usable_frames_below_half": 63,
+   "hand_score_min_50_max": [
+    0.6923,
+    0.8632,
+    1.0
+   ],
+   "spearman_hand_score_vs_coverage": 0.36604262096924534,
+   "spearman_hand_score_vs_usable_frames": 0.33019984087610493,
+   "spearman_hand_score_vs_usable_share_of_hand_time": 0.3146479384829719,
+   "spearman_hand_score_vs_flagged_step_share": -0.2858604328482092,
+   "spearman_quality_vs_usable_frames": 0.056831369658745565
+  },
+  "by_category": {
+   "Creative Workshops": {
+    "segments": 18,
+    "hours": 1.4200555555555554,
+    "fps": [
+     60
+    ],
+    "share_with_hand": 0.8557600772009442,
+    "share_with_usable_hand_1s": 0.5771129194215145,
+    "share_with_usable_left_and_right_1s": 0.32229112058735315,
+    "share_det_beyond_reach": 0.03340219010774019
+   },
+   "Repair Services": {
+    "segments": 17,
+    "hours": 1.0941111111111108,
+    "fps": [
+     60
+    ],
+    "share_with_hand": 0.788315392166819,
+    "share_with_usable_hand_1s": 0.45872685420263365,
+    "share_with_usable_left_and_right_1s": 0.20024711418029179,
+    "share_det_beyond_reach": 0.04667009593693448
+   },
+   "Automotive and Transport": {
+    "segments": 14,
+    "hours": 0.9337083333333334,
+    "fps": [
+     60
+    ],
+    "share_with_hand": 0.7868713463340622,
+    "share_with_usable_hand_1s": 0.5170888680639227,
+    "share_with_usable_left_and_right_1s": 0.23113729106856867,
+    "share_det_beyond_reach": 0.026569180540147886
+   },
+   "Printing and Design": {
+    "segments": 13,
+    "hours": 0.9332916666666666,
+    "fps": [
+     60
+    ],
+    "share_with_hand": 0.7726088962304865,
+    "share_with_usable_hand_1s": 0.39400072423868127,
+    "share_with_usable_left_and_right_1s": 0.15076565918121346,
+    "share_det_beyond_reach": 0.03627117764574631
+   },
+   "Retail and Consumer Goods": {
+    "segments": 12,
+    "hours": 0.9168842592592592,
+    "fps": [
+     60
+    ],
+    "share_with_hand": 0.8510000151479195,
+    "share_with_usable_hand_1s": 0.4938777158957217,
+    "share_with_usable_left_and_right_1s": 0.17224194256918812,
+    "share_det_beyond_reach": 0.006924388595305395
+   },
+   "Laboratory / Scientific": {
+    "segments": 9,
+    "hours": 0.6585046296296296,
+    "fps": [
+     60
+    ],
+    "share_with_hand": 0.8669333577058009,
+    "share_with_usable_hand_1s": 0.5779157321934518,
+    "share_with_usable_left_and_right_1s": 0.3038660826648481,
+    "share_det_beyond_reach": 0.030306635763543515
+   },
+   "Food and Beverage": {
+    "segments": 9,
+    "hours": 0.6168518518518518,
+    "fps": [
+     60
+    ],
+    "share_with_hand": 0.6936280396277394,
+    "share_with_usable_hand_1s": 0.32593065145601924,
+    "share_with_usable_left_and_right_1s": 0.054968477934554186,
+    "share_det_beyond_reach": 0.08976990675521566
+   },
+   "Clothing and Fashion": {
+    "segments": 6,
+    "hours": 0.45416666666666666,
+    "fps": [
+     60
+    ],
+    "share_with_hand": 0.9271355759429154,
+    "share_with_usable_hand_1s": 0.642262996941896,
+    "share_with_usable_left_and_right_1s": 0.4202650356778797,
+    "share_det_beyond_reach": 0.1450010161065922
+   },
+   "Cleaning and Sanitation": {
+    "segments": 6,
+    "hours": 0.3583240740740741,
+    "fps": [
+     60
+    ],
+    "share_with_hand": 0.671180133853588,
+    "share_with_usable_hand_1s": 0.3447634305796015,
+    "share_with_usable_left_and_right_1s": 0.06765032688183158,
+    "share_det_beyond_reach": 0.02493759298015583
+   },
+   "Industrial Manufacturing": {
+    "segments": 4,
+    "hours": 0.2999027777777778,
+    "fps": [
+     60
+    ],
+    "share_with_hand": 0.9913397860417728,
+    "share_with_usable_hand_1s": 0.9587366276107998,
+    "share_with_usable_left_and_right_1s": 0.4109202056221924,
+    "share_det_beyond_reach": 0.0030168804044032327
+   },
+   "Animal Care": {
+    "segments": 4,
+    "hours": 0.2167824074074074,
+    "fps": [
+     60
+    ],
+    "share_with_hand": 0.65494927923118,
+    "share_with_usable_hand_1s": 0.2608435664709023,
+    "share_with_usable_left_and_right_1s": 0.03222637479978644,
+    "share_det_beyond_reach": 0.08011567745871083
+   },
+   "Energy and Utilities": {
+    "segments": 6,
+    "hours": 0.41678703703703707,
+    "fps": [
+     30
+    ],
+    "share_with_hand": 0.27018861217870394,
+    "share_with_usable_hand_1s": 0.049141359162908495,
+    "share_with_usable_left_and_right_1s": 0.005154066602981361,
+    "share_det_beyond_reach": 0.00391117003646006
+   },
+   "Agriculture and Farming": {
+    "segments": 2,
+    "hours": 0.13327777777777777,
+    "fps": [
+     60
+    ],
+    "share_with_hand": 0.2728914825621787,
+    "share_with_usable_hand_1s": 0.00559260803112408,
+    "share_with_usable_left_and_right_1s": 0.0,
+    "share_det_beyond_reach": 0.2507213850593139
+   }
+  }
+ },
+ "hand_tracks_same_recording_two_detectors": {
+  "what": "a pose-release hand counts as found when its palm centre lies inside a hand box of the box release on the same frame, and the other way round",
+  "share_box_release_hand_boxes_containing_a_pose_hand": 0.6169354838709677,
+  "n_box_release": 2728,
+  "wearer_candidates": {
+   "n": 1572,
+   "found": 0.9968193384223919
+  },
+  "pointing_back_within_reach": {
+   "n": 263,
+   "found": 0.3193916349809886
+  },
+  "beyond_reach": {
+   "n": 28,
+   "found": 1.0
+  },
+  "box_release_median_box_px": [
+   197.14999999999998,
+   249.8
+  ],
+  "pose_release_median_box_px": [
+   263.0,
+   294.0
+  ]
+ },
+ "hand_tracks_first_look_16_files": {
+  "stats": {
+   "files": 16,
+   "frames": 244535,
+   "hours": 1.1321064814814816,
+   "share_frames_with_a_hand": 0.7597358251375059,
+   "share_frames_more_than_two_hands": 0.06536487619359192,
+   "share_frames_same_side_twice": 0.09862800826057619,
+   "steps": 223653,
+   "share_steps_wrist_moves_over_half_a_hand": 0.007001918149991281,
+   "dropouts_up_to_0p2s": 18625,
+   "dropouts_per_minute_of_hand_time": 238.95224518888097,
+   "median_present_run_s": 0.03333333333333333,
+   "share_present_runs_shorter_than_0p5s": 0.927452559971357,
+   "cam_t_z_percentiles_5_50_95": [
+    12.1972,
+    22.354950000000002,
+    42.5902
+   ],
+   "share_zero_second_difference_by_frame_mod_6": {
+    "0": 0.00078294910830796,
+    "1": 0.0010433875315189983,
+    "2": 0.0009008223636416471,
+    "3": 0.0010466637592673354,
+    "4": 0.0010152873263133467,
+    "5": 0.0008426068512653631
+   },
+   "per_segment_share_with_hand": [
+    0.5893561468807289,
+    0.6809033280507132,
+    0.8398799933329629,
+    0.8720977834961109,
+    0.9291812865497076,
+    0.89728453364817,
+    0.7027088377723971,
+    0.9393864576260724,
+    0.7483476811996668,
+    0.9784615384615385,
+    0.8446198830409357,
+    0.2742361111111111,
+    0.9011042433502326,
+    0.5084947602413464,
+    0.10217948717948717,
+    0.8849444444444444
+   ],
+   "per_segment_hand_score": [
+    0.8738,
+    0.8738,
+    0.7692,
+    0.9091,
+    0.9091,
+    0.9524,
+    0.8,
+    0.85,
+    0.75,
+    0.925,
+    0.9524,
+    0.8158,
+    0.8571,
+    0.75,
+    0.7419,
+    0.9048
+   ],
+   "same_place_pairs": 62871,
+   "side_flips": 2192,
+   "share_side_flips": 0.0348650411159358,
+   "any_gaps_up_to_0p2s": 8614,
+   "any_gaps_per_minute_of_hand_time": 166.91821597356042,
+   "any_presence_run_median_frames": 2.0,
+   "share_hand_frames_in_runs_of_1s_or_more": 0.7171954225920703,
+   "has_track_id_field": false,
+   "note_per_side": "the per-side drop-out numbers also count frames where the side label changed",
+   "corr_share_with_hand_vs_hand_score": 0.6162318650911557,
+   "kp3d_max_abs_m": 0.3042
+  },
+  "per_segment": [
+   {
+    "segment": "starcap11_0622-1621/seg_00",
+    "category": "Automotive and Transport",
+    "job": "Body shop technician",
+    "hand_score": 0.8738,
+    "quality": 0.95,
+    "frames": 18001,
+    "with_hand": 10609,
+    "more_than_two": 135,
+    "same_side_twice": 594,
+    "steps": 9014,
+    "jump_half_box": 160,
+    "dropouts_up_to_0p2s": 2419,
+    "present_runs": 2904,
+    "present_frames": 12745,
+    "runs_len_sum": 0,
+    "same_place_pairs": 5540,
+    "side_flips": 345,
+    "any_gaps_up_to_0p2s": 1550
+   },
+   {
+    "segment": "starcap11_0622-1621/seg_03",
+    "category": "Automotive and Transport",
+    "job": "Body shop technician",
+    "hand_score": 0.8738,
+    "quality": 0.95,
+    "frames": 12620,
+    "with_hand": 8593,
+    "more_than_two": 124,
+    "same_side_twice": 372,
+    "steps": 9843,
+    "jump_half_box": 60,
+    "dropouts_up_to_0p2s": 1169,
+    "present_runs": 1443,
+    "present_frames": 11819,
+    "runs_len_sum": 0,
+    "same_place_pairs": 3956,
+    "side_flips": 204,
+    "any_gaps_up_to_0p2s": 536
+   },
+   {
+    "segment": "starcap18_0704-1710/seg_01",
+    "category": "Creative Workshops",
+    "job": "Potter",
+    "hand_score": 0.7692,
+    "quality": 0.895,
+    "frames": 17999,
+    "with_hand": 15117,
+    "more_than_two": 276,
+    "same_side_twice": 397,
+    "steps": 23480,
+    "jump_half_box": 8,
+    "dropouts_up_to_0p2s": 587,
+    "present_runs": 750,
+    "present_frames": 24786,
+    "runs_len_sum": 0,
+    "same_place_pairs": 4597,
+    "side_flips": 22,
+    "any_gaps_up_to_0p2s": 229
+   },
+   {
+    "segment": "starcap18_0710-0330/seg_00",
+    "category": "Clothing and Fashion",
+    "job": "Cook",
+    "hand_score": 0.9091,
+    "quality": 0.973,
+    "frames": 17099,
+    "with_hand": 14912,
+    "more_than_two": 3849,
+    "same_side_twice": 4579,
+    "steps": 17529,
+    "jump_half_box": 128,
+    "dropouts_up_to_0p2s": 1056,
+    "present_runs": 1220,
+    "present_frames": 25419,
+    "runs_len_sum": 0,
+    "same_place_pairs": 2535,
+    "side_flips": 64,
+    "any_gaps_up_to_0p2s": 291
+   },
+   {
+    "segment": "starcap18_0710-0330/seg_01",
+    "category": "Clothing and Fashion",
+    "job": "Cook",
+    "hand_score": 0.9091,
+    "quality": 0.973,
+    "frames": 17100,
+    "with_hand": 15889,
+    "more_than_two": 6903,
+    "same_side_twice": 7747,
+    "steps": 14623,
+    "jump_half_box": 216,
+    "dropouts_up_to_0p2s": 1158,
+    "present_runs": 1269,
+    "present_frames": 27673,
+    "runs_len_sum": 0,
+    "same_place_pairs": 2007,
+    "side_flips": 30,
+    "any_gaps_up_to_0p2s": 307
+   },
+   {
+    "segment": "starcap19_0707-1634/seg_01",
+    "category": "Repair Services",
+    "job": "electric motor repair technician",
+    "hand_score": 0.9524,
+    "quality": 0.986,
+    "frames": 14399,
+    "with_hand": 12920,
+    "more_than_two": 732,
+    "same_side_twice": 1150,
+    "steps": 18966,
+    "jump_half_box": 34,
+    "dropouts_up_to_0p2s": 719,
+    "present_runs": 855,
+    "present_frames": 21389,
+    "runs_len_sum": 0,
+    "same_place_pairs": 3228,
+    "side_flips": 51,
+    "any_gaps_up_to_0p2s": 291
+   },
+   {
+    "segment": "starcap20_0628-2023/seg_01",
+    "category": "Creative Workshops",
+    "job": "Potter",
+    "hand_score": 0.8,
+    "quality": 0.917,
+    "frames": 13216,
+    "with_hand": 9287,
+    "more_than_two": 1079,
+    "same_side_twice": 1918,
+    "steps": 8194,
+    "jump_half_box": 181,
+    "dropouts_up_to_0p2s": 1506,
+    "present_runs": 1781,
+    "present_frames": 12688,
+    "runs_len_sum": 0,
+    "same_place_pairs": 3387,
+    "side_flips": 107,
+    "any_gaps_up_to_0p2s": 669
+   },
+   {
+    "segment": "starcap22_0622-2327/seg_00",
+    "category": "Laboratory / Scientific",
+    "job": "model maker",
+    "hand_score": 0.85,
+    "quality": 0.912,
+    "frames": 16201,
+    "with_hand": 15219,
+    "more_than_two": 148,
+    "same_side_twice": 436,
+    "steps": 24989,
+    "jump_half_box": 66,
+    "dropouts_up_to_0p2s": 709,
+    "present_runs": 796,
+    "present_frames": 26408,
+    "runs_len_sum": 0,
+    "same_place_pairs": 3131,
+    "side_flips": 140,
+    "any_gaps_up_to_0p2s": 156
+   },
+   {
+    "segment": "starcap22_0623-0036/seg_00",
+    "category": "Laboratory / Scientific",
+    "job": "composite technician",
+    "hand_score": 0.75,
+    "quality": 0.905,
+    "frames": 18005,
+    "with_hand": 13474,
+    "more_than_two": 124,
+    "same_side_twice": 679,
+    "steps": 12445,
+    "jump_half_box": 101,
+    "dropouts_up_to_0p2s": 2030,
+    "present_runs": 2374,
+    "present_frames": 15766,
+    "runs_len_sum": 0,
+    "same_place_pairs": 8565,
+    "side_flips": 270,
+    "any_gaps_up_to_0p2s": 1169
+   },
+   {
+    "segment": "starcap27_0708-2256/seg_01",
+    "category": "Clothing and Fashion",
+    "job": "Tailor / seamstress",
+    "hand_score": 0.925,
+    "quality": 0.965,
+    "frames": 15600,
+    "with_hand": 15264,
+    "more_than_two": 462,
+    "same_side_twice": 575,
+    "steps": 26784,
+    "jump_half_box": 19,
+    "dropouts_up_to_0p2s": 276,
+    "present_runs": 340,
+    "present_frames": 27888,
+    "runs_len_sum": 0,
+    "same_place_pairs": 2202,
+    "side_flips": 20,
+    "any_gaps_up_to_0p2s": 46
+   },
+   {
+    "segment": "starcap32_0716-1009/seg_00",
+    "category": "Retail and Consumer Goods",
+    "job": "Picker / packer",
+    "hand_score": 0.9524,
+    "quality": 0.971,
+    "frames": 17100,
+    "with_hand": 14443,
+    "more_than_two": 150,
+    "same_side_twice": 1189,
+    "steps": 16335,
+    "jump_half_box": 174,
+    "dropouts_up_to_0p2s": 1846,
+    "present_runs": 2119,
+    "present_frames": 20085,
+    "runs_len_sum": 0,
+    "same_place_pairs": 6047,
+    "side_flips": 338,
+    "any_gaps_up_to_0p2s": 692
+   },
+   {
+    "segment": "starcap37_0721-1750/seg_01",
+    "category": "Agriculture and Farming",
+    "job": "Farmer",
+    "hand_score": 0.8158,
+    "quality": 0.904,
+    "frames": 14400,
+    "with_hand": 3949,
+    "more_than_two": 77,
+    "same_side_twice": 252,
+    "steps": 2728,
+    "jump_half_box": 96,
+    "dropouts_up_to_0p2s": 999,
+    "present_runs": 1466,
+    "present_frames": 4530,
+    "runs_len_sum": 0,
+    "same_place_pairs": 1760,
+    "side_flips": 46,
+    "any_gaps_up_to_0p2s": 857
+   },
+   {
+    "segment": "starcap44_0719-1550/seg_02",
+    "category": "Retail and Consumer Goods",
+    "job": "Stock clerk",
+    "hand_score": 0.8571,
+    "quality": 0.93,
+    "frames": 14399,
+    "with_hand": 12975,
+    "more_than_two": 994,
+    "same_side_twice": 2002,
+    "steps": 13560,
+    "jump_half_box": 55,
+    "dropouts_up_to_0p2s": 806,
+    "present_runs": 990,
+    "present_frames": 17062,
+    "runs_len_sum": 0,
+    "same_place_pairs": 6891,
+    "side_flips": 118,
+    "any_gaps_up_to_0p2s": 248
+   },
+   {
+    "segment": "starcap46_0719-1124/seg_00",
+    "category": "Animal Care",
+    "job": "Animal caretaker",
+    "hand_score": 0.75,
+    "quality": 0.908,
+    "frames": 12596,
+    "with_hand": 6405,
+    "more_than_two": 468,
+    "same_side_twice": 973,
+    "steps": 5488,
+    "jump_half_box": 117,
+    "dropouts_up_to_0p2s": 1091,
+    "present_runs": 1415,
+    "present_frames": 8233,
+    "runs_len_sum": 0,
+    "same_place_pairs": 2550,
+    "side_flips": 61,
+    "any_gaps_up_to_0p2s": 733
+   },
+   {
+    "segment": "starcap52_0712-0010/seg_02",
+    "category": "Energy and Utilities",
+    "job": "Electrician",
+    "hand_score": 0.7419,
+    "quality": 0.899,
+    "frames": 7800,
+    "with_hand": 797,
+    "more_than_two": 0,
+    "same_side_twice": 5,
+    "steps": 500,
+    "jump_half_box": 7,
+    "dropouts_up_to_0p2s": 234,
+    "present_runs": 372,
+    "present_frames": 879,
+    "runs_len_sum": 0,
+    "same_place_pairs": 407,
+    "side_flips": 42,
+    "any_gaps_up_to_0p2s": 189
+   },
+   {
+    "segment": "starcap6_0707-1725/seg_00",
+    "category": "Printing and Design",
+    "job": "Printer / press operator",
+    "hand_score": 0.9048,
+    "quality": 0.957,
+    "frames": 18000,
+    "with_hand": 15929,
+    "more_than_two": 463,
+    "same_side_twice": 1250,
+    "steps": 19175,
+    "jump_half_box": 144,
+    "dropouts_up_to_0p2s": 2020,
+    "present_runs": 2250,
+    "present_frames": 23230,
+    "runs_len_sum": 0,
+    "same_place_pairs": 6068,
+    "side_flips": 334,
+    "any_gaps_up_to_0p2s": 651
+   }
+  ],
+  "summary": {
+   "hc_files": "16",
+   "hc_min": "68",
+   "hc_hand": "76",
+   "hc_lo": "10",
+   "hc_hi": "98",
+   "hc_three": "6.5",
+   "hc_same": "9.9",
+   "hc_jump": "0.70",
+   "hc_jump_n": "1,566",
+   "hc_steps": "223,653",
+   "hc_drop": "18,625",
+   "hc_drop_rate": "239",
+   "hc_run_s": "0.0",
+   "hc_zmed": "22",
+   "hc_corr": "0.62",
+   "hc_flip": "3.5",
+   "hc_flip_n": "2,192",
+   "hc_pairs": "62,871",
+   "hc_gap_rate": "167",
+   "hc_long": "72"
+  }
+ },
+ "note": "Numbers behind the note. Built by build_note4.py from the result files."
+}

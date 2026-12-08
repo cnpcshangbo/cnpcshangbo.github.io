@@ -1,0 +1,295 @@
+---
+title: 'Three Ways to Record Robot Training Data: What One Provider’s Public Datasets Contain, and Which Setup to Use Next'
+date: 2026-12-08
+permalink: /posts/2026/12/robot-data-recording-setups/
+excerpt: "An inventory of 29 public repositories from one robot-data provider. They come from three recording setups: a fixed work cell, a mobile rig with a head camera and marker cubes, and a head camera alone. Most of the recorded time has no gripper in it. A bilingual research note that compares the setups on what they measure, how their labels can be checked, and what to record next."
+tags:
+  - robot learning
+  - data collection
+  - data quality
+  - egocentric video
+  - embodied AI
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} .qc-readall{margin:0 0 1rem} .qc-readall button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .qc-say{display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;margin:0 .45em 0 0;padding:0;border:1px solid #999;border-radius:50%;background:#fff;color:#333;font-size:.7em;line-height:1;cursor:pointer;vertical-align:.14em;font-family:inherit} .qc-say:hover,.qc-say:focus-visible{background:#222;color:#fff;border-color:#222} .qc-speaking{background:#fff6d6;box-shadow:0 0 0 .3rem #fff6d6;border-radius:2px} .qc-speaking .qc-say{background:#222;color:#fff;border-color:#222} .qc-fig{margin:1.4rem 0} .qc-fig video,.qc-fig img{width:100%;height:auto;border-radius:6px;display:block;background:#111} .qc-cap{font-size:.86rem;color:#555;margin-top:.45rem;line-height:1.45} .qc-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0} .qc-tile{border:1px solid #d5d5d5;border-radius:8px;padding:.7rem .8rem;background:#fafafa} .qc-tile b{display:block;font-size:1.5rem;line-height:1.2} .qc-tile span{font-size:.85rem;line-height:1.35} .qc-chart{margin:1.3rem 0;border:1px solid #e2e2e2;border-radius:8px;padding:.8rem 1rem;background:#fff} .qc-chart h4{margin:.1rem 0 .5rem;font-size:1rem} .qc-row,.qc-drow{display:flex;align-items:center;gap:.6rem;margin:.45rem 0} .qc-lab{width:13rem;flex:none;text-align:right;font-size:.84rem;line-height:1.25} .qc-lab small{color:#666;font-size:.76rem} .qc-track{flex:1;position:relative;height:1.1rem;background:#efefef;border-radius:4px;min-width:0} .qc-fill{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0} .qc-ci{position:absolute;top:50%;height:2px;margin-top:-1px;background:#191919;border-left:2px solid #191919;border-right:2px solid #191919;box-sizing:border-box} .qc-val{width:7.2rem;flex:none;font-size:.86rem;font-variant-numeric:tabular-nums} .qc-val small{color:#666;font-size:.76rem} .qc-dtrack{flex:1;position:relative;height:1.35rem;background:#fff;border:1px solid #e6e6e6;border-radius:4px;min-width:0} .qc-neg{position:absolute;left:0;top:0;bottom:0;background:#f3f3f3} .qc-dfill{position:absolute;top:3px;bottom:3px;border-radius:3px} .qc-zero{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#191919} .qc-dot{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#191919;border:2px solid #fff;box-sizing:border-box} .qc-axis{position:relative;height:1.1rem;margin-left:13.6rem;margin-right:7.8rem;font-size:.75rem;color:#666} .qc-axis span{position:absolute;transform:translateX(-50%)} .qc-sub{font-size:.85rem;font-weight:600;margin:.8rem 0 .2rem} .qc-srow{display:flex;align-items:center;gap:.6rem;margin:.4rem 0} .qc-slab{width:5.2rem;flex:none;font-size:.84rem;text-align:right} .qc-strip{flex:1;height:22px;border-radius:3px;display:block;min-width:0} .qc-sval{width:6rem;flex:none;font-size:.82rem;font-variant-numeric:tabular-nums} .qc-legend{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;font-size:.84rem;margin:.5rem 0} .qc-sw{display:inline-block;width:.8rem;height:.8rem;border-radius:2px;margin-right:.35rem;vertical-align:-1px} .qc-ln{display:inline-block;width:1.3rem;height:3px;border-radius:2px;margin-right:.35rem;vertical-align:3px} .qc-cgrid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem} .qc-curve{width:100%;height:auto;display:block} .qc-cgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem} .qc-cpanel .qc-sub{font-size:.8rem;line-height:1.3;min-height:2.7em;margin-top:.3rem} .qc-tick{font-size:10px;fill:#666} .qc-end{font-size:11px;font-weight:600;fill:#191919} .qc-exgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem} .qc-excell{border:1px solid #e2e2e2;border-radius:6px;padding:.4rem} .qc-ex{width:100%;height:auto;display:block} .qc-excap{font-size:.78rem;line-height:1.35;color:#333} .qc-callout{border-left:4px solid #257de0;background:#f3f8fe;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} .qc-callout.warn{border-left-color:#9c4221;background:#fdf6f1} table.qc-table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.9rem;display:table} table.qc-table th,table.qc-table td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top} table.qc-table th{background:#f0f0f0} @media (max-width:640px){ .qc-cgrid3{grid-template-columns:1fr} .qc-cpanel .qc-sub{min-height:0} .qc-lab{width:7.4rem;font-size:.76rem} .qc-val{width:4.4rem;font-size:.76rem} .qc-val small{display:block} .qc-tiles,.qc-cgrid{grid-template-columns:1fr} .qc-axis{margin-left:8rem;margin-right:5rem} .qc-slab{width:3.6rem;font-size:.76rem} .qc-sval{width:4.6rem;font-size:.74rem} } </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<div class="qc-readall"><button type="button" id="qc-readall" hidden></button></div>
+<script> (function(){ var KEY='qc-gate-note-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+
+<div class="lang-en" lang="en">
+<h1>Three Ways to Record Robot Training Data: What One Provider’s Public Datasets Contain, and Which Setup to Use Next</h1>
+<p><em>December 8, 2026 · Bilingual research note · Analysis only: no model was trained for this note</em></p>
+<p>Three earlier notes studied one provider’s public robot data: <a href="/posts/2026/12/robot-data-quality-gate/">a quality check</a>, <a href="/posts/2026/12/robot-data-drop-or-fill/">how to repair bad frames</a>, and <a href="/posts/2026/12/robot-data-what-to-ask-for/">what the public data can prove</a>. They looked mostly at the datasets that hold gripper poses. While checking a claim in the third note, we listed every public repository of the provider. Most of the recorded time turned out to be of a different kind: people doing their ordinary jobs with bare hands, filmed from a camera on the head. This note is that inventory. It then compares the three recording setups behind the data and says which one we would use to record more.</p>
+<h2>Findings in one minute</h2>
+<ol>
+<li><b>The 29 public repositories come from three recording setups.</b> A fixed work cell, where a person holds two grippers and cameras stand around the table. A mobile rig, where the person holds the same kind of grippers and also wears a head camera. And a head camera alone, with nothing in the hands.</li>
+<li><b>Most of the recorded time has no gripper in it.</b> Head camera alone: about 130 hours, in 234 recordings. The larger release covers 16 kinds of workplace. Fixed cell: 1.9 hours. Mobile rig: 2.8 minutes.</li>
+<li><b>Only the mobile rig says where each gripper pose came from, and only it publishes its calibration.</b> Its weak point appears to be line of sight. The head camera has to see the marker cubes on the grippers. In the public recordings 15% of gripper frames have no pose (a gripper frame is one gripper in one video frame), and all 5 gaps began with the gripper far from its usual place in the head camera’s view.</li>
+<li><b>The head camera alone is easy to scale up, but its motion labels are estimates of human hands.</b> For 120 segments the provider publishes hand poses frame by frame, estimated from one image. We checked all of them. A hand is reported in 79% of frames. The files carry no confidence, no identity from one frame to the next, and no mark of whose hand it is. 48% of frames hold a hand that passes our checks for a second or more; by segment this runs from 0% to 98%. The depth in the files is an estimate from one image, not a distance measured with the two lenses.</li>
+<li><b>Our recommendation: the mobile rig as the main setup for robot training data, the fixed cell as the place where labels are checked, and the head camera alone for wide coverage.</b> Before any of them is scaled up, one recording session should connect the three. This is a judgement. The public data holds under three minutes of the mobile rig, so it cannot rank the setups by measurement.</li>
+</ol>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<h1>记录机器人训练数据的三种方式：一家数据提供方的公开数据里有什么，下一步该用哪种配置</h1>
+<p><em>2026年12月8日 · 双语研究笔记 · 只做分析：这篇笔记没有训练任何模型</em></p>
+<p>前三篇笔记研究了一家数据提供方公开的机器人数据：<a href="/posts/2026/12/robot-data-quality-gate/">一种质量检查</a>、<a href="/posts/2026/12/robot-data-drop-or-fill/">坏帧怎么修</a>，以及<a href="/posts/2026/12/robot-data-what-to-ask-for/">公开数据能证明什么</a>。这三篇看的主要是带夹爪位姿的数据集。在核对第三篇里的一个说法时，我们把这家提供方的所有公开仓库列了一遍，结果发现大部分录制时间属于另一类：人们徒手做自己日常的工作，由戴在头上的相机拍下来。这篇笔记就是这份盘点。接着对比数据背后的三种采集配置，并说明如果继续采集，我们会用哪一种。</p>
+<h2>一分钟看结论</h2>
+<ol>
+<li><b>29 个公开仓库来自三种采集配置。</b>固定工位：人手持两只夹爪，桌子周围架着相机。移动装置：人手持同一类夹爪，同时头上戴一台相机。只有头戴相机：手里什么都不拿。</li>
+<li><b>大部分录制时间里没有夹爪。</b>只有头戴相机：约 130 小时，234 次录制；其中较大的版本覆盖 16 类工作场所。固定工位：1.9 小时。移动装置：2.8 分钟。</li>
+<li><b>只有移动装置标明了每个夹爪位姿是怎么来的，也只有它公开了标定。</b>它的弱点看来是视线：头戴相机必须看得见夹爪上的标记方块。在公开的录制里，15% 的夹爪帧没有位姿（一个夹爪帧指一帧视频里的一只夹爪）；全部 5 段空缺开始时，夹爪都远离它在头戴相机视野里通常的位置。</li>
+<li><b>头戴相机容易扩大规模，但它的动作标签是对人手的估计。</b>提供方为 120 段录像逐帧公开了手部姿态，由单幅图像估计得到。我们把它们全部检查了一遍：79% 的帧报告了手；文件里没有置信度，没有帧与帧之间的身份编号，也没有标明是谁的手。48% 的帧里有一只手能连续一秒以上通过我们的检查，各段从 0% 到 98% 不等。文件里的深度是由单幅图像估计的，不是两个镜头测出的距离。</li>
+<li><b>我们的建议：机器人训练数据以移动装置为主，固定工位作为检查标签的地方，头戴相机作为覆盖面最广的一层。</b>在扩大任何一种之前，应该先做一次把三者连起来的录制。这是判断，不是测量结果：公开数据里移动装置不到三分钟，无法用测量给三种配置排名。</li>
+</ol>
+</div>
+
+<div class="lang-en" lang="en">
+<h2>1. What is public</h2>
+<p>On December 8, 2026 the provider’s page on the dataset hub listed 29 repositories. Two are empty; their cards say they were taken down on December 1. The rest fall into three groups.</p>
+<table class="qc-table">
+<tr><th>Setup</th><th>Repositories</th><th>Amount</th><th>What the files hold</th></tr>
+<tr><td><b>A. Fixed cell with grippers</b></td><td>20. First generation, published in May: 14. Second generation, published August to October: 6.</td><td>72 episodes, 1.9 hours, 30 task labels</td><td>Video from two wrist cameras (colour and depth) and two to four scene cameras. Gripper pose and jaw width for every frame. Wrist IMU.</td></tr>
+<tr><td><b>B. Mobile rig with grippers</b></td><td>2 with data, plus one that holds 3 of the same episodes as raw recordings with calibration</td><td>4 episodes, 2.8 minutes</td><td>Video from the head stereo camera and two wrist cameras. Head pose, gripper pose and jaw width. For every frame, whether the pose was measured, filled, or missing.</td></tr>
+<tr><td><b>C. Head camera alone</b></td><td>4: one of 222 segments, two larger ones of 879 and 876 segments that share the same recordings, and a hand-tracking sample of 120 segments</td><td>About 130 hours in 234 recordings</td><td>Stereo video and an IMU, at 60 frames per second in most recordings. Labels for the workplace and the job. In one repository, hand poses frame by frame. In another, boxes around hands and held objects.</td></tr>
+</table>
+<p>The head-camera repositories overlap. The larger release has 100.3 hours in 165 recordings. The release of 222 segments has 37.7 hours in 101 recordings, and 32 recordings appear in both. Counting each recording once gives between 130 and 138 hours; the lower number assumes the shared recordings add nothing new.</p>
+<p>The order of publication is also informative. The first fixed-cell datasets came in May. The head-camera releases and the hand data came in mid-August, the second generation of the cell at the end of August and in October, and the mobile rig in October. The mobile-rig samples were last rebuilt on December 3. The newest work is on the mobile rig.</p>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<h2>1. 公开了什么</h2>
+<p>2026 年 12 月 8 日，这家提供方在数据集平台上的页面列出 29 个仓库。其中两个是空的，它们的说明写着已于 12 月 1 日下架。其余的分成三组。</p>
+<table class="qc-table">
+<tr><th>配置</th><th>仓库</th><th>数量</th><th>文件里有什么</th></tr>
+<tr><td><b>A. 固定工位 + 夹爪</b></td><td>20 个。第一代，5 月发布：14 个；第二代，8 月到 10 月发布：6 个。</td><td>72 个片段，1.9 小时，30 个任务标签</td><td>两台腕部相机（彩色和深度）和两到四台场景相机的视频；每一帧的夹爪位姿和开口宽度；腕部 IMU。</td></tr>
+<tr><td><b>B. 移动装置 + 夹爪</b></td><td>2 个有数据；另有 1 个以原始录制加标定的形式收录了其中 3 个片段</td><td>4 个片段，2.8 分钟</td><td>头戴双目相机和两台腕部相机的视频；头部位姿、夹爪位姿和开口宽度；每一帧的位姿是测得的、填补的还是缺失的。</td></tr>
+<tr><td><b>C. 只有头戴相机</b></td><td>4 个：一个有 222 段；两个更大的分别有 879 和 876 段，来自同一批录制；还有一个 120 段的手部跟踪样本</td><td>约 130 小时，234 次录制</td><td>双目视频和一个 IMU，大多数录制是每秒 60 帧；工作场所和工种的标签；一个仓库逐帧带手部姿态，另一个带手和手持物体的框。</td></tr>
+</table>
+<p>头戴相机的几个仓库有重叠。较大的那个版本有 100.3 小时、165 次录制；222 段的那个版本有 37.7 小时、101 次录制；有 32 次录制同时出现在两者里。每次录制只算一次，总时长在 130 到 138 小时之间；较小的数假设重叠的录制没有带来新内容。</p>
+<p>发布的先后顺序也说明一些事情。最早的固定工位数据集在 5 月发布；头戴相机的几个版本和手部数据在 8 月中旬；第二代工位在 8 月底和 10 月；移动装置在 10 月。移动装置的样本最近一次重新制作是在 12 月 3 日。最新的工作在移动装置上。</p>
+</div>
+<div class="qc-chart"><h4><span class="lang-en">Recorded time in public, by setup</span><span class="lang-zh">各配置公开的录制时长</span></h4>
+<div class="qc-row"><span class="qc-lab"><span class="lang-en">Head camera alone</span><span class="lang-zh">只有头戴相机</span></span><span class="qc-track"><span class="qc-fill" style="width:100.00%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">about 130 h</span><span class="lang-zh">约 130 小时</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Fixed cell with grippers</span><span class="lang-zh">固定工位 + 夹爪</span></span><span class="qc-track"><span class="qc-fill" style="width:1.48%;background:#f47230"></span></span><span class="qc-val"><span class="lang-en">1.9 h</span><span class="lang-zh">1.9 小时</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Mobile rig with grippers</span><span class="lang-zh">移动装置 + 夹爪</span></span><span class="qc-track"><span class="qc-fill" style="width:0.60%;background:#dc3c3d"></span></span><span class="qc-val"><span class="lang-en">2.8 min</span><span class="lang-zh">2.8 分钟</span></span></div>
+<div class="qc-cap"><span class="lang-en">One linear scale. The head-camera total is about 68 times the fixed-cell total. The mobile-rig bar is drawn at a minimum width; at true scale it would not be visible.</span><span class="lang-zh">同一个线性刻度。头戴相机的总时长约为固定工位的 68 倍。移动装置那一条按最小宽度画出，按真实比例是看不见的。</span></div></div>
+
+<div class="lang-en" lang="en">
+<h2>2. The three setups</h2>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<h2>2. 三种配置</h2>
+</div>
+<div class="qc-fig"><img src="/assets/research/robot-data-setups/gripper-setups.jpg" alt="Three rows of three camera views: a first-generation fixed cell with a wrist camera, a scene camera above the table and a fisheye camera; a second-generation fixed cell with a wrist camera and two scene cameras; and the mobile rig with the head camera view showing a gripper carrying a marker cube, and two wrist camera views" loading="lazy">
+<div class="qc-cap"><span class="lang-en">One moment from each gripper setup, three cameras each. In the fixed cell the grippers are watched by cameras standing around the table. On the mobile rig each gripper carries a cube of printed markers, and the camera that watches it is on the person’s head. Frames are from the provider’s public datasets. No picture of the head-camera recordings is shown here: those repositories state no licence and the videos show other people.</span><span class="lang-zh">三种带夹爪的配置各取一个时刻，每种三台相机。固定工位里，夹爪由桌子周围的相机看着。移动装置上，每只夹爪带一个印有标记的方块，看着它的相机戴在人的头上。画面取自这家提供方的公开数据集。这里没有放头戴相机录像的画面：那几个仓库没有写明许可，而且视频里拍到了其他人。</span></div></div>
+<div class="lang-en" lang="en">
+<table class="qc-table">
+<tr><th></th><th>A. Fixed cell</th><th>B. Mobile rig</th><th>C. Head camera alone</th></tr>
+<tr><td><b>In the hands</b></td><td>Two grippers, each with a wrist camera</td><td>Two grippers, each with a wrist camera, a marker cube and finger markers</td><td>Nothing. Bare or gloved hands, and the tools of the job.</td></tr>
+<tr><td><b>On the head</b></td><td>Nothing</td><td>A stereo camera with an IMU</td><td>A stereo camera with an IMU</td></tr>
+<tr><td><b>In the room</b></td><td>Two to four fixed cameras around a prepared table</td><td>Nothing</td><td>Nothing</td></tr>
+<tr><td><b>Where the motion label comes from</b></td><td>Not documented. The grippers carry a tracking device, and our earlier work inferred an outside tracker.</td><td>Documented. The head camera’s two lenses triangulate the marker cubes. Short losses are filled from the wrist IMU. Jaw width comes from finger markers seen by the wrist camera.</td><td>No motion label in the recording itself. In one repository a vision model has estimated a pose for each hand it found in the left image. Another holds boxes around hands and held objects.</td></tr>
+<tr><td><b>Where it can record</b></td><td>In the cell. All 20 datasets show staged scenes at a table or counter, such as folding clothes, packing electronics and tidying a desk.</td><td>Wherever the person goes. The four public episodes are test recordings.</td><td>Wherever the person works. The public recordings are real workplaces.</td></tr>
+</table>
+<p><b>The mobile rig looks like the head camera with grippers added.</b> Both head cameras record 1920 by 1200 pixels per lens, and both deliver their IMU samples inside a strip of the image at about 600 per second. The provider does not say they are the same camera, so this is an inference. It matters for two numbers. The first is the distance between the two lenses, which the mobile rig’s calibration gives as 59.6 mm. For the third note we computed head paths for the head-camera recordings and had to assume that distance; we assumed 0.12 m. If the camera is the same, every distance in those paths is about twice too long. We have not corrected or re-run them. The second is the focal length, which section 3.2 uses to turn hand depths into metres.</p>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<table class="qc-table">
+<tr><th></th><th>A. 固定工位</th><th>B. 移动装置</th><th>C. 只有头戴相机</th></tr>
+<tr><td><b>手里</b></td><td>两只夹爪，各带一台腕部相机</td><td>两只夹爪，各带一台腕部相机、一个标记方块和夹指标记</td><td>什么都没有。徒手或戴手套，加上本行业的工具。</td></tr>
+<tr><td><b>头上</b></td><td>没有</td><td>带 IMU 的双目相机</td><td>带 IMU 的双目相机</td></tr>
+<tr><td><b>房间里</b></td><td>布置好的桌子周围有两到四台固定相机</td><td>没有</td><td>没有</td></tr>
+<tr><td><b>动作标签从哪里来</b></td><td>没有说明。夹爪上装有跟踪装置，我们此前的工作推断是外部跟踪器。</td><td>有说明。头戴相机的两个镜头对标记方块做三角测量；短暂的丢失用腕部 IMU 填补；开口宽度来自腕部相机看到的夹指标记。</td><td>录制本身没有动作标签。一个仓库里，视觉模型对左眼图像中找到的每只手估计了姿态；另一个仓库里是手和手持物体的框。</td></tr>
+<tr><td><b>能在哪里录</b></td><td>在工位里。全部 20 个数据集都是在桌面或台面上布置好的场景，比如叠衣服、包装电子元件、整理书桌。</td><td>人走到哪里就能录到哪里。公开的四个片段是测试录制。</td><td>人在哪里工作就能录到哪里。公开的录像是真实的工作场所。</td></tr>
+</table>
+<p><b>移动装置看起来就是头戴相机再加上夹爪。</b>两者的头戴相机每个镜头都是 1920×1200 像素，而且都把 IMU 采样嵌在图像的一条编码带里，每秒约 600 个。提供方没有说它们是同一种相机，所以这是推断。它关系到两个数。第一个是两个镜头的间距，移动装置的标定给出的是 59.6 毫米。在第三篇笔记里，我们为头戴相机的录像计算了头部轨迹，当时只能假设这个距离，假设的是 0.12 米。如果是同一种相机，那些轨迹里的所有距离大约都长了一倍。我们还没有修正，也没有重新计算。第二个是焦距，3.2 节用它把手的深度换算成米。</p>
+</div>
+
+<div class="lang-en" lang="en">
+<h2>3. What the head-camera recordings show</h2>
+<p>The larger head-camera release labels every segment with a kind of workplace, a place within it, and a job. It covers 16 kinds of workplace and 48 jobs, recorded on 43 cameras. A segment is a stretch of continuous work: 6.5 minutes at the median and 10 minutes at most. There are no episodes and no task boundaries inside a segment.</p>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<h2>3. 头戴相机的录像里是什么</h2>
+<p>较大的那个头戴版本给每一段都标了工作场所的类别、其中的具体位置，以及工种。它覆盖 16 类工作场所、48 个工种，用了 43 台相机。一段录像是一段连续的工作：中位数 6.5 分钟，最长 10 分钟。一段之内没有片段的划分，也没有任务的起止标记。</p>
+</div>
+<div class="qc-chart"><h4><span class="lang-en">Head-camera hours by kind of workplace (the larger release, 100.3 hours)</span><span class="lang-zh">头戴相机录像时长，按工作场所类别（较大的版本，共 100.3 小时）</span></h4>
+<div class="qc-row"><span class="qc-lab"><span class="lang-en">Automotive and Transport</span><span class="lang-zh">汽车与交通</span></span><span class="qc-track"><span class="qc-fill" style="width:100.00%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">26.1 h · 16</span><span class="lang-zh">26.1 小时 · 16</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Clothing and Fashion</span><span class="lang-zh">服装与时尚</span></span><span class="qc-track"><span class="qc-fill" style="width:66.98%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">17.5 h · 22</span><span class="lang-zh">17.5 小时 · 22</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Creative Workshops</span><span class="lang-zh">手工与创作工坊</span></span><span class="qc-track"><span class="qc-fill" style="width:43.15%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">11.3 h · 19</span><span class="lang-zh">11.3 小时 · 19</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Food and Beverage</span><span class="lang-zh">餐饮食品</span></span><span class="qc-track"><span class="qc-fill" style="width:25.74%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">6.7 h · 13</span><span class="lang-zh">6.7 小时 · 13</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Printing and Design</span><span class="lang-zh">印刷与设计</span></span><span class="qc-track"><span class="qc-fill" style="width:24.42%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">6.4 h · 15</span><span class="lang-zh">6.4 小时 · 15</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Laboratory / Scientific</span><span class="lang-zh">实验室与科研</span></span><span class="qc-track"><span class="qc-fill" style="width:23.72%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">6.2 h · 9</span><span class="lang-zh">6.2 小时 · 9</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Construction and Hardware</span><span class="lang-zh">建筑与五金</span></span><span class="qc-track"><span class="qc-fill" style="width:20.30%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">5.3 h · 12</span><span class="lang-zh">5.3 小时 · 12</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Repair Services</span><span class="lang-zh">维修服务</span></span><span class="qc-track"><span class="qc-fill" style="width:17.60%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">4.6 h · 18</span><span class="lang-zh">4.6 小时 · 18</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Industrial Manufacturing</span><span class="lang-zh">工业制造</span></span><span class="qc-track"><span class="qc-fill" style="width:14.71%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">3.8 h · 8</span><span class="lang-zh">3.8 小时 · 8</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Retail and Consumer Goods</span><span class="lang-zh">零售与消费品</span></span><span class="qc-track"><span class="qc-fill" style="width:14.56%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">3.8 h · 8</span><span class="lang-zh">3.8 小时 · 8</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Cleaning and Sanitation</span><span class="lang-zh">清洁与卫生</span></span><span class="qc-track"><span class="qc-fill" style="width:10.46%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">2.7 h · 11</span><span class="lang-zh">2.7 小时 · 11</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Backyard / Yard</span><span class="lang-zh">庭院</span></span><span class="qc-track"><span class="qc-fill" style="width:9.49%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">2.5 h · 2</span><span class="lang-zh">2.5 小时 · 2</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Animal Care</span><span class="lang-zh">动物护理</span></span><span class="qc-track"><span class="qc-fill" style="width:5.04%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">1.3 h · 3</span><span class="lang-zh">1.3 小时 · 3</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Energy and Utilities</span><span class="lang-zh">能源与公用设施</span></span><span class="qc-track"><span class="qc-fill" style="width:4.19%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">1.1 h · 6</span><span class="lang-zh">1.1 小时 · 6</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Agriculture and Farming</span><span class="lang-zh">农业</span></span><span class="qc-track"><span class="qc-fill" style="width:2.23%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">0.6 h · 1</span><span class="lang-zh">0.6 小时 · 1</span></span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Beauty and Personal Care</span><span class="lang-zh">美容与个人护理</span></span><span class="qc-track"><span class="qc-fill" style="width:1.42%;background:#257de0"></span></span><span class="qc-val"><span class="lang-en">0.4 h · 2</span><span class="lang-zh">0.4 小时 · 2</span></span></div>
+<div class="qc-cap"><span class="lang-en">Hours, then the number of recordings. Categories are the provider’s own labels. The two largest categories, automotive and clothing, make up 43% of the time; nine categories have under five hours each.</span><span class="lang-zh">先是小时数，再是录制次数。类别是提供方自己的标签。最大的两类，汽车与交通、服装与时尚，占了 43% 的时间；有九类各自不到五小时。</span></div></div>
+<div class="lang-en" lang="en">
+<p>We looked at one frame from each of 24 segments, two from each of twelve categories. None showed a gripper or a marker. In 15 the wearer’s hands were clearly in view, bare or gloved, holding a brush, a sander, clippers, a knife, clay. In the others the wearer was looking at something else: a colleague, the room, a bench. Several frames showed other people and their hands. This is a look, not a measurement.</p>
+<h3>3.1 Scores the provider already publishes</h3>
+<p>The two larger releases carry two numbers per segment that the 222-segment release does not: <code>quality</code> (median 0.94, lowest 0.64) and <code>hand_score</code> (median 0.87, lowest 0.29). Neither repository has a card, so what the scores measure is not stated. In the third note we proposed asking the provider for the quality labels it already has. For the head-camera data some of them are public already, and the right request is for their definition. A free-text description of the task is filled in for 5 of 879 segments.</p>
+<h3>3.2 A check of the published hand data</h3>
+<p>Two repositories hold data about the hands, of two different kinds. In the larger release, 278 of 879 segments have boxes around hands, held objects and tools, each with a score, over 21.9 hours. The boxes were detected on every sixth frame and filled in between. Every frame is marked as detected or filled, and 83% of the frames are fills. There are no keypoints and no left or right. The hand-tracking sample has 120 segments and 8.5 hours. For every frame it lists the hands that a vision model found in the left image, each with 21 keypoints, a hand shape and a side. We read all 120 segments: 1.78 million frames and 2.34 million reported hands.</p>
+<table class="qc-table">
+<tr><th>What we counted</th><th>Result</th><th>Why it matters</th></tr>
+<tr><td>Frames with at least one hand</td><td>79% (from 10% to 99.8% by segment)</td><td>How much of the time there is any label.</td></tr>
+<tr><td>Frames with more than two hands</td><td>5.3%</td><td>Other people’s hands are in the picture, or the detector has reported a hand twice or where there is none. The files do not say which hands are the wearer’s.</td></tr>
+<tr><td>Frames with two hands marked as the same side</td><td>8.2%</td><td>Either a second person, or a left hand called right.</td></tr>
+<tr><td>A hand that we follow from frame to frame is lost</td><td>278 times per minute of hand time. In 90% of these cases no hand is near in the next frame.</td><td>The detections flicker. 61% of reported hands sit in unbroken runs of a second or more.</td></tr>
+<tr><td>Side label changes on a hand that we follow</td><td>1.8% of 2.16 million steps</td><td>Left and right cannot be trusted frame by frame.</td></tr>
+<tr><td>Hand orientation turns more than 30° in one frame</td><td>3.0% of steps</td><td>A jump, of the kind the first note found in gripper poses. An ordinary step turns about 3°.</td></tr>
+<tr><td>Hands that pass every check for a second or more</td><td>53% of reported hands. 48% of frames hold one, and 21% hold a left and a right one.</td><td>What could be used as it is. By segment the share of frames runs from 0% to 98%, with a median of 48%.</td></tr>
+</table>
+<p>The files have no identity that follows a hand from one frame to the next, so we linked the hands ourselves by position. “Passes every check” means that the hand is within arm’s reach, points away from the wearer, and sits in an unbroken run with no change of side and no orientation jump. Reach and direction stand in for “the wearer’s own hand”, which the files do not mark. The provider’s <code>hand_score</code> ranks the segments only weakly by this share (rank correlation 0.33 over 120 segments).</p>
+<p>We also drew the keypoints on video frames and judged small samples by eye. Of 40 hands drawn at random from those that pass, 38 sat on the wearer’s hand with the correct side. In one we could not tell whose hand it was, and in one the fingers were drawn off the hand. Among the flagged frames we saw other people’s hands, a side label that changed on a hand that had not changed, and detections on a horse’s legs, on a hose and on a pile of pots. For one recording we compared the pose files with the box files. They have two minutes in common. In those two minutes, 62% of the 2,728 hand boxes in the box files contain a hand from the pose files. So in that recording the pose files miss about four in ten of the hands in the box files.</p>
+<p>Each hand also has a position in three dimensions, but it was not measured with the two lenses. In every segment the image keypoints are reproduced, with a median error of at most 0.17 pixels, by projecting the three-dimensional ones through an ideal camera with a focal length of 37,500 pixels. The mobile rig’s head camera has a focal length of about 600 pixels. So the depth is an estimate from one image, in the units of that ideal camera. Converting it to metres needs the real lens, which the provider has not published for these recordings. With the mobile rig’s lens the median hand is 0.45 m from the camera, which is plausible. We could not confirm the conversion at working distance. For 18 hands that were 0.5 to 0.9 m away, in three segments, we measured the distance from the two lenses, using the mobile rig’s calibration. These were other people’s hands. By segment, the distance from the files was 1.1, 1.3 and 1.7 times the measured one. For nearer hands our stereo measurement failed.</p>
+<p>These are checks of consistency and inspections of small samples. They do not measure how accurate the keypoints are, because nothing in the recording measures the hands independently.</p>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<p>我们从 24 段录像里各看了一帧，十二个类别各取两段。没有一帧里有夹爪或标记。其中 15 帧能清楚看到佩戴者的手，徒手或戴手套，拿着刷子、打磨机、推子、刀、陶泥。其余几帧里佩戴者在看别处：同事、房间、工作台。有几帧拍到了其他人和他们的手。这只是看了一眼，不是测量。</p>
+<h3>3.1 提供方已经公开的评分</h3>
+<p>两个较大的版本给每一段带了两个数，222 段的那个版本没有：<code>quality</code>（中位数 0.94，最低 0.64）和 <code>hand_score</code>（中位数 0.87，最低 0.29）。这两个仓库都没有说明文档，所以这两个评分衡量的是什么并没有写出来。第三篇笔记建议向提供方要它已有的质量标签；对头戴数据来说，其中一部分其实已经公开了，该要的是它们的定义。任务的文字描述只在 879 段里的 5 段填写了。</p>
+<h3>3.2 对已公开手部数据的检查</h3>
+<p>有两个仓库带有关于手的数据，但是两种不同的东西。在较大的版本里，879 段中有 278 段带有手、手持物体和工具的框，每个框有一个评分，覆盖 21.9 小时。这些框每六帧检测一次，中间靠插值补上；每一帧都标明是检测的还是补的，83% 的帧是补出来的。那里没有关键点，也不分左右。手部跟踪样本有 120 段、8.5 小时，逐帧列出视觉模型在左眼图像里找到的手，每只手有 21 个关键点、手的形状和左右侧。我们读了全部 120 段：178 万帧，共 234 万条手的记录。</p>
+<table class="qc-table">
+<tr><th>我们数了什么</th><th>结果</th><th>为什么要紧</th></tr>
+<tr><td>至少有一只手的帧</td><td>79%（各段从 10% 到 99.8%）</td><td>有多少时间是有标签的。</td></tr>
+<tr><td>多于两只手的帧</td><td>5.3%</td><td>画面里有别人的手，或者检测器把一只手报了两次、把不是手的东西报成了手。文件没有说明哪些手是佩戴者的。</td></tr>
+<tr><td>两只手被标成同一侧的帧</td><td>8.2%</td><td>要么是第二个人，要么是左手被叫成了右手。</td></tr>
+<tr><td>我们逐帧跟着的一只手跟丢了</td><td>按“有手的时间”计，每分钟 278 次；其中 90% 是下一帧附近没有任何手</td><td>检测结果在闪烁。61% 的手的记录处在一秒以上的连续段里。</td></tr>
+<tr><td>我们跟着的同一只手，左右标签变了</td><td>216 万步里的 1.8%</td><td>左右手的标签不能逐帧相信。</td></tr>
+<tr><td>手的朝向在一帧之内转过 30° 以上</td><td>3.0% 的步</td><td>这是跳变，与第一篇笔记在夹爪位姿里发现的是同一类问题。正常的一步大约转 3°。</td></tr>
+<tr><td>连续一秒以上通过全部检查的手</td><td>53% 的手的记录；48% 的帧里有这样一只手，21% 的帧里左右手各有一只</td><td>不加修补就能用的部分。按段看，这样的帧所占比例从 0% 到 98%，中位数 48%。</td></tr>
+</table>
+<p>文件里没有能把同一只手从一帧跟到下一帧的编号，所以我们自己按位置把手逐帧连起来。“通过全部检查”指：手在伸手可及的范围内，手指朝外、背离佩戴者的身体，并且处在一个左右标签不变、朝向没有跳变的连续段里。距离和方向这两条是用来代替“佩戴者自己的手”的，因为文件没有标明这一点。提供方的 <code>hand_score</code> 与这个比例只有弱相关（120 段的等级相关系数为 0.33）。</p>
+<p>我们还把关键点画到视频画面上，用肉眼判断了几组小样本。从通过检查的手里随机抽出 40 只，其中 38 只确实落在佩戴者的手上，左右也对；有 1 只分不清是谁的手，有 1 只的手指画到了手的外面。在被标记的帧里，我们看到了别人的手，看到同一只手上左右标签变了，也看到检测结果落在马腿、水管和一堆陶罐上。我们对其中一次录制比较了姿态文件和框文件，两者有两分钟重合。在这两分钟里，框文件的 2,728 个手的框中，62% 的框里有姿态文件报告的手。也就是说，在这次录制里，框文件里的手，姿态文件大约漏掉了十分之四。</p>
+<p>每只手还带一个三维位置，但它不是两个镜头测出来的。在每一段里，把三维关键点通过一个焦距为 37,500 像素的理想相机投影，就能还原图像里的关键点，误差的中位数不超过 0.17 像素；而移动装置头戴相机的焦距大约是 600 像素。所以这个深度是由单幅图像估计的，单位属于那个理想相机。要换算成米，需要真实镜头的参数，而提供方没有为这些录像公开它。按移动装置的镜头换算，手到相机的距离中位数是 0.45 米，这是合理的。但我们没能在工作距离上验证这个换算：对三段录像里 18 只距离在 0.5 到 0.9 米的手（都是别人的手），我们借用移动装置的标定，用两个镜头测了距离，各段文件给出的距离分别是测得距离的 1.1、1.3 和 1.7 倍；对更近的手，我们的双目测量失败了。</p>
+<p>以上是对一致性的检查，加上对小样本的观察。它们测不出关键点有多准，因为录制里没有任何东西能独立地测量手。</p>
+</div>
+
+<div class="lang-en" lang="en">
+<h2>4. The three setups compared</h2>
+<p>The table uses only what we measured in the public files, in this note and the three before it.</p>
+<table class="qc-table">
+<tr><th>Question</th><th>A. Fixed cell</th><th>B. Mobile rig</th><th>C. Head camera alone</th></tr>
+<tr><td><b>Does it record the motion of the tool a robot would use?</b></td><td>Yes. Gripper pose and jaw width.</td><td>Yes. Gripper pose and jaw width.</td><td>No. Human hands, as estimated keypoints in the image.</td></tr>
+<tr><td><b>Do the files say which frames were really measured?</b></td><td>No.</td><td>Yes, for every frame and gripper: 81% measured, 3.8% filled from the IMU, 15% missing.</td><td>Partly. The box files mark every frame as detected or filled. The hand poses are estimated on every frame and carry no confidence.</td></tr>
+<tr><td><b>Is the calibration published?</b></td><td>No.</td><td>Yes, for 3 of the 4 episodes.</td><td>No.</td></tr>
+<tr><td><b>Is there a second witness in the recording?</b></td><td>Yes. Wrist cameras, scene cameras and wrist IMU watch the same motion without being part of the pose. With them we could confirm 94% of 711 speed flags in one dataset. In the second generation the wrist IMU is all zeros in 47 of 80 arm-episodes.</td><td>Weak. The head camera is the pose source, so it cannot check itself. The wrist IMU is used for filling. The wrist cameras remain.</td><td>For the head: the gyroscope, which agrees with our computed rotation (correlation 0.92). For the hands: none.</td></tr>
+<tr><td><b>What goes wrong, as measured</b></td><td>Jumps: 0.68% of steps above 1.5 m/s in the first generation and 0.27% in the second. Tracking outages that last seconds.</td><td>5 gaps with a median of 12 seconds. Inside a gap the stored pose does not change. The likely cause is line of sight, which is an inference.</td><td>Head path lost in 18% of frames in our run. Hand poses: section 3.2.</td></tr>
+<tr><td><b>Repeated takes of one task</b></td><td>At most nine.</td><td>One per task.</td><td>None. Continuous work.</td></tr>
+<tr><td><b>Public amount</b></td><td>1.9 hours</td><td>2.8 minutes</td><td>About 130 hours</td></tr>
+</table>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<h2>4. 三种配置的对比</h2>
+<p>这张表只用我们在公开文件里测到的东西，来自这一篇和前三篇。</p>
+<table class="qc-table">
+<tr><th>问题</th><th>A. 固定工位</th><th>B. 移动装置</th><th>C. 只有头戴相机</th></tr>
+<tr><td><b>记录的是不是机器人会用的那种工具的运动？</b></td><td>是。夹爪位姿和开口宽度。</td><td>是。夹爪位姿和开口宽度。</td><td>不是。是人手，以图像里估计出的关键点表示。</td></tr>
+<tr><td><b>文件有没有说明哪些帧是真正测到的？</b></td><td>没有。</td><td>有，精确到每一帧、每只夹爪：81% 测得，3.8% 由 IMU 填补，15% 缺失。</td><td>部分有。框文件逐帧标明是检测的还是填补的；手部姿态每一帧都是估计出来的，不带置信度。</td></tr>
+<tr><td><b>标定公开了吗？</b></td><td>没有。</td><td>公开了，4 个片段里的 3 个。</td><td>没有。</td></tr>
+<tr><td><b>录制里有没有第二个见证？</b></td><td>有。腕部相机、场景相机和腕部 IMU 都在看同一个运动，又不参与位姿的计算。靠它们，我们在一个数据集里确认了 711 个速度标记里的 94%。第二代共 80 个“手臂-片段”，其中 47 个的腕部 IMU 全为零。</td><td>弱。头戴相机就是位姿的来源，不能自己检查自己；腕部 IMU 被用来填补；剩下的是腕部相机。</td><td>头部：有陀螺仪，它与我们算出的转动一致（相关系数 0.92）。手部：没有。</td></tr>
+<tr><td><b>测到的问题</b></td><td>跳变：第一代 0.68% 的步超过 1.5 米/秒，第二代 0.27%。还有持续数秒的跟踪中断。</td><td>5 段空缺，中位数 12 秒。空缺期间保存的位姿一动不动。原因很可能是视线被挡或夹爪出了视野，这是推断。</td><td>在我们的计算里，18% 的帧丢了头部轨迹。手部姿态见 3.2 节。</td></tr>
+<tr><td><b>同一任务的重复录制</b></td><td>最多九次。</td><td>每个任务一次。</td><td>没有。是连续的工作。</td></tr>
+<tr><td><b>公开的数量</b></td><td>1.9 小时</td><td>2.8 分钟</td><td>约 130 小时</td></tr>
+</table>
+</div>
+<div class="qc-chart"><h4><span class="lang-en">Mobile rig: where the gripper poses come from (9,998 gripper frames in 4 episodes)</span><span class="lang-zh">移动装置：夹爪位姿的来源（4 个片段，9,998 个夹爪帧）</span></h4>
+<div class="qc-row"><span class="qc-lab"><span class="lang-en">Measured from the marker cubes</span><span class="lang-zh">由标记方块测得</span></span><span class="qc-track"><span class="qc-fill" style="width:81.02%;background:#257de0"></span></span><span class="qc-val">8,100 (81.0%)</span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">Filled from the wrist IMU</span><span class="lang-zh">由腕部 IMU 填补</span></span><span class="qc-track"><span class="qc-fill" style="width:3.84%;background:#9aa3ad"></span></span><span class="qc-val">384 (3.8%)</span></div><div class="qc-row"><span class="qc-lab"><span class="lang-en">No pose</span><span class="lang-zh">没有位姿</span></span><span class="qc-track"><span class="qc-fill" style="width:15.14%;background:#dc3c3d"></span></span><span class="qc-val">1,514 (15.1%)</span></div>
+<div class="qc-cap"><span class="lang-en">The counts come from the label the provider stores with every frame. Just before each of the 5 gaps, the gripper stood 30° to 39° away from its usual direction in the head camera’s view. While the markers are tracked, in the dataset that has the gaps, half of the frames are within 8–10° of that direction and 99% are within 32–34°. This fits a gripper leaving the view. Five gaps are a small sample.</span><span class="lang-zh">这些数来自提供方给每一帧保存的标签。在 5 段空缺开始之前的那一刻，夹爪偏离它在头戴相机视野里通常方向 30° 到 39°。在出现空缺的那个数据集里，标记被跟踪到的时候，一半的帧偏离不超过 8–10°，99% 的帧不超过 32–34°。这与“夹爪离开了视野”的解释相符。五段空缺是个很小的样本。</span></div></div>
+
+<div class="lang-en" lang="en">
+<h2>5. Which setup to use next</h2>
+<p>The answer depends on what the data is for. We see three uses, and each points to a different setup.</p>
+<table class="qc-table">
+<tr><th>Use</th><th>Setup</th><th>Reason</th><th>What it needs first</th></tr>
+<tr><td>Training a robot that carries these grippers</td><td><b>Mobile rig</b></td><td>It records the gripper’s motion, like the cell, but in the place where the work is done. A robot with a head camera and wrist cameras sees what this rig sees; fixed cameras around a table match nothing on such a robot. It is also the only setup whose labels say what was measured.</td><td>A way to keep the pose when the head camera loses sight of the grippers. Repeated takes of one task. A check against an outside reference.</td></tr>
+<tr><td>Checking labels, and testing a robot</td><td><b>Fixed cell</b></td><td>Outside cameras give a second witness, which is what let us confirm flags in the first note. A robot can be tested in the same cell on the same task.</td><td>A statement of how the pose is obtained, and a per-frame label of what was measured, as the mobile rig has.</td></tr>
+<tr><td>Wide coverage of real work</td><td><b>Head camera alone</b></td><td>Nothing in the hands, so the work is the real work. About 68 times as many public hours as the cell.</td><td>Calibration for each camera. The meaning of the two scores. Hand poses with a confidence, an identity and a wearer flag. Marks where a task starts and ends.</td></tr>
+</table>
+<p><b>If one setup has to carry most of the new recording, we would choose the mobile rig.</b> Two reasons support this. Robot training needs the gripper’s motion, and the head camera alone does not record it; section 3.2 shows how far the published hand poses are from that. And the mobile rig is the only setup the provider documents well enough to audit: pose source for every frame, calibration, clock fits and processing logs.</p>
+<p><b>Two facts argue for caution.</b> Fifteen in a hundred gripper frames have no pose, in gaps of about twelve seconds. The provider’s label lets a user leave those frames out of training, but what is left out is a seventh of the gripper frames, in long stretches. And the public evidence is four test episodes. Nothing public shows this rig in a workshop, where the head may turn more and the light may be worse.</p>
+<h3>One recording session that connects the three</h3>
+<p>The setups are easy to combine, because the mobile rig appears to be the head camera plus grippers, and the cell is a room with cameras. We would record one session before scaling anything:</p>
+<ul>
+<li><b>One task, 50 to 100 takes, with the mobile rig, inside a cell</b> whose fixed cameras are running. The cell’s cameras become the outside reference for the rig’s gripper poses. This measures the rig’s error, which nothing public does.</li>
+<li><b>The same task, some takes with bare hands</b> and the head camera only. The takes with grippers give a measured motion for the same task, to compare the hand poses with.</li>
+<li><b>Then the same task on a robot in that cell.</b> The third note explains why 50 or more takes of one task and a paired robot test are what the public data lacks.</li>
+</ul>
+<p>After such a session, the choice between setups can rest on measured error and measured robot success. Today it rests on design and on a few minutes of data.</p>
+
+<h2>6. What is measured, inferred, and not shown</h2>
+<table class="qc-table">
+<tr><th>Status</th><th>Statement</th></tr>
+<tr><td><b>Measured</b></td><td>The list of repositories and their contents on December 8, 2026. Episodes, hours and task labels per setup. Hours and recordings per kind of workplace. The share of gripper frames by pose source on the mobile rig, and the gripper’s direction before each gap. The counts on the hand poses of all 120 segments, except that the reach test in them uses the inferred lens. The ideal camera that reproduces the hand keypoints. The 59.6 mm between the two lenses, read from the published calibration.</td></tr>
+<tr><td><b>Judged by eye</b></td><td>One frame from each of 24 head-camera segments. In the hand-tracking sample, 40 hands that pass our checks and 36 flagged frames. One grader, and the grading is coarse.</td></tr>
+<tr><td><b>Quoted</b></td><td>How the mobile rig obtains its poses, from the provider’s cards and calibration files. The category and job labels.</td></tr>
+<tr><td><b>Inferred</b></td><td>That the head camera of the mobile rig is the camera of the head-camera recordings. That the gaps on the mobile rig are caused by the gripper leaving the view. That the mobile rig is the best main setup. That the cell’s pose comes from an outside tracker. That reach and direction pick out the wearer’s own hands. Every hand distance in metres.</td></tr>
+<tr><td><b>Not shown</b></td><td>The cost of an hour of recording with each setup. How wearing grippers changes the way people work. The accuracy of the gripper poses on the mobile rig, of the hand keypoints, and of the head paths. What <code>quality</code> and <code>hand_score</code> measure. Anything about data the provider has not published. Whether a robot trained on any of this succeeds.</td></tr>
+</table>
+
+<h2>Sources and method notes</h2>
+<ul>
+<li>Data: the public datasets of <a href="https://huggingface.co/starpilot-ai">starpilot-ai</a> on Hugging Face, as listed on December 8, 2026. The list and the cards were saved that day. Video was read for the 22 gripper datasets and the 222-segment head-camera release. For the two larger head-camera releases, only the label and statistics files were read, plus the box files of three segments. For the hand-tracking sample, the label files and all 120 hand files were read, and single video frames were fetched for the checks by eye and for the stereo measurement.</li>
+<li>The two fixed-cell generations are separated by the layout of the stored state: 32 numbers per frame in the first, 46 in the second.</li>
+<li>Head-camera hours are the sum of the segment durations in the label files. The union counts each recording once; within the 32 shared recordings the overlap in time could not be computed for every segment, which is why a range is given.</li>
+<li>Mobile-rig angles: the direction from the head camera to the gripper, compared with the median direction over all frames where the markers were tracked, per gripper.</li>
+<li>Hand counts: a hand continues the hand of the previous frame whose wrist is nearest, within half the diagonal of the hand’s box, whatever its side label. A “step” is two consecutive frames of one hand linked in this way. “Hand time” adds up the time of every reported hand. “Within reach” is 0.9 m, using the mobile rig’s lens. A hand “points away from the wearer” when its knuckles are farther than its wrist from a point below the image, where the wearer’s body is. In one scene this held for all 30 of the wearer’s hands that we identified by eye and for none of 18 others. 114 segments are at 60 frames per second and 6 at 30; the thresholds per frame are the same for both.</li>
+<li>The head paths mentioned in section 2 and their agreement with the gyroscope are from the third note. The 94% figure for speed flags is from the first note.</li>
+<li>Numbers behind this note: <a href="/assets/research/robot-data-setups/data.json">data.json</a>.</li>
+</ul>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<h2>5. 下一步用哪种配置</h2>
+<p>答案取决于数据拿来做什么。我们看到三种用途，每一种指向不同的配置。</p>
+<table class="qc-table">
+<tr><th>用途</th><th>配置</th><th>理由</th><th>先要补上什么</th></tr>
+<tr><td>训练一台装着这种夹爪的机器人</td><td><b>移动装置</b></td><td>它和工位一样记录夹爪的运动，但是在实际干活的地方记录。带头部相机和腕部相机的机器人，看到的就是这套装置看到的东西；桌子周围的固定相机在这样的机器人身上没有对应物。它也是唯一一种在标签里说明“什么是测到的”的配置。</td><td>头戴相机看不到夹爪时仍能保住位姿的办法；同一任务的重复录制；与外部参照的对照。</td></tr>
+<tr><td>检查标签，以及测试机器人</td><td><b>固定工位</b></td><td>外部相机提供第二个见证，第一篇笔记正是靠它确认了标记。机器人也可以在同一个工位里做同一个任务。</td><td>说明位姿是怎么得到的，并且像移动装置那样逐帧标明什么是测到的。</td></tr>
+<tr><td>广泛覆盖真实的工作</td><td><b>只有头戴相机</b></td><td>手里不拿任何东西，所以录到的就是真实的工作。公开的小时数约为工位的 68 倍。</td><td>每台相机的标定；两个评分的含义；带置信度、身份编号和“是否佩戴者”标记的手部姿态；任务起止的标记。</td></tr>
+</table>
+<p><b>如果必须由一种配置承担大部分新的采集，我们会选移动装置。</b>有两个理由支持这一点。训练机器人需要夹爪的运动，而只有头戴相机时录不到它；3.2 节显示了已公开的手部姿态离这个要求有多远。另外，移动装置是唯一一种文档详细到可以审计的配置：每一帧的位姿来源、标定、时钟拟合和处理日志都有。</p>
+<p><b>也有两个事实要求谨慎。</b>每一百个夹爪帧里有十五个没有位姿，空缺一段约十二秒。靠提供方的标签，使用者可以在训练时把这些帧去掉；但去掉的是七分之一的夹爪帧，而且是成段成段的。另外，公开的证据只是四个测试片段。公开资料里没有这套装置在车间里使用的记录，那里头可能转得更多，光线也可能更差。</p>
+<h3>一次把三者连起来的录制</h3>
+<p>这三种配置很容易组合，因为移动装置看起来就是头戴相机加夹爪，而工位就是一间架了相机的房间。在扩大任何一种之前，我们会先录这样一次：</p>
+<ul>
+<li><b>一个任务，录 50 到 100 次，用移动装置，在工位里录</b>，工位的固定相机同时开着。工位的相机就成了移动装置夹爪位姿的外部参照。这能测出移动装置的误差，而公开的数据里没有任何东西能做到这一点。</li>
+<li><b>同一个任务，再徒手录几次</b>，只戴头戴相机。带夹爪的那些录制给出了同一任务测得的运动，可以拿手部姿态与它比较。</li>
+<li><b>然后让机器人在那个工位里做同一个任务。</b>第三篇笔记解释了为什么“同一任务 50 次以上的录制”和“成对的真机测试”正是公开数据缺少的。</li>
+</ul>
+<p>有了这样一次录制，配置之间的选择就可以建立在测得的误差和测得的机器人成功率上。今天它只能建立在设计思路和几分钟的数据上。</p>
+
+<h2>6. 哪些是测得的，哪些是推断，哪些没有证明</h2>
+<table class="qc-table">
+<tr><th>状态</th><th>内容</th></tr>
+<tr><td><b>测得</b></td><td>2026 年 12 月 8 日的仓库列表和内容；每种配置的片段数、小时数和任务标签数；各类工作场所的小时数和录制次数；移动装置上各种位姿来源的夹爪帧比例，以及每段空缺之前夹爪的方向；对全部 120 段手部姿态的各项计数（其中“伸手可及”这一条用的是推断出的镜头参数），以及能还原其关键点的那个理想相机；从公开标定里读出的两个镜头间距 59.6 毫米。</td></tr>
+<tr><td><b>肉眼判断</b></td><td>24 段头戴录像各一帧；手部跟踪样本里 40 只通过检查的手和 36 帧被标记的画面。只有一个评判者，判断较粗。</td></tr>
+<tr><td><b>引用</b></td><td>移动装置如何得到位姿，出自提供方的说明文档和标定文件；类别和工种标签。</td></tr>
+<tr><td><b>推断</b></td><td>移动装置的头戴相机就是头戴录像所用的相机；移动装置上的空缺是夹爪离开视野造成的；移动装置是最好的主力配置；工位的位姿来自外部跟踪器；距离和方向能挑出佩戴者自己的手；所有以米为单位的手部距离。</td></tr>
+<tr><td><b>没有证明</b></td><td>每种配置录一小时的成本；手持夹爪会怎样改变人干活的方式；移动装置夹爪位姿、手部关键点和头部轨迹各自的精度；<code>quality</code> 和 <code>hand_score</code> 衡量的是什么；任何关于提供方未公开数据的事情；用其中任何一种数据训练出的机器人能不能成功。</td></tr>
+</table>
+
+<h2>数据来源与方法说明</h2>
+<ul>
+<li>数据：Hugging Face 上 <a href="https://huggingface.co/starpilot-ai">starpilot-ai</a> 的公开数据集，以 2026 年 12 月 8 日的列表为准；列表和说明文档当天做了保存。22 个夹爪数据集和 222 段的头戴版本读了视频。两个较大的头戴版本只读了标签和统计文件，另加三段的框文件。手部跟踪样本读了标签文件和全部 120 个手部文件，并为肉眼判断和双目测量取了若干单帧画面。</li>
+<li>两代固定工位按保存的状态格式区分：第一代每帧 32 个数，第二代 46 个。</li>
+<li>头戴相机的小时数是标签文件里各段时长之和。合并时每次录制只算一次；在 32 次共有的录制里，无法对每一段都算出时间上的重叠，所以给出的是一个范围。</li>
+<li>移动装置的角度：从头戴相机指向夹爪的方向，与“标记被跟踪到的所有帧”的中位方向相比，每只夹爪分别计算。</li>
+<li>手部计数：一只手接续的是上一帧里手腕离它最近的那只手，距离不超过手部方框对角线的一半，不管左右标签是什么。一“步”指这样连起来的同一只手的相邻两帧。“有手的时间”把每一条手的记录的时间都加起来。“伸手可及”指 0.9 米以内，按移动装置的镜头换算。“背离佩戴者”指：与图像下方、佩戴者身体所在的一点相比，指根比手腕离得更远。在一个场景里，我们用肉眼认出的 30 只佩戴者的手全部符合，另外 18 只全部不符合。114 段是每秒 60 帧，6 段是每秒 30 帧；按帧设的阈值对两者相同。</li>
+<li>第 2 节提到的头部轨迹以及它与陀螺仪的一致性来自第三篇笔记。速度标记的 94% 来自第一篇笔记。</li>
+<li>本文背后的数字：<a href="/assets/research/robot-data-setups/data.json">data.json</a>。</li>
+</ul>
+</div>
+<script> (function(){ var synth = window.speechSynthesis; if (!synth || typeof window.SpeechSynthesisUtterance === 'undefined') { return; }
+var SEL = '.lang-en p, .lang-en li, .lang-en h2, .lang-zh p, .lang-zh li, .lang-zh h2, .qc-cap > .lang-en, .qc-cap > .lang-zh';
+var PLAY = '▶︎', STOP = '■';
+var token = 0, current = null, all = false, topBtn = null;
+function langOf(el){ return el.closest('.lang-zh') ? 'zh-CN' : 'en-US'; }
+function pageIsZh(){ return document.documentElement.getAttribute('lang') === 'zh-CN'; }
+function chunks(text){ var out = [], cur = '', i, c, nx, brk; for (i = 0; i < text.length; i++) { c = text.charAt(i); nx = text.charAt(i + 1); cur += c; brk = ('。！？；'.indexOf(c) >= 0) || (('.!?;:'.indexOf(c) >= 0) && (nx === ' ' || nx === '')); if (brk && cur.length >= 40) { out.push(cur); cur = ''; } else if (cur.length >= 220 && (c === ' ' || c === '，' || c === ',')) { out.push(cur); cur = ''; } } if (cur.replace(/\s/g, '')) { out.push(cur); } return out; }
+function pickVoice(lang){ var vs = synth.getVoices() || [], i, pre = lang.slice(0, 2).toLowerCase(); for (i = 0; i < vs.length; i++) { if (vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase() === lang.toLowerCase()) { return vs[i]; } } for (i = 0; i < vs.length; i++) { if (vs[i].lang && vs[i].lang.toLowerCase().indexOf(pre) === 0) { return vs[i]; } } return null; }
+function clearMark(){ if (current) { current.classList.remove('qc-speaking'); var b = current.querySelector('.qc-say'); if (b) { b.textContent = PLAY; } current = null; } }
+function updateTop(){ if (!topBtn) { return; } var zh = pageIsZh(); topBtn.textContent = all ? (zh ? STOP + ' 停止朗读' : STOP + ' Stop reading') : (zh ? PLAY + ' 朗读全文' : PLAY + ' Read the whole note aloud'); }
+function stopAll(){ token++; synth.cancel(); clearMark(); all = false; updateTop(); }
+function speak(el, done){ token++; synth.cancel(); clearMark(); var my = token, parts = chunks(el.getAttribute('data-say') || ''), i = 0, lang = langOf(el), voice = pickVoice(lang); current = el; el.classList.add('qc-speaking'); var b = el.querySelector('.qc-say'); if (b) { b.textContent = STOP; }
+function next(){ if (my !== token) { return; } if (i >= parts.length) { clearMark(); if (done) { done(); } return; } var u = new window.SpeechSynthesisUtterance(parts[i]); i++; u.lang = lang; if (voice) { u.voice = voice; } u.onend = next; u.onerror = function(){ if (my === token) { clearMark(); all = false; updateTop(); } }; synth.speak(u); }
+window.setTimeout(next, 80); }
+function readAll(){ var want = pageIsZh() ? 'zh-CN' : 'en-US', list = Array.prototype.filter.call(document.querySelectorAll(SEL), function(el){ return el.hasAttribute('data-say') && langOf(el) === want; }), idx = 0; all = true; updateTop();
+function step(){ if (!all) { return; } if (idx >= list.length) { all = false; updateTop(); return; } var el = list[idx]; idx++; if (el.scrollIntoView) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); } speak(el, step); }
+step(); }
+function init(){ Array.prototype.forEach.call(document.querySelectorAll(SEL), function(el){ var text = (el.textContent || '').replace(/\s+/g, ' ').trim(); if (!text) { return; } el.setAttribute('data-say', text); if (el.tagName === 'H2') { return; } var b = document.createElement('button'), label = langOf(el) === 'zh-CN' ? '朗读这一段' : 'Read this paragraph aloud'; b.type = 'button'; b.className = 'qc-say'; b.textContent = PLAY; b.title = label; b.setAttribute('aria-label', label); b.addEventListener('click', function(){ if (current === el) { stopAll(); } else { all = false; updateTop(); speak(el, null); } }); el.insertBefore(b, el.firstChild); });
+topBtn = document.getElementById('qc-readall'); if (topBtn) { topBtn.hidden = false; topBtn.addEventListener('click', function(){ if (all) { stopAll(); } else { readAll(); } }); }
+Array.prototype.forEach.call(document.querySelectorAll('[data-lang-btn]'), function(x){ x.addEventListener('click', function(){ stopAll(); window.setTimeout(updateTop, 0); }); });
+window.addEventListener('pagehide', function(){ token++; synth.cancel(); }); if (synth.getVoices) { synth.getVoices(); } window.setTimeout(updateTop, 0); }
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); } })(); </script>
