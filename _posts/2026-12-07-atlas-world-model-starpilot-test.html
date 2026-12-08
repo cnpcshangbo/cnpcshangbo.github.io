@@ -1,0 +1,147 @@
+---
+title: 'Atlas, a World Model You Can Call: What It Does, What It Is Not, and a First Test on Starpilot Robot Data'
+date: 2026-12-07
+permalink: /posts/2026/12/atlas-world-model-starpilot-test/
+excerpt: "World Labs Atlas opened its public API on November 12, 2026. I ran its first two tasks on a torii gate photo and on two fixed-camera frames from Starpilot's umiSample robot data, and got a draft 3D splat out. What worked, what it is not, and what I did not verify."
+tags:
+  - world models
+  - Atlas
+  - 3D reconstruction
+  - Gaussian splatting
+  - robotics
+  - Starpilot
+  - VLA
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} figure{margin:1.2rem 0} figure img{max-width:100%;height:auto;border:1px solid #ccc;border-radius:4px} figcaption{font-size:.85rem;opacity:.85;margin-top:.35rem} table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.92rem} th,td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top} th{background:#f0f0f0} td.num,th.num{text-align:right;font-variant-numeric:tabular-nums} .at-callout{border-left:4px solid #2b6cb0;background:#f0f6fd;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} .at-warn{border-left:4px solid #9c4221;background:#fdf6f1;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} .at-good{border-left:4px solid #276749;background:#f0fff4;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} code{font-size:.88em} </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='atlas-starpilot-note-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+<div class="lang-en" lang="en">
+<h1>Atlas, a World Model You Can Call: What It Does, What It Is Not, and a First Test on Starpilot Robot Data</h1>
+<p><em>December 7, 2026 · Bilingual research note · Two API runs, both SUCCEEDED, one draft splat · What was not verified is listed at the end, not buried</em></p>
+<div class="at-callout"><p><strong>Short version.</strong> World Labs Atlas is a world model with a public API: give it photos and it returns cameras, depth, and a 3D scene you can move through. It is not a bigger DepthAnything, and it is not what Tesla's FSD v15 Reality View does. On two fixed-camera frames from Starpilot's public umiSample robot data, Atlas estimated two cameras about 0.71 m apart in depth and produced a draft Gaussian splat file. The pipeline runs. Whether the geometry is good enough for anything downstream is not yet established, and I did not check it by rendering the splat.</p></div>
+<h2>1. What Atlas is, and how new it is</h2>
+<p>Atlas is World Labs' omni world model: a multimodal autoregressive diffusion transformer that handles text, images, video, and 3D in one shared spatial context, and writes scenes out as 3D Gaussian splats — collections of coloured, semi-transparent 3D ellipsoids that a viewer can render and move a camera through. It is very new. World Labs announced Atlas on September 1, 2026, as an early-access model for selected partners, and opened it to everyone — web tools and a self-serve developer API — on November 12, 2026, about 25 days before this note. AMD's acquisition of World Labs closed on November 16, 2026.</p>
+<p>The public API lives at <code>api.atlas.worldlabs.ai/api/v2</code> and is project-scoped: an API key belongs to one project, and its assets, operations, usage, and spend limits stay isolated from other projects. The tasks I used are:</p>
+<ul>
+<li><code>images2PosedRGBD</code> — estimate a camera and a linear-depth map for each input image.</li>
+<li><code>posedImages2Splats</code> — reconstruct Gaussian splats from posed RGBD frames, as a draft or a refined run.</li>
+<li><code>atlasGenerate</code> — generate scenes and new views from posed RGBD context.</li>
+<li><code>atlasChisel</code> — the geometry-first scene-building workflow.</li>
+<li><code>splats2Mesh</code> — convert a splat into a polygon mesh.</li>
+<li><code>atlasTextToImage</code> — create image inputs from text prompts.</li>
+</ul>
+<p>Every task is asynchronous: submitting returns an operation ID, and you poll or wait on that operation until <code>done</code> is true. A finished operation carries either a <code>response</code> or an <code>error</code>. Failed runs are free; successful runs spend credits (1,000 credits = $1). A draft splat costs 500 credits ($0.50); a refined splat costs 5,000 credits ($5) and takes about 15–21 minutes.</p>
+<h2>2. What it is not: DepthAnything, Dust3r/MASt3R, and Tesla FSD v15</h2>
+<p>Three comparisons kept coming up, so here they are in one place.</p>
+<h3>Not a bigger DepthAnything</h3>
+<p>DepthAnything does one thing: from a single image, estimate a relative depth map. It gives no camera intrinsics or extrinsics, no pose, no 3D scene, and it generates nothing. Atlas's <code>images2PosedRGBD</code> step does estimate depth, but it also estimates the camera, and it can use several overlapping views together. The depth is only the entry point; the point of the model is the scene that comes after it.</p>
+<h3>Not just Dust3r / MASt3R-style reconstruction</h3>
+<p>Dust3r and MASt3R are multi-view reconstruction models: given several photos, recover cameras and a point map, and stitch the views into one 3D reconstruction. Atlas contains that capability — pose plus depth from multiple views, then splats — but it goes past it. Because it is also generative, it can render views the input cameras never saw, fill in what lies outside the frame, and take text or a rough block-out as input. Reconstruction answers "what was there"; Atlas also answers "what would it look like from over there". That generative half is also the half to distrust first: anything it invents outside the observed views has no ground truth behind it.</p>
+<h3>Not Tesla FSD v15 Reality View</h3>
+<p>Reality View is the 3D visualisation in Tesla's FSD v15. By Musk's own description it is a diffusion video model, not Gaussian splatting: roughly 1B parameters, conditional mean-flow, generating 8 frames at 36 fps, running on about half a TRIP on the AI4 computer. Ashok Elluswamy's CVPR 2026 generative Gaussian splatting work was a debug output, not Reality View. So the resemblance is superficial — both show a 3D-looking world — but the machinery differs: Tesla renders a driving scene from a video diffusion model; Atlas reconstructs and generates a scene as Gaussian splats and exposes it through an API you can call from a pipeline.</p>
+<h2>3. Test 1: the quickstart, a torii gate</h2>
+<p>First, the documented quickstart, to prove the key and the pipeline before touching robot data. One public photo — a torii gate at Lake Ashi, 1280 pixels wide — submitted to <code>images2PosedRGBD</code> with <code>targetResolution [1280, 720]</code>. Operation <code>310315253c9b4002a2d6d8ef6e40a77c</code>, SUCCEEDED. The returned camera was 1280×720, fx 893.37, fy 893.90, cx 640.0, cy 360.5, with a linear-depth EXR and a confidence map alongside the image. Nothing surprising, which was the point: the API, the key, and the submit–wait–download loop all worked end to end.</p>
+<h2>4. Test 2: two fixed-camera frames from Starpilot's umiSample</h2>
+<p>Starpilot is a Brooklyn robotics startup building robots that execute tasks; its public data is what I used. umiSample is its curated bimanual UMI-style gripper-manipulation set: 31 episodes, 119,267 frames, 6 synchronised video streams — two fixed scene cameras (<code>base_0</code>, <code>base_1</code>) plus left/right wrist RGB and depth — recorded in July 2026. I took episode 0, the two fixed scene cameras, at t = 30 s. The inputs are 640×480 JPEGs.</p>
+<figure><img src="/assets/research/atlas-starpilot/starpilot-ep00-base0-input-640x480.jpg" alt="Starpilot umiSample episode 0, base_0 fixed scene camera at t=30 s: tabletop with bottles, blue cloth, basket, and a gripper" loading="lazy"><figcaption>Figure 1. Input, base_0 (640×480). A tabletop with bottles, a blue cloth, a white basket, and the gripper in the middle, seen from above the table.</figcaption></figure>
+<figure><img src="/assets/research/atlas-starpilot/starpilot-ep00-base1-input-640x480.jpg" alt="Starpilot umiSample episode 0, base_1 fixed scene camera at t=30 s: operator in an orange shirt and the gripper from the side" loading="lazy"><figcaption>Figure 2. Input, base_1 (640×480). The same table from the side: the operator in an orange shirt, the gripper in the foreground, the same basket and bottle.</figcaption></figure>
+<p>Why these two frames: they are the most Atlas-like input the dataset offers. Two fixed cameras, overlapping views of the same mostly-static table, taken at the same instant. The wrist cameras were not tested — they are close-up, fast-moving, and mostly show the gripper itself. The two frames were uploaded as private project assets and then submitted to <code>images2PosedRGBD</code> with <code>targetResolution [1280, 720]</code>. Operation <code>229262b825f04e379aa018f7f4bd5883</code>, SUCCEEDED.</p>
+<table>
+<tr><th>Frame</th><th class="num">fx</th><th class="num">fy</th><th class="num">cx</th><th class="num">cy</th><th>Camera position</th></tr>
+<tr><td>0 — base_0</td><td class="num">1578.51</td><td class="num">1578.83</td><td class="num">640.0</td><td class="num">360.0</td><td>[0.358, 0.866, −0.446]</td></tr>
+<tr><td>1 — base_1</td><td class="num">1583.64</td><td class="num">1583.96</td><td class="num">640.0</td><td class="num">360.0</td><td>[0.473, 0.834, 0.262]</td></tr>
+</table>
+<p>Both cameras came back on the 1280×720 grid, with focal lengths that agree to within 0.4%. Their positions are about 0.71 m apart in z (0.708 m; x differs by 0.115 m, y by −0.032 m). That separation is plausible for two fixed cameras on opposite sides of a work cell — but plausibility is all it is. I have no ground-truth camera calibration for these two views, so I did not measure the pose error, and neither should anyone reading this.</p>
+<figure><img src="/assets/research/atlas-starpilot/starpilot-ep00-base0-posed-1280x720.jpg" alt="Atlas posed output for base_0, resampled to 1280x720" loading="lazy"><figcaption>Figure 3. Posed output, frame 0 (1280×720). The image Atlas returns alongside its estimated camera and depth for base_0.</figcaption></figure>
+<figure><img src="/assets/research/atlas-starpilot/starpilot-ep00-base1-posed-1280x720.jpg" alt="Atlas posed output for base_1, resampled to 1280x720" loading="lazy"><figcaption>Figure 4. Posed output, frame 1 (1280×720). The image Atlas returns alongside its estimated camera and depth for base_1.</figcaption></figure>
+<p>Next, the posed frames — each image with its camera and its depth asset kept together — went into <code>posedImages2Splats</code> as a <strong>draft</strong> run (<code>refine: false</code>, 500 credits, $0.50). Operation <code>ad5c1e3010bf46eea7dd65f7b3e6a566</code>, SUCCEEDED. It returned one draft splat, asset <code>asset_76c23f1fc81ba5a3201473dca6f48163</code>, a 7,889,903-byte SPZ file; <code>refinedSplats</code> was empty, as expected for a draft. The refined run (5,000 credits, $5, about 15–21 minutes) was <strong>not</strong> run. No training was run anywhere in this test.</p>
+<div class="at-warn"><p><strong>Read the splat result narrowly.</strong> The draft SPZ file exists, it is 7,889,903 bytes, and it begins with the gzip magic bytes <code>1f 8b</code>. I did not render it in a splat viewer, so I cannot say whether the geometry looks right, whether the table is flat, or whether the moving operator smeared across the scene. "Draft splat returned" is an observed fact. "The scene reconstructs well" is not — it is the next experiment.</p></div>
+<h2>5. What this can and cannot do for Starpilot data</h2>
+<div class="at-good"><p><strong>What it can do, on this evidence.</strong> Turn a handful of fixed-camera robot-cell photos into posed RGBD and a draft splat, through a public API, for $0.50 at draft quality. That is a real capability: a scene-level witness that is independent of the robot's own pose pipeline. Starpilot's gripper poses come from an external tracker / ArUco-style pipeline whose provenance is undocumented in the umiSample README; Atlas's cameras are estimated from the images alone, so the two can be cross-checked against each other instead of one being trusted on faith. It can also generate novel views of a cell, which is the raw material for sim-to-real checks and for showing a scene to someone who was not there.</p></div>
+<p><strong>What it cannot do, on this evidence.</strong> It cannot certify a pose. Atlas has no ground truth for these cameras, and its depth is an estimate. It cannot replace the pose pipeline, and it certainly cannot train or validate a VLA: two posed frames are not a training set, and a draft splat is not a simulator. The scene also violates Atlas's own guidance — the operator and the gripper are moving, and the guidance is to keep the scene mostly static. Finally, two views are the bare minimum (the task accepts two); the docs recommend 8–16 well-distributed, overlapping views for a room. A two-view draft is a smoke test, not a reconstruction benchmark.</p>
+<h2>6. Limitations and what was not verified</h2>
+<ul>
+<li>Splat geometry quality: the SPZ was not rendered in a viewer. No visual or numeric quality check exists yet.</li>
+<li>Depth accuracy: no ground-truth depth or camera calibration was measured against, for either test.</li>
+<li>Usefulness for VLA training or sim-to-real: not tested. No policy was trained or evaluated on Atlas output.</li>
+<li>Only two views, one instant (t = 30 s, episode 0), two fixed cameras. The wrist cameras, the egosample head-mounted data (222 segments, 687.3 GB), and multi-episode coverage were not tested.</li>
+<li>The refined splat ($5, 15–21 min) was not run, so draft-vs-refined quality on this scene is unknown.</li>
+<li>The cost of the <code>images2PosedRGBD</code> runs is not stated here; only the draft splat price (500 credits, $0.50) comes from the published docs.</li>
+<li>Costs and rate limits are as published at the time of writing; the API still carries beta labels on its docs and hostnames.</li>
+</ul>
+<h2>7. How to reproduce</h2>
+<p>Submit <code>images2PosedRGBD</code> with the two frames and <code>targetResolution [1280, 720]</code>; wait on the operation until <code>done</code> is true; pass each returned frame's image asset, camera, and depth asset together into <code>posedImages2Splats</code> with <code>refine: false</code>. The operation IDs above are the record: <code>310315253c9b4002a2d6d8ef6e40a77c</code> (torii gate), <code>229262b825f04e379aa018f7f4bd5883</code> (Starpilot posed), <code>ad5c1e3010bf46eea7dd65f7b3e6a566</code> (Starpilot draft splat). The Starpilot frames come from the public umiSample dataset on Hugging Face (CC-BY-4.0); the two input frames used here are reproduced as Figures 1 and 2. No API key, signed URL, or credential is included in this note.</p>
+<h2>Sources</h2>
+<ul>
+<li>World Labs, Atlas developer documentation: Quickstart, Images to Posed RGBD, Posed Images to Splats, Operations, Assets — <a href="https://docs.atlas.worldlabs.ai/quickstart">docs.atlas.worldlabs.ai/quickstart</a>.</li>
+<li>World Labs, Atlas release announcement, November 12, 2026; Atlas introduction, September 1, 2026.</li>
+<li>Starpilot, umiSample dataset (Hugging Face, CC-BY-4.0): 31 episodes, 119,267 frames, 6 synchronised video streams.</li>
+<li>Tesla FSD v15 Reality View: as described by Musk (diffusion video model, not Gaussian splatting); Ashok Elluswamy, CVPR 2026 generative Gaussian splatting as a debug output.</li>
+</ul>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<h1>Atlas 世界模型实测：它能做什么、不是什么，以及在 Starpilot 机器人数据上的第一次测试</h1>
+<p><em>2026年12月7日 · 中英双语研究笔记 · 两次 API 调用都成功了，得到一个 draft 版 splat · 没验证的东西列在文末，没有藏起来</em></p>
+<div class="at-callout"><p><strong>先说结论。</strong>World Labs 的 Atlas 是一个带公开 API 的世界模型：给它照片，它返回相机、深度和一个可以漫游的 3D 场景。它不是一个更大的 DepthAnything，也不是特斯拉 FSD v15 Reality View 做的事。在 Starpilot 公开的 umiSample 机器人数据的两个固定机位画面上，Atlas 估出两个相隔约 0.71 米（深度方向）的相机，并生成了一个 draft 版高斯泼溅文件。流程跑通了。几何质量够不够 downstream 用，还没验证，我也没有把 splat 渲染出来看过。</p></div>
+<h2>1. Atlas 是什么，有多新</h2>
+<p>Atlas 是 World Labs 的 omni 世界模型：一个多模态自回归扩散 transformer，文本、图像、视频、3D 共用同一个空间上下文，场景以 3D 高斯泼溅的形式输出——一堆带颜色、半透明的三维椭球，查看器可以渲染、相机可以在其中移动。它非常新。World Labs 在 2026年9月1日 发布 Atlas，当时只给少数合作伙伴做 early access；2026年11月12日 向所有人开放——网页工具和自助开发者 API 一起上，距写这篇笔记约 25 天。AMD 对 World Labs 的收购在 2026年11月16日 完成。</p>
+<p>公开 API 在 <code>api.atlas.worldlabs.ai/api/v2</code>，按项目隔离：一个 API key 属于一个项目，它的资产、操作、用量和消费上限都跟别的项目隔离。我用到的任务有：</p>
+<ul>
+<li><code>images2PosedRGBD</code>——给每张输入图估相机和线性深度图。</li>
+<li><code>posedImages2Splats</code>——把带位姿的 RGBD 帧重建成高斯泼溅，分 draft 版和 refined 版。</li>
+<li><code>atlasGenerate</code>——从带位姿的 RGBD 上下文生成场景和新视角。</li>
+<li><code>atlasChisel</code>——几何优先的场景搭建流程。</li>
+<li><code>splats2Mesh</code>——把 splat 转成多边形网格。</li>
+<li><code>atlasTextToImage</code>——用文本提示生成图像输入。</li>
+</ul>
+<p>每个任务都是异步的：提交返回一个 operation ID，轮询或等待这个 operation，直到 <code>done</code> 为真。完成的操作带 <code>response</code> 或 <code>error</code>。失败的运行免费，成功的按 credits 计费（1000 credits = 1 美元）。draft 版 splat 500 credits（0.50 美元），refined 版 5000 credits（5 美元），约 15–21 分钟。</p>
+<h2>2. 它不是什么：DepthAnything、Dust3r / MASt3R、特斯拉 FSD v15</h2>
+<p>这三个比较总被问到，放在一起说清楚。</p>
+<h3>不是一个更大的 DepthAnything</h3>
+<p>DepthAnything 只做一件事：从单张图估相对深度图。它不给相机内外参，不给位姿，拼不成 3D，也生成不了任何东西。Atlas 的 <code>images2PosedRGBD</code> 这一步也估深度，但同时估相机，还能把多张重叠的照片一起用。深度只是入口，重点是后面的场景。</p>
+<h3>不只是 Dust3r / MASt3R 式多视图重建</h3>
+<p>Dust3r 和 MASt3R 是多视图重建模型：给几张照片，恢复相机和点图，拼成一个 3D 重建。Atlas 包含这个能力——多视图位姿加深度，再做成 splat——但不止于此。因为它同时是生成式的，它能渲染输入相机从没拍过的视角，补全画面外的部分，还能接受文本或粗略的 block-out 作为输入。重建回答的是“那里有什么”，Atlas 还回答“从那边看会是什么样”。生成这一半也是最该先怀疑的一半：它在观测范围之外编出来的东西，背后没有任何真值。</p>
+<h3>不是特斯拉 FSD v15 的 Reality View</h3>
+<p>Reality View 是特斯拉 FSD v15 里的 3D 可视化。按 Musk 自己的说法，它是一个扩散视频模型，不是高斯泼溅：约 10 亿参数，conditional mean-flow，生成 8 帧 36 fps 的视频，在 AI4 计算机上约占用半个 TRIP。Ashok Elluswamy 在 CVPR 2026 上的生成式高斯泼溅工作是一个 debug 输出，不是 Reality View。所以相似只是表面的——两者都呈现一个看起来 3D 的世界——但机制不同：特斯拉用视频扩散模型渲染驾驶场景；Atlas 把场景重建并生成为高斯泼溅，还通过 API 开放出来，可以接进你自己的流程。</p>
+<h2>3. 测试一：quickstart，鸟居</h2>
+<p>先跑官方 quickstart，确认 key 和流程没问题，再碰机器人数据。一张公开照片——芦之湖的鸟居，1280 像素宽——提交给 <code>images2PosedRGBD</code>，<code>targetResolution [1280, 720]</code>。Operation <code>310315253c9b4002a2d6d8ef6e40a77c</code>，SUCCEEDED。返回的相机是 1280×720，fx 893.37，fy 893.90，cx 640.0，cy 360.5，另有线性深度 EXR 和置信度图。没什么意外，这正是目的：API、key、提交–等待–下载的整个循环端到端跑通了。</p>
+<h2>4. 测试二：Starpilot umiSample 的两个固定机位画面</h2>
+<p>Starpilot 是布鲁克林的一家机器人创业公司，做能执行任务的机器人；我用的是它的公开数据。umiSample 是它精选的双臂 UMI 风格夹持器操作数据集：31 个 episode，119,267 帧，6 路同步视频——两个固定场景相机（<code>base_0</code>、<code>base_1</code>）加左右腕部 RGB 和深度——2026年7月录制。我取 episode 0，两个固定场景相机，t = 30 秒。输入是 640×480 的 JPEG。</p>
+<figure><img src="/assets/research/atlas-starpilot/starpilot-ep00-base0-input-640x480.jpg" alt="Starpilot umiSample episode 0，base_0 固定场景相机，t=30 秒：桌面上有瓶子、蓝布、篮子和夹持器" loading="lazy"><figcaption>图 1。输入，base_0（640×480）。桌面俯视：瓶子、蓝布、白篮子，中间是夹持器。</figcaption></figure>
+<figure><img src="/assets/research/atlas-starpilot/starpilot-ep00-base1-input-640x480.jpg" alt="Starpilot umiSample episode 0，base_1 固定场景相机，t=30 秒：穿橙色上衣的操作员和侧面的夹持器" loading="lazy"><figcaption>图 2。输入，base_1（640×480）。同一张桌子的侧面：穿橙色上衣的操作员、前景的夹持器、同样的篮子和瓶子。</figcaption></figure>
+<p>为什么选这两帧：这是这个数据集中最像 Atlas 输入的画面。两个固定相机、同一时刻、重叠地看同一张基本静止的桌子。腕部相机没测——它们是近距离、快速移动的画面，大多只拍到夹持器本身。这两帧作为私有项目资产上传，然后提交给 <code>images2PosedRGBD</code>，<code>targetResolution [1280, 720]</code>。Operation <code>229262b825f04e379aa018f7f4bd5883</code>，SUCCEEDED。</p>
+<table>
+<tr><th>帧</th><th class="num">fx</th><th class="num">fy</th><th class="num">cx</th><th class="num">cy</th><th>相机位置</th></tr>
+<tr><td>0 — base_0</td><td class="num">1578.51</td><td class="num">1578.83</td><td class="num">640.0</td><td class="num">360.0</td><td>[0.358, 0.866, −0.446]</td></tr>
+<tr><td>1 — base_1</td><td class="num">1583.64</td><td class="num">1583.96</td><td class="num">640.0</td><td class="num">360.0</td><td>[0.473, 0.834, 0.262]</td></tr>
+</table>
+<p>两个相机都回到 1280×720 的网格，焦距相差不到 0.4%。位置在深度方向上相隔约 0.71 米（0.708 米；x 相差 0.115 米，y 相差 −0.032 米）。对工作单元两侧的两个固定相机来说，这个间距是合理的——但合理也只是合理。我没有这两个视角的相机标定真值，所以没法测量位姿误差，读者也不应该拿这个数当精度。</p>
+<figure><img src="/assets/research/atlas-starpilot/starpilot-ep00-base0-posed-1280x720.jpg" alt="Atlas 对 base_0 的 posed 输出，重采样到 1280x720" loading="lazy"><figcaption>图 3。Posed 输出，帧 0（1280×720）。Atlas 随估计相机和深度一起返回的 base_0 图像。</figcaption></figure>
+<figure><img src="/assets/research/atlas-starpilot/starpilot-ep00-base1-posed-1280x720.jpg" alt="Atlas 对 base_1 的 posed 输出，重采样到 1280x720" loading="lazy"><figcaption>图 4。Posed 输出，帧 1（1280×720）。Atlas 随估计相机和深度一起返回的 base_1 图像。</figcaption></figure>
+<p>接下来，把 posed 帧——每帧的图像、相机、深度资产保持在一起——送进 <code>posedImages2Splats</code>，只跑 <strong>draft</strong> 版（<code>refine: false</code>，500 credits，0.50 美元）。Operation <code>ad5c1e3010bf46eea7dd65f7b3e6a566</code>，SUCCEEDED。返回一个 draft splat，资产 <code>asset_76c23f1fc81ba5a3201473dca6f48163</code>，7,889,903 字节的 SPZ 文件；<code>refinedSplats</code> 为空，draft 版就该如此。Refined 版（5000 credits，5 美元，约 15–21 分钟）<strong>没跑</strong>。整个测试里没有跑任何训练。</p>
+<div class="at-warn"><p><strong>对 splat 结果要收着读。</strong>Draft SPZ 文件存在，7,889,903 字节，开头是 gzip 的 magic bytes <code>1f 8b</code>。我没有在 splat 查看器里渲染它，所以没法说几何看起来对不对、桌面是不是平的、正在动的操作员有没有在场景里拖出重影。“返回了 draft splat”是一个观测事实。“场景重建得很好”不是——那是下一个实验。</p></div>
+<h2>5. 这对 Starpilot 数据能做什么、不能做什么</h2>
+<div class="at-good"><p><strong>有证据能做的事。</strong>用公开 API，把几张固定相机的机器人工作单元照片变成带位姿的 RGBD 和一个 draft splat，draft 版 0.50 美元。这是真实的能力：一个独立于机器人自身位姿流程的场景级见证。Starpilot 的夹持器位姿来自外部追踪器 / ArUco 式流程，umiSample README 里没有写清来源；Atlas 的相机完全从图像里估出来，所以两者可以互相核对，而不是单方面相信一个。它还能生成工作单元的新视角，这是 sim-to-real 检查和向不在场的人展示场景的原材料。</p></div>
+<p><strong>有证据不能做的事。</strong>它不能给位姿背书。Atlas 对这些相机没有任何真值，它的深度也是估计值。它不能替代位姿流程，更不能训练或验证 VLA：两帧带位姿的图像不是训练集，一个 draft splat 也不是仿真器。这个场景还违反了 Atlas 自己的 guidance——操作员和夹持器都在动，而 guidance 要求场景基本静止。最后，两张视角是最低要求（任务最少接受两帧）；文档建议一个房间用 8–16 个分布均匀、重叠的视角。两视角的 draft 是冒烟测试，不是重建 benchmark。</p>
+<h2>6. 局限和没验证的东西</h2>
+<ul>
+<li>Splat 几何质量：SPZ 没有在查看器里渲染过，没有视觉或数值的质量检查。</li>
+<li>深度精度：两次测试都没有拿真值深度或相机标定来对照测量。</li>
+<li>对 VLA 训练或 sim-to-real 有没有用：没测。没有在 Atlas 输出上训练或评估过任何策略。</li>
+<li>只有两个视角、一个时刻（episode 0，t = 30 秒）、两个固定相机。腕部相机、egosample 头戴数据（222 段，687.3 GB）和多 episode 覆盖都没测。</li>
+<li>Refined splat（5 美元，15–21 分钟）没跑，所以这个场景上 draft 和 refined 的质量差未知。</li>
+<li><code>images2PosedRGBD</code> 两次运行的费用这里没写；唯一能从公开文档给出的价格是 draft splat 的 500 credits（0.50 美元）。</li>
+<li>费用和限流以写稿时的公开文档为准；API 的文档和主机名上还带有 beta 标签。</li>
+</ul>
+<h2>7. 如何复现</h2>
+<p>把两帧提交给 <code>images2PosedRGBD</code>，<code>targetResolution [1280, 720]</code>；等 operation 的 <code>done</code> 为真；把每帧返回的图像资产、相机、深度资产一起送进 <code>posedImages2Splats</code>，<code>refine: false</code>。Operation ID 就是记录：<code>310315253c9b4002a2d6d8ef6e40a77c</code>（鸟居）、<code>229262b825f04e379aa018f7f4bd5883</code>（Starpilot posed）、<code>ad5c1e3010bf46eea7dd65f7b3e6a566</code>（Starpilot draft splat）。Starpilot 的帧来自 Hugging Face 上公开的 umiSample 数据集（CC-BY-4.0）；这里用的两帧输入就是图 1 和图 2。本笔记不含任何 API key、签名 URL 或凭证。</p>
+<h2>来源</h2>
+<ul>
+<li>World Labs，Atlas 开发者文档：Quickstart、Images to Posed RGBD、Posed Images to Splats、Operations、Assets——<a href="https://docs.atlas.worldlabs.ai/quickstart">docs.atlas.worldlabs.ai/quickstart</a>。</li>
+<li>World Labs，Atlas 发布公告，2026年11月12日；Atlas 介绍，2026年9月1日。</li>
+<li>Starpilot，umiSample 数据集（Hugging Face，CC-BY-4.0）：31 个 episode，119,267 帧，6 路同步视频。</li>
+<li>特斯拉 FSD v15 Reality View：按 Musk 的说法（扩散视频模型，不是高斯泼溅）；Ashok Elluswamy，CVPR 2026 生成式高斯泼溅，作为 debug 输出。</li>
+</ul>
+</div>
