@@ -62,7 +62,7 @@ toc: false
 <p>Questions 3 and 4 are the ones a buyer of data cares about. Question 3 comes first for a practical reason: it needs no robot, and a model that cannot predict the direction of motion on a recorded episode is not worth robot time. Passing question 3 does not settle question 4. Open-loop error and task success can disagree, which is why the robot test is still needed.</p>
 
 <h2>2. Why we could not answer question 3 with the public data</h2>
-<p><b>There are few episodes of any one task.</b> The provider’s public pose data is 22 datasets with 76 episodes and 212,644 frames. Counted from the data files, with each task label of each dataset counted as its own task, they contain 34 tasks. 24 of the tasks have a single episode, 6 have five or more, and the largest has 9. Some task names occur in two datasets. Pooled by name, the largest task, Sort the paper stacks, has 10 episodes (9 in umiSample, 1 in another dataset). 13 datasets label their task only as “manipulation”, and each was counted as one task.</p>
+<p><b>There are few episodes of any one task.</b> The provider’s public pose data is 22 datasets with 76 episodes and 212,644 frames. Counted from the data files, they contain 28 genuine tasks — 34 distinct (dataset, task) pairs, because 13 datasets label their task only as the generic string “manipulation” and each of those was counted as one task. 17 of the 28 have a single episode, 6 have five or more, and the largest has 9. Some task names occur in two datasets. Pooled by name, the largest task, Sort the paper stacks, has 10 episodes (9 in umiSample, 1 in another dataset).</p>
 </div>
 <div class="lang-zh" lang="zh-CN">
 <h2>1. 四个问题</h2>
@@ -76,7 +76,7 @@ toc: false
 <p>购买数据的人关心的是第 3、4 个问题。先做第 3 个有一个实际的理由：它不需要机器人；一个在录好的片段上都预测不出运动方向的模型，不值得占用机器人的时间。通过第 3 个问题不等于回答了第 4 个：开环误差和任务成功率可能不一致，所以仍然需要真机测试。</p>
 
 <h2>2. 为什么用公开数据没能回答第 3 个问题</h2>
-<p><b>任何一个任务的片段都很少。</b>这家数据提供方公开的位姿数据是 22 个数据集，共 76 个片段、212,644 帧。按数据文件统计，把每个数据集里的每个任务标签各算一个任务，一共 34 个任务。其中 24 个任务只有 1 个片段，6 个任务有 5 个以上，最多的一个有 9 个。有些任务名在两个数据集里都出现。按任务名合起来算，最大的任务“Sort the paper stacks”有 10 个片段（umiSample 里 9 个，另一个数据集里 1 个）。有 13 个数据集的任务标签只写了“manipulation”，每个都按一个任务计。</p>
+<p><b>任何一个任务的片段都很少。</b>这家数据提供方公开的位姿数据是 22 个数据集，共 76 个片段、212,644 帧。按数据文件统计，一共 28 个真正的任务——按（数据集，任务）对来数是 34 对，因为有 13 个数据集的任务标签只写了通用字符串“manipulation”，每一对都按一个任务计了。其中 17 个任务只有 1 个片段，6 个任务有 5 个以上，最多的一个有 9 个。有些任务名在两个数据集里都出现。按任务名合起来算，最大的任务“Sort the paper stacks”有 10 个片段（umiSample 里 9 个，另一个数据集里 1 个）。</p>
 </div>
 
 <div class="qc-chart"><h4><span class="lang-en">Demonstrations of one task: the public data and published practice</span><span class="lang-zh">单个任务的示教数量：公开数据与已发表的做法</span></h4>
@@ -238,12 +238,14 @@ toc: false
 <p>Three requests, ordered by what they cost the data provider.</p>
 
 <h3>4.1 Quality labels, if they exist</h3>
-<p>“Quality labels” here means any record of data quality that the provider’s own pipeline or reviewers have already produced. The dataset card of umiSample says that every episode was inspected by a person and that episodes rejected in review for operator error, incomplete recording or inactivity were never offered. So some record of those decisions probably exists; we do not know its form. We also do not know whether the pipeline of the fixed work cells produces a per-frame status like the mobile rig’s, or whether poses are smoothed after tracking. The first request is therefore a question: which of the following exist? Three kinds matter.</p>
+<p>“Quality labels” here means any record of data quality that the provider’s own pipeline or reviewers have already produced. The dataset card of umiSample says that every episode was inspected by a person and that episodes rejected in review for operator error, incomplete recording or inactivity were never offered. So some record of those decisions probably exists; we do not know its form. We also do not know whether the pipeline of the fixed work cells produces a per-frame status like the mobile rig’s, or whether poses are smoothed after tracking. The first request is therefore a question: which of the following exist? Five kinds matter.</p>
 <table class="qc-table">
 <tr><th>Label</th><th>What it is</th><th>What it makes possible</th></tr>
 <tr><td>Per-frame pose-source labels</td><td>For each frame and gripper: was the pose measured, filled from the IMU, or missing. The mobile-rig datasets already publish this; umiSample and the other 19 do not.</td><td>Measure how many real defects a pose-only check misses, as in section 3.1, on 72 episodes instead of 4. Mask filled frames in training.</td></tr>
 <tr><td>Per-episode review decisions</td><td>Accepted or rejected, the reason, and whether a person or a rule decided. Ideally with the rejected episodes themselves.</td><td>Test an automatic check against human judgement. Today only accepted episodes are public, so nothing can be said about what review removes.</td></tr>
 <tr><td>Pose output before any smoothing, and calibration</td><td>The raw pose stream, if there is a later smoothing stage; the cameras’ calibration; and how the pose in each dataset was obtained. The mobile-rig samples already include a calibration and processing logs. For the head-camera recordings we would ask the provider to confirm that the mobile rig’s calibration applies.</td><td>Separate errors of the pose source from errors added by later processing. Give the head-camera SLAM a confirmed scale.</td></tr>
+<tr><td>Hand-track confidence</td><td>A confidence (or score) for each published hand estimate, per frame, from the provider’s hand pipeline. Section 3.2 notes the published hand poses carry no confidence.</td><td>Filter or weight hand estimates by confidence; test whether the hands the reach-and-direction rule rejects are the low-confidence ones.</td></tr>
+<tr><td>Wearer-hand labels</td><td>For each published hand, whether it is the wearer’s own hand, from the provider’s pipeline or a labelling pass. Section 3.2 notes the files do not mark this, so the note uses reach and direction as a proxy.</td><td>Train and test hand-trajectory prediction on the wearer’s hands only, without the proxy; measure how often the proxy is wrong.</td></tr>
 </table>
 <p>Why this comes first: if the records exist, it costs no recording time, and it replaces inference with ground truth. The camera test in the first note infers that a pose is wrong because the cameras did not move. A pose-source label says so directly.</p>
 
@@ -296,13 +298,34 @@ toc: false
 <tr><td><b>Not shown</b></td><td>Anything about questions 3 and 4. Whether SLAM translation is right. Whether the provider’s hand estimates for the head-camera video are good enough to train on. Whether the fixed-cell pipeline has per-frame pose-source labels or a smoothing stage. Whether the missing-pose pattern of the mobile rig also occurs in the work-cell datasets, which use a tracking method their cards do not describe.</td></tr>
 </table>
 
+<h2>Addendum — December 8, 2026</h2>
+<p>Three things since this note first went out: a full episode audit of all 29 public repositories, the verdict of the Stage 1 multi-task run, and two requests added to §4.1.</p>
+<h3>The episode audit: no single task has enough episodes</h3>
+<p>Counting every public repository, the largest genuine single-task pools are:</p>
+<table class="qc-table">
+<tr><th>Task</th><th>Episodes</th><th>Datasets</th></tr>
+<tr><td>Sort the paper stacks</td><td>10</td><td>umiSample 9, YAMGripper Office DeskTidy 1</td></tr>
+<tr><td>Arrange the counter</td><td>8</td><td>umiSample 7, YAMGripper Bathroom VanityRestock 1</td></tr>
+<tr><td>Electronics unpacking (cell1_20260513)</td><td>8</td><td>Single dataset, one day (May 13); no operator or day variation</td></tr>
+<tr><td>Pour the drink into the cup</td><td>7</td><td>umiSample 6, YAMGripper Cafe HotDrinks 1</td></tr>
+<tr><td>Set up the phone</td><td>6</td><td>umiSample 5, YAMGripper Office PhoneStand 1</td></tr>
+</table>
+<p>17 of the 28 genuine tasks have exactly one episode. The string “manipulation” looks like the largest task at 30 episodes, but it is a generic label: those 30 episodes span 13 datasets and at least 13 different real tasks (folding, packing, unpacking, …), so they cannot be counted as one task. The head-camera data cannot help either: its largest job, Tailor/seamstress, has 17 recordings but no actions and no poses, so no manipulation policy can be trained or scored on it. The public data supports a multi-task train/held-out test (Stage 1, below), not a single-task one.</p>
+<h3>Two bars, not one number</h3>
+<p>This note asks for 70 episodes of one task (50 to train, 20 held out), preferably about 300. The audit uses a lower bar of about 20 episodes (12 to train, 8 held out — paper stacks would go from 10 to 30). The two bars answer different questions, so they are not competing numbers. Twenty is the minimum for a testable single-task train/held-out test: 8 held-out episodes is the floor Stage 1’s own PASS rule uses for the test half. Seventy is the scale published practice uses per task: ACT used 50 per task, UMI 250 to 305. Twenty says whether a test can be run at all; seventy says what scale a conclusion at published practice takes.</p>
+<h3>Task-count correction</h3>
+<p>The “34 tasks” in section 2 is the count of distinct (dataset, task) pairs. The genuine-task count is 28: 17 of the 28 have a single episode. Section 2 now reads 28.</p>
+<h3>Stage 1 verdict: NOT FITTED</h3>
+<p>Stage 1 trained one SmolVLA model on 32 gen-2 episodes across 10 tasks (wrist cameras only, 60,000 steps) and held out 8 umiSample episodes. Under the rules fixed before the run, the run does not count: the training-window cosine at 60,000 steps is 0.545, below the 0.6 bar set in advance. The run stops here. For the record, the held-out numbers are: cosine 0.113 (95% episode interval 0.072–0.140) against a constant-direction reference of 0.086, a difference of +0.026 (0.003–0.053), with 6 of 8 held-out episodes above their reference; one-second error 85.9 mm against 67.9 mm for standing still (26% worse), and even the best rescaling of the predictions (×0.21) only reaches 69.0 mm, no better than standing still. Held-out cosine was flat across checkpoints (0.123 at 20,000 steps, 0.112 at 40,000, 0.113 at 60,000) while the training fit rose (0.516 to 0.545). “Not fitted” means 32 episodes across 10 tasks are harder to fit than the 4–8 episodes of note 1 (training cosine 0.80–0.86), not that training broke. The 0.6 bar may be the wrong bar for this size, but changing it now would be changing a rule after seeing the result, so it stands.</p>
+<h3>Two requests added to §4.1</h3>
+<p>Hand-track confidence and wearer-hand labels were discussed as gaps in §3.2 but never converted into requests. They are now rows in the §4.1 table.</p>
 <h2>Sources and method notes</h2>
 <ul>
 <li>Data: the public datasets of <a href="https://huggingface.co/starpilot-ai">starpilot-ai</a> on Hugging Face: umiSample, 19 other two-arm datasets, mobile_umi_test and mobile_umi_test_3, and egosample. Statements about review and about pose-source labels are from the dataset cards of umiSample and mobile_umi_test.</li>
 <li>Zhao et al., 2023, <a href="https://arxiv.org/abs/2304.13705">arXiv 2304.13705</a> (ACT): “We record 50 demonstrations for each task, except for Thread Velcro which has 100.” “For real-world tasks, we run one seed and evaluate with 25 trials.”</li>
 <li>Chi et al., 2024, <a href="https://arxiv.org/abs/2402.10329">arXiv 2402.10329</a> (UMI): 305, 280, 250 and 258 demonstrations for its four tasks in one environment; “3 demonstrators collected 1400 demonstrations for the cup arrangement task”; three of the four tasks were each evaluated in 20 trials.</li>
 <li>Lin et al., 2024, <a href="https://arxiv.org/abs/2410.18647">arXiv 2410.18647</a>: “we recommend collecting 50 demonstrations per environment-object pair (i.e., K=50) for tasks of similar difficulty to ours”; each policy was scored over 40 trials.</li>
-<li>Tasks were counted from the task index of every frame in every dataset. Trial numbers use the standard two-proportion formula with a two-sided 5% level and 80% power.</li>
+<li>Tasks were counted from the task index of every frame in every dataset. That count is 34 (dataset, task) pairs; the genuine-task count is 28 (see the December 8 addendum). Trial numbers use the standard two-proportion formula with a two-sided 5% level and 80% power.</li>
 <li>Cosine: for each window and gripper, the predicted and the recorded actions were integrated over one second, and the cosine of the angle between the two displacement vectors was averaged.</li>
 <li>Gyroscope check: for each pair of consecutive tracked SLAM frames 0.1 s apart, the rotation angle between the two camera orientations was compared with the angle obtained by integrating the gyroscope over the same interval. The 24 segments were drawn with a fixed random seed. No gyroscope bias was removed. The one-sided and the two-sided shares come from the same steps.</li>
 <li>The SLAM output was produced earlier by a separate job with its own stereo pipeline; it was not re-run for this note. The stereo baseline of 59.57 mm is from the head-camera calibration file in the provider’s repository starpilot-mobile-umi-samples.</li>
@@ -314,12 +337,14 @@ toc: false
 <p>三项请求，按数据提供方需要付出的成本排序。</p>
 
 <h3>4.1 质检标签，如果存在的话</h3>
-<p>这里说的“质检标签”（QA 标签），指数据提供方自己的处理流程或审核人员已经产生的、任何关于数据质量的记录。umiSample 的数据集说明写道：每个片段都由人逐一检查过，而因为操作失误、录制不完整或没有动作而在质检中被拒绝的片段从未被纳入。所以很可能存在某种记录这些决定的东西，但我们不知道它是什么形式。我们也不知道固定工位的处理流程是否像移动采集装置那样给出逐帧的状态，也不知道位姿在跟踪之后有没有做平滑。所以第一项请求其实是一个问题：下面这些东西里，哪些是存在的？有三种最有用。</p>
+<p>这里说的“质检标签”（QA 标签），指数据提供方自己的处理流程或审核人员已经产生的、任何关于数据质量的记录。umiSample 的数据集说明写道：每个片段都由人逐一检查过，而因为操作失误、录制不完整或没有动作而在质检中被拒绝的片段从未被纳入。所以很可能存在某种记录这些决定的东西，但我们不知道它是什么形式。我们也不知道固定工位的处理流程是否像移动采集装置那样给出逐帧的状态，也不知道位姿在跟踪之后有没有做平滑。所以第一项请求其实是一个问题：下面这些东西里，哪些是存在的？有五种最有用。</p>
 <table class="qc-table">
 <tr><th>标签</th><th>是什么</th><th>有了它能做什么</th></tr>
 <tr><td>逐帧的位姿来源标签</td><td>每一帧、每只夹爪：位姿是测到的、由 IMU 填补的，还是缺失的。移动采集装置的数据集已经公开了这一项；umiSample 和另外 19 个数据集没有。</td><td>像 3.1 节那样，测出只看位姿的检查漏掉了多少真实缺陷，但用的是 72 个片段而不是 4 个。训练时屏蔽被填补的帧。</td></tr>
 <tr><td>逐片段的审核结论</td><td>通过还是拒绝、原因，以及是人还是规则做的决定。最好连被拒绝的片段一起提供。</td><td>用人的判断来检验自动检查。现在公开的只有通过审核的片段，所以对“审核去掉了什么”无话可说。</td></tr>
 <tr><td>平滑之前的位姿输出，以及标定</td><td>如果后面有平滑这一步，就要原始的位姿流；还有相机标定，以及每个数据集里的位姿是怎么得到的。移动采集装置的样本已经附带了标定和处理日志。对头戴相机的录像，我们会请数据提供方确认移动采集装置的标定是否适用。</td><td>把位姿来源本身的错误和后续处理引入的错误分开；给头戴相机的 SLAM 一个经过确认的尺度。</td></tr>
+<tr><td>手部跟踪的置信度</td><td>提供方手部处理流程给出的、每一帧每个已发布手部估计的置信度（或评分）。3.2 节已经说过，已发布的手部姿态不带置信度。</td><td>按置信度筛选或加权手部估计；检验“距离+方向”规则排除的那些手是不是低置信度的手。</td></tr>
+<tr><td>佩戴者手的标签</td><td>每个已发布的手是不是佩戴者自己的手，由提供方的流程或一次标注给出。3.2 节已经说过，文件没有标明这一点，所以本篇笔记用距离和方向作替代规则。</td><td>只用佩戴者自己的手训练和检验手部轨迹预测，不再依赖替代规则；测出这个替代规则错了多少次。</td></tr>
 </table>
 <p>为什么把它排在第一：如果这些记录存在，它不占用任何录制时间，而且能用真值取代推断。第一篇笔记里的相机测试，是因为相机没有动而推断位姿错了；位姿来源标签则直接说明了这一点。</p>
 
@@ -372,13 +397,34 @@ toc: false
 <tr><td><b>尚未显示</b></td><td>关于第 3、4 个问题的任何结论；SLAM 的平移是否正确；数据提供方给头戴视频做的手部估计是否好到可以用来训练；固定工位的处理流程有没有逐帧的位姿来源标签或平滑这一步；移动采集装置上的“位姿缺失”模式是否也出现在工位数据集里（那些数据集的说明没有描述其跟踪方法）。</td></tr>
 </table>
 
+<h2>附录——2026 年 12 月 8 日</h2>
+<p>这篇笔记首次发布之后有三件事：对全部 29 个公开仓库做了一次完整的片段盘点、多任务的 Stage 1 训练出了结论，以及 4.1 节补了两项请求。</p>
+<h3>片段盘点：没有一个任务的片段够数</h3>
+<p>把所有公开仓库都算上，真正属于单个任务的片段最多的几项是：</p>
+<table class="qc-table">
+<tr><th>任务</th><th>片段数</th><th>数据集</th></tr>
+<tr><td>Sort the paper stacks</td><td>10</td><td>umiSample 9 个，YAMGripper Office DeskTidy 1 个</td></tr>
+<tr><td>Arrange the counter</td><td>8</td><td>umiSample 7 个，YAMGripper Bathroom VanityRestock 1 个</td></tr>
+<tr><td>Electronics unpacking（cell1_20260513）</td><td>8</td><td>单一数据集，只有一天（5 月 13 日），没有操作者或日期变化</td></tr>
+<tr><td>Pour the drink into the cup</td><td>7</td><td>umiSample 6 个，YAMGripper Cafe HotDrinks 1 个</td></tr>
+<tr><td>Set up the phone</td><td>6</td><td>umiSample 5 个，YAMGripper Office PhoneStand 1 个</td></tr>
+</table>
+<p>28 个真正的任务里有 17 个只有 1 个片段。字符串“manipulation”看起来是最大的任务，有 30 个片段，但它只是一个通用标签：这 30 个片段横跨 13 个数据集，至少是 13 种不同的真实任务（叠衣服、打包、拆包……），所以不能算作一个任务。头戴相机的数据也帮不上忙：其中最大的工种 Tailor/seamstress 有 17 次录制，但没有动作、没有位姿，没法在上面训练或评分任何操作策略。公开数据支持的是多任务的训练/留出测试（下面的 Stage 1），而不是单任务的测试。</p>
+<h3>两道门槛，不是一个数字</h3>
+<p>这篇笔记要求一个任务至少 70 个片段（50 个训练、20 个留出），最好 300 个左右。盘点用的门槛更低，大约是 20 个片段（12 个训练、8 个留出——paper stacks 就是从 10 个补到 30 个）。这两道门槛回答的是不同的问题，所以它们不是相互竞争的两个数字。20 个是能跑一次可检验的单任务训练/留出测试的下限：8 个留出片段正是 Stage 1 自己的通过规则对测试一半设的下限。70 个是已发表做法里每个任务的规模：ACT 每个任务用 50 个，UMI 用 250 到 305 个。20 个回答的是“测试能不能跑起来”，70 个回答的是“按已发表做法下结论要多大规模”。</p>
+<h3>任务数更正</h3>
+<p>第 2 节里的“34 个任务”是（数据集，任务）对的数量。真正的任务数是 28 个，其中 17 个只有 1 个片段。第 2 节现已改为 28。</p>
+<h3>Stage 1 的结论：NOT FITTED（未拟合）</h3>
+<p>Stage 1 用 32 个第二代片段、横跨 10 个任务训练了一个 SmolVLA 模型（只用腕部相机，60,000 步），留出了 8 个 umiSample 片段。按训练前定好的规则，这次训练不算数：60,000 步时训练窗口上的余弦是 0.545，低于事先定好的 0.6 门槛。训练就此停止。留出片段上的数字记录如下：余弦 0.113（95% 片段区间 0.072–0.140），对常数方向参照值 0.086，相差 +0.026（0.003–0.053），8 个留出片段里有 6 个高于各自的参照值；一秒误差 85.9 mm，对“原地不动”的 67.9 mm（差 26%），即使把预测按最合适的比例缩小（×0.21），误差也只有 69.0 mm，并不比原地不动好。留出片段的余弦在各检查点上基本没变（20,000 步时 0.123，40,000 步时 0.112，60,000 步时 0.113），而训练拟合还在上升（0.516 到 0.545）。“未拟合”的意思是：32 个片段、10 个任务比第 1 篇笔记里的 4–8 个片段更难拟合（训练余弦 0.80–0.86），而不是训练本身出了问题。0.6 这道门槛对这个规模可能定得不对，但现在改它等于在看到结果之后改规则，所以维持原判。</p>
+<h3>4.1 节补的两项请求</h3>
+<p>手部跟踪的置信度和佩戴者手的标签在 3.2 节里是作为缺口讨论的，但一直没有变成请求。现在它们已经是 4.1 节表格里的两行。</p>
 <h2>来源和方法说明</h2>
 <ul>
 <li>数据：Hugging Face 上 <a href="https://huggingface.co/starpilot-ai">starpilot-ai</a> 的公开数据集：umiSample、另外 19 个双臂数据集、mobile_umi_test 和 mobile_umi_test_3，以及 egosample。关于人工审核和位姿来源标签的表述，出自 umiSample 和 mobile_umi_test 的数据集说明。</li>
 <li>Zhao 等，2023，<a href="https://arxiv.org/abs/2304.13705">arXiv 2304.13705</a>（ACT）：“We record 50 demonstrations for each task, except for Thread Velcro which has 100.” “For real-world tasks, we run one seed and evaluate with 25 trials.”</li>
 <li>Chi 等，2024，<a href="https://arxiv.org/abs/2402.10329">arXiv 2402.10329</a>（UMI）：单一环境里的四个任务分别用 305、280、250、258 条示教；“3 demonstrators collected 1400 demonstrations for the cup arrangement task”；四个任务里有三个各评测 20 次。</li>
 <li>Lin 等，2024，<a href="https://arxiv.org/abs/2410.18647">arXiv 2410.18647</a>：“we recommend collecting 50 demonstrations per environment-object pair (i.e., K=50) for tasks of similar difficulty to ours”；每个策略用 40 次试验评分。</li>
-<li>任务数是按每个数据集里每一帧的任务编号统计的。试验次数用标准的两比例公式计算，双侧 5% 水平，80% 的检出概率。</li>
+<li>任务数是按每个数据集里每一帧的任务编号统计的。这样数出来是 34 个（数据集，任务）对；真正的任务数是 28 个（见 12 月 8 日附录）。试验次数用标准的两比例公式计算，双侧 5% 水平，80% 的检出概率。</li>
 <li>余弦：对每个窗口、每只夹爪，把预测的动作和记录的动作各自积分一秒，求两个位移向量夹角的余弦，再取平均。</li>
 <li>陀螺仪对照：对每一对相隔 0.1 秒、都被跟踪上的相邻 SLAM 帧，把两个相机朝向之间的转角，与陀螺仪在同一时间段内积分得到的转角相比较。24 段视频用固定的随机种子抽取。没有扣除陀螺仪零偏。单侧和双侧的比例来自同一批步。</li>
 <li>SLAM 结果是此前由另一项任务用它自己的双目流程生成的，本文没有重新运行。59.57 mm 的双目基线出自数据提供方仓库 starpilot-mobile-umi-samples 里的头部相机标定文件。</li>
