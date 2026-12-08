@@ -20,27 +20,27 @@ comments_discussion_url: "https://github.com/cnpcshangbo/cnpcshangbo.github.io/d
 
 <div class="lang-en" lang="en">
 <h1>Does Cleaning Robot Demonstration Data Help? A Quality Gate, Checked by Cameras and by a Controlled Training Run</h1>
-<p><em>December 7, 2026 · Bilingual research note · Work in progress: 4 of 12 planned training runs had finished when this page was built (2026-12-07 21:14 EST)</em></p>
+<p><em>December 7, 2026 · Bilingual research note · Work in progress: 4 of 12 planned training runs had finished when this page was built (2026-12-07 21:34 EST)</em></p>
 <p>A robot that learns from demonstrations copies what the recording says the hand did. In handheld-gripper datasets that record comes from a pose tracker, and a tracker sometimes loses the gripper. This note uses a public sample dataset, <a href="https://huggingface.co/datasets/starpilot-ai/umiSample">starpilot-ai/umiSample</a> (31 two-arm episodes, 119,267 frames at 30 per second), to answer three questions. What goes wrong if nothing is checked? Which check is worth using? Is there evidence that it helps?</p>
 <h2>Findings in one minute</h2>
 <ol>
 <li><b>The problem is small in count and large in effect.</b> In four training episodes, 2.8% of the frames (507 of 18,278) show a gripper “moving” faster than 1.5 m/s. Those frames carry 94% of the squared size of one arm’s position target and make its normalisation scale 3.8 to 4.1 times larger.</li>
 <li><b>Cameras say the flagged frames are tracking errors, not fast hands.</b> Wrist camera, scene cameras and wrist IMU never read the pose. By their evidence, 94% of steps above 1.5 m/s are pose errors, and 90% of everything the two-check gate flags.</li>
 <li><b>The check itself had to be checked.</b> The first version of the second check flagged 3,778 steps and only 15% of them were errors: it was removing real fast reaches. With one line corrected it flags 818 steps and 86% are errors.</li>
-<li><b>Same model, same steps, same seed: without the flagged frames the model fits its own training episodes with less than half the error.</b> 20 mm against 43 mm after one second, where “stay still” scores 69 mm.</li>
+<li><b>Same model, same steps, same seed: without the flagged frames the model fits its own training episodes with less than half the error.</b> The error after one second is 20 mm with the flagged frames removed and 43 mm with them left in. For reference, a prediction that the hand does not move at all for that second is off by 69 mm; a model has learned something only if its error is below that.</li>
 <li><b>On new episodes neither model is good yet.</b> Both are worse than standing still (−20% and −33%). The cleaned one is worse by less: 13 points (7 to 20), from 1 pair of runs. The planned result, three seeds in two cells, is still running. So far this shows that the gate removes something harmful. It does not yet show that the gate produces a working policy.</li>
 </ol>
 </div>
 <div class="lang-zh" lang="zh-CN">
 <h1>清理机器人示教数据有没有用？一道质量门，用摄像头和对照训练来检验</h1>
-<p><em>2026年12月7日 · 双语研究笔记 · 进行中：本页生成时（2026-12-07 21:14 EST），计划的 12 次训练已完成 4 次</em></p>
+<p><em>2026年12月7日 · 双语研究笔记 · 进行中：本页生成时（2026-12-07 21:34 EST），计划的 12 次训练已完成 4 次</em></p>
 <p>从示教数据学习的机器人，学的是“记录里说手做了什么”。手持夹爪数据集里，这份记录来自位姿跟踪器，而跟踪器有时会跟丢夹爪。这篇笔记用一个公开的样例数据集 <a href="https://huggingface.co/datasets/starpilot-ai/umiSample">starpilot-ai/umiSample</a>（31 个双臂片段，119,267 帧，每秒 30 帧）回答三个问题：不做检查会出什么问题？哪种检查值得用？有没有证据说明它有用？</p>
 <h2>一分钟结论</h2>
 <ol>
 <li><b>问题帧数很少，影响很大。</b>在 4 个训练片段里，2.8% 的帧（18,278 帧中的 507 帧）显示夹爪“移动”速度超过 1.5 m/s。这些帧占了其中一只手臂位置目标平方量的 94%，并把它的归一化尺度放大到 3.8 至 4.1 倍。</li>
 <li><b>摄像头说明被标记的帧是跟踪错误，不是手动得快。</b>腕部相机、场景相机和腕部 IMU 都不读取位姿。按它们的证据，速度超过 1.5 m/s 的步里 94% 是位姿错误；两项检查合起来标记的步里 90% 是位姿错误。</li>
 <li><b>检查本身也需要被检查。</b>第二项检查的最初版本标记了 3,778 步，其中只有 15% 是错误：它在删掉真实的快速伸手动作。改正一行公式后，它标记 818 步，其中 86% 是错误。</li>
-<li><b>同一个模型、同样的步数、同一个随机种子：去掉被标记的帧后，模型在自己训练片段上的误差不到原来的一半。</b>一秒后的误差是 20 mm 对 43 mm，而“原地不动”是 69 mm。</li>
+<li><b>同一个模型、同样的步数、同一个随机种子：去掉被标记的帧后，模型在自己训练片段上的误差不到原来的一半。</b>一秒后的误差：去掉被标记的帧是 20 mm，不去掉是 43 mm。作为参照：如果什么都不学，只预测“手在这一秒里留在原处”，误差是 69 mm；模型的误差低于这个数，才算学到了东西。</li>
 <li><b>在没见过的片段上，两个模型都还不行。</b>两者都不如原地不动（−20% 和 −33%）。清理后的模型差得少一些：相差 13 个百分点（7 到 20），目前只来自 1 对训练。计划中的结果（两个工位、各 3 个种子）还在运行。到目前为止，这说明质量门去掉了有害的东西，还不能说明它能带来一个可用的策略。</li>
 </ol>
 </div>
@@ -56,7 +56,7 @@ comments_discussion_url: "https://github.com/cnpcshangbo/cnpcshangbo.github.io/d
 <p>下面这段视频是片段 7 的 10 秒，它是后面训练用到的片段之一。上方两路相机画面按正常速度播放，下方是同一时刻位姿数据的读数。红色横条表示质量门标记了这一步。</p>
 </div>
 <div class="qc-fig"><video controls muted loop playsinline preload="metadata" poster="/assets/research/robot-data-qc/pose-outage-ep7.jpg"><source src="/assets/research/robot-data-qc/pose-outage-ep7.mp4" type="video/mp4"></video>
-<div class="qc-cap"><span class="lang-en"><b>Video 1. A tracking outage.</b> Episode 7, right arm, frames 1100–1399. Top: scene camera and the wrist camera of the same arm. Bottom left: pose speed (log scale) and image motion in the wrist camera; red bands are flagged steps. Bottom right: the gripper path according to the pose. In these ten seconds the pose reports 190 flagged steps, a top speed of 43 m/s and a path 40 m long across an area several metres wide. The steps that are kept add up to 0.7 m. Both cameras show two hands working over a laptop.</span><span class="lang-zh"><b>视频 1：一次跟踪中断。</b>片段 7，右臂，第 1100–1399 帧。上：场景相机和同一只手臂的腕部相机。左下：位姿速度（对数刻度）和腕部相机里的图像运动量，红色区域是被标记的步。右下：按位姿数据画出的夹爪轨迹。这 10 秒里，位姿数据有 190 步被标记，最高速度 43 m/s，轨迹总长 40 米，范围有好几米宽。保留下来的步加起来是 0.7 米。两路相机里看到的，是两只手在笔记本电脑上方操作。</span></div></div>
+<div class="qc-cap"><span class="lang-en"><b>Video 1. A tracking outage.</b> Episode 7, right arm, frames 1100–1399. Top: scene camera and the wrist camera of the same arm. Bottom left: pose speed (log scale) and image motion in the wrist camera, in pixels of image shift per frame; red bands are flagged steps. Bottom right: the gripper path according to the pose, drawn along the two directions in which the gripper moves most in this clip. In these ten seconds the pose reports 190 flagged steps, a top speed of 43 m/s and a path 40 m long across an area several metres wide. The steps that are kept add up to 0.7 m. Both cameras show two hands working over a laptop.</span><span class="lang-zh"><b>视频 1：一次跟踪中断。</b>片段 7，右臂，第 1100–1399 帧。上：场景相机和同一只手臂的腕部相机。左下：位姿速度（对数刻度）和腕部相机里的图像运动量（每帧画面移动的像素数），红色区域是被标记的步。右下：按位姿数据画出的夹爪轨迹，两个轴是这段视频里夹爪移动最多的两个方向。这 10 秒里，位姿数据有 190 步被标记，最高速度 43 m/s，轨迹总长 40 米，范围有好几米宽。保留下来的步加起来是 0.7 米。两路相机里看到的，是两只手在笔记本电脑上方操作。</span></div></div>
 <div class="qc-fig"><img src="/assets/research/robot-data-qc/one-bad-step-ep12.jpg" alt="Seven consecutive frames of episode 12; the pose jumps at frame 2322 while both camera views stay the same" loading="lazy">
 <div class="qc-cap"><span class="lang-en"><b>Figure 1. One bad step.</b> Episode 12, left arm, seven consecutive frames. Top row: wrist camera. Bottom row: scene camera. The number is the pose speed from that frame to the next. At frame 2322 the pose moves 30 cm in one frame (9.05 m/s) and neither image changes. The following steps are flagged too, while the pose settles back.</span><span class="lang-zh"><b>图 1：一步坏数据。</b>片段 12，左臂，连续 7 帧。上排是腕部相机，下排是场景相机。数字是从该帧到下一帧的位姿速度。在第 2322 帧，位姿一帧内移动了 30 厘米（9.05 m/s），两路图像都没有变化。随后几步在位姿回落的过程中也被标记。</span></div></div>
 
@@ -114,7 +114,7 @@ comments_discussion_url: "https://github.com/cnpcshangbo/cnpcshangbo.github.io/d
 <p><b>快不等于错。</b>如果质量门把所有快动作都去掉，就会去掉策略最需要学的伸手动作。下面这段视频是一次真实的伸手，速度 1.2 m/s。两路相机都拍到了手扫过画面，位姿是平滑的，质量门保留了每一帧。第二项检查的最初版本曾把这次伸手标记为坏数据。</p>
 </div>
 <div class="qc-fig"><video controls muted loop playsinline preload="metadata" poster="/assets/research/robot-data-qc/real-reach-ep26.jpg"><source src="/assets/research/robot-data-qc/real-reach-ep26.mp4" type="video/mp4"></video>
-<div class="qc-cap"><span class="lang-en"><b>Video 2. A real fast reach, kept.</b> Episode 26, right arm, frames 2950–3099. Pose speed and camera motion rise and fall together, and the path is one smooth arc.</span><span class="lang-zh"><b>视频 2：一次真实的快速伸手，被保留。</b>片段 26，右臂，第 2950–3099 帧。位姿速度和相机运动量一起升降，轨迹是一条平滑的弧线。</span></div></div>
+<div class="qc-cap"><span class="lang-en"><b>Video 2. A real fast reach, kept.</b> Episode 26, right arm, frames 2950–3099. Pose speed and camera motion rise and fall together, and the path is one smooth arc. Both curves at the bottom left show how fast things move, not where the gripper is: the lower one is how many pixels the wrist-camera image shifts from one frame to the next. They are near zero at the start and at the end because the hand is still at both times. The two different positions are in the path at the bottom right, where the dot marks the gripper at the current frame. That panel is drawn along the two directions in which the gripper moves most; here they are close to the dataset’s x and z axes. The dataset does not say which of its axes is height.</span><span class="lang-zh"><b>视频 2：一次真实的快速伸手，被保留。</b>片段 26，右臂，第 2950–3099 帧。位姿速度和相机运动量一起升降，轨迹是一条平滑的弧线。左下的两条曲线表示运动有多快，不表示夹爪在哪里：下面那条是腕部相机画面从一帧到下一帧移动了多少像素。开头和结尾都接近 0，是因为这两个时刻手都是静止的。起点和终点位置不同，这一点看右下的轨迹图，圆点是夹爪在当前帧的位置。轨迹图的两个轴是这一段里夹爪移动最多的两个方向，在这段视频里接近数据集的 x 轴和 z 轴。数据集没有说明哪个轴是高度。</span></div></div>
 
 <div class="lang-en" lang="en">
 <h2>4. Is the gate right? Asking the cameras</h2>

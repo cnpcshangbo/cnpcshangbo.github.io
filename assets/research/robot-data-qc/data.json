@@ -746,7 +746,7 @@
    "deviation_threshold_mm": 20.0,
    "wrist_flow_median_flagged": 3.733914852142334,
    "wrist_flow_median_kept": 4.057761192321777,
-   "bytes": 1192320
+   "bytes": 1204630
   },
   {
    "clip": "real-reach-ep26",
@@ -763,7 +763,7 @@
    "deviation_threshold_mm": 20.0,
    "wrist_flow_median_flagged": null,
    "wrist_flow_median_kept": 1.986600399017334,
-   "bytes": 509140
+   "bytes": 515077
   },
   {
    "strip": "one-bad-step-ep12",
@@ -798,5 +798,5 @@
    ]
   }
  ],
- "built": "2026-12-07 21:14 EST"
+ "built": "2026-12-07 21:34 EST"
 }
