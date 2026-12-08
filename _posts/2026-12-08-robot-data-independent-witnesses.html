@@ -20,6 +20,7 @@ toc: false
 <div class="lang-en" lang="en">
 <h1>Which Public Robot Data Can Check Its Own Labels? Triangulation, Witnesses, and a Ranking for Quality Checks</h1>
 <p><em>December 8, 2026 · Bilingual research note · Analysis only: no model was trained for this note</em></p>
+<p><em>Corrected on December 8, 2026: the table in section 4 and the inference list in section 6 said the head-camera SLAM distances were probably about twice too long because the run assumed a 0.12 m baseline. The baseline part was right — the mobile rig’s published baseline is 59.57 mm, so the baseline alone is 2.01× — but the total distance error is about 12× at the median, not about 2×, because of the focal-length error, the principal-point offset, and the rotation distortion from pose recovery; and the lens does not transfer cleanly, since per-unit variation is real and the eye assignment varies by segment. The corrected trajectories are being recomputed in egosample/vo-calib/ (re-run in progress since December 8, 16:40 EST).</em></p>
 
 <h2>Findings in one minute</h2>
 <ol>
@@ -64,7 +65,7 @@ toc: false
 <tr><th>Rank</th><th>Data and size</th><th>Witness in the public files</th><th>Checked so far</th><th>Cannot check</th></tr>
 <tr><td>1</td><td>Fixed work cells: 20 datasets, 72 episodes, 1.9 h of gripper poses (their source is not documented)</td><td>Wrist and scene camera video (that these cameras are not inputs to the pose estimate is our inference)</td><td>Camera test of flagged steps: in umiSample 94% of the speed flags are pose errors (interval 58–100%); in 18 more datasets 87–91% of the steps the check flags at 0.6 to 1.5 m/s are pose errors</td><td>Flags on slow steps (1,083 of 3,213 flagged frames could not be scored); absolute accuracy</td></tr>
 <tr><td>2</td><td>Mobile rig: 2 datasets, 4 episodes, 2.8 min, plus raw recordings with calibration and logs</td><td>Calibrated head stereo pair (independent only of the IMU-filled and missing poses, since the marker poses come from it); wrist cameras and IMUs; a per-frame pose-source label (a record, not a witness)</td><td>Stereo against the recorded pose (section 3); where the pose gaps start (note 4)</td><td>Accuracy of the calibration itself; anything at scale</td></tr>
-<tr><td>3</td><td>Head-camera SLAM: our run on 219 of 222 egosample segments, 37 h</td><td>Gyroscope in the head camera</td><td>Rotation per 0.1 s against the gyroscope: correlation 0.92 (24 segments, 97,249 steps)</td><td>Path length and scale (baseline assumed 0.12 m, probably about twice the real one)</td></tr>
+<tr><td>3</td><td>Head-camera SLAM: our run on 219 of 222 egosample segments, 37 h</td><td>Gyroscope in the head camera</td><td>Rotation per 0.1 s against the gyroscope: correlation 0.92 (24 segments, 97,249 steps)</td><td>Path length and scale (baseline assumed 0.12 m; distances projectively distorted, median 12.16× too long — corrected December 8, 2026)</td></tr>
 <tr><td>4</td><td>Hand poses: 120 segments, 8.5 h, one-image estimates</td><td>The box release (a second detector, on part of the video); the right image (stereo; inconclusive so far)</td><td>File-only checks: 53% of detections usable; the box release contains 99.7% of 1,572 likely wearer hands in one recording</td><td>Distance of the wearer’s hands; finger accuracy</td></tr>
 <tr><td>5</td><td>Hand boxes: 278 segments, 21.9 h covered</td><td>None beyond the video; it serves as a witness for the hand poses</td><td>The comparison with the hand poses above</td><td>Any position in 3-D; which hand is which</td></tr>
 </table>
@@ -82,7 +83,7 @@ toc: false
 <h2>6. What is verified, inferred, and unknown</h2>
 <ul>
 <li><b>Verified from the files:</b> the formula that links the hand keypoints to an ideal 37,500 px lens; the box format and its six-frame stride; every number in section 3 (given the published calibration and cube model; for the 6 October recording the cube model is inferred to apply, see below); the stereo naming (the published stereo_left is the lens on the right as seen from the camera, as the sample’s own sync file says).</li>
-<li><b>Inferred:</b> that the mobile rig’s lens and baseline apply to the head-camera recordings; every hand distance in metres; that the cameras of the fixed cells are not inputs to the pose estimate, and so are independent witnesses. The cube model was published with the 9 October recordings; we applied it to the 6 October one too, where gripper A agrees to 5.2 mm at the median.</li>
+<li><b>Inferred:</b> that the mobile rig’s baseline applies to the head-camera recordings; its lens intrinsics apply only approximately, and the eye assignment must be determined per segment (corrected December 8, 2026); every hand distance in metres; that the cameras of the fixed cells are not inputs to the pose estimate, and so are independent witnesses. The cube model was published with the 9 October recordings; we applied it to the 6 October one too, where gripper A agrees to 5.2 mm at the median.</li>
 <li><b>Unknown:</b> the accuracy of the calibration; the true distance of the wearer’s hands; which model produced the hand estimates; the printed marker size. Gripper B of the 6 October recording never showed a marker in both images at once, so its poses were not checked.</li>
 </ul>
 
@@ -98,6 +99,7 @@ toc: false
 <div class="lang-zh" lang="zh-CN" hidden>
 <h1>哪些公开的机器人数据能检查自己的标签？三角测量、见证，以及质检价值排序</h1>
 <p><em>2026 年 12 月 8 日 · 双语研究笔记 · 只做分析：本文没有训练任何模型</em></p>
+<p><em>2026 年 12 月 8 日更正：第 4 节的表格和第 6 节的推断表说，头戴相机 SLAM 的距离很可能长了约一倍，原因是跑的时候假设基线为 0.12 米。基线那部分是对的——移动采集装置公开的基线是 59.57 mm，所以单看基线确实是 2.01 倍——但总的距离误差中位数约为 12 倍，不是约 2 倍，原因是焦距误差、主点偏移和位姿恢复带来的旋转失真；镜头也不能直接套用，不同机器之间的差异是真实存在的，左右眼的对应关系也因段而异。修正后的轨迹正在 egosample/vo-calib/ 里重算（12 月 8 日 16:40 EST 开始重跑）。</em></p>
 
 <h2>一分钟结论</h2>
 <ol>
@@ -142,7 +144,7 @@ toc: false
 <tr><th>排名</th><th>数据与规模</th><th>公开文件里的见证</th><th>已经做过的检查</th><th>检查不了的</th></tr>
 <tr><td>1</td><td>固定工位：20 个数据集、72 个片段、1.9 小时夹爪位姿（来源没有文档说明）</td><td>腕部相机和场景相机的视频（这些相机不是位姿估计的输入，这是我们的推断）</td><td>对检查标出的步做相机检验：umiSample 里速度检查标出的步有 94% 是位姿错误（区间 58–100%）；另外 18 个数据集里，0.6 到 1.5 米/秒之间检查标出的步有 87–91% 是位姿错误</td><td>慢速步上标出的问题（3,213 个被检查标出的帧里有 1,083 个无法判断）；绝对准确度</td></tr>
 <tr><td>2</td><td>移动采集装置：2 个数据集、4 个片段、2.8 分钟，另有带标定和日志的原始录制</td><td>标定过的头戴双目（只对 IMU 填补和缺失的位姿独立，因为来自标记的位姿就是由它生成的）；腕部相机和 IMU；逐帧的位姿来源标签（是记录，不是见证）</td><td>双目对照记录位姿（第 3 节）；位姿空缺从哪里开始（第四篇笔记）</td><td>标定本身的准确度；任何规模上的结论</td></tr>
-<tr><td>3</td><td>头戴相机 SLAM：我们在 egosample 的 222 段中跑了 219 段，37 小时</td><td>头戴相机里的陀螺仪</td><td>每 0.1 秒的转动与陀螺仪对照：相关系数 0.92（24 段、97,249 步）</td><td>路径长度和尺度（基线假定为 0.12 米，很可能是真实值的两倍左右）</td></tr>
+<tr><td>3</td><td>头戴相机 SLAM：我们在 egosample 的 222 段中跑了 219 段，37 小时</td><td>头戴相机里的陀螺仪</td><td>每 0.1 秒的转动与陀螺仪对照：相关系数 0.92（24 段、97,249 步）</td><td>路径长度和尺度（基线假定为 0.12 米；距离是投影失真，中位数长了 12.16 倍——2026 年 12 月 8 日更正）</td></tr>
 <tr><td>4</td><td>手部姿态：120 段、8.5 小时，单幅图像估计</td><td>框版本（第二个检测器，只覆盖部分视频）；右图（双目；目前没有定论）</td><td>只靠文件的检查：53% 的检测可用；在一段录像里，1,572 个疑似佩戴者手部的检测中，框版本包含了 99.7%</td><td>佩戴者手的距离；手指的准确度</td></tr>
 <tr><td>5</td><td>手部框：278 段，覆盖 21.9 小时</td><td>除视频外没有；它本身是手部姿态的见证</td><td>上面与手部姿态的对照</td><td>任何三维位置；哪只手是哪只</td></tr>
 </table>
@@ -160,7 +162,7 @@ toc: false
 <h2>6. 哪些是核实的、推断的、未知的</h2>
 <ul>
 <li><b>由文件核实：</b>手部关键点与 37,500 像素理想镜头之间的公式；框的格式和六帧的间隔；第 3 节的每个数字（以公开的标定和方块模型为前提；10 月 6 日那段录制能否用这个方块模型属推断，见下）；双目的命名（公开的 stereo_left 是从相机看过去右边的镜头，样本自己的同步文件也这样写）。</li>
-<li><b>推断：</b>移动采集装置的镜头和基线适用于头戴相机的录像；所有以米计的手部距离；固定工位的相机不是位姿估计的输入，因而是独立的见证。方块模型是随 10 月 9 日的录制公开的；我们把它也用在了 10 月 6 日那一段上，夹爪 A 在那里相差的中位数是 5.2 毫米。</li>
+<li><b>推断：</b>移动采集装置的基线适用于头戴相机的录像；其镜头内参只近似适用，左右眼的对应关系要每段确定（2026 年 12 月 8 日更正）；所有以米计的手部距离；固定工位的相机不是位姿估计的输入，因而是独立的见证。方块模型是随 10 月 9 日的录制公开的；我们把它也用在了 10 月 6 日那一段上，夹爪 A 在那里相差的中位数是 5.2 毫米。</li>
 <li><b>未知：</b>标定的准确度；佩戴者手的真实距离；手部估计是哪个模型生成的；标记的印刷尺寸。10 月 6 日那段录制里，夹爪 B 的标记从没有同时出现在两幅图像里，所以它的位姿没有检查。</li>
 </ul>
 
