@@ -1,0 +1,185 @@
+---
+title: 'Working With Agents: A Research Pipeline, Not a Shortcut'
+date: 2026-12-07
+permalink: /posts/2026/12/agent-based-research-paradigm/
+excerpt: "What changes when an AI agent, not just a chatbot, runs the experiment, fetches the data, and drafts the note — and what has to stay human. A pipeline, a worked example from the Atlas world-model test, and the failure modes the field has already demonstrated."
+tags:
+  - agentic research
+  - AI agents
+  - research methods
+  - reproducibility
+  - human-in-the-loop
+  - Atlas
+  - Starpilot
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} figure{margin:1.2rem 0} figure img{max-width:100%;height:auto;border:1px solid #ccc;border-radius:4px} figcaption{font-size:.85rem;opacity:.85;margin-top:.35rem} table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.92rem} th,td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top} th{background:#f0f0f0} td.num,th.num{text-align:right;font-variant-numeric:tabular-nums} .at-callout{border-left:4px solid #2b6cb0;background:#f0f6fd;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} .at-warn{border-left:4px solid #9c4221;background:#fdf6f1;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} .at-good{border-left:4px solid #276749;background:#f0fff4;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} code{font-size:.88em} </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='agent-research-paradigm-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+<div class="lang-en" lang="en">
+<h1>Working With Agents: A Research Pipeline, Not a Shortcut</h1>
+<p><em>December 7, 2026 · Bilingual research note · A proposal, not a result: the pipeline below is one I am using, and the evidence for it is one worked example plus the published record of systems that tried to go further</em></p>
+<div class="at-callout"><p><strong>Short version.</strong> An agent is not a better chatbot. It is a system that takes a task in plain language, plans, calls tools, runs code, reads the results, and reports back — while the human keeps the decisions that cannot be delegated: what question is worth asking, whether the evidence actually supports the claim, and whether anything goes public. That division of labour is the paradigm. Everything else — speed, cost, volume — follows from it, and so do the failure modes. The strongest published systems so far are impressive at running experiments and poor at knowing when they are wrong; the honest version of this workflow is built around that fact, not around the demo.</p></div>
+<h2>1. What I mean by agent-based research</h2>
+<p>Three rungs are often confused, and the confusion does most of the damage in discussions of this topic.</p>
+<table>
+<tr><th>Rung</th><th>What happens</th><th>Who is responsible for the result</th></tr>
+<tr><td><strong>AI as a tool</strong></td><td>A model completes text, writes a function, summarises a paper. Each output is used or discarded in the moment.</td><td>The human, obviously and entirely.</td></tr>
+<tr><td><strong>Agent-based research</strong></td><td>An agent receives a scoped task, plans multi-step work, calls tools and APIs, runs code on real machines, fetches and checks files, and returns a report with the evidence attached. The human sets the question and the gates, and reviews the evidence before anything is claimed or published.</td><td>Still the human — but now the human has to audit a chain of actions they did not personally perform, which is a different skill from checking a paragraph.</td></tr>
+<tr><td><strong>Fully autonomous science</strong></td><td>A system runs the whole loop — idea, experiment, analysis, manuscript, review — with no human in it beyond the initial setup.</td><td>Nobody, in practice. That is the problem, and it is why the autonomous systems below are more interesting for what they revealed than for what they published.</td></tr>
+</table>
+<p>The middle rung is what this note is about. It is not a halfway house on the way to autonomy; it is a different design, with the human kept in the loop on purpose. The question is not "how much can the agent do unsupervised" but "which steps can be delegated without losing the ability to check the result".</p>
+<h2>2. The pipeline</h2>
+<p>Here is the pipeline as I actually use it, with the gates made explicit. The gates are the method; without them this is just outsourcing.</p>
+<table>
+<tr><th>Step</th><th>Agent does</th><th>Human does</th><th>Evidence left behind</th></tr>
+<tr><td>1. Question</td><td>—</td><td>States the question, the scope, and what would count as an answer. Says what is out of scope.</td><td>The question, in writing, before execution starts.</td></tr>
+<tr><td>2. Delegation</td><td>—</td><td>Breaks the question into checkable sub-tasks with a named deliverable each.</td><td>The task brief, not a vague chat prompt.</td></tr>
+<tr><td>3. Execution</td><td>Reads docs, calls APIs, runs code, downloads and inspects files, retries on errors.</td><td>Nothing, while it runs — except being reachable if it hits a decision it cannot make.</td><td>Operation IDs, file paths, command outputs, timestamps.</td></tr>
+<tr><td>4. Verification</td><td>Re-reads its own outputs with independent checks: does the file decode, does the number appear in the record, does the claimed file exist at the claimed size?</td><td>Spot-checks the verification, not just the conclusion.</td><td>Check results, including failures found and fixed.</td></tr>
+<tr><td>5. Reporting</td><td>Writes up what was observed, what was merely reported by a source, and what was not verified — as separate categories.</td><td>Reads the report against the evidence, not against the agent's confidence.</td><td>A draft that keeps those categories apart.</td></tr>
+<tr><td>6. Decision</td><td>—</td><td>Decides what is claimed, what is published, what is run next, and what is abandoned.</td><td>The decision and its reason, in the published note.</td></tr>
+<tr><td>7. Publication</td><td>Builds the publishable artifact in the site's own format.</td><td>Approves the exact version that goes live.</td><td>A stable URL and a frozen record of what was published.</td></tr>
+</table>
+<p>Two properties matter most. First, the evidence is <em>addressable</em>: an operation ID, a file path, a checksum — something a reader, or the human a week later, can re-check without re-running the agent. Second, the human's job moves up a level: from doing the steps to designing the steps and auditing the chain. That is more demanding, not less. A researcher who cannot read the evidence the agent returns is not supervising it; they are trusting it.</p>
+<h2>3. What the field has actually shown</h2>
+<p>The autonomous end of this spectrum has been tried, in public, with real peer review. The record is instructive precisely because it is mixed.</p>
+<h3>The AI Scientist: the full loop, and its limits</h3>
+<p>Sakana AI released "The AI Scientist" in August 2024: a system that brainstorms ideas, writes and runs code, analyses results, and drafts a full manuscript, with an automated reviewer, for roughly $15 per paper in API fees as reported by its authors. An independent evaluation in February 2025 found that 42% of its attempted experiments failed due to coding errors, that its literature review was keyword search rather than synthesis, and that it flagged established ideas as novel. The second version (April 2025) replaced the human-authored template with agentic tree search; one of three papers it produced scored 6.33 out of 10 at an ICLR 2025 workshop — above that workshop's acceptance bar, in a track with a 60–70% acceptance rate, against 32% for the main conference — and was voluntarily withdrawn before publication under a pre-agreed protocol, because the communities had not decided whether AI-generated manuscripts should be published. The lineage continued in October 2026 with version 3, "The Agentic Scientist", which hands the loop to coding agents running in Docker. The lesson I take: the loop can be closed, and closing it does not by itself produce trustworthy science. The verification layer is the research problem, not an afterthought.</p>
+<h3>Co-Scientist: hypotheses as a collaboration</h3>
+<p>Google's AI Co-Scientist (arXiv February 2025; published in <em>Nature</em> in July 2026) takes the opposite design choice: it is explicitly a "scientist-in-the-loop" system. Multiple specialised agents generate, debate, rank and evolve hypotheses, and the validation was done in the wet lab — drug-repurposing candidates for acute myeloid leukaemia validated <em>in vitro</em>, new epigenetic targets for liver fibrosis validated in human hepatic organoids, and an independently recapitulated, then-unpublished mechanism of antimicrobial-resistance gene transfer. The system proposes; humans and experiments dispose. That ordering is the point.</p>
+<h3>Coscientist and A-Lab: agents that touch the bench</h3>
+<p>Coscientist (Carnegie Mellon, published in <em>Nature</em> in December 2023) used GPT-4 to plan and execute real chemistry across six demonstration tasks, including optimising a palladium-catalysed cross-coupling reaction, with only limited human oversight — a proof of concept, by its authors' own description, and one whose paper warns about dual-use risk. A-Lab (Lawrence Berkeley National Laboratory, <em>Nature</em>, November 2023) ran solid-state synthesis autonomously for 17 days and reported synthesising 36 of 57 targeted compounds. The same system then supplied the field's sharpest caution: a 2024 critique argued that the diffraction analysis behind several novelty claims was unreliable, and <em>Nature</em> issued a formal author correction in January 2026. (Some secondary summaries report 41 of 58; the paper's own text says 36 of 57. I use the paper's numbers and flag the discrepancy rather than smoothing it over.) The A-Lab story is the one I would put in front of anyone who wants to skip the verification step: a genuinely capable autonomous system, a headline result, and a correction that arrived two years later because the check that would have caught the problem was not part of the loop.</p>
+<h3>Deep Research and Claude Code: the two halves of the workflow</h3>
+<p>OpenAI's Deep Research (launched February 3, 2025, powered by a version of o3) does the literature half: multi-step web research, hundreds of sources, a cited report in tens of minutes, scoring 26.6% on Humanity's Last Exam. OpenAI's own account of its limitations is that it "can sometimes hallucinate facts in responses or make incorrect inferences, though at a notably lower rate than existing ChatGPT models". Claude Code (research preview February 24, 2025, alongside Claude 3.7 Sonnet) does the execution half: a terminal agent that reads a codebase, edits files, runs commands and tests, and opens pull requests, rather than suggesting the next line. Neither is a scientist. Together they are the two halves of the pipeline in section 2 — research and execution — and the gap between them is exactly where the human gates sit.</p>
+<h2>4. A worked example: the Atlas test, December 7, 2026</h2>
+<p>On the evening of December 7, 2026, I asked an agent to test whether World Labs' Atlas world model — public API opened November 12, 2026 — could be used on robot demonstration data from Starpilot, and to write the result up as a research note. The full account is in the companion note; what matters here is the shape of the work and where the checks landed.</p>
+<ul>
+<li><strong>Question (human).</strong> Can Atlas be used with Starpilot data, and when was its API released?</li>
+<li><strong>Execution (agent).</strong> Read the Atlas quickstart, installed the CLI, set up the API key through a secure card, submitted <code>images2PosedRGBD</code> on a torii-gate photo (operation <code>310315253c9b4002a2d6d8ef6e40a77c</code>, SUCCEEDED), then on two fixed-camera frames from Starpilot's umiSample episode 0 (operation <code>229262b825f04e379aa018f7f4bd5883</code>, SUCCEEDED), then a draft <code>posedImages2Splats</code> run (operation <code>ad5c1e3010bf46eea7dd65f7b3e6a566</code>, SUCCEEDED, 7,889,903-byte SPZ file, $0.50).</li>
+<li><strong>Verification (agent, then human).</strong> The agent re-downloaded and re-checked the outputs and found a real defect: the first download helper had silently saved truncated files, and the quickstart image failed to decode. It fixed the helper to fail loudly on a short read and re-downloaded. That bug would have shipped inside a "successful" result if the check step had been skipped.</li>
+<li><strong>Reporting (agent).</strong> The draft stated what was observed (both operations SUCCEEDED; a draft splat file exists), what was not established (splat geometry was never rendered in a viewer; depth accuracy has no ground truth here; nothing was shown about VLA training), and what was not run (the $5 refined splat; any training run).</li>
+<li><strong>Decision and publication (human).</strong> I reviewed the draft, corrected one claim about the SPZ file's magic bytes — the file begins with gzip bytes, and the <code>NGSP</code> marker appears only after decompression — and approved publication.</li>
+</ul>
+<p>Two things in that evening are worth naming. First, the work was done in parallel with other work: the Starpilot test ran in the background while I asked a separate question about Tesla's FSD v15, and the note draft was written by another agent while I reviewed the test. Parallel delegation is part of the paradigm, and it is also a risk: more threads mean more chances for a wrong number to be copied from one thread to another, which is why each thread carries its own evidence files. Second, the most valuable thing the agent did that evening was not the successful run. It was finding the truncated download — a failure that looked like success. That is the verification step earning its place.</p>
+<p>An earlier, smaller example from the same Starpilot work shows the same pattern at data scale: a physics-informed quality gate over the public umiSample dataset (31 episodes, 119,267 frames) flagged episode 7, where one arm's pose jumped at 43 m/s and its absolute z fell to −3.08 m; checking the video confirmed a measurement failure, not a robot motion. The agent did the sweep; the video check is what made the flag a finding.</p>
+<h2>5. Where it works, and where it fails</h2>
+<table>
+<tr><th>Works well</th><th>Fails, or needs a human</th></tr>
+<tr><td>Well-specified, repeatable execution: API calls, file handling, format conversion, running a documented pipeline end to end.</td><td>Judgement calls: is this the right question, is this result interesting, is this claim worth making?</td></tr>
+<tr><td>Parallelism: several scoped sub-tasks running at once, each with its own evidence.</td><td>Cross-thread contamination: a number, a date, or an assumption copied from one thread into another without its evidence.</td></tr>
+<tr><td>Verification that can be mechanised: does the file decode, does the ID appear in the record, does the size match?</td><td>Verification that cannot: does this check actually test the claim as stated? A passing check certifies only the artefact that was checked — a point made formally in a November 2026 human-in-the-loop framework, which argues that the fidelity gap between a claim and the artefact checked is undecidable in general for formal proofs, and must be closed by a human decision.</td></tr>
+<tr><td>Volume: sweeping 119,267 frames, or hundreds of sources, where a human would sample.</td><td>Volume as a failure mode: in October 2026 a single laboratory released 719 AI-generated mathematics manuscripts in 372 families. At that rate most checking, if it happens at all, is done by other agents — and a check by an agent is only as good as the check's own fidelity.</td></tr>
+<tr><td>Drafting: turning verified evidence into a structured note, with sources attached.</td><td>Hallucinated citations: models invent references that look perfect and do not exist. Every citation an agent produces is a claim to verify, not a source.</td></tr>
+</table>
+<h2>6. What changes for authorship, reproducibility, and trust</h2>
+<p><strong>Authorship.</strong> The publishers have converged: a generative AI tool cannot be listed as an author. <em>Nature</em>'s policy is that AI cannot be an author because it cannot take responsibility for the work's integrity; <em>Science</em> requires disclosure in the cover letter and acknowledgements, with the prompt, tool and version in the Methods, and holds the human authors accountable for accuracy. The US National Science Foundation's guidance makes the same point as five principles, starting with transparent disclosure and attribution, and verification of AI-generated content. The agent is not a co-author. It is a tool with a memory, and the human is the author — which means the human is also the one who is wrong when the agent is wrong.</p>
+<p><strong>Reproducibility.</strong> The reproducibility problem changes shape. A traditional experiment is hard to reproduce because the method section omits a detail. An agent run is hard to reproduce because the agent is non-deterministic: the same prompt can produce a different workflow, a different file, a different conclusion. One response in the literature is to confine the model's freedom to one stage — for example, let the model turn a research question into a structured intent, and let a deterministic generator build the workflow from that intent, so the same intent always produces the same workflow — and to put a human verification gate before execution. The Atlas test follows the weaker, practical version of the same idea: the operation IDs, the request files, and the downloaded outputs are frozen, so the <em>result</em> can be re-checked even though the <em>run</em> cannot be replayed exactly.</p>
+<p><strong>Trust.</strong> Trust in this paradigm is not trust in the model. It is trust in the chain: the question was stated before the run, the evidence is addressable, the checks are named, the unverified parts are labelled as unverified, and the human read the evidence before publishing. A note that says "I did not verify this" is more trustworthy than a note that quietly omits the gap. That is the standard I am holding my own notes to, and it is the reason this note lists its open questions instead of resolving them.</p>
+<h2>7. Open questions</h2>
+<ul>
+<li><strong>How much checking is enough?</strong> A verification step that re-reads the agent's own output with the agent's own tools can catch truncation and typos. It cannot catch a check that tests the wrong thing. Where is the line, and who draws it, for each kind of claim?</li>
+<li><strong>What does authorship mean when the agent did most of the execution?</strong> Disclosure is the settled minimum. But "the agent ran the experiment and I reviewed the evidence" covers a wide range, from a rubber stamp to a real audit. The field needs a vocabulary for that range, not just a disclosure checkbox.</li>
+<li><strong>Can the verification step itself be delegated?</strong> A second agent checking the first is cheaper than a human checking both, and it is also the same failure mode one level up. When is a second agent a real check, and when is it an echo?</li>
+<li><strong>What happens to taste?</strong> Agents are good at running the experiment you specified and bad at noticing that a different experiment would have been more informative. The most expensive part of research may become the part the agent cannot do: choosing the question.</li>
+<li><strong>Does the volume break peer review?</strong> If agents can produce papers at $15 each and manuscripts by the hundred, the bottleneck moves from writing to reviewing — and reviewers are already the scarcest resource in science. The paradigm needs a review-side answer, not just a production-side one.</li>
+</ul>
+<h2>8. A checklist I will use</h2>
+<p>For the next agent-run piece of work, the gates are: the question is written down before execution; every delegated sub-task names its deliverable; every claimed number carries an addressable piece of evidence (an operation ID, a file, a URL); every check is named, and its failures are reported, not silently retried; observed results, reported claims, and unverified hypotheses are kept in separate categories in the draft; and nothing is published until I have read the evidence, not just the report. If a step cannot meet its gate, the work stops there and says so. That is the whole method, and it is deliberately boring: the paradigm is not that the agent is clever, but that the chain is checkable.</p>
+<h2>Sources</h2>
+<ul>
+<li>Sakana AI, "The AI Scientist" (August 2024) and v2 (April 2025); AI Scientist-v3, "The Agentic Scientist" (October 2026). Summarised with independent-evaluation results at <a href="https://AI.INFO/deep-dives/ai-autonomous-scientist-from-research-tool-to-independent-discoverer">AI.INFO, "AI as Autonomous Scientist"</a> and <a href="https://www.edgepedia.org/the-ai-scientist">Edgepedia, "The AI Scientist"</a>. Accessed December 7, 2026.</li>
+<li>Google AI Co-Scientist: Gottweis et al., arXiv:2502.18864 (February 2025); published in <em>Nature</em> 655, 487–496 (July 2026), doi:10.1038/s41586-026-10644-y. Preprint: <a href="https://arxiv.org/pdf/2502.18864">arxiv.org/pdf/2502.18864</a>; overview: <a href="https://research.google/blog/accelerating-scientific-breakthroughs-with-an-ai-co-scientist/">Google Research blog</a>.</li>
+<li>Coscientist: Boiko et al., "Autonomous chemical research with large language models", <em>Nature</em> (December 2023), doi:10.1038/s41586-023-06792-0. A-Lab: Szymanski et al., "An autonomous laboratory for the accelerated synthesis of inorganic materials", <em>Nature</em> (November 2023), doi:10.1038/s41586-023-06734-w, with an author correction in January 2026. Both summarised, with the A-Lab critique, at <a href="https://AI.INFO/deep-dives/ai-autonomous-scientist-from-research-tool-to-independent-discoverer">AI.INFO, "AI as Autonomous Scientist"</a>.</li>
+<li>OpenAI, "Introducing deep research" (February 3, 2025): <a href="https://OpenAI.com/index/introducing-deep-research">openai.com/index/introducing-deep-research</a>. Limitations as stated by OpenAI and reported at the time: hallucinated facts, difficulty distinguishing reliable from unreliable sources, and failure to express uncertainty.</li>
+<li>Claude Code, research preview February 24, 2025, as described at <a href="https://pandromeda.com/ai/what-is-claude-code-anthropics-ai-coding-agent-explained">Pandromeda, "Claude Code Explained"</a>.</li>
+<li>Eigner, Süli and Hollós, "Trust, but verify, audit and attribute: a human-in-the-loop framework for checking AI-produced research results", arXiv:2611.13042 (November 9, 2026): <a href="https://arxiv.org/abs/2611.13042">arxiv.org/abs/2611.13042</a>. Source for the 719-manuscript release and the fidelity-audit argument.</li>
+<li><em>Nature</em>, "Using AI responsibly in scientific publishing" (editorial on Nature Portfolio AI policy): <a href="https://www.nature.com/articles/s41592-026-03020-1.pdf">nature.com/articles/s41592-026-03020-1.pdf</a>. NSF principles on human accountability in AI-assisted science, as summarised at <a href="https://compliance.research.virginia.edu/about/integrity-ethics/reminder-importance-research-integrity-use-ai/helpful-links-standards">University of Virginia research-integrity guidance</a>.</li>
+<li>Companion note with the worked example: <a href="/posts/2026/12/atlas-world-model-starpilot-test/">Atlas, a World Model You Can Call</a> (December 7, 2026). Operation IDs <code>310315253c9b4002a2d6d8ef6e40a77c</code>, <code>229262b825f04e379aa018f7f4bd5883</code>, <code>ad5c1e3010bf46eea7dd65f7b3e6a566</code> are from the operation records in the author's workspace, not from a publication.</li>
+</ul>
+<p><em>What I did not verify: I did not independently re-run the AI Scientist, Co-Scientist, Coscientist, or A-Lab systems, and I relied on the cited summaries and papers for their results. The 42% experiment-failure figure and the 6.33/10 workshop score are as reported by the independent evaluation and by Sakana AI respectively. The Starpilot quality-gate numbers (31 episodes, 119,267 frames; episode 7 at 43 m/s, z −3.08 m) are from the author's own earlier work, not from a published source.</em></p>
+</div>
+<div class="lang-zh" lang="zh-CN" hidden>
+<h1>和 Agent 一起做研究：一条流水线，而不是一条捷径</h1>
+<p><em>2026 年 12 月 7 日 · 中英双语研究笔记 · 这是一份提议，不是一份结果：下面的流水线是我正在用的，其证据是一次完整实测，加上已经公开尝试过走得更远的系统的记录</em></p>
+<div class="at-callout"><p><strong>先说结论。</strong>Agent 不是更好的聊天机器人。它是一个系统：用自然语言接任务，自己做计划、调工具、跑代码、读结果、回来汇报——而人保留那些不能外包的决定：什么问题值得问、证据是否真的支持结论、什么东西可以公开。这种分工就是这个范式本身。速度、成本、产量都是它带来的结果，失败模式也是。迄今发表的最强的系统在跑实验上令人印象深刻，在知道自己什么时候错了上却很差；这个工作流的诚实版本正是围绕这一点建的，而不是围绕演示效果建的。</p></div>
+<h2>1. 我说的 agent 研究是什么意思</h2>
+<p>三个层次常常被混在一起，而讨论中的大部分伤害都来自这种混淆。</p>
+<table>
+<tr><th>层次</th><th>发生了什么</th><th>谁对结果负责</th></tr>
+<tr><td><strong>AI 是工具</strong></td><td>模型补全文本、写一个函数、总结一篇论文。每条输出当场被采用或丢弃。</td><td>人，显而易见，完全负责。</td></tr>
+<tr><td><strong>Agent 研究</strong></td><td>Agent 接到一个有范围的任务，做多步计划，调工具和 API，在真机器上跑代码，取回并检查文件，带着证据回来汇报。人定问题、定关卡，并在任何结论或发表之前审证据。</td><td>仍然是人——但现在人要审计一条自己没有亲手执行的行动链，这和检查一段文字是不同的技能。</td></tr>
+<tr><td><strong>全自主科学</strong></td><td>系统跑完整个循环——想法、实验、分析、成稿、评审——除了最开始的设置，人不在里面。</td><td>实际上没人负责。这就是问题所在，也是下面那些自主系统更有意思的地方在于它们揭示了什么，而不是发表了什么。</td></tr>
+</table>
+<p>中间这一层就是这篇笔记讲的东西。它不是通往自主化的半途站，而是一种不同的设计：人被有意地留在循环里。问题不是“agent 能在无人监督下做多少”，而是“哪些步骤可以外包，同时不失去检查结果的能力”。</p>
+<h2>2. 这条流水线</h2>
+<p>这是我实际在用的流水线，关卡都写明了。关卡就是方法本身；没有它们，这只是外包。</p>
+<table>
+<tr><th>步骤</th><th>Agent 做</th><th>人做</th><th>留下的证据</th></tr>
+<tr><td>1. 提问</td><td>——</td><td>写明问题、范围，以及什么算答案；说什么不在范围里。</td><td>执行开始之前写下来的问题。</td></tr>
+<tr><td>2. 分派</td><td>——</td><td>把问题拆成可检查的子任务，每个子任务有明确的交付物。</td><td>任务简报，不是一句模糊的聊天提示。</td></tr>
+<tr><td>3. 执行</td><td>读文档、调 API、跑代码、下载并检查文件、出错时重试。</td><td>运行时什么都不做——除非它撞上一个自己做不了的决定。</td><td>操作 ID、文件路径、命令输出、时间戳。</td></tr>
+<tr><td>4. 核查</td><td>用独立的检查重读自己的输出：文件能解码吗，数字在记录里出现吗，文件在声称的位置、声称的大小吗？</td><td>抽查核查本身，而不只是结论。</td><td>检查结果，包括发现并修好的失败。</td></tr>
+<tr><td>5. 汇报</td><td>写出观察到的、来源报告的、未核实的——分开写。</td><td>对照证据读报告，而不是对照 agent 的自信程度。</td></tr>
+<tr><td>6. 决定</td><td>——</td><td>决定主张什么、发表什么、接下来跑什么、放弃什么。</td><td>决定及其理由，写进发表的笔记。</td></tr>
+<tr><td>7. 发表</td><td>按网站自己的格式做出可发表的成品。</td><td>批准上线的那一版。</td></tr>
+</table>
+<p>最重要的是两个性质。第一，证据是<em>可寻址的</em>：一个操作 ID、一个文件路径、一个校验和——读者，或者一周之后的人，不用重新跑 agent 就能复查。第二，人的工作上升了一个层次：从执行步骤，变成设计步骤和审计链条。这要求更高，而不是更低。一个读不懂 agent 交回来的证据的研究者不是在监督它，而是在信任它。</p>
+<h2>3. 这个领域实际已经证明了什么</h2>
+<p>谱系的自主那一端已经被公开尝试过，经过了真正的同行评审。这份记录之所以有启发性，正因为它是混杂的。</p>
+<h3>AI Scientist：完整的循环，及其限度</h3>
+<p>Sakana AI 在 2024 年 8 月发布了“The AI Scientist”：想点子、写代码跑代码、分析结果、写出完整手稿，附带自动评审，按作者的说法每篇论文约 15 美元 API 费用。2025 年 2 月的一项独立评估发现，42% 的尝试因代码错误而失败，文献综述是关键词搜索而非综合，还把已有想法标为新颖。第二版（2025 年 4 月）用 agent 树搜索取代了人工模板；它产出的三篇论文之一在 ICLR 2025 的一个 workshop 上得了 6.33 分（满分 10 分），高于该 workshop 的接收线——该 workshop 的接收率是 60–70%，而主会是 32%——随后按事先约定的协议主动撤稿，因为学界尚未决定 AI 生成的手稿是否应当发表。这一脉络在 2026 年 10 月延续到第三版“The Agentic Scientist”，把循环交给在 Docker 里跑的编码 agent。我得到的教训是：循环可以闭合，而闭合本身并不产生可信的科学。核查层就是研究问题本身，不是事后补丁。</p>
+<h3>Co-Scientist：把提假设当成合作</h3>
+<p>谷歌的 AI Co-Scientist（2025 年 2 月 arXiv，2026 年 7 月发表于《自然》）走了相反的设计：它明确是一个“scientist-in-the-loop”系统。多个专门 agent 生成、辩论、排序、演化假设，验证在湿实验室里完成——急性髓系白血病的药物重定位候选者在体外得到验证，肝纤维化的新表观遗传靶点在人肝类器官中得到验证，一个当时未发表的抗生素耐药基因转移机制被独立复现。系统提议，人和实验裁决。这个顺序就是关键。</p>
+<h3>Coscientist 和 A-Lab：摸到实验台的 agent</h3>
+<p>Coscientist（卡内基梅隆，2023 年 12 月发表于《自然》）用 GPT-4 规划并执行真实化学实验，六个演示任务，包括优化一个钯催化的交叉偶联反应，人类监督有限——按作者自己的说法，这是一个概念验证，其论文还警告了双重用途风险。A-Lab（劳伦斯伯克利国家实验室，2023 年 11 月《自然》）自主运行固态合成 17 天，报告合成了 57 个目标化合物中的 36 个。同一个系统随后给出了这个领域最尖锐的教训：2024 年的一份批评指出，几项新颖性主张背后的衍射分析不可靠，《自然》在 2026 年 1 月发布了正式的作者更正。（一些二手总结写的是 41/58；论文自己的文字是 36/57。我用论文的数字，并把这个出入标出来，而不是把它抹平。）A-Lab 的故事是我会摆在任何想跳过核查步骤的人面前的案例：一个真正有能力的自主系统，一个头条结果，以及两年后才到的更正——因为本该发现问题的那项检查不在循环里。</p>
+<h3>Deep Research 和 Claude Code：工作流的两半</h3>
+<p>OpenAI 的 Deep Research（2025 年 2 月 3 日上线，由 o3 的一个版本驱动）做文献那一半：多步网络研究、数百个来源、几十分钟内出一份带引用的报告，在 Humanity's Last Exam 上得了 26.6%。OpenAI 自己对局限的说法是，它“有时会在回答中虚构事实或做出错误推断，尽管按内部评估，其发生率明显低于现有的 ChatGPT 模型”。Claude Code（2025 年 2 月 24 日研究预览，随 Claude 3.7 Sonnet 一起发布）做执行那一半：一个终端 agent，读代码库、改文件、跑命令和测试、开 pull request，而不是提示下一行。两者都不是科学家。合起来，它们正是第 2 节流水线的两半——研究与执行——而两者之间的空隙，正是人类关卡所在的位置。</p>
+<h2>4. 一个完整实例：2026 年 12 月 7 日的 Atlas 测试</h2>
+<p>2026 年 12 月 7 日晚上，我让一个 agent 测试 World Labs 的 Atlas 世界模型——其公开 API 于 2026 年 11 月 12 日开放——能不能用在 Starpilot 的机器人演示数据上，并把结果写成一篇研究笔记。完整经过在姊妹篇里；这里重要的是工作的形状，以及检查落在了哪里。</p>
+<ul>
+<li><strong>提问（人）。</strong>Atlas 能不能用在 Starpilot 数据上，它的 API 是什么时候发布的？</li>
+<li><strong>执行（agent）。</strong>读 Atlas 快速上手文档，装 CLI，经安全卡设置 API key，对一张鸟居照片提交 <code>images2PosedRGBD</code>（操作 <code>310315253c9b4002a2d6d8ef6e40a77c</code>，SUCCEEDED），再对 Starpilot umiSample 第 0 集的两个固定相机帧提交（操作 <code>229262b825f04e379aa018f7f4bd5883</code>，SUCCEEDED），然后跑一个 draft <code>posedImages2Splats</code>（操作 <code>ad5c1e3010bf46eea7dd65f7b3e6a566</code>，SUCCEEDED，7,889,903 字节的 SPZ 文件，0.50 美元）。</li>
+<li><strong>核查（agent，然后是人）。</strong>Agent 重新下载并复查输出，发现了一个真实缺陷：最初的下载助手悄悄存了截断的文件，快速上手那张图解码失败。它把助手改成短读就大声报错，并重新下载。如果跳过检查这一步，这个缺陷会藏在一个“成功”的结果里一起发布。</li>
+<li><strong>汇报（agent）。</strong>草稿写明了观察到的（两次操作都 SUCCEEDED；存在一个 draft splat 文件）、未确立的（splat 几何从未在查看器里渲染过；深度精度在这里没有真值；关于 VLA 训练什么都没证明），以及没跑的（5 美元的 refined splat；任何训练）。</li>
+<li><strong>决定与发表（人）。</strong>我审了草稿，纠正了一个关于 SPZ 文件 magic bytes 的说法——文件开头是 gzip 的字节，<code>NGSP</code> 标记只在解压后出现——然后批准发表。</li>
+</ul>
+<p>那天晚上有两件事值得点名。第一，工作是并行做的：Starpilot 测试在后台跑的同时，我在问另一个关于特斯拉 FSD v15 的问题，笔记草稿由另一个 agent 在写，我在审测试结果。并行分派是这个范式的一部分，也是一种风险：线程越多，一个错误的数字从一个线程抄到另一个线程的机会就越多，所以每个线程都带着自己的证据文件。第二，那天晚上 agent 做的最有价值的事不是跑通的那次成功，而是发现了截断的下载——一个看起来像成功的失败。这就是核查步骤存在的意义。</p>
+<p>同一个 Starpilot 工作里还有一个更早、规模更小的例子，模式相同：在公开的 umiSample 数据集（31 集、119,267 帧）上，一道基于物理信息的质量门标出了第 7 集——其中一只手臂的位姿以 43 米/秒跳变，绝对 z 跌到 −3.08 米；核对视频后确认这是测量失效，不是机器人真的这么动了。Agent 做了全量扫描，视频核对才让这个标记成为一个发现。</p>
+<h2>5. 它在哪里行得通，在哪里不行</h2>
+<table>
+<tr><th>行得通</th><th>不行，或需要人</th></tr>
+<tr><td>定义清楚、可重复的执行：调 API、处理文件、格式转换、把一份有文档的流水线端到端跑完。</td><td>判断：这个问题对不对，这个结果有没有意思，这个主张值不值得提？</td></tr>
+<tr><td>并行：几个有范围的子任务同时跑，每个带着自己的证据。</td><td>跨线程污染：一个数字、一个日期、一个假设，从一个线程抄进另一个线程时没带上证据。</td></tr>
+<tr><td>可以机械化的核查：文件能解码吗，ID 在记录里出现吗，大小对得上吗？</td><td>不能机械化的核查：这项检查真的测了所声称的东西吗？一项通过的检查只证明被检查的那件东西——2026 年 11 月的一份 human-in-the-loop 框架正式提出了这一点：对形式化证明而言，主张与被检查物之间的保真缺口一般是不可判定的，必须由人的决定来弥合。</td></tr>
+<tr><td>规模：扫 119,267 帧，或数百个来源，而人只能抽样。</td><td>规模本身就是一种失败模式：2026 年 10 月，单个实验室一次发布了 719 篇 AI 生成的数学手稿，分属 372 个家族。按这个速度，大多数检查就算有，也是由别的 agent 来做——而 agent 的检查只和这项检查自身的保真度一样好。</td></tr>
+<tr><td>起草：把已核实的证据写成结构化的笔记，附上来源。</td><td>虚构引用：模型会编造看起来完美、实际不存在的参考文献。Agent 给出的每一条引用都是一项待核实的说法，不是一个来源。</td></tr>
+</table>
+<h2>6. 作者身份、可复现性与信任，各有什么变化</h2>
+<p><strong>作者身份。</strong>出版方已经达成共识：生成式 AI 工具不能列为作者。《自然》的政策是，AI 不能当作者，因为它无法为工作的完整性负责；《科学》要求在投稿信和致谢中披露，在方法部分写明提示词、工具和版本，人类作者对准确性负责。美国国家科学基金会的指导把同一点表述为五项原则，首先是透明披露与归属，以及对 AI 生成内容的核查。Agent 不是合作者，它是一个有记忆的工具，而人是作者——这意味着 agent 错了的时候，错的人也是人。</p>
+<p><strong>可复现性。</strong>可复现性问题换了形状。传统实验难复现，是因为方法部分漏了一个细节。Agent 的一次运行难复现，是因为 agent 是非确定性的：同一个提示可能产出不同的工作流、不同的文件、不同的结论。文献中的一种回应是把模型的自由限制在一个阶段——例如，让模型把研究问题转成结构化的意图，再由确定性的生成器从该意图构建工作流，于是同一个意图总产出同一个工作流——并在执行前放一个人类核查关卡。Atlas 测试用的是同一思路的较弱、较实用的版本：操作 ID、请求文件和下载的输出都被冻结了，所以<em>结果</em>可以复查，即使<em>那次运行</em>无法精确重放。</p>
+<p><strong>信任。</strong>这个范式里的信任不是对模型的信任，而是对链条的信任：问题在运行之前就写明了，证据可寻址，检查都点了名，未核实的部分被标为未核实，人发表之前读过证据。一篇写着“我没有核实这一点”的笔记，比一篇悄悄漏掉这个缺口的笔记更可信。这是我给自己笔记定的标准，也是这篇笔记列出开放问题而不把它们解决掉的原因。</p>
+<h2>7. 开放问题</h2>
+<ul>
+<li><strong>检查到什么程度才够？</strong>用 agent 自己的工具重读 agent 自己输出的核查步骤，能发现截断和错字，但发现不了一项测错了东西的检查。界线在哪里，每类主张由谁来画？</li>
+<li><strong>当 agent 做了大部分执行工作时，作者身份意味着什么？</strong>披露是已经定下来的最低要求。但“agent 跑了实验，我审了证据”覆盖的范围很宽，从橡皮图章到真正的审计都有。这个领域需要的是一套描述这个范围的词汇，而不只是一个披露复选框。</li>
+<li><strong>核查步骤本身能不能外包？</strong>让第二个 agent 检查第一个，比让人检查两个都便宜，而这也是同一个失败模式上升了一级。什么时候第二个 agent 是一次真正的检查，什么时候它只是回声？</li>
+<li><strong>品味怎么办？</strong>Agent 擅长跑你指定的实验，不擅长注意到换一个实验会更有信息量。研究里最贵的部分，可能正是 agent 做不了的那部分：选问题。</li>
+<li><strong>产量会不会压垮同行评审？</strong>如果 agent 能以每篇 15 美元的成本出论文、一次出几百篇手稿，瓶颈就从写作移到了评审——而评审者已经是科学里最稀缺的资源。这个范式需要一个评审端的答案，而不只是生产端的答案。</li>
+</ul>
+<h2>8. 我接下来会用的检查清单</h2>
+<p>下一次 agent 跑的工作，关卡是：问题在执行之前写下来；每个分派的子任务都点名交付物；每个声称的数字都带一个可寻址的证据（操作 ID、文件、URL）；每项检查都点了名，它的失败要报出来，而不是悄悄重试；草稿里观察到的结果、来源报告的说法、未核实的假设分属不同类别；发表之前，我读的是证据，而不只是报告。哪一步过不了关，工作就在那一步停下来，并且明说。整个方法就是这样，而且它有意地很无聊：这个范式的关键不是 agent 聪明，而是链条可查。</p>
+<h2>来源</h2>
+<ul>
+<li>Sakana AI，“The AI Scientist”（2024 年 8 月）及 v2（2025 年 4 月）；AI Scientist-v3，“The Agentic Scientist”（2026 年 10 月）。含独立评估结果的总结见 <a href="https://AI.INFO/deep-dives/ai-autonomous-scientist-from-research-tool-to-independent-discoverer">AI.INFO, “AI as Autonomous Scientist”</a> 与 <a href="https://www.edgepedia.org/the-ai-scientist">Edgepedia, “The AI Scientist”</a>。2026 年 12 月 7 日访问。</li>
+<li>Google AI Co-Scientist：Gottweis 等，arXiv:2502.18864（2025 年 2 月）；发表于《自然》655, 487–496（2026 年 7 月），doi:10.1038/s41586-026-10644-y。预印本：<a href="https://arxiv.org/pdf/2502.18864">arxiv.org/pdf/2502.18864</a>；概述：<a href="https://research.google/blog/accelerating-scientific-breakthroughs-with-an-ai-co-scientist/">Google Research 博客</a>。</li>
+<li>Coscientist：Boiko 等，“Autonomous chemical research with large language models”，《自然》（2023 年 12 月），doi:10.1038/s41586-023-06792-0。A-Lab：Szymanski 等，“An autonomous laboratory for the accelerated synthesis of inorganic materials”，《自然》（2023 年 11 月），doi:10.1038/s41586-023-06734-w，2026 年 1 月作者更正。两者及 A-Lab 批评的总结见 <a href="https://AI.INFO/deep-dives/ai-autonomous-scientist-from-research-tool-to-independent-discoverer">AI.INFO, “AI as Autonomous Scientist”</a>。</li>
+<li>OpenAI，“Introducing deep research”（2025 年 2 月 3 日）：<a href="https://OpenAI.com/index/introducing-deep-research">openai.com/index/introducing-deep-research</a>。局限按 OpenAI 自己的说法及当时的报道：虚构事实、难以区分可靠与不可靠来源、未能表达不确定性。</li>
+<li>Claude Code，2025 年 2 月 24 日研究预览，见 <a href="https://pandromeda.com/ai/what-is-claude-code-anthropics-ai-coding-agent-explained">Pandromeda, “Claude Code Explained”</a>。</li>
+<li>Eigner, Süli 与 Hollós，“Trust, but verify, audit and attribute: a human-in-the-loop framework for checking AI-produced research results”，arXiv:2611.13042（2026 年 11 月 9 日）：<a href="https://arxiv.org/abs/2611.13042">arxiv.org/abs/2611.13042</a>。719 篇手稿的发布与保真审计论证的来源。</li>
+<li>《自然》，“Using AI responsibly in scientific publishing”（关于 Nature Portfolio AI 政策的社论）：<a href="https://www.nature.com/articles/s41592-026-03020-1.pdf">nature.com/articles/s41592-026-03020-1.pdf</a>。NSF 关于 AI 辅助科学中人类责任的原则，按 <a href="https://compliance.research.virginia.edu/about/integrity-ethics/reminder-importance-research-integrity-use-ai/helpful-links-standards">弗吉尼亚大学研究诚信指导</a>的总结。</li>
+<li>姊妹篇，即完整实例：<a href="/posts/2026/12/atlas-world-model-starpilot-test/">Atlas, a World Model You Can Call</a>（2026 年 12 月 7 日）。操作 ID <code>310315253c9b4002a2d6d8ef6e40a77c</code>、<code>229262b825f04e379aa018f7f4bd5883</code>、<code>ad5c1e3010bf46eea7dd65f7b3e6a566</code> 来自作者工作区里的操作记录，不是发表物。</li>
+</ul>
+<p><em>未核实的部分：我没有独立重跑 AI Scientist、Co-Scientist、Coscientist 或 A-Lab 的系统，它们的成果取自所引的总结和论文。42% 的实验失败率与 6.33/10 的 workshop 评分，分别是独立评估与 Sakana AI 的报告。Starpilot 质量门数字（31 集、119,267 帧；第 7 集 43 米/秒、z −3.08 米）来自作者此前自己的工作，不是已发表来源。</em></p>
+</div>
