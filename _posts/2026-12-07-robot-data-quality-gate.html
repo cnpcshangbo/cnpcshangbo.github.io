@@ -20,7 +20,7 @@ comments_discussion_url: "https://github.com/cnpcshangbo/cnpcshangbo.github.io/d
 
 <div class="lang-en" lang="en">
 <h1>Does Cleaning Robot Demonstration Data Help? A Quality Gate, Checked by Cameras and by a Controlled Training Run</h1>
-<p><em>December 7, 2026 · Bilingual research note · Updated December 8, 2026: all 12 planned training runs have finished and section 5 has the full result</em></p>
+<p><em>December 7, 2026 · Bilingual research note · Updated December 8, 2026: all 12 planned training runs have finished. Corrected the same day: the difference on new episodes is a difference in the size of the predictions, not in skill (section 5)</em></p>
 <p>A robot that learns from demonstrations copies what the recording says the hand did. In handheld-gripper datasets that record comes from a pose tracker, and a tracker sometimes loses the gripper. This note uses a public sample dataset, <a href="https://huggingface.co/datasets/starpilot-ai/umiSample">starpilot-ai/umiSample</a> (31 two-arm episodes, 119,267 frames at 30 per second), to answer three questions. What goes wrong if nothing is checked? Which check is worth using? Is there evidence that it helps?</p>
 <h2>Findings in one minute</h2>
 <ol>
@@ -28,12 +28,12 @@ comments_discussion_url: "https://github.com/cnpcshangbo/cnpcshangbo.github.io/d
 <li><b>Cameras say the flagged frames are tracking errors, not fast hands.</b> Wrist camera, scene cameras and wrist IMU never read the pose. By their evidence, 94% of steps above 1.5 m/s are pose errors, and 90% of everything the two-check gate flags.</li>
 <li><b>The check itself had to be checked.</b> The first version of the second check flagged 3,778 steps and only 15% of them were errors: it was removing real fast reaches. With one line corrected it flags 818 steps and 86% are errors.</li>
 <li><b>Same model, same steps, same seed: without the flagged frames the model fits its own training episodes with less than half the error.</b> Averaged over three seeds, the error after one second is 20 mm with the flagged frames removed and 43 mm with them left in. For reference, a prediction that the hand does not move at all for that second is off by 69 mm; a model has learned something only if its error is below that.</li>
-<li><b>On new episodes the cleaned model is ahead where bad frames were many, and no model is good yet.</b> The dataset was recorded in several work cells, each with its own tasks. In the cell with 2.8% flagged frames, both models are worse than standing still (−19% and −38%). The cleaned one is worse by less: 19 points (11 to 28), and it is ahead in each of the three seeds. In a second cell with 0.3% flagged frames no difference was detected: −2 points (−10 to +5). This shows that the gate removes something harmful when there is a lot of it. It does not show that the gate produces a working policy.</li>
+<li><b>On new episodes no model has learned the motion, and the cleaned model’s lead there is not a lead in skill.</b> The dataset was recorded in several work cells, each with its own tasks. In the cell with 2.8% flagged frames, both models are worse than standing still (−19% and −38%). The cleaned one is worse by 19 points less (11 to 28), in each of three seeds. But neither model predicts which way the hand will move, and the cleaned model predicts smaller motions (38 mm against 59 mm). A smaller wrong guess gives a smaller error. With the size of the predictions equalised, the two models are equal. In a second cell with 0.3% flagged frames no difference was detected: −2 points (−10 to +5). The training runs show that bad frames harm the fit to the training data. They do not show that cleaning helps on new episodes.</li>
 </ol>
 </div>
 <div class="lang-zh" lang="zh-CN">
 <h1>清理机器人示教数据有没有用？一道质量门，用摄像头和对照训练来检验</h1>
-<p><em>2026年12月7日 · 双语研究笔记 · 2026年12月8日更新：计划的 12 次训练已全部完成，第 5 节是完整结果</em></p>
+<p><em>2026年12月7日 · 双语研究笔记 · 2026年12月8日更新：计划的 12 次训练已全部完成。同日更正：新片段上的差距来自预测幅度不同，不是模型学得更好（见第 5 节）</em></p>
 <p>从示教数据学习的机器人，学的是“记录里说手做了什么”。手持夹爪数据集里，这份记录来自位姿跟踪器，而跟踪器有时会跟丢夹爪。这篇笔记用一个公开的样例数据集 <a href="https://huggingface.co/datasets/starpilot-ai/umiSample">starpilot-ai/umiSample</a>（31 个双臂片段，119,267 帧，每秒 30 帧）回答三个问题：不做检查会出什么问题？哪种检查值得用？有没有证据说明它有用？</p>
 <h2>一分钟结论</h2>
 <ol>
@@ -41,7 +41,7 @@ comments_discussion_url: "https://github.com/cnpcshangbo/cnpcshangbo.github.io/d
 <li><b>摄像头说明被标记的帧是跟踪错误，不是手动得快。</b>腕部相机、场景相机和腕部 IMU 都不读取位姿。按它们的证据，速度超过 1.5 m/s 的步里 94% 是位姿错误；两项检查合起来标记的步里 90% 是位姿错误。</li>
 <li><b>检查本身也需要被检查。</b>第二项检查的最初版本标记了 3,778 步，其中只有 15% 是错误：它在删掉真实的快速伸手动作。改正一行公式后，它标记 818 步，其中 86% 是错误。</li>
 <li><b>同一个模型、同样的步数、同一个随机种子：去掉被标记的帧后，模型在自己训练片段上的误差不到原来的一半。</b>3 个种子平均，一秒后的误差：去掉被标记的帧是 20 mm，不去掉是 43 mm。作为参照：如果什么都不学，只预测“手在这一秒里留在原处”，误差是 69 mm；模型的误差低于这个数，才算学到了东西。</li>
-<li><b>在没见过的片段上：坏帧多的地方清理组领先，但所有模型都还不行。</b>这个数据集在几个工位上采集，每个工位有自己的任务。在被标记帧占 2.8% 的工位，两个模型都不如原地不动（−19% 和 −38%）。清理后的模型差得少一些：相差 19 个百分点（11 到 28），3 个种子里每一个都是清理组领先。在被标记帧只占 0.3% 的第二个工位，没有测出差别：−2 个百分点（−10 到 +5）。这说明坏帧多的时候，质量门去掉了有害的东西；还不能说明它能带来一个可用的策略。</li>
+<li><b>在没见过的片段上，没有一个模型学会了动作；清理组在那里的领先不是能力上的领先。</b>这个数据集在几个工位上采集，每个工位有自己的任务。在被标记帧占 2.8% 的工位，两个模型都不如原地不动（−19% 和 −38%）。清理组少差 19 个百分点（11 到 28），3 个种子都是如此。但两个模型都预测不出手往哪个方向动，清理组只是预测的动作更小（38 mm 对 59 mm）。猜错的时候，猜得小，误差就小。把预测幅度拉平后，两个模型没有差别。在被标记帧只占 0.3% 的第二个工位，没有测出差别：−2 个百分点（−10 到 +5）。这些训练说明坏帧会损害模型对训练数据的拟合，不能说明清理对新片段有帮助。</li>
 </ol>
 </div>
 
@@ -194,23 +194,25 @@ comments_discussion_url: "https://github.com/cnpcshangbo/cnpcshangbo.github.io/d
 <div class="lang-en" lang="en">
 <p><b>How to read this.</b></p>
 <ul>
-<li><b>On the training episodes of the first cell the effect is large and consistent.</b> Leaving out 2.8% of the targets takes the model from +38% to +71%. A likely reason is the target scale set by the jumps (section 2). That explanation was not tested separately.</li>
+<li><b>On the training episodes of the first cell the effect is large and consistent.</b> Leaving out 2.8% of the targets takes the model from +38% to +71%. The gain is in direction, not in size. Both models predict motions of about the right size (68 and 66 mm against a true 69 mm after one second). The cleaned model’s predictions point the right way far more often: the cosine between predicted and true motion is 0.85 against 0.64, where 1 is the same direction and 0 is unrelated. A likely reason is the target scale set by the jumps (section 2). That explanation was not tested separately.</li>
 <li><b>On held-out episodes both models lose to standing still.</b> In the first cell the cleaned model loses by less: 19 points (11 to 28). The interval covers the choice of windows and the choice of seed. The difference in the three seeds is +13, +19, +25 points. For the arm that carries most of the jumps alone it is +15 points (+8 to +23).</li>
-<li><b>With few bad frames no difference was detected.</b> In the second cell 0.3% of the targets are flagged. On its training episodes the cleaned model is slightly ahead (+71% against +67%). On held-out episodes the difference is −2 points (−10 to +5), and it changes sign between seeds (0, +3, −10). The rule fixed before the runs allowed the statement “no effect” only if the whole interval lay within 4 points of zero. It does not, so a small effect in either direction is not excluded.</li>
+<li><b>That held-out difference is a difference in size, not in skill.</b> A prediction can be wrong in its direction or in its size. On held-out episodes both models are wrong in direction: the cosine is 0.07 for the cleaned model and 0.09 for the raw one. They differ in size. The cleaned model predicts 38 mm of motion on average and the raw model 59 mm; the hand really moves 63 mm. When the direction is unrelated to the truth, a smaller prediction ends closer to the true position. If each run’s predictions are rescaled by the one factor that suits it best, the errors are 64.4 and 64.6 mm, and the difference falls from 19 points to about 1. The lead is largest where the hand hardly moves (38 mm against 58 mm in the third of the windows with least motion) and gone where it moves most (124 against 126 mm). So this number shows that the raw model’s wrong guesses are larger. It is not evidence that cleaning improves what a model carries over to new episodes. The first version of this section read it as the gate removing something harmful on new episodes; that reading went too far.</li>
+<li><b>With few bad frames no difference was detected.</b> In the second cell 0.3% of the targets are flagged. On its training episodes the cleaned model is slightly ahead (+71% against +67%). On held-out episodes the difference is −2 points (−10 to +5), and it changes sign between seeds (0, +3, −10). The rule fixed before the runs allowed the statement “no effect” only if the whole interval lay within 4 points of zero. It does not, so a small effect in either direction is not excluded. The difference varies between seeds by about 7 points, so about 12 seeds would be needed to reach that width. The direction of motion is not predicted in this cell either (cosine 0.11 and 0.10).</li>
 <li><b>Two cells are two measurements, not a trend.</b> Each cell has its own tasks, so the two cells differ in task and in episodes as well as in the share of bad frames. The result fits “cleaning matters more when more is wrong”, and it does not prove it.</li>
-<li><b>Why held-out is poor.</b> Four or eight training episodes are enough to reproduce what the model saw and not enough to carry over to a new episode. This is a limit of the small experiment, not of the gate. It does mean the comparison cannot say that cleaning gives a working policy.</li>
-<li><b>Cleaning has a cost.</b> In the first cell the cleaned arm sees 26% fewer distinct windows for the same number of steps. The comparison does not correct for that; the cleaned arm is ahead in spite of it.</li>
+<li><b>Why held-out is poor.</b> Four or eight training episodes are enough to reproduce what the model saw and not enough to carry over to a new episode. This is a limit of the small experiment, not of the gate. It does mean the comparison cannot say whether cleaning helps on new episodes, in either direction.</li>
+<li><b>Cleaning has a cost.</b> In the first cell the cleaned arm sees 26% fewer distinct windows for the same number of steps. The comparison does not correct for that; on the training episodes the cleaned arm is ahead in spite of it.</li>
 </ul>
 </div>
 <div class="lang-zh" lang="zh-CN">
 <p><b>怎么读这些结果。</b></p>
 <ul>
-<li><b>在第一个工位的训练片段上，效果大而且一致。</b>去掉 2.8% 的目标，模型从 +38% 提高到 +71%。一个可能的原因是目标尺度被跳变决定（见第 2 节）；这个解释没有单独验证过。</li>
+<li><b>在第一个工位的训练片段上，效果大而且一致。</b>去掉 2.8% 的目标，模型从 +38% 提高到 +71%。这个提高来自方向，不是幅度。两个模型预测的动作幅度都差不多对（一秒后 68 和 66 mm，真实值 69 mm）。清理组预测的方向准得多：预测动作与真实动作之间的余弦是 0.85 对 0.64（1 表示方向相同，0 表示毫无关系）。一个可能的原因是目标尺度被跳变决定（见第 2 节）；这个解释没有单独验证过。</li>
 <li><b>在留出片段上，两个模型都输给原地不动。</b>在第一个工位，清理组输得少一些：相差 19 个百分点（11 到 28）。这个区间同时包含了窗口选取和种子选取带来的波动。3 个种子各自的差距是 +13, +19, +25 个百分点。只看承担了大部分跳变的那只手臂，差距是 +15 个百分点（+8 到 +23）。</li>
-<li><b>坏帧少的时候，没有测出差别。</b>第二个工位里被标记的目标占 0.3%。在它的训练片段上，清理组略微领先（+71% 对 +67%）。在留出片段上，差距是 −2 个百分点（−10 到 +5），而且不同种子的方向不一致（0, +3, −10）。训练前定下的规则是：整个区间都落在 0 上下 4 个百分点以内，才能说“没有影响”。实际没有落在这个范围内，所以不能排除两个方向上都存在一个小的影响。</li>
+<li><b>留出片段上的这个差距是幅度的差别，不是能力的差别。</b>一个预测可以错在方向，也可以错在幅度。在留出片段上，两个模型的方向都是错的：余弦分别是 0.07（清理组）和 0.09（原始组）。它们的差别在幅度：清理组平均预测 38 mm 的动作，原始组 59 mm，而手实际移动 63 mm。方向与真实情况无关时，预测得越小，落点离真实位置越近。如果给每次训练的预测各乘上一个最合适的系数，误差分别是 64.4 和 64.6 mm，差距从 19 个百分点降到大约 1 个。手几乎不动的时候清理组领先最多（动作最小的三分之一窗口：38 mm 对 58 mm），手动得最多的时候领先消失（124 对 126 mm）。所以这个数字说明的是原始组的错误猜测更大，不能作为“清理让模型在新片段上学得更好”的证据。本节最初的版本把它解读为质量门在新片段上去掉了有害的东西，那个解读说过头了。</li>
+<li><b>坏帧少的时候，没有测出差别。</b>第二个工位里被标记的目标占 0.3%。在它的训练片段上，清理组略微领先（+71% 对 +67%）。在留出片段上，差距是 −2 个百分点（−10 到 +5），而且不同种子的方向不一致（0, +3, −10）。训练前定下的规则是：整个区间都落在 0 上下 4 个百分点以内，才能说“没有影响”。实际没有落在这个范围内，所以不能排除两个方向上都存在一个小的影响。不同种子之间这个差距的波动约为 7 个百分点，要把区间收到这么窄大约需要 12 个种子。这个工位里模型同样预测不出方向（余弦 0.11 和 0.10）。</li>
 <li><b>两个工位是两次测量，不是一条趋势。</b>每个工位有自己的任务，所以两个工位除了坏帧比例不同，任务和片段也不同。结果与“问题越多，清理越重要”相符，但不能证明它。</li>
-<li><b>为什么留出片段上表现差。</b>4 个或 8 个训练片段足够让模型复现它见过的内容，但不够推广到新片段。这是这个小实验的局限，不是质量门的局限。但这也意味着，这个对比不能说明清理能带来可用的策略。</li>
-<li><b>清理是有代价的。</b>在第一个工位，同样的训练步数下，清理组看到的不同窗口少了 26%。对比没有对此做修正；清理组是在这种情况下仍然领先。</li>
+<li><b>为什么留出片段上表现差。</b>4 个或 8 个训练片段足够让模型复现它见过的内容，但不够推广到新片段。这是这个小实验的局限，不是质量门的局限。但这也意味着，这个对比无法说明清理对新片段有没有帮助，正反两个方向都说明不了。</li>
+<li><b>清理是有代价的。</b>在第一个工位，同样的训练步数下，清理组看到的不同窗口少了 26%。对比没有对此做修正；在训练片段上，清理组是在这种情况下仍然领先。</li>
 </ul>
 </div>
 
@@ -218,15 +220,16 @@ comments_discussion_url: "https://github.com/cnpcshangbo/cnpcshangbo.github.io/d
 <h2>6. What this does and does not show</h2>
 <table class="qc-table">
 <tr><th>Status</th><th>Statement</th></tr>
-<tr><td><b>Measured</b></td><td>The flag counts. The share of flagged steps the cameras call pose errors, with controls that behave as they should. The effect of the flagged targets on the normalisation scale. The scores of the 12 training runs: three seeds, two arms, two cells. In the first cell the held-out difference has the same sign in all three seeds.</td></tr>
+<tr><td><b>Measured</b></td><td>The flag counts. The share of flagged steps the cameras call pose errors, with controls that behave as they should. The effect of the flagged targets on the normalisation scale. The scores of the 12 training runs: three seeds, two arms, two cells. In the first cell the held-out difference has the same sign in all three seeds, and it disappears when the size of the predictions is equalised.</td></tr>
 <tr><td><b>Inferred</b></td><td>“Pose error” means the pose moved and the cameras and IMU did not. That is strong for jumps. It says nothing about where the gripper really was.</td></tr>
-<tr><td><b>Not shown yet</b></td><td>Whether cleaning changes anything when few frames are bad: the interval in the second cell is too wide to say. Whether the share of bad frames is what separates the two cells. Whether check 2 adds anything in training. Jumps under 2 cm per frame, which the camera test cannot resolve. One episode has noisy poses from start to finish and no per-frame check reports it.</td></tr>
+<tr><td><b>Not shown yet</b></td><td>Whether cleaning helps on new episodes: no model here predicts the direction of motion on a new episode, so this experiment cannot tell. Whether cleaning changes anything when few frames are bad: the interval in the second cell is too wide to say. Whether the share of bad frames is what separates the two cells. Whether check 2 adds anything in training. Jumps under 2 cm per frame, which the camera test cannot resolve. One episode has noisy poses from start to finish and no per-frame check reports it.</td></tr>
 <tr><td><b>Cannot be shown here</b></td><td>Task success on a real robot. Open-loop error is not task success.</td></tr>
 </table>
 <h2>7. Conclusion and next steps</h2>
-<p>A small share of frames with tracking jumps dominates the training target of this dataset. A two-check gate on the pose finds those frames, and independent cameras confirm about nine in ten of its flags. Leaving them out lets the same model fit its training data with less than half the error. On new episodes it also lowers the error in the cell where the jumps are frequent, in all three seeds; in a cell where they are rare no difference was detected. No model in this experiment beats standing still on new episodes, so whether cleaning gives a better policy, in open loop or on a robot, is not established.</p>
+<p>A small share of frames with tracking jumps dominates the training target of this dataset. A two-check gate on the pose finds those frames, and independent cameras confirm about nine in ten of its flags. Leaving them out lets the same model fit its training data with less than half the error, and the gain is in the direction of the predicted motion. On new episodes no model in this experiment predicts direction at all. The cleaned model’s lower error there comes from smaller predictions, and in a cell where jumps are rare no difference was detected. Whether cleaning gives a better policy, in open loop or on a robot, is not established. The public data cannot establish it: no task has more than nine episodes.</p>
 <ol>
-<li><b>Train on enough episodes for the held-out score to beat standing still.</b> Until then a difference on new episodes compares two models that both fail. The same experiment could vary the share of bad frames inside one cell, which would separate dose from task. This is a new experiment and has not started.</li>
+<li><b>Train on enough episodes for the model to predict direction on a new episode.</b> Until then a difference on new episodes compares two models that both fail. The public datasets have at most nine episodes of one task, so this needs more data. The same experiment could vary the share of bad frames inside one cell, which would separate dose from task. This is a new experiment and has not started.</li>
+<li><b>Separate the normalisation scale from the dropped windows.</b> The cleaned arm changes both. A scale that ignores outliers, with no window dropped, might recover the gain on the training data. A four-arm run would tell. It has not started.</li>
 <li><b>Put check 2 into the training comparison.</b> So far only check 1 has been tested in training.</li>
 <li><b>Repair or drop?</b> For a flagged stretch, is a reconstructed pose better than leaving the frames out? A test with injected defects, where the true pose is known, is in <a href="/posts/2026/12/robot-data-drop-or-fill/">the second note</a>. No model has been trained on repaired poses yet.</li>
 <li><b>Cover what per-frame checks miss.</b> Whole-episode tracking noise needs an episode-level check.</li>
@@ -245,15 +248,16 @@ comments_discussion_url: "https://github.com/cnpcshangbo/cnpcshangbo.github.io/d
 <h2>6. 这些结果说明了什么，没说明什么</h2>
 <table class="qc-table">
 <tr><th>状态</th><th>结论</th></tr>
-<tr><td><b>已测得</b></td><td>标记的数量；按相机证据，被标记的步中位姿错误的比例，且对照组的表现符合预期；被标记的目标对归一化尺度的影响；12 次训练的分数：3 个种子、两组、两个工位。在第一个工位，留出片段上的差距在 3 个种子里方向一致。</td></tr>
+<tr><td><b>已测得</b></td><td>标记的数量；按相机证据，被标记的步中位姿错误的比例，且对照组的表现符合预期；被标记的目标对归一化尺度的影响；12 次训练的分数：3 个种子、两组、两个工位。在第一个工位，留出片段上的差距在 3 个种子里方向一致，但把预测幅度拉平后就消失了。</td></tr>
 <tr><td><b>推断</b></td><td>“位姿错误”的含义是位姿动了，而相机和 IMU 没有动。对跳变来说这个证据很强，但它不能说明夹爪实际在哪里。</td></tr>
-<tr><td><b>尚未说明</b></td><td>坏帧很少时，清理是否有任何影响：第二个工位的区间太宽，无法判断；两个工位的差别是不是由坏帧比例造成的；检查二在训练中是否有额外帮助；每帧小于 2 厘米的跳变（相机测试分辨不了）；有一个片段从头到尾位姿都有噪声，而没有任何逐帧检查报告这一点。</td></tr>
+<tr><td><b>尚未说明</b></td><td>清理对新片段是否有帮助：这里没有一个模型能在新片段上预测出动作方向，所以这个实验回答不了；坏帧很少时，清理是否有任何影响：第二个工位的区间太宽，无法判断；两个工位的差别是不是由坏帧比例造成的；检查二在训练中是否有额外帮助；每帧小于 2 厘米的跳变（相机测试分辨不了）；有一个片段从头到尾位姿都有噪声，而没有任何逐帧检查报告这一点。</td></tr>
 <tr><td><b>在这里无法说明</b></td><td>真实机器人上的任务成功率。开环误差不等于任务成功。</td></tr>
 </table>
 <h2>7. 结论和下一步</h2>
-<p>在这个数据集里，少量带有跟踪跳变的帧主导了训练目标。一道只看位姿的两项检查质量门能找到这些帧，独立的相机证实了它大约九成的标记。去掉这些帧后，同一个模型拟合训练数据的误差不到原来的一半。在跳变多的工位，新片段上的误差也降低了，3 个种子都是如此；在跳变很少的工位，没有测出差别。这次实验里没有一个模型在新片段上超过原地不动，所以清理能否带来更好的策略（无论是开环评分还是真实机器人上），还没有确定。</p>
+<p>在这个数据集里，少量带有跟踪跳变的帧主导了训练目标。一道只看位姿的两项检查质量门能找到这些帧，独立的相机证实了它大约九成的标记。去掉这些帧后，同一个模型拟合训练数据的误差不到原来的一半，而且提高的是预测动作的方向。在新片段上，这次实验里没有一个模型能预测出方向。清理组在那里误差更低，是因为它预测的动作更小；在跳变很少的工位，没有测出差别。清理能否带来更好的策略（无论是开环评分还是真实机器人上），还没有确定。公开数据也确定不了：没有一个任务超过 9 个片段。</p>
 <ol>
-<li><b>用足够多的片段训练，让留出片段的分数超过原地不动。</b>在此之前，新片段上的差距比较的是两个都不合格的模型。同一个实验还可以在同一个工位内改变坏帧比例，把“剂量”和“任务”分开。这是一个新实验，尚未开始。</li>
+<li><b>用足够多的片段训练，让模型能在新片段上预测出方向。</b>在此之前，新片段上的差距比较的是两个都不合格的模型。公开数据集里单个任务最多 9 个片段，所以这需要更多数据。同一个实验还可以在同一个工位内改变坏帧比例，把“剂量”和“任务”分开。这是一个新实验，尚未开始。</li>
+<li><b>把“归一化尺度”和“丢弃窗口”分开。</b>清理组同时改了这两样。只用一个不受异常值影响的尺度、不丢任何窗口，也许就能拿回训练数据上的提高。做一个四组的对比就能知道。尚未开始。</li>
 <li><b>把检查二加入训练对比。</b>目前训练中只测试了检查一。</li>
 <li><b>修复还是丢弃？</b>对被标记的一段数据，重建的位姿是否比直接不用更好？一项注入已知缺陷、真值已知的测试见<a href="/posts/2026/12/robot-data-drop-or-fill/">第二篇笔记</a>。目前还没有用修复后的位姿训练过模型。</li>
 <li><b>补上逐帧检查看不到的问题。</b>整段的跟踪噪声需要片段级的检查。</li>
