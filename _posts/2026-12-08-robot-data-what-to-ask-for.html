@@ -20,7 +20,7 @@ toc: false
 <div class="lang-en" lang="en">
 <h1>What Public Robot Data Can and Cannot Prove About Data Quality, and What to Ask For Next</h1>
 <p><em>December 8, 2026 · Bilingual research note · Analysis only: no model was trained for this note</em></p>
-<p><em>Corrected the same day: the first version said nobody had extracted hand positions from the head-camera recordings. The provider has, for part of them, in two other public repositories that we had not examined. Section 3.2 now says so.</em></p>
+<p><em>Corrected the same day: the first version said nobody had extracted hand positions from the head-camera recordings. The provider has, for part of them, in two other public repositories that we had not examined. Section 3.2 now says so. A second correction the same day: that version of section 3.2 said the provider had triangulated the hands and that both repositories hold hand tracks. The 120-segment repository holds hand poses estimated from one image, and the earlier release holds boxes around hands and held objects.</em></p>
 <p>Two earlier notes tested a quality check for robot demonstration data on public datasets: <a href="/posts/2026/12/robot-data-quality-gate/">does the check help</a>, and <a href="/posts/2026/12/robot-data-drop-or-fill/">should bad frames be dropped or filled in</a>. This note takes stock. A quality check has to answer four questions. The public data answers two of them. This note explains why it cannot answer the other two, checks whether the public data has been used fully, and then states what further data would close the gap and how a test on a robot should be run.</p>
 <h2>Findings in one minute</h2>
 <ol>
@@ -34,7 +34,7 @@ toc: false
 <div class="lang-zh" lang="zh-CN">
 <h1>公开的机器人数据能证明什么、不能证明什么，以及下一步该要什么</h1>
 <p><em>2026年12月8日 · 双语研究笔记 · 只做分析：这篇笔记没有训练任何模型</em></p>
-<p><em>当天更正：第一版说还没有人从头戴录像里提取手的位置。其实数据提供方已经对其中一部分做了，放在另外两个我们此前没有检查过的公开仓库里。3.2 节已改正。</em></p>
+<p><em>当天更正：第一版说还没有人从头戴录像里提取手的位置。其实数据提供方已经对其中一部分做了，放在另外两个我们此前没有检查过的公开仓库里。3.2 节已改正。当天第二次更正：改正后的 3.2 节说数据提供方对手做了三角测量，并说两个仓库里都是手部轨迹。实际上，120 段的那个仓库里是由单幅图像估计的手部姿态，更早的版本里是手和手持物体的框。</em></p>
 <p>前两篇笔记用公开数据集检验了一种机器人示教数据的质量检查：<a href="/posts/2026/12/robot-data-quality-gate/">这种检查有没有用</a>，以及<a href="/posts/2026/12/robot-data-drop-or-fill/">坏帧应该丢弃还是填补</a>。这一篇做一次盘点。一种质量检查要回答四个问题，公开数据回答了其中两个。本文解释另外两个为什么回答不了，检查公开数据是否已经用尽，然后说明需要什么样的新数据才能补上缺口，以及真机测试应该怎么做。</p>
 <h2>一分钟结论</h2>
 <ol>
@@ -145,9 +145,9 @@ toc: false
 <tr><td>Segments where more than 5% of the steps disagree by 2°</td><td>2 of 24</td></tr>
 </table>
 <p>So the head rotation from SLAM is mostly trustworthy, and the gyroscope can flag the steps where it is not. That is the same kind of evidence the first note gave for gripper poses. Three limits remain. The positions have no known scale, because no camera calibration is published and the distance between the two cameras was assumed to be 0.12 m. Translation has not been checked against anything. And the check ran on a sample, not on all segments.</p>
-<p><b>The files record no hand motion, but the video contains it.</b> SLAM recovers where the head went. A manipulation model needs what the hands did. The camera looks down at the wearer’s hands, and there are two cameras. A hand found in both images can be triangulated, which gives its position relative to the head. Adding the head’s pose from SLAM gives the hand’s path through the room. The provider’s mobile rig obtains its gripper poses in this way, with marker cubes in place of hands. The provider has done the same for part of its head-camera recordings. Two other public repositories hold hand tracks: one with 120 segments, and an earlier release in which 278 of 879 segments carry them, over 21.9 hours of video. That earlier release holds 100 hours of video in all. We found these repositories after this note first went out. We have not examined the tracks, and nothing in this note uses them. Four things stand between such tracks and a training set.</p>
+<p><b>The files record no hand motion, but the video contains it.</b> SLAM recovers where the head went. A manipulation model needs what the hands did. The camera looks down at the wearer’s hands, and there are two cameras. A hand found in both images can be triangulated, which gives its position relative to the head. Adding the head’s pose from SLAM gives the hand’s path through the room. The provider’s mobile rig obtains its gripper poses in this way, with marker cubes in place of hands. The provider has not published triangulated hands, but it has published hand estimates for part of its head-camera recordings, in two other public repositories. One holds 120 segments with a full pose for each hand it found, frame by frame, estimated from the left image alone. An earlier release holds boxes around hands and held objects in 278 of its 879 segments, over 21.9 hours of video. That earlier release holds 100 hours of video in all. We found these repositories after this note first went out, and nothing in this note uses them. Four things stand between such tracks and a training set.</p>
 <ul>
-<li><b>A check of the hand tracks.</b> Without markers, the hands are found by a vision model. Its output is an estimate with errors of its own: a missed hand, left and right swapped, a jump. In the earlier release the hands were detected on every sixth frame and filled in between. Those tracks need the same kind of check as the tracker jumps in the first note.</li>
+<li><b>A check of the hand tracks.</b> Without markers, the hands are found by a vision model. Its output is an estimate with errors of its own: a missed hand, left and right swapped, a jump. In the earlier release the boxes were detected on every sixth frame and filled in between. Those tracks need the same kind of check as the tracker jumps in the first note.</li>
 <li><b>Scale.</b> No calibration is published for the head camera. Our SLAM run assumed 0.12 m between the two cameras, and every distance from it depends on that number. This is one reason calibration is on the request list in section 4.1.</li>
 <li><b>Human hands, not grippers.</b> A model trained on these tracks predicts human hand motion. That could open a version of question 3: does cleaning the hand tracks help a model predict hand motion in recordings it has not seen? With 37 hours of video here and 100 hours in the earlier release, there may be enough data for such a test, which is what the gripper datasets lack. It does not answer question 4. Driving a robot needs a further step that maps hand motion to gripper motion.</li>
 <li><b>Long recordings, not episodes.</b> A segment is a stretch of continuous work, five minutes long at the median and 54 minutes at the longest, with one set of labels for the whole segment. Where one task ends and the next begins is not marked.</li>
@@ -160,7 +160,7 @@ toc: false
 <li><b>A dose series.</b> Copy known defects into clean episodes at several rates and train on each. This separates the share of bad frames from the task. It needs training runs and has not started.</li>
 <li><b>One model trained on all 76 episodes.</b> Discussed in section 2. Not started.</li>
 <li><b>The gyroscope check on all 219 head-camera segments</b>, and a check of translation. Analysis only.</li>
-<li><b>The provider’s published hand tracks</b> (section 3.2). Not examined yet. They need a check of their own before any training.</li>
+<li><b>The provider’s published hand estimates</b> (section 3.2). Not examined for this note. They need a check of their own before any training.</li>
 </ul>
 <p>The first two would sharpen the answer to question 2. The last one is the only item that could open a version of question 3, and it would do so for human hands. None of the five can answer question 4.</p>
 </div>
@@ -179,9 +179,9 @@ toc: false
 <tr><td>超过 5% 的步相差 2° 以上的段</td><td>24 段中的 2 段</td></tr>
 </table>
 <p>所以 SLAM 给出的头部转动大体可信，而且可以用陀螺仪标出不可信的步。这与第一篇笔记对夹爪位姿给出的证据是同一类。还有三个局限：位置没有可靠的尺度，因为没有公开相机标定，两个相机之间的距离是假设为 0.12 m 的；平移还没有和任何东西对照过；这次检查只做了抽样，没有覆盖全部视频段。</p>
-<p><b>文件里没有记录手的运动，但视频里有。</b>SLAM 恢复的是头去了哪里，而操作模型需要的是手做了什么。相机朝下对着佩戴者的手，而且有两个相机。同一只手在两幅图像里都找到，就可以做三角测量，得到它相对于头的位置；再加上 SLAM 给出的头部位姿，就得到手在房间里走过的路径。数据提供方的移动采集装置正是这样得到夹爪位姿的，只是用标记方块代替了手。对一部分头戴录像，数据提供方已经做了同样的事。另外两个公开仓库里有手部轨迹：一个有 120 段；另一个是更早的版本，879 段里有 278 段带手部轨迹，覆盖 21.9 小时的视频。那个更早的版本一共有 100 小时视频。我们是在这篇笔记第一次发布之后才发现这两个仓库的，还没有检查过这些轨迹，本文也没有用到它们。从这样的轨迹到一份训练数据，中间隔着四件事。</p>
+<p><b>文件里没有记录手的运动，但视频里有。</b>SLAM 恢复的是头去了哪里，而操作模型需要的是手做了什么。相机朝下对着佩戴者的手，而且有两个相机。同一只手在两幅图像里都找到，就可以做三角测量，得到它相对于头的位置；再加上 SLAM 给出的头部位姿，就得到手在房间里走过的路径。数据提供方的移动采集装置正是这样得到夹爪位姿的，只是用标记方块代替了手。数据提供方没有公开三角测量得到的手部位置，但对一部分头戴录像公开了手部估计，放在另外两个公开仓库里：一个有 120 段，逐帧给出检测到的每只手的完整姿态，只用左眼图像估计；另一个是更早的版本，879 段里有 278 段带有手和手持物体的框，覆盖 21.9 小时的视频。那个更早的版本一共有 100 小时视频。我们是在这篇笔记第一次发布之后才发现这两个仓库的，本文没有用到它们。从这样的轨迹到一份训练数据，中间隔着四件事。</p>
 <ul>
-<li><b>对手部轨迹的检查。</b>没有标记，手是靠视觉模型找出来的。它的输出是估计值，有自己的错误：漏掉一只手、左右手弄反、位置跳变。在那个更早的版本里，手是每六帧检测一次，中间靠插值补上的。这些轨迹需要与第一篇笔记里的跟踪跳变同样的检查。</li>
+<li><b>对手部轨迹的检查。</b>没有标记，手是靠视觉模型找出来的。它的输出是估计值，有自己的错误：漏掉一只手、左右手弄反、位置跳变。在那个更早的版本里，这些框是每六帧检测一次，中间靠插值补上的。这些轨迹需要与第一篇笔记里的跟踪跳变同样的检查。</li>
 <li><b>尺度。</b>头戴相机没有公开标定。我们做 SLAM 时假设两个相机相距 0.12 m，由它得到的所有距离都取决于这个数。这是 4.1 节把标定列入请求的原因之一。</li>
 <li><b>是人手，不是夹爪。</b>用这些轨迹训练的模型，预测的是人手的运动。这有可能回答第 3 个问题的一个版本：清理手部轨迹，能不能帮助模型在没见过的录像里预测手的运动？这里有 37 小时视频，那个更早的版本有 100 小时，数据量也许够做这样的测试，而这正是夹爪数据集缺少的。它回答不了第 4 个问题：要驱动机器人，还需要把人手的运动映射成夹爪的运动。</li>
 <li><b>是长时间的录像，不是片段。</b>一段录像是一段连续的工作，中位数 5 分钟，最长 54 分钟，整段只有一组标签。一个任务在哪里结束、下一个从哪里开始，没有标出来。</li>
@@ -194,7 +194,7 @@ toc: false
 <li><b>剂量序列。</b>把已知缺陷按几种比例复制进干净的片段，各训练一次。这能把“坏帧比例”和“任务不同”分开。需要训练，尚未开始。</li>
 <li><b>用全部 76 个片段训练一个模型。</b>见第 2 节。尚未开始。</li>
 <li><b>对全部 219 段头戴视频做陀螺仪对照</b>，并检查平移。只需分析。</li>
-<li><b>数据提供方已公开的手部轨迹</b>（见 3.2 节）。还没有检查。在任何训练之前，它们需要自己的一套检查。</li>
+<li><b>数据提供方已公开的手部估计</b>（见 3.2 节）。本文没有检查。在任何训练之前，它们需要自己的一套检查。</li>
 </ul>
 <p>前两项能把第 2 个问题回答得更清楚。最后一项是唯一有可能打开第 3 个问题的，而且回答的是人手的版本。这五项都回答不了第 4 个问题。</p>
 </div>
