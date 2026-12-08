@@ -1518,13 +1518,14 @@
     "stride": [
      6
     ],
-    "hours_covered": 21.927208333333333,
     "hours_of_those_segments": 31.10935648148148,
     "frames_covered": 4736277,
     "frames_detected": 789432,
     "frames_interpolated": 3946845,
     "share_frames_with_a_hand": 0.9717926126364653,
-    "hand_boxes": 1760418
+    "hand_boxes": 1760418,
+    "hours_covered_assuming_60fps": 21.927208333333333,
+    "hours_covered_note": "Superseded: assumes 60 fps for all files. The note uses rigor_review_fixes_20261208.hand_boxes_hours.hours_covered_own_fps (23.116 h)."
    },
    "egosample_unlabelled": {
     "segments": 65,
@@ -2538,5 +2539,12 @@
    "hc_long": "72"
   }
  },
- "note": "Numbers behind the note. Built by build_note4.py from the result files."
+ "note": "Numbers behind the note. Built by build_note4.py from the result files.",
+ "eye_look_24_segments": {
+  "frames_looked_at": 24,
+  "selection": "One frame from each of 24 head-camera segments, two from each of twelve categories.",
+  "hands_clearly_in_view": 15,
+  "segment_identities": "Not recorded: the specific release, run and segment of each of the 24 frames was not saved.",
+  "grader": "Claude, the author of this analysis, in one pass; no person checked the grades."
+ }
 }
