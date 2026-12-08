@@ -1610,6 +1610,196 @@
    "imu": 161
   }
  },
+ "rigor_review_fixes_20261208": {
+  "mobile_by_episode": [
+   {
+    "dataset": "mobile_umi_test",
+    "episode": 0,
+    "task": "test2",
+    "frames": 900,
+    "seconds": 30.0,
+    "gripper_frames": 1800,
+    "marker": 1755,
+    "imu": 45,
+    "missing": 0,
+    "share_marker": 0.975,
+    "share_imu": 0.025,
+    "share_missing": 0.0,
+    "gaps": []
+   },
+   {
+    "dataset": "mobile_umi_test_3",
+    "episode": 0,
+    "task": "calibration",
+    "frames": 1200,
+    "seconds": 40.0,
+    "gripper_frames": 2400,
+    "marker": 576,
+    "imu": 310,
+    "missing": 1514,
+    "share_marker": 0.24,
+    "share_imu": 0.12916666666666668,
+    "share_missing": 0.6308333333333334,
+    "gaps": [
+     {
+      "gripper": "A",
+      "start_frame": 166,
+      "start_index": 166,
+      "frames": 349,
+      "seconds": 11.633333333333333
+     },
+     {
+      "gripper": "A",
+      "start_frame": 666,
+      "start_index": 666,
+      "frames": 102,
+      "seconds": 3.4
+     },
+     {
+      "gripper": "A",
+      "start_frame": 941,
+      "start_index": 941,
+      "frames": 128,
+      "seconds": 4.266666666666667
+     },
+     {
+      "gripper": "B",
+      "start_frame": 58,
+      "start_index": 58,
+      "frames": 455,
+      "seconds": 15.166666666666666
+     },
+     {
+      "gripper": "B",
+      "start_frame": 597,
+      "start_index": 597,
+      "frames": 480,
+      "seconds": 16.0
+     }
+    ]
+   },
+   {
+    "dataset": "mobile_umi_test_3",
+    "episode": 1,
+    "task": "kitting",
+    "frames": 2306,
+    "seconds": 76.86666666666666,
+    "gripper_frames": 4612,
+    "marker": 4603,
+    "imu": 9,
+    "missing": 0,
+    "share_marker": 0.9980485689505637,
+    "share_imu": 0.0019514310494362533,
+    "share_missing": 0.0,
+    "gaps": []
+   },
+   {
+    "dataset": "mobile_umi_test_3",
+    "episode": 2,
+    "task": "boxing",
+    "frames": 593,
+    "seconds": 19.766666666666666,
+    "gripper_frames": 1186,
+    "marker": 1166,
+    "imu": 20,
+    "missing": 0,
+    "share_marker": 0.9831365935919055,
+    "share_imu": 0.016863406408094434,
+    "share_missing": 0.0,
+    "gaps": []
+   }
+  ],
+  "mobile_split": {
+   "calibration": {
+    "dataset": "mobile_umi_test_3",
+    "episode": 0,
+    "seconds": 40.0,
+    "frames": 1200,
+    "gripper_frames": 2400,
+    "missing": 1514,
+    "imu": 310,
+    "share_missing": 0.6308333333333334,
+    "share_imu": 0.12916666666666668,
+    "gaps": 5,
+    "gap_seconds": [
+     3.4,
+     4.266666666666667,
+     11.633333333333333,
+     15.166666666666666,
+     16.0
+    ]
+   },
+   "tasks": {
+    "recordings": 3,
+    "task_labels": [
+     "test2",
+     "kitting",
+     "boxing"
+    ],
+    "seconds": 126.63333333333333,
+    "frames": 3799,
+    "gripper_frames": 7598,
+    "missing": 0,
+    "imu": 74,
+    "marker": 7524,
+    "gaps": 0,
+    "share_imu": 0.009739405106607002,
+    "share_missing": 0.0
+   },
+   "all_recordings": {
+    "gripper_frames": 9998,
+    "missing": 1514,
+    "imu": 384,
+    "gaps": 5
+   },
+   "provider_card_episode0": "calibration (rig handheld, moved around the room before it goes on the head)",
+   "gap_geometry_onsets_match_calibration_gaps": true
+  },
+  "hand_boxes_hours": {
+   "files": 278,
+   "by_fps_rounded": {
+    "30": 25,
+    "59": 1,
+    "60": 252
+   },
+   "hours_covered_own_fps": 23.116263143447483,
+   "hours_of_those_segments_own_fps": 32.707890196479894,
+   "hours_covered_if_all_60": 21.927208333333333
+  },
+  "cell_task_labels": {
+   "datasets": 20,
+   "distinct": 12,
+   "episodes_by_label": {
+    "manipulation": 30,
+    "Sort the paper stacks": 10,
+    "Arrange the counter": 8,
+    "Pour the drink into the cup": 7,
+    "Set up the phone": 6,
+    "Wash the pot and mugs": 3,
+    "Pencils in the cup": 2,
+    "t-shirt-folding": 2,
+    "Roll up the cable": 1,
+    "Clear the used items": 1,
+    "Add sugar and cream, stir": 1,
+    "Wipe the counter and hang the towel": 1
+   },
+   "most_episodes_one_label_one_dataset": 9,
+   "most_episodes_one_label_pooled": 30,
+   "most_episodes_one_specific_label_pooled": 10,
+   "generic_label_episodes": 30
+  },
+  "audit_40": {
+   "correct": 38,
+   "n": 40,
+   "wilson95": [
+    0.8349612250489412,
+    0.9861793327384413
+   ],
+   "grader": "Claude (AI model, author of the analysis), one pass, no person re-graded",
+   "per_item_grades_saved": false,
+   "sample_file": "hand-tracks-qc-20261208/results/audit_usable_sample.json (lists the 40 items, no grades)"
+  }
+ },
  "hand_tracks_qc_all_120_segments": {
   "segments": 120,
   "runs": 44,

@@ -177,6 +177,64 @@
     "used": 3083,
     "max_speed_mps": 9.047780990600586
    }
+  },
+  "arm2_pos_squared_share_from_ep7_flagged": 0.9307994075735394,
+  "without_ep7": {
+   "episodes": [
+    8,
+    11,
+    12
+   ],
+   "frames": 13108,
+   "flagged_targets": 155,
+   "share_flagged": 0.011824839792493134,
+   "arm2_pos_squared_share_in_flagged": 0.13031617782320812,
+   "arm2_pos_scale_ratio": [
+    1.032984329156679,
+    1.0575783578481261,
+    1.1157570478177308
+   ]
+  }
+ },
+ "dataset_wide": {
+  "episodes": 31,
+  "frames": 119267,
+  "flagged_targets": 708,
+  "share_flagged": 0.005936260658857857,
+  "arm2_pos_squared_share_in_flagged": 0.7183249465601044,
+  "arm1_pos_squared_share_in_flagged": 0.5120239050738499,
+  "flagged_by_episode": {
+   "0": 0,
+   "1": 0,
+   "2": 1,
+   "3": 4,
+   "4": 0,
+   "5": 0,
+   "6": 9,
+   "7": 352,
+   "8": 29,
+   "9": 2,
+   "10": 5,
+   "11": 122,
+   "12": 4,
+   "13": 8,
+   "14": 11,
+   "15": 9,
+   "16": 54,
+   "17": 1,
+   "18": 9,
+   "19": 0,
+   "20": 1,
+   "21": 4,
+   "22": 25,
+   "23": 2,
+   "24": 2,
+   "25": 38,
+   "26": 3,
+   "27": 1,
+   "28": 3,
+   "29": 3,
+   "30": 6
   }
  },
  "runs": {
@@ -1679,7 +1737,7 @@
    ]
   }
  ],
- "built": "2026-12-08 07:50 EST",
+ "built": "2026-12-08 13:37 EST",
  "prediction_size_and_direction": {
   "cell02": {
    "train": {
@@ -1987,5 +2045,149 @@
    "half_width_95_with_3_seeds": 17.348830005444782,
    "seeds_needed_for_half_width_4_points": 11.70876543457532
   }
+ },
+ "training_fit_by_checkpoint_cell02": {
+  "005000": {
+   "train": {
+    "clean_mm": 44.04011154174805,
+    "raw_mm": 77.73030090332031,
+    "delta": 0.4853639801343282,
+    "per_seed": [
+     0.5182271599769592,
+     0.4846975803375244,
+     0.453167200088501
+    ]
+   },
+   "heldout": {
+    "clean_mm": 83.99060821533203,
+    "raw_mm": 101.42042541503906,
+    "delta": 0.27518614133199054,
+    "per_seed": [
+     0.2286841869354248,
+     0.29317963123321533,
+     0.30369460582733154
+    ]
+   }
+  },
+  "010000": {
+   "train": {
+    "clean_mm": 27.062326431274414,
+    "raw_mm": 55.09440231323242,
+    "delta": 0.4038493037223816,
+    "per_seed": [
+     0.405961275100708,
+     0.3926393985748291,
+     0.41294723749160767
+    ]
+   },
+   "heldout": {
+    "clean_mm": 76.7307357788086,
+    "raw_mm": 93.3198013305664,
+    "delta": 0.2619122664133708,
+    "per_seed": [
+     0.12326240539550781,
+     0.2614939212799072,
+     0.40098047256469727
+    ]
+   }
+  },
+  "015000": {
+   "train": {
+    "clean_mm": 20.68473243713379,
+    "raw_mm": 44.457584381103516,
+    "delta": 0.34248807032903034,
+    "per_seed": [
+     0.3337430953979492,
+     0.33181124925613403,
+     0.3619098663330078
+    ]
+   },
+   "heldout": {
+    "clean_mm": 75.38525390625,
+    "raw_mm": 87.76007080078125,
+    "delta": 0.19537671407063803,
+    "per_seed": [
+     0.11951792240142822,
+     0.20397579669952393,
+     0.2626364231109619
+    ]
+   }
+  },
+  "020000": {
+   "train": {
+    "clean_mm": 19.855289459228516,
+    "raw_mm": 43.01081848144531,
+    "delta": 0.3335944414138794,
+    "per_seed": [
+     0.335068941116333,
+     0.3273858428001404,
+     0.3383285403251648
+    ]
+   },
+   "heldout": {
+    "clean_mm": 75.22496032714844,
+    "raw_mm": 87.31884765625,
+    "delta": 0.19094141324361166,
+    "per_seed": [
+     0.13422274589538574,
+     0.19285500049591064,
+     0.24574649333953857
+    ]
+   }
+  }
+ },
+ "earlier_scoring_12_06": {
+  "source": "results/eval_effect_and_power.json (heldout)",
+  "windows": 540,
+  "windows_with_flagged_target": 30,
+  "stay_still_mm_flagged": 104.03108978271484,
+  "stay_still_mm_clean": 68.17372131347656,
+  "share_of_total_stay_still_error_from_flagged_windows": 0.08236927539110184
+ },
+ "camera_audit_scope": {
+  "umi_check2_fixed_flagged_steps_by_arrival_speed": {
+   "> 1.5 m/s (also caught by the speed gate)": 661,
+   "0.6-1.5 m/s (camera test applies)": 818,
+   "< 0.6 m/s (camera test cannot score)": 805
+  },
+  "umi_check2_fixed_flagged_total": 2284,
+  "umi_gate_fixed_scoreable_above_0_6": 1529,
+  "umi_gate_fixed_not_scoreable_below_0_6": 805,
+  "other_check2_fixed_flagged_steps_by_arrival_speed": {
+   "> 1.5 m/s": 905,
+   "0.6-1.5 m/s": 1225,
+   "< 0.6 m/s (not scorable)": 1083
+  },
+  "umi_speed_gate_without_ep7": {
+   "n": 359,
+   "share": 0.7990342172359244,
+   "lo": 0.4513462877771159,
+   "hi": 0.9712443724970505
+  },
+  "reference_above_1_5_mps": "no smooth real motion above 1.5 m/s in the data; audit_flags.py uses the 1.0-1.5 m/s reference for faster steps"
+ },
+ "imu_audit": {
+  "valid_arm_episodes": 13,
+  "arm_episodes": 62,
+  "thresholds_explained": {
+   "not_felt_at_or_below": 0.1,
+   "felt_at_or_above": 0.25
+  },
+  "control_events_real_motion": {
+   "testable": 64,
+   "explained_median": 0.6101120892598337,
+   "share_called_not_felt": 0.1875
+  },
+  "control_called_not_felt": 12
+ },
+ "gate0_first_seed": {
+  "cell02": 0.7134899769502974,
+  "cell03": 0.7033645943225275
+ },
+ "passes_per_window_cell02": {
+  "batch": 16,
+  "steps": 20000,
+  "raw": 17.50738592843856,
+  "clean": 23.644155460322153
  }
 }
