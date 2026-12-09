@@ -1,0 +1,357 @@
+---
+title: "The Tracking Pipeline As It Is: A Stock-Take of the Deep-Research Proposals"
+date: 2026-12-08
+permalink: /posts/2026/12/umi-pipeline-stocktake/
+excerpt: "The UMI tracking pipeline as it actually runs — wrist GoPro to gates to learning — and a stock-take of every deep-research proposal from December 8, 2026: which are already done, which to add next, which not to add, and why masking the operator's hands is still an open test."
+tags:
+  - robot learning
+  - data quality
+  - SLAM
+  - visual odometry
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} .qc-readall{margin:0 0 1rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap} .qc-voice-lab{font-size:.9rem} .qc-voice-lab select{padding:.35rem .6rem;border:1px solid #888;border-radius:999px;background:transparent;font-size:.9rem;max-width:16rem} .qc-readall button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .qc-say{display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;margin:0 .45em 0 0;padding:0;border:1px solid #999;border-radius:50%;background:#fff;color:#333;font-size:.7em;line-height:1;cursor:pointer;vertical-align:.14em;font-family:inherit} .qc-say:hover,.qc-say:focus-visible{background:#222;color:#fff;border-color:#222} .qc-speaking{background:#fff6d6;box-shadow:0 0 0 .3rem #fff6d6;border-radius:2px} .qc-speaking .qc-say{background:#222;color:#fff;border-color:#222} .qc-fig{margin:1.4rem 0} .qc-fig video,.qc-fig img{width:100%;height:auto;border-radius:6px;display:block;background:#111} .qc-cap{font-size:.86rem;color:#555;margin-top:.45rem;line-height:1.45} .qc-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0} .qc-tile{border:1px solid #d5d5d5;border-radius:8px;padding:.7rem .8rem;background:#fafafa} .qc-tile b{display:block;font-size:1.5rem;line-height:1.2} .qc-tile span{font-size:.85rem;line-height:1.35} .qc-chart{margin:1.3rem 0;border:1px solid #e2e2e2;border-radius:8px;padding:.8rem 1rem;background:#fff} .qc-chart h4{margin:.1rem 0 .5rem;font-size:1rem} .qc-row,.qc-drow{display:flex;align-items:center;gap:.6rem;margin:.45rem 0} .qc-lab{width:13rem;flex:none;text-align:right;font-size:.84rem;line-height:1.25} .qc-lab small{color:#666;font-size:.76rem} .qc-track{flex:1;position:relative;height:1.1rem;background:#efefef;border-radius:4px;min-width:0} .qc-fill{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0} .qc-ci{position:absolute;top:50%;height:2px;margin-top:-1px;background:#191919;border-left:2px solid #191919;border-right:2px solid #191919;box-sizing:border-box} .qc-val{width:7.2rem;flex:none;font-size:.86rem;font-variant-numeric:tabular-nums} .qc-val small{color:#666;font-size:.76rem} .qc-dtrack{flex:1;position:relative;height:1.35rem;background:#fff;border:1px solid #e6e6e6;border-radius:4px;min-width:0} .qc-neg{position:absolute;left:0;top:0;bottom:0;background:#f3f3f3} .qc-dfill{position:absolute;top:3px;bottom:3px;border-radius:3px} .qc-zero{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#191919} .qc-dot{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#191919;border:2px solid #fff;box-sizing:border-box} .qc-axis{position:relative;height:1.1rem;margin-left:13.6rem;margin-right:7.8rem;font-size:.75rem;color:#666} .qc-axis span{position:absolute;transform:translateX(-50%)} .qc-sub{font-size:.85rem;font-weight:600;margin:.8rem 0 .2rem} .qc-srow{display:flex;align-items:center;gap:.6rem;margin:.4rem 0} .qc-slab{width:5.2rem;flex:none;font-size:.84rem;text-align:right} .qc-strip{flex:1;height:22px;border-radius:3px;display:block;min-width:0} .qc-sval{width:6rem;flex:none;font-size:.82rem;font-variant-numeric:tabular-nums} .qc-legend{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;font-size:.84rem;margin:.5rem 0} .qc-sw{display:inline-block;width:.8rem;height:.8rem;border-radius:2px;margin-right:.35rem;vertical-align:-1px} .qc-ln{display:inline-block;width:1.3rem;height:3px;border-radius:2px;margin-right:3px} .qc-cgrid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem} .qc-curve{width:100%;height:auto;display:block} .qc-cgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem} .qc-cpanel .qc-sub{font-size:.8rem;line-height:1.3;min-height:2.7em;margin-top:.3rem} .qc-tick{font-size:10px;fill:#666} .qc-end{font-size:11px;font-weight:600;fill:#191919} .qc-exgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem} .qc-excell{border:1px solid #e2e2e2;border-radius:6px;padding:.4rem} .qc-ex{width:100%;height:auto;display:block} .qc-excap{font-size:.78rem;line-height:1.35;color:#333} .qc-callout{border-left:4px solid #257de0;background:#f3f8fe;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} .qc-callout.warn{border-left-color:#9c4221;background:#fdf6f1} table.qc-table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.9rem;display:table} table.qc-table th,table.qc-table td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top} table.qc-table th{background:#f0f0f0} @media (max-width:640px){ .qc-cgrid3{grid-template-columns:1fr} .qc-cpanel .qc-sub{min-height:0} .qc-lab{width:7.4rem;font-size:.76rem} .qc-val{width:4.4rem;font-size:.76rem} .qc-val small{display:block} .qc-tiles,.qc-cgrid{grid-template-columns:1fr} .qc-axis{margin-left:8rem;margin-right:5rem} .qc-slab{width:3.6rem;font-size:.76rem} .qc-sval{width:4.6rem;font-size:.74rem} } </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<div class="qc-readall"><button type="button" id="qc-readall" hidden></button> <label class="qc-voice-lab" id="qc-voice-lab" hidden>声音 / Voice <select id="qc-voice" aria-label="朗读声音 / Read-aloud voice"></select></label></div>
+<script> (function(){ var KEY='qc-gate-note-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+<div class="lang-en" lang="en">
+<h1>The Tracking Pipeline As It Is: A Stock-Take of the Deep-Research Proposals</h1>
+<p>On December 8, 2026, four deep-research runs (ChatGPT, Gemini, Codex, Antigravity) and a second Antigravity study on tracking optimization produced a long list of proposals for fixing the UMI tracking pipeline — the pipeline whose poses become the training data. This note does two things. First, it writes the pipeline down as it actually runs, stage by stage, so a reader can see what is being judged. Second, it takes stock of every substantive proposal: which are already done, which to add next, which not to add, and which are still undecided — with the evidence for each status.</p>
+<p><em>December 8, 2026 · Bilingual research note · Analysis and synthesis only (no new experiments)</em></p>
+<p><b>Thesis:</b> The pipeline is a wrist-camera visual tracker whose poses are consumed as training targets, judged by physics gates, and repaired after the fact. Most of what the deep-research reports propose has not been tried yet — and the highest-leverage items are the ones that change the tracker itself (offline visual-inertial smoothing, a fisheye model, dynamic masks, a non-convex backend), not the ones that add more data or more evaluation. Masking the operator's hands is the most concrete open test in the list: the hands are not masked now, the mechanism by which they could freeze the tracker is clear, and the test is a one-afternoon offline job.</p>
+<h2>1. The pipeline as it is</h2>
+<p>The pipeline has two capture branches, one tracking stage per branch, one gate stage, one repair stage, and one learning stage. The table below lists each stage's input, output, and known gap. The important structural fact is in the last column: the cell recordings — the data the policies are trained on — have undocumented pose provenance. The README does not say how the gripper poses were obtained, and the parquet files carry no provenance fields.</p>
+<table class="qc-table">
+<tr><th>Stage</th><th>Input</th><th>Output</th><th>Known gap</th></tr>
+<tr><td>0a. Capture, fixed cells (umiSample)</td><td>Operator holds two UMI grippers; each carries a wrist GoPro (monocular fisheye, 640×480, 30 fps) with side mirrors; two fixed scene cameras; 46-D state + 14-D action</td><td>31 episodes, 119,267 frames, 7 tasks, 5 cells, 12 operators</td><td>Pose provenance undocumented — the README does not say how gripper poses were obtained</td></tr>
+<tr><td>0b. Capture, head (egosample)</td><td>StarCap head stereo (175° fisheye, 1920×1200, ~60 fps) + IMU (~600 Hz)</td><td>222 segments, 687.3 GB</td><td>No poses, no actions, no grippers — video + IMU only</td></tr>
+<tr><td>1a. Tracking, wrist</td><td>Wrist GoPro video; the UMI reference pipeline runs ORB-SLAM3 with a static mask (mirrors + fingers) and hand-eye calibration to gripper pose</td><td>Per-frame gripper poses</td><td>Whether Starpilot's cell pipeline applies the reference pipeline is unverified; in behavior the output is visual odometry — no map reuse, no loop closure across outages</td></tr>
+<tr><td>1b. Tracking, head</td><td>Head stereo video + IMU; local ego_slam.py stereo VO, pinhole-only, 60 → 10 fps subsampling, 1.5 px reprojection gate</td><td>219/222 segments tracked (81.7%); 33.4 submaps per segment, submaps unaligned</td><td>Old run had a 12.16× median projective scale distortion; corrected rerun (vo-calib) uses the published stereo calibration as-is (baseline 0.059568 m), median depth ratio 1.017 on the mobile rig — but still pinhole K, no distortion model</td></tr>
+<tr><td>2. Quality gates</td><td>The pose stream (not images)</td><td>706 flagged teleports / 425,288 arm-frames (0.166%); Gate 2 marks pose errors at 90% precision by camera check; speed gate: 94% of its 711 steps are pose errors</td><td>Thresholds uncalibrated; slow drift and whole-episode noise are invisible to every gate (Episode 11)</td></tr>
+<tr><td>3. Repair</td><td>Flagged pose stream + IMU witness</td><td>Episode 7 fusion repair: 476 frames, peak speed 42.9 → 1.73 m/s, minimum z −3.08 → +0.05 m; pooled-clean: 209,067 frames, 7,016 repaired, 3,577 excluded</td><td>Repair is post-hoc: it fixes the recorded poses, not the tracker that produced them</td></tr>
+<tr><td>4. Learning</td><td>Cleaned poses as training targets (SmolVLA fine-tunes: Gate 0 12 runs, wrist-only, Stage 1 + lrfix)</td><td>Policies scored on held-out episodes; none beats "stay still" or a constant direction (held-out cosine 0.06–0.13 vs 0.10–0.15)</td><td>Stage 1 did not pass its fit gate (train cosine 0.545 vs 0.6) — confounded by a learning-rate schedule bug; the lrfix verdict was pending when this note was written</td></tr>
+</table>
+<p>Two clarifications from Note 10, restated because they decide what the stock-take is about. First, the pipeline is not object tracking: no object is detected or followed; the tracked thing is the camera (and, through hand-eye calibration, the gripper). Second, it is not full SLAM: there is no persistent map and no loop closure, so the output is visual tracking whose poses are consumed as training data. The gates measure tracking quality, and the fixes in §2 are tracking fixes.</p>
+<p>The wrist "depth" streams deserve one line, because a reader will assume they are depth. They are not: the umiSample depth stream is a colour-mapped h264 visualisation (recorded as not a depth map), not metric depth, and it cannot anchor scale.</p>
+<h2>2. The stock-take</h2>
+<p>Four tables. "Already added" means the work exists in the local pipeline, the local reports, or the UMI reference pipeline — with a pointer to where. "To add" means not yet done, with a concrete next step and the decision it would settle. "Not to add" means rejected or deferred, with the reason. "Undecided" means the reports disagree or the local evidence is silent, with what would decide it. Nothing here is a tested recipe: it is a synthesis of the four deep-research reports, the Antigravity tracking-optimization ranking, and the local experiments. External benchmark figures that the local work has not independently verified are labelled "as reported in the cited source, not independently verified here" — the same rule Notes 9 and 10 follow.</p>
+<h3>2.1 Already added</h3>
+<table class="qc-table">
+<tr><th>Proposal</th><th>Where it lives</th><th>Evidence</th></tr>
+<tr><td>Quality gates on the pose stream (Gate 1 speed + corrected Gate 2 innovation)</td><td>Local gates, <code>validation-full-corpus/</code></td><td>706 teleports / 425,288 arm-frames (0.166%); Gate 2 marks pose errors at 90% precision by camera check; speed gate: 94% of its 711 steps are pose errors</td></tr>
+<tr><td>Fusion repair of Episode 7 (motion model + batch smoothing + loop closure, Huber kink 10 mm)</td><td>Local repair; Episode 7 arm2</td><td>476 frames repaired; peak speed 42.9 → 1.73 m/s; minimum z −3.08 → +0.05 m; arm2 IMU fully dead (5,170 frames zero), arm1 IMU as witness</td></tr>
+<tr><td>GTSAM 4.3.0 pose-graph backend test</td><td>Local experiment (042343)</td><td>Matched the fusion repair, did not beat it (peak speed 1.68 vs 1.73 m/s; 475 vs 476 frames corrected); on the 437-frame frozen hold it fabricated a smooth 1.72 m drift that the gates reported clean</td></tr>
+<tr><td>VO calibration fix (vo-calib)</td><td>Local rerun, 222 segments</td><td>Published stereo calibration used as-is (baseline 0.059568 m); median depth ratio 12.16× (projective distortion) → 1.017 on the mobile rig</td></tr>
+<tr><td>Static mirror/finger mask before SLAM</td><td>UMI reference pipeline, <code>03_batch_slam.py</code> — verified in code</td><td>Mask covers mirrors and fingers (<code>draw_predefined_mask(mirror=True, gripper=False, finger=True)</code>); whether Starpilot's cell pipeline applies it is unverified — see Undecided</td></tr>
+<tr><td>Learning-rate schedule bug: found, and the fix launched</td><td>Antigravity deep-research finding; verified against <code>train_config.json</code> on 5090; lrfix re-run launched</td><td><code>scheduler_decay_steps</code> 30000 on a 60,000-step run; LR pinned at the 2.5e-6 floor from step 29,600; loss moved only 0.494 → 0.469; the lrfix verdict was pending when this note was written</td></tr>
+<tr><td>MEAN_STD normalization confound: found and verified</td><td>Antigravity deep-research finding; verified against <code>stats.json</code> on 5090</td><td>Arm2 action std inflated 3.8–4.1× by teleports; the falsification test (raw + QUANTILES) is not yet run — see To add</td></tr>
+<tr><td>External gate validation: FastUMI-100K + DROID</td><td>Local validation reports (042343, aimob)</td><td>FastUMI: 0.0062% teleports (514 / 8,246,039 arm-frames), video spot-check 4/4 true; DROID: 0 teleports / 27.5M steps; Gate 2 catches 12/12 jump-after-hold events</td></tr>
+<tr><td>RINSE smoothness-metric comparison</td><td>Local report (042343)</td><td>SAL rates teleports as smoother than clean data (94% of teleport episodes in the smoothest 10%); TED splits — blind on frozen holds, useful on teleports</td></tr>
+<tr><td>Frontend tests: Map-Anything / VGGT / DUSt3R / MASt3R</td><td>Local report (042343)</td><td>DUSt3R best (0.628 / 35.0 mm); MASt3R worst (0.117 / 84.7 mm); VGGT mid-pack (0.231 / 87.0 mm); no model passes scale ~1.0 / RMS under 20 mm; anchored Map-Anything failed (see Not to add)</td></tr>
+<tr><td>Atlas as an independent witness</td><td>Local test (World Labs API)</td><td>On the fold1615 frozen pair Atlas reports 1.073 m / 48.63° where the recorded pose was frozen — a witness, not a frontend</td></tr>
+</table>
+<h3>2.2 To add</h3>
+<table class="qc-table">
+<tr><th>Proposal</th><th>What it takes</th><th>What it would decide</th></tr>
+<tr><td><b>T1.</b> Offline bidirectional tightly-coupled visual-inertial factor-graph smoothing (Basalt / DBA-Fusion / GTSAM offline) — Antigravity #1</td><td>Calibrate <i>T</i><sub>cam_imu</sub> + time offset; egosample has live 600 Hz IMU; cannot help episodes whose wrist IMU is dead (Episode 7 arm2: 5,170 frames zero)</td><td>Whether teleports survive a proper offline VIO</td></tr>
+<tr><td><b>T2.</b> GNC-TLS backend + anisotropic SE(3) covariances + manipulation-aware loop policy — Antigravity #2</td><td>Drop-in GTSAM / Kimera-RPGO upgrade; cheap</td><td>Whether false loop closures are a teleport source</td></tr>
+<tr><td><b>T3.</b> Dynamic masks: SAM 2 hands/arms/opposing gripper + motion-probability weighting (MegaSaM / LEAP-VO) — Antigravity #3</td><td>Offline GPU mask pass (~1–2 h for umiSample)</td><td>Whether dynamic-foreground lock-on explains the worst outages — see §3 for the hands question in detail</td></tr>
+<tr><td><b>T4.</b> Native fisheye model (Double Sphere / Kannala-Brandt) + full native frame rate + disparity keyframing — Antigravity #4</td><td>Code/config change; ~3–6× frontend CPU; note vo-calib still uses pinhole K with no distortion model</td><td>Whether the frontend is the binding constraint</td></tr>
+<tr><td><b>T5.</b> Learned illumination/blur-robust frontends (Basalt LSSD, AirSLAM point+line, DPV-SLAM, XFeat/SuperPoint+LightGlue) — Antigravity #5</td><td>GPU; fisheye adaptation needed for dense flow</td><td>Whether blur/exposure/low-texture dropouts are the failure mode (UMA-VI failure counts: as reported in the cited source, not independently verified here)</td></tr>
+<tr><td><b>T6.</b> Two-pass pre-mapping + MegaLoc/SALAD + gravity UP2P (+ peripheral fiducials on future capture) — Antigravity #7</td><td>Offline; seconds per episode for VPR</td><td>Whether relocalization (not tracking) causes the snap-backs</td></tr>
+<tr><td><b>T7.</b> Full offline global VI bundle adjustment + eliminate the (I,0) submap resets (GLOMAP/COLMAP/Basalt mapper) — Antigravity #1/#9 extension</td><td>Offline batch; the submap-reset fix is a small code change</td><td>Whether PGO-only leaves kinks that full BA removes</td></tr>
+<tr><td><b>T8.</b> Calibrated stereo + head-mounted stereo-inertial + wrist cubes + multi-camera fusion — Antigravity #6</td><td>Future capture (new rig revision); on existing data, joint fusion of head stereo + wrist VIO/IMU on the mobile rig is not yet run</td><td>Whether sensor placement is the binding constraint (OpenJaws coverage figures: as reported in the cited source, not independently verified here; HiFi-UMI reports 3 mm workspace-local accuracy — abstract-verified — its &gt;98% yield claim is as reported, not independently verified here)</td></tr>
+<tr><td><b>T9.</b> Hardware sync (GPIO) + global shutter + exposure cap + live IMU interlock — Antigravity #8</td><td>Future capture only; cannot fix recorded data</td><td>Whether capture-time sensor faults (dead IMU, frozen clock, swapped cameras) recur</td></tr>
+<tr><td><b>T10.</b> Per-unit fisheye calibration of the wrist cameras</td><td>Calibration session per wrist unit; no published wrist calibration exists (the published stereo calibration belongs to the head rig, not the wrist)</td><td>Whether a real wrist calibration — not model-recovered focal length — anchors scale</td></tr>
+<tr><td><b>T11.</b> Full-episode DUSt3R run + scale anchor + backend behind DUSt3R</td><td>Run DUSt3R over a full Episode 7; needs a decision (see §4)</td><td>Whether DUSt3R's 6-frame advantage is real</td></tr>
+<tr><td><b>T12.</b> Gate-builder fix: flag angular velocity (above 6 rad/s) + pose–action desync</td><td>Data audit; no training (spike counts as reported in the Antigravity deep-research report, not independently verified here)</td><td>Whether the "cleaned" arm is actually clean</td></tr>
+<tr><td><b>T13.</b> Deliberate overfitting / memory test (16 fixed windows) — ChatGPT's best item</td><td>Cheapest diagnostic; no new data</td><td>Whether the recipe can fit at all</td></tr>
+<tr><td><b>T14.</b> Best-of-K (K=16) / Critical-Interval MSE / SO(3) + gripper-F1 re-scoring of saved checkpoints</td><td>Zero training, inference only (Cowling and Critical-Interval MSE figures verified against the arXiv pages in the four-way comparison)</td><td>Multimodality vs collapse; whether cleaning helps in grasp windows</td></tr>
+<tr><td><b>T15.</b> raw + QUANTILES falsification test</td><td>Small training run; needs approval</td><td>Whether the Q2 cleaning gain is a normalization artifact</td></tr>
+<tr><td><b>T16.</b> Closed-loop defect-transplant dose-response in simulation (ALOHA sim / RoboMimic)</td><td>Local 5090 run</td><td>The Q3 → Q4 link; calibrates the cosine entry bar</td></tr>
+<tr><td><b>T17.</b> DemInf / CUPID behavioral curation comparison</td><td>Score and compare against the physics gates</td><td>Whether physics QC needs a behavioral second stage</td></tr>
+<tr><td><b>T18.</b> SAVI sequential robot-test design</td><td>Design only; needs a robot (trial savings as reported in the cited source, not independently verified here)</td><td>Q4 at lower robot cost</td></tr>
+<tr><td><b>T19.</b> HiFi-UMI-2K gate validation + scaling curves — Gemini's best item</td><td>Largest UMI corpus (482,060 episodes, 2,137 h, CC BY 4.0)</td><td>Q3 on external data at 5–6× the 300-episode ask</td></tr>
+<tr><td><b>T20.</b> WorldEngine WEB-Dataset validation — Codex's best item</td><td>Closest hardware/domain; gated access (request first)</td><td>Q3 on the closest external platform</td></tr>
+<tr><td><b>T21.</b> UMI-Benchmark-v1 gate validation</td><td>20,000 sessions, 10 tasks</td><td>Q3 on a second external UMI corpus</td></tr>
+<tr><td><b>T22.</b> HaMeR/WiLoR stereo epipolar QC witness for handTrackingSample</td><td>No new recording</td><td>Whether hand-track defects can be caught without human grading</td></tr>
+<tr><td><b>T23.</b> HOT3D / EuRoC / TUM VI ground-truth calibration of the gates</td><td>Run the gates on datasets with ground truth</td><td>Exact mm precision/recall of the gates (DROID/FastUMI done; HOT3D not yet)</td></tr>
+<tr><td><b>T24.</b> Upgraded ask to Starpilot (calibration package, rejected episodes, two-axis rejection taxonomy, 10+10 held-out split, license/PII clearance)</td><td>Send before any new collection; zero recording cost</td><td>Whether the next 300 episodes repeat the same broken sync / dead IMU / unseparated labels</td></tr>
+</table>
+<h3>2.3 Not to add</h3>
+<table class="qc-table">
+<tr><th>Proposal</th><th>Reason</th></tr>
+<tr><td>Uncalibrated monocular feed-forward models as the main tracker (ViPE / MegaSaM / VGGT-SLAM) — Antigravity #10</td><td>Tested in part: VGGT and MASt3R failed the bar (0.231 / 87.0 mm and 0.117 / 84.7 mm); MegaSaM states it cannot handle strong radial distortion. Allowed only as auxiliary masks or initializers, never as the tracker</td></tr>
+<tr><td>Naive online ORB-SLAM3 stereo-inertial on short handheld clips — Antigravity #10</td><td>OpenJaws reports coverage 100% → 18% (as reported in the cited source, not independently verified here). Use offline / delayed-marginalization VIO instead (T1)</td></tr>
+<tr><td>Triangulating through the inward UMI side mirrors — Antigravity #10</td><td>The mirrors face the fingertips and barely see the room; a planar mirror has det = −1. Keep them masked</td></tr>
+<tr><td>Closed-source real-time VIO without raw video + IMU (e.g. T265) — Antigravity #10</td><td>FastUMI's 437-frame freeze is the evidence: with no raw logs there is no offline recovery</td></tr>
+<tr><td>Anchored Map-Anything, further</td><td>Tested and failed — and made the trajectory worse: scale 0.294 → 0.229, RMS 63.2 → 69.8 mm, control noise 0.019 → 0.060 m. The model does not respect fed intrinsics; scale error lives in the depth/scale regression, not the intrinsics</td></tr>
+<tr><td>MASt3R as a frontend</td><td>Tested; worst on every metric (0.117 / 84.7 mm; control noise 0.110 m)</td></tr>
+<tr><td>Another SmolVLA run at the same recipe</td><td>Stage 1 did not pass its fit gate; another seed cannot answer the held-out question. The lrfix re-run is a recipe fix, not the same recipe</td></tr>
+<tr><td>The old <code>egosample/vo/</code> output for metric claims</td><td>Retired; superseded by vo-calib (12.16× median projective distortion)</td></tr>
+<tr><td>Blind global appearance loop closures across a changing tabletop</td><td>False loops are a teleport source; loops belong only on static anchors (see T2, T6)</td></tr>
+<tr><td>Wrist LiDAR / VR-controller tracking (UMI-3D, ViTaMIn-B, YUBI)</td><td>Deferred new hardware; the head-stereo route (T8) covers the same failure mode with the rig that already exists</td></tr>
+</table>
+<h3>2.4 Undecided</h3>
+<table class="qc-table">
+<tr><th>Item</th><th>What would decide it</th></tr>
+<tr><td>Whether Starpilot's cell poses were produced with the UMI static mask applied</td><td>The provenance bundle ask (T24), or masked-vs-unmasked re-processing of one episode</td></tr>
+<tr><td>Whether DUSt3R's zero-translation degeneracy persists on a full episode</td><td>The full-episode run (T11; see §4)</td></tr>
+<tr><td>Whether the angular-spike / action-spike counts (537 above 6 rad/s, 42 above 1.5 m/s) and the ±1-frame desync examples are right</td><td>The gate-builder audit (T12). The core std inflation (3.8–4.1×) is verified; the spike counts are as reported in the Antigravity deep-research report, not independently verified here</td></tr>
+<tr><td>Whether the external benchmark figures motivating T1/T5/T8 hold (OpenJaws 9%/37% → ~100%, UMA-VI 0/10 vs 6/10, HiFi-UMI &gt;98% yield)</td><td>The local experiments, not re-reading the papers</td></tr>
+</table>
+<h2>3. The hands in the wrist view: the "首部" question</h2>
+<p><b>A note on the reading.</b> The question arrived by voice as "首部" and is read here as "手部" — the operator's hands in the wrist-camera view. If the intended word was different, this section needs revising. The question is: should the operator's hands be masked out of the wrist-camera view?</p>
+<p><b>What is masked now.</b> UMI's reference pipeline masks the side mirrors and the gripper's own fingers before ORB-SLAM3 (verified in code: <code>draw_predefined_mask(mirror=True, gripper=False, finger=True)</code>). It does <b>not</b> mask the operator's hands. The hands are a different thing from the fingers: they hold the gripper body and are in the wrist view during manipulation. The Antigravity tracking report lists "moving hands, other arm, and deformable/manipulated objects" as dominating close-up views.</p>
+<p><b>What the evidence says.</b> The worst outages happen during close-range manipulation of large or deformable objects: the video-verified 21.9-second frozen hold in <code>Fold_the_Suit</code> ep 1615, Episode 7's ~5-second occlusion, and — as reported in the Antigravity tracking-optimization report — a 3.61% teleport rate in <code>FreezerFilling</code>, a 1.85% rate in <code>MatFolding</code>, and a 979.6 m/s jump in <code>FridgeFilling</code>. The mechanism the report gives is RANSAC's: once moving cloth, bags, or the opposing gripper exceeds ~50% of tracked keypoints, RANSAC loses its majority-inlier guarantee and locks onto the moving object — freezing the estimated gripper pose relative to the object it is holding, or teleporting violently when the object slips or exits view. The hands fit this mechanism in a specific way: they hold the gripper, so features on the hands move with the camera and carry no motion signal relative to it — they vote for zero camera motion. That is the same failure mode as the frozen hold, and it is reasoning from the pipeline geometry, not a measured fact.</p>
+<p><b>What is not yet measured.</b> Whether masking the hands actually reduces teleports and freezes on this data. No one has run the test. Gemini's proposed experiment — dynamic hand/arm masks on the egosample stereo VO — is exactly this test, not yet run.</p>
+<p><b>Recommendation: to add (T3).</b> Run SAM 2 hand/arm/opposing-gripper masks on the wrist video offline (the Antigravity report estimates ~1–2 hours of GPU for umiSample), re-run tracking, and score the result with the gates before and after. Two conditions on the test. First, the mask applies only to the tracking frontend's feature extraction, not to the policy's input — the policy still sees the full image, hands included. Second, masking removes near-field features, so if the background is also textureless (a white table), the tracker may have too little left — which is why the test must be run and scored, not assumed. The natural pairing is T4 (native fisheye model): masked hands plus the full fisheye periphery means the tracker relies on the static background ring, which is the part of the image that actually constrains the camera.</p>
+<h2>4. The DUSt3R full-episode run: a diagnostic, not a fix</h2>
+<p>On six frames DUSt3R is the best frontend tested (scale 0.628, RMS 35.0 mm — the only scale above 0.5, the only RMS below 40 mm), but four of its six views sit at exactly (0,0,0) translation, which means its global aligner did not estimate their translations at all. The full-episode run is a diagnostic with a clear pass/fail, not a fix by itself. It tests one thing: whether DUSt3R's 6-frame advantage and its zero-translation degeneracy survive a long sequence.</p>
+<table class="qc-table">
+<tr><th>Outcome</th><th>What it would mean</th></tr>
+<tr><td><b>Pass:</b> degeneracy disappears, Sim(3) advantage holds on the full episode</td><td>DUSt3R is the best witness / relative-geometry frontend; next step is a scale anchor plus a backend behind it</td></tr>
+<tr><td><b>Fail:</b> degeneracy persists on the long sequence</td><td>The 6-frame advantage was an artifact of the small set; DUSt3R drops back to one more witness</td></tr>
+</table>
+<p>Either way, the run does not solve the problem. Solving needs four things the run alone provides none of: a scale anchor, a backend, re-processing the archive, and proof that the re-processed poses improve held-out learning. The run will almost certainly settle the DUSt3R question — the degeneracy is either there or not on a long sequence, a clean binary outcome — and will almost certainly not, by itself, fix the tracker. That is the honest likelihood: high on answering, low on fixing.</p>
+<h2>5. What changes first</h2>
+<p>The order below is a judgment about leverage and cost, not a measured ranking. Each item names the decision it would settle.</p>
+<ol>
+<li><b>Gate-builder fix (T12).</b> Flag angular velocity and pose–action desync. No training. Settles whether the "cleaned" arm is actually clean — and it must come before any claim that cleaning helps.</li>
+<li><b>Deliberate overfitting test + Best-of-K / CI-MSE re-scoring (T13, T14).</b> Zero to near-zero cost. Settles whether the recipe can fit at all, and whether the metric — not the data — is the problem.</li>
+<li><b>Offline bidirectional visual-inertial smoothing on egosample (T1).</b> Highest-leverage pipeline change; the head data has a live 600 Hz IMU. Settles whether teleports survive a proper offline VIO.</li>
+<li><b>Native fisheye model + full frame rate + disparity keyframing (T4).</b> Settles whether the frontend is the binding constraint.</li>
+<li><b>GNC-TLS backend + loop policy (T2).</b> Cheap. Settles whether false loop closures are a teleport source.</li>
+</ol>
+<p>In parallel, and cheap: the DUSt3R full-episode run (§4, pending a decision), the hand-masking test (§3, T3), and external validation on HiFi-UMI-2K and the WorldEngine WEB-Dataset (T19, T20). Before any new collection, the upgraded ask to Starpilot (T24) goes out — there is no point recording 300 more episodes with the same broken sync, dead IMUs, and unseparated labels.</p>
+<h2>6. Limitations</h2>
+<ul>
+<li>This note is analysis and synthesis only: no new experiment was run for it. The stock-take is a synthesis of the four deep-research reports, the Antigravity tracking-optimization ranking, and the local experiments — not a tested recipe, and the order in §5 is a judgment about leverage, not a measured ranking.</li>
+<li>External benchmark figures are labelled where used. OpenJaws coverage (9%/37% → ~100%, 100% → 18%), UMA-VI failure counts (0/10 vs 6/10), HiFi-UMI's &gt;98% yield claim, SAVI's trial savings, and the angular/action spike counts are as reported in the cited sources, not independently verified here. The figures the four-way comparison spot-checked — Cowling, Critical-Interval MSE, HiFi-UMI-2K, UMI-Benchmark-v1, WorldEngine, the learning-rate bug, the MEAN_STD std inflation — are verified.</li>
+<li>The "首部" reading in §3 is an interpretation of a voice input; if the intended word was different, that section needs revising.</li>
+<li>The Stage 1 lrfix verdict was pending when this note was written, so nothing here depends on it. The Note 9 appendix draft (anchored Map-Anything / VGGT) is written and awaiting a publish decision; the DUSt3R full-episode run is awaiting a decision.</li>
+<li>Three deprecated claims are not used in this note: the "151 → 94.8 mm" trajectory-error numbers (a metric bug), Note 1's 2.8%/94% (from only 4 episodes), and the mobile rig "15% missing poses" (wrong). The old "~2×" SLAM scale story is not used either: the corrected figure is a 12.16× median projective distortion.</li>
+</ul>
+<h2>7. References</h2>
+<ul>
+<li>Chi, C., Xu, Z., Pan, C., Cousineau, E., Burchfiel, B., Feng, S., Chitnis, R., Song, S., and Srinivasa, S. Universal Manipulation Interface: In-The-Wild Robot Teaching Without In-The-Wild Robots. RSS 2024. <a href="https://arxiv.org/abs/2402.10329">arXiv:2402.10329</a></li>
+<li>Campos, C., Elvira, R., Rodríguez, J. J. G., Montiel, J. M. M., and Tardós, J. D. ORB-SLAM3: An Accurate Open-Source Library for Visual, Visual-Inertial, and Multi-Map SLAM. IEEE TRO 2021. <a href="https://arxiv.org/abs/2007.11898">arXiv:2007.11898</a></li>
+<li>Usenko, V., Demmel, N., Schubert, D., Stückler, J., and Cremers, D. Visual-Inertial Mapping with Non-Linear Factor Recovery. IEEE RA-L 2020 (Basalt). <a href="https://arxiv.org/abs/1904.06504">arXiv:1904.06504</a></li>
+<li>Yang, H., Antonante, P., Srivatsan, V., and Carlone, L. Graduated Non-Convexity for Robust Spatial Perception: From Non-Minimal Solvers to Global Outlier Rejection. IEEE RA-L 2020. <a href="https://arxiv.org/abs/1909.08605">arXiv:1909.08605</a></li>
+<li>Ravi, N., Gabeur, V., Hu, Y.-T., et al. SAM 2: Segment Anything in Images and Videos. <a href="https://arxiv.org/abs/2408.00714">arXiv:2408.00714</a></li>
+<li>Li, S., et al. MegaSaM: Monocular 3D Motion and Geometry Estimation. CVPR 2025. <a href="https://arxiv.org/abs/2412.04463">arXiv:2412.04463</a></li>
+<li>Chen, W., et al. LEAP-VO: Long-term Effective Any Point Tracking for Visual Odometry. CVPR 2024. <a href="https://arxiv.org/abs/2401.01887">arXiv:2401.01887</a></li>
+<li>Bescos, B., Fácil, J. M., Civera, J., and Neira, J. DynaSLAM: Tracking, Mapping, and Inpainting in Dynamic Scenes. IEEE RA-L 2018. <a href="https://arxiv.org/abs/1806.05620">arXiv:1806.05620</a></li>
+<li>Xu, Y., et al. AirSLAM: An Efficient and Illumination-Robust Point-Line Visual SLAM System. IEEE TRO 2025. <a href="https://arxiv.org/abs/2408.03520">arXiv:2408.03520</a></li>
+<li>Teed, Z., and Deng, J. DROID-SLAM: Deep Visual SLAM for Monocular, Stereo, and RGB-D Cameras. NeurIPS 2021. <a href="https://arxiv.org/abs/2108.10869">arXiv:2108.10869</a></li>
+<li>Lipson, L., et al. DPV-SLAM: Efficient Visual SLAM with Deep Patch VO. ECCV 2024. <a href="https://arxiv.org/abs/2408.01654">arXiv:2408.01654</a></li>
+<li>Wang, H., et al. DBA-Fusion: Deep Dense Bundle Adjustment for Visual SLAM. <a href="https://arxiv.org/abs/2403.13714">arXiv:2403.13714</a></li>
+<li>DeTone, D., Malisiewicz, T., and Rabinovich, A. SuperPoint: Self-Supervised Interest Point Detection and Description. CVPRW 2018. <a href="https://arxiv.org/abs/1712.07629">arXiv:1712.07629</a></li>
+<li>Lindenberger, P., Sarlin, P.-E., and Pollefeys, M. LightGlue: Local Feature Matching at Light Speed. ICCV 2023. <a href="https://arxiv.org/abs/2306.13643">arXiv:2306.13643</a></li>
+<li>Potje, G., et al. XFeat: Accelerated Features for Lightweight Image Matching. CVPR 2024. <a href="https://arxiv.org/abs/2404.19174">arXiv:2404.19174</a></li>
+<li>Berton, G., and Masone, C. MegaLoc: Visual Place Recognition Beyond 100k Places. 2025. <a href="https://arxiv.org/abs/2502.17237">arXiv:2502.17237</a></li>
+<li>Izquierdo, S., and Civera, J. SALAD: A Segmented and Aggregated Learned Descriptor for Visual Place Recognition. CVPR 2024. <a href="https://arxiv.org/abs/2311.15937">arXiv:2311.15937</a></li>
+<li>Pan, L., et al. GLOMAP: Global Structure-from-Motion and Vast Scale 3D Reconstruction. ECCV 2024. <a href="https://arxiv.org/abs/2407.20219">arXiv:2407.20219</a></li>
+<li>Leutenegger, S. OKVIS2: Open Keyframe-based Visual-Inertial SLAM. <a href="https://arxiv.org/abs/2202.09199">arXiv:2202.09199</a></li>
+<li>Usenko, V., Demmel, N., and Cremers, D. The Double Sphere Camera Model. 3DV 2018. <a href="https://arxiv.org/abs/1807.08957">arXiv:1807.08957</a></li>
+<li>Wang, Z., et al. DUSt3R: Geometric 3D Vision Made Easy. CVPR 2024. <a href="https://arxiv.org/abs/2312.14132">arXiv:2312.14132</a></li>
+<li>Wang, J., et al. VGGT: Visual Geometry Grounded Transformer. CVPR 2025. <a href="https://arxiv.org/abs/2503.11651">arXiv:2503.11651</a></li>
+<li>Zhang, Y., et al. Map-Anything: Scalable Visual Metric 3D Reconstruction. 2025. <a href="https://arxiv.org/abs/2509.13414">arXiv:2509.13414</a></li>
+<li>Wang, Z., et al. MASt3R: Grounding Image Matching in 3D with DUSt3R. ECCV 2024. <a href="https://arxiv.org/abs/2406.09756">arXiv:2406.09756</a></li>
+<li>HiFi-UMI: High-Fidelity UMI Dataset and Benchmark. <a href="https://arxiv.org/abs/2607.25895">arXiv:2607.25895</a></li>
+<li>OpenJaws: Open-World Jaw and Benchmark for UMI-style Visual SLAM. <a href="https://arxiv.org/abs/2610.36598">arXiv:2610.36598</a></li>
+<li>Kulkarni, S., Dhar, S., and Cui, Y. RINSE: A Reference-Free Evaluation Metric for Robot Trajectory Data. <a href="https://arxiv.org/abs/2604.23000">arXiv:2604.23000</a></li>
+<li>Cowling, S. Does Validation Loss Predict Real-Robot Success? 2026. <a href="https://arxiv.org/abs/2611.00283">arXiv:2611.00283</a></li>
+<li>Critical Interval MSE: a checkpoint-ranking metric for robot policies. 2026. <a href="https://arxiv.org/abs/2606.29898">arXiv:2606.29898</a></li>
+<li>SAVI: Sequential Assessment of Robot Policies via Verified Intervals. 2026. <a href="https://arxiv.org/abs/2603.13616">arXiv:2603.13616</a></li>
+<li>FastUMI-100K. <a href="https://arxiv.org/abs/2510.08022">arXiv:2510.08022</a></li>
+<li>Local reports: <a href="/posts/2026/12/robot-tracking-fixes-four-tests/">Note 9 — Fixing the Tracker Instead of Just Flagging It</a>; <a href="/posts/2026/12/visual-tracking-vs-slam/">Note 10 — Visual Tracking vs SLAM</a>; <a href="/posts/2026/12/robot-data-quality-screening-methods/">Note 7 — Robot Data Quality Screening Methods</a>; <a href="/posts/2026/12/robot-slam-backend-global-optimization/">Note 8 — SLAM Backends and Teleports</a></li>
+</ul>
+<p><em>Earlier notes in this series: <a href="/posts/2026/12/robot-data-quality-screening-methods/">Note 7</a> · <a href="/posts/2026/12/robot-slam-backend-global-optimization/">Note 8</a> · <a href="/posts/2026/12/robot-tracking-fixes-four-tests/">Note 9</a> · <a href="/posts/2026/12/visual-tracking-vs-slam/">Note 10</a></em></p>
+</div>
+<div class="lang-zh" lang="zh-CN">
+<h1>跟踪管线现状：深研方案盘点——哪些已加、哪些要加、哪些不加</h1>
+<p>2026 年 12 月 8 日，四路深度研究（ChatGPT、Gemini、Codex、Antigravity）加上一份 Antigravity 的跟踪优化研究，给出了长长一串修复 UMI 跟踪管线的方案——而这条管线的位姿输出就是训练数据。本篇做两件事：第一，把管线按实际运行的样子逐阶段写下来，让读者看清被评判的是什么；第二，盘点每一个实质方案：哪些已经做了、哪些下一步要加、哪些不加、哪些还没定——每项都给出证据。</p>
+<p><em>2026 年 12 月 8 日 · 双语研究笔记 · 只做分析与综合（没有新实验）</em></p>
+<p><b>核心结论：</b>这条管线是一个腕部相机视觉跟踪器，输出的位姿直接当训练目标用，靠物理门检验，事后修复。深研报告里的大多数提议都还没试过——而杠杆最高的是改跟踪器本身的几项（离线视觉惯性平滑、鱼眼模型、动态掩码、非凸后端），不是加数据或加评测。操作者手部的掩码是清单里最具体的一个待测项：现在没有掩手，手机制清楚，测试一个下午的离线活就能做完。</p>
+<h2>1. 管线现状</h2>
+<p>管线分两条采集支路、每支路一个跟踪阶段、一个门检验阶段、一个修复阶段、一个学习阶段。下表列出每阶段的输入、输出与已知缺口。结构上最重要的一点在最后一列：被策略训练用的那些固定机位录像，位姿来源没有记录。README 没有说明夹持器位姿是怎么得到的，parquet 文件里也没有来源字段。</p>
+<table class="qc-table">
+<tr><th>阶段</th><th>输入</th><th>输出</th><th>已知缺口</th></tr>
+<tr><td>0a. 采集，固定机位（umiSample）</td><td>操作者手持两个 UMI 夹持器，每个带一个腕部 GoPro（单目鱼眼，640×480，30 fps）加侧镜；两个固定场景相机；46 维状态 + 14 维动作</td><td>31 个 episode，119,267 帧，7 个任务，5 个机位，12 名操作者</td><td>位姿来源无记录——README 没有说明夹持器位姿是怎么得到的</td></tr>
+<tr><td>0b. 采集，头部（egosample）</td><td>StarCap 头部双目（175° 鱼眼，1920×1200，约 60 fps）+ IMU（约 600 Hz）</td><td>222 段，687.3 GB</td><td>没有位姿、没有动作、没有夹持器——只有视频 + IMU</td></tr>
+<tr><td>1a. 跟踪，腕部</td><td>腕部 GoPro 视频；UMI 参考管线跑 ORB-SLAM3，带静态掩码（侧镜 + 指尖），经手眼标定得到夹持器位姿</td><td>逐帧夹持器位姿</td><td>Starpilot 的机位管线是否用了这套参考管线，未核实；从行为上看输出是视觉里程计——没有地图复用，没有跨断轨的回环</td></tr>
+<tr><td>1b. 跟踪，头部</td><td>头部双目视频 + IMU；本地 ego_slam.py 双目 VO，纯针孔模型，60 → 10 fps 降采样，1.5 px 重投影门</td><td>219/222 段跟踪成功（81.7%）；每段平均 33.4 个子图，子图之间未对齐</td><td>旧版有 12.16 倍中位投影尺度失真；修正重跑（vo-calib）原样使用已发表双目标定（基线 0.059568 m），移动 rig 上中位深度比 1.017——但仍是针孔 K，没有畸变模型</td></tr>
+<tr><td>2. 质量门</td><td>位姿流（不是图像）</td><td>706 个瞬移 / 425,288 臂帧（0.166%）；Gate 2 经相机核查标记位姿错误的精度 90%；速度门：711 步里 94% 是位姿错误</td><td>阈值未标定；缓慢漂移和整段噪声所有门都看不见（Episode 11）</td></tr>
+<tr><td>3. 修复</td><td>被标记的位姿流 + IMU 见证</td><td>Episode 7 融合修复：476 帧，峰值速度 42.9 → 1.73 m/s，最低 z −3.08 → +0.05 m；pooled-clean：209,067 帧，修复 7,016 帧，排除 3,577 帧</td><td>修复是事后的：修的是录下来的位姿，不是产生位姿的跟踪器</td></tr>
+<tr><td>4. 学习</td><td>清洗后的位姿当训练目标（SmolVLA 微调：Gate 0 的 12 个 run，纯腕部，Stage 1 + lrfix）</td><td>策略在 held-out episode 上打分；没有一个打赢“原地不动”或常数方向（held-out 余弦 0.06–0.13，对常数方向 0.10–0.15）</td><td>Stage 1 没过拟合门（训练余弦 0.545，对 0.6）——被学习率调度 bug 混杂；写本篇时 lrfix 的 verdict 还没出</td></tr>
+</table>
+<p>从 Note 10 复述两点澄清，因为它们决定了这篇盘点到底在盘什么。第一，这条管线不是目标跟踪：没有检测、没有跟随任何物体；被跟踪的是相机（经手眼标定，也就是夹持器）。第二，它不是完整 SLAM：没有持久地图、没有回环，所以输出是视觉跟踪，位姿直接当训练数据消费。门量的是跟踪质量，§2 里的修复也都是跟踪修复。</p>
+<p>腕部“深度”流值得单独说一句，因为读者会默认它是深度。它不是：umiSample 的深度流是彩色映射的 h264 可视化（记录为非深度图），不是度量深度，不能用来锚定尺度。</p>
+<h2>2. 盘点</h2>
+<p>四张表。“已加”指这项工作已经存在于本地管线、本地报告或 UMI 参考管线中——并注明出处。“要加”指还没做，给出具体下一步和它能决定的问题。“不加”指拒绝或推迟，给出理由。“待定”指报告之间有分歧或本地证据沉默，给出什么能决定它。这里没有一条是经过测试的配方：它是四份深研报告、Antigravity 跟踪优化排名与本地实验的综合。本地没有独立核实的外部基准数字，按 Note 9、Note 10 同样的规矩标注为“据所引来源报告，未在此独立核实”。</p>
+<h3>2.1 已加</h3>
+<table class="qc-table">
+<tr><th>方案</th><th>在哪里</th><th>证据</th></tr>
+<tr><td>位姿流上的质量门（Gate 1 速度 + 修正后的 Gate 2 innovation）</td><td>本地门，<code>validation-full-corpus/</code></td><td>706 个瞬移 / 425,288 臂帧（0.166%）；Gate 2 经相机核查标记位姿错误的精度 90%；速度门：711 步里 94% 是位姿错误</td></tr>
+<tr><td>Episode 7 融合修复（运动模型 + 批量平滑 + 回环，Huber 拐点 10 mm）</td><td>本地修复；Episode 7 arm2</td><td>修复 476 帧；峰值速度 42.9 → 1.73 m/s；最低 z −3.08 → +0.05 m；arm2 IMU 全程死亡（5,170 帧为零），arm1 IMU 作见证</td></tr>
+<tr><td>GTSAM 4.3.0 位姿图后端测试</td><td>本地实验（042343）</td><td>与融合修复打平，没有打赢（峰值速度 1.68 对 1.73 m/s；修正帧 475 对 476）；在 437 帧冻结段上编造了一段平滑的 1.72 m 漂移，门报干净</td></tr>
+<tr><td>VO 标定修复（vo-calib）</td><td>本地重跑，222 段</td><td>已发表双目标定原样使用（基线 0.059568 m）；移动 rig 上中位深度比由 12.16 倍（投影失真）→ 1.017</td></tr>
+<tr><td>SLAM 前的静态侧镜/指尖掩码</td><td>UMI 参考管线，<code>03_batch_slam.py</code>——已对代码核实</td><td>掩码覆盖侧镜与指尖（<code>draw_predefined_mask(mirror=True, gripper=False, finger=True)</code>）；Starpilot 的机位管线是否用了它，未核实——见“待定”</td></tr>
+<tr><td>学习率调度 bug：找到，修复已启动</td><td>Antigravity 深研的发现；已对 5090 上的 <code>train_config.json</code> 核实；lrfix 重跑已启动</td><td>60,000 步的 run 里 <code>scheduler_decay_steps</code> 为 30000；学习率从第 29,600 步起钉在 2.5e-6 下限；loss 只动了 0.494 → 0.469；写本篇时 lrfix verdict 还没出</td></tr>
+<tr><td>MEAN_STD 归一化混杂：找到并核实</td><td>Antigravity 深研的发现；已对 5090 上的 <code>stats.json</code> 核实</td><td>arm2 动作标准差被瞬移吹大 3.8–4.1 倍；证伪测试（raw + QUANTILES）还没跑——见“要加”</td></tr>
+<tr><td>外部门验证：FastUMI-100K + DROID</td><td>本地验证报告（042343、aimob）</td><td>FastUMI：瞬移率 0.0062%（514 / 8,246,039 臂帧），视频抽查 4/4 为真；DROID：27.5M 步零瞬移；Gate 2 抓住 12/12 次冻结后跳变</td></tr>
+<tr><td>RINSE 平滑度指标对比</td><td>本地报告（042343）</td><td>SAL 把瞬移评得比干净数据更平滑（94% 的瞬移 episode 落在最平滑 10%）；TED 分裂——对冻结帧瞎，对瞬移有用</td></tr>
+<tr><td>前端测试：Map-Anything / VGGT / DUSt3R / MASt3R</td><td>本地报告（042343）</td><td>DUSt3R 最好（0.628 / 35.0 mm）；MASt3R 最差（0.117 / 84.7 mm）；VGGT 居中（0.231 / 87.0 mm）；没有一个过线（尺度约 1.0 / RMS 小于 20 mm）；带标定的 Map-Anything 失败（见“不加”）</td></tr>
+<tr><td>Atlas 作独立见证</td><td>本地测试（World Labs API）</td><td>fold1615 冻结对上 Atlas 报 1.073 m / 48.63°，而记录位姿是冻结的——是见证，不是前端</td></tr>
+</table>
+<h3>2.2 要加</h3>
+<table class="qc-table">
+<tr><th>方案</th><th>要做什么</th><th>能决定什么</th></tr>
+<tr><td><b>T1.</b> 离线双向紧耦合视觉惯性因子图平滑（Basalt / DBA-Fusion / GTSAM 离线）——Antigravity 第 1 名</td><td>标定 <i>T</i><sub>cam_imu</sub> + 时间偏移；egosample 有活的 600 Hz IMU；帮不了腕部 IMU 已死的 episode（Episode 7 arm2：5,170 帧为零）</td><td>瞬移能不能扛过一个正经的离线 VIO</td></tr>
+<tr><td><b>T2.</b> GNC-TLS 后端 + 各向异性 SE(3) 协方差 + 操作感知回环策略——Antigravity 第 2 名</td><td>GTSAM / Kimera-RPGO 的直接升级；便宜</td><td>误回环是不是瞬移的来源</td></tr>
+<tr><td><b>T3.</b> 动态掩码：SAM 2 手/臂/对侧夹持器 + 运动概率加权（MegaSaM / LEAP-VO）——Antigravity 第 3 名</td><td>离线 GPU 掩码一遍（umiSample 约 1–2 小时）</td><td>动态前景锁定是不是最严重断轨的原因——手的问题详见 §3</td></tr>
+<tr><td><b>T4.</b> 原生鱼眼模型（Double Sphere / Kannala-Brandt）+ 全帧率 + 视差关键帧——Antigravity 第 4 名</td><td>代码/配置改动；前端 CPU 约 3–6 倍；注意 vo-calib 仍用针孔 K，没有畸变模型</td><td>前端是不是瓶颈</td></tr>
+<tr><td><b>T5.</b> 抗光照/模糊前端（Basalt LSSD、AirSLAM 点+线、DPV-SLAM、XFeat/SuperPoint+LightGlue）——Antigravity 第 5 名</td><td>要 GPU；稠密光流需要鱼眼适配</td><td>模糊/曝光/弱纹理掉帧是不是失效模式（UMA-VI 失败数：据所引来源报告，未在此独立核实）</td></tr>
+<tr><td><b>T6.</b> 两遍预建图 + MegaLoc/SALAD + 重力 UP2P（未来采集加周边基准）——Antigravity 第 7 名</td><td>离线；VPR 每 episode 几秒</td><td>跳变是重定位（不是跟踪）造成的吗</td></tr>
+<tr><td><b>T7.</b> 全局离线视觉惯性光束法平差 + 消除 (I,0) 子图重置（GLOMAP/COLMAP/Basalt mapper）——Antigravity 第 1/9 名的延伸</td><td>离线批量；子图重置修复只是小改动</td><td>只做 PGO 会不会留下全局 BA 能修掉的折点</td></tr>
+<tr><td><b>T8.</b> 标定双目 + 头戴离线双目惯性 SLAM + 腕部基准方块 + 多相机融合——Antigravity 第 6 名</td><td>未来采集（新版 rig）；在现有数据上，移动 rig 的头部双目 + 腕部 VIO/IMU 联合融合还没跑</td><td>传感器布置是不是瓶颈（OpenJaws 覆盖率数字：据所引来源报告，未在此独立核实；HiFi-UMI 称 3 mm 工作区局部精度——摘要已核实——其 &gt;98% 产出说法据所引来源报告，未在此独立核实）</td></tr>
+<tr><td><b>T9.</b> 硬件同步（GPIO）+ 全局快门 + 曝光封顶 + 活 IMU 预检联锁——Antigravity 第 8 名</td><td>只对未来采集；修不了已录的数据</td><td>采集期传感器故障（IMU 死亡、时钟冻结、相机接反）会不会再犯</td></tr>
+<tr><td><b>T10.</b> 腕部相机逐单元鱼眼标定</td><td>每个腕部单元做一次标定；已发表的腕部标定不存在（已发表的双目标定属于头部 rig，不是腕部）</td><td>真实的腕部标定——不是模型恢复的焦距——能不能锚住尺度</td></tr>
+<tr><td><b>T11.</b> DUSt3R 整集跑一遍 + 尺度锚点 + DUSt3R 后面接后端</td><td>在完整 Episode 7 上跑 DUSt3R；要先定（见 §4）</td><td>DUSt3R 的 6 帧优势是不是真的</td></tr>
+<tr><td><b>T12.</b> 门的补丁：标记角速度（大于 6 rad/s）+ 位姿–动作不同步</td><td>数据审计；不用训练（尖峰计数据 Antigravity 深研报告，未在此独立核实）</td><td>“清洗过的”臂到底干不干净</td></tr>
+<tr><td><b>T13.</b> 故意过拟合 / 记忆测试（16 个固定窗口）——ChatGPT 最有价值的一项</td><td>最便宜的诊断；不用新数据</td><td>这个配方到底能不能拟合</td></tr>
+<tr><td><b>T14.</b> 已存 checkpoint 的 Best-of-K（K=16）/ Critical-Interval MSE / SO(3) + 夹持器 F1 重打分</td><td>零训练，只做推理（Cowling 与 Critical-Interval MSE 的数字已在四路对比中对照 arXiv 页核实）</td><td>多模态还是坍缩；清洗在抓取窗口里有没有帮助</td></tr>
+<tr><td><b>T15.</b> raw + QUANTILES 证伪测试</td><td>小规模训练 run；要批准</td><td>Q2 的清洗增益是不是归一化假象</td></tr>
+<tr><td><b>T16.</b> 仿真里的闭环缺陷移植剂量–响应（ALOHA 仿真 / RoboMimic）</td><td>本地 5090 跑</td><td>Q3 → Q4 的链路；标定余弦入口 bar</td></tr>
+<tr><td><b>T17.</b> DemInf / CUPID 行为筛选对比</td><td>打分并与物理门对比</td><td>物理 QC 需不需要行为上的第二道筛</td></tr>
+<tr><td><b>T18.</b> SAVI 序贯真机测试设计</td><td>只做设计；要真机（省试验次数的说法据所引来源报告，未在此独立核实）</td><td>用更少的真机代价回答 Q4</td></tr>
+<tr><td><b>T19.</b> HiFi-UMI-2K 门验证 + 缩放曲线——Gemini 最有价值的一项</td><td>最大的 UMI 语料（482,060 个 episode，2,137 小时，CC BY 4.0）</td><td>在外部数据上回答 Q3，规模是 300-episode 要单的 5–6 倍</td></tr>
+<tr><td><b>T20.</b> WorldEngine WEB-Dataset 验证——Codex 最有价值的一项</td><td>硬件/领域最接近； gated 访问（先申请）</td><td>在最接近的外部平台上回答 Q3</td></tr>
+<tr><td><b>T21.</b> UMI-Benchmark-v1 门验证</td><td>20,000 个 session，10 个任务</td><td>在第二个外部 UMI 语料上回答 Q3</td></tr>
+<tr><td><b>T22.</b> HaMeR/WiLoR 双目对极 QC 见证，用于 handTrackingSample</td><td>不用新录制</td><td>手部跟踪缺陷不用人工打分能不能抓住</td></tr>
+<tr><td><b>T23.</b> HOT3D / EuRoC / TUM VI 上门的真值标定</td><td>在有真值的数据集上跑门</td><td>门的精确毫米级精度/召回（DROID/FastUMI 已做；HOT3D 还没做）</td></tr>
+<tr><td><b>T24.</b> 给 Starpilot 的升级要单（标定包、被拒 episode、双轴拒收分类、10+10 held-out 拆分、许可/PII 清理）</td><td>在任何新采集之前先发；零录制成本</td><td>下 300 个 episode 会不会重复同样的坏同步 / 死 IMU / 标签不分</td></tr>
+</table>
+<h3>2.3 不加</h3>
+<table class="qc-table">
+<tr><th>方案</th><th>理由</th></tr>
+<tr><td>未标定单目前馈模型当主跟踪器（ViPE / MegaSaM / VGGT-SLAM）——Antigravity 第 10 名的反建议</td><td>已部分测试：VGGT 与 MASt3R 没过线（0.231 / 87.0 mm 与 0.117 / 84.7 mm）；MegaSaM 自己说明处理不了强径向畸变。只允许作辅助掩码或初始化，绝不能当跟踪器</td></tr>
+<tr><td>短时手持片段上天真的在线 ORB-SLAM3 双目惯性——Antigravity 第 10 名的反建议</td><td>OpenJaws 称覆盖率 100% → 18%（据所引来源报告，未在此独立核实）。改用离线 / 延迟边缘化的 VIO（T1）</td></tr>
+<tr><td>经向内 UMI 侧镜做双目三角化——Antigravity 第 10 名的反建议</td><td>侧镜朝向指尖，几乎看不到房间；平面镜行列式 det = −1。继续掩掉</td></tr>
+<tr><td>没有原始视频 + IMU 的闭源实时 VIO（如 T265）——Antigravity 第 10 名的反建议</td><td>FastUMI 的 437 帧冻结就是证据：没有原始记录，就没有离线恢复</td></tr>
+<tr><td>带标定的 Map-Anything，再追</td><td>已测试并失败——而且把轨迹弄得更差：尺度 0.294 → 0.229，RMS 63.2 → 69.8 mm，对照噪声 0.019 → 0.060 m。模型根本不遵守喂入的内参；尺度误差在深度/尺度回归里，不在内参里</td></tr>
+<tr><td>MASt3R 当前端</td><td>已测试；每项指标都最差（0.117 / 84.7 mm；对照噪声 0.110 m）</td></tr>
+<tr><td>同一配方再跑一次 SmolVLA</td><td>Stage 1 没过拟合门；换个种子回答不了 held-out 问题。lrfix 重跑是配方修复，不是同一配方</td></tr>
+<tr><td>旧 <code>egosample/vo/</code> 输出拿来做度量 claim</td><td>已退役；被 vo-calib 取代（12.16 倍中位投影失真）</td></tr>
+<tr><td>在不断变化的桌面上盲目做全局外观回环</td><td>误回环本身就是瞬移来源；回环只属于静态锚点（见 T2、T6）</td></tr>
+<tr><td>腕部激光雷达 / VR 手柄跟踪（UMI-3D、ViTaMIn-B、YUBI）</td><td>推迟的新硬件；头戴双目路线（T8）用已有的 rig 覆盖同样的失效模式</td></tr>
+</table>
+<h3>2.4 待定</h3>
+<table class="qc-table">
+<tr><th>事项</th><th>什么能决定</th></tr>
+<tr><td>Starpilot 的机位位姿是不是用了 UMI 静态掩码做的</td><td>来源包要单（T24），或对一个 episode 做掩码/不掩码重处理对比</td></tr>
+<tr><td>DUSt3R 的零平移退化在整集上还在不在</td><td>整集跑一遍（T11；见 §4）</td></tr>
+<tr><td>角速度尖峰 / 动作尖峰计数（537 个大于 6 rad/s、42 个大于 1.5 m/s）与 ±1 帧不同步例子对不对</td><td>门的补丁审计（T12）。核心的标准差膨胀（3.8–4.1 倍）已核实；尖峰计数据 Antigravity 深研报告，未在此独立核实</td></tr>
+<tr><td>支撑 T1/T5/T8 的外部基准数字站不站得住（OpenJaws 9%/37% → 约 100%、UMA-VI 0/10 对 6/10、HiFi-UMI &gt;98% 产出）</td><td>本地实验，不是重读论文</td></tr>
+</table>
+<h2>3. 腕部视角里的手：“首部”问题</h2>
+<p><b>先说明读法。</b>这个问题是语音输入的“首部”，这里读作“手部”——腕部相机视角里的操作者的手。如果原意是别的词，本节需要重写。问题是：要不要把操作者的手从腕部相机视角里掩掉？</p>
+<p><b>现在掩了什么。</b>UMI 参考管线在 ORB-SLAM3 之前掩侧镜和夹持器自己的指尖（已对代码核实：<code>draw_predefined_mask(mirror=True, gripper=False, finger=True)</code>）。它<b>不</b>掩操作者的手。手和指尖是两回事：手握着夹持器本体，在操作过程中会进入腕部视角。Antigravity 跟踪报告把“动的手、另一只臂、被操作的可变形物体”列为近距视角的主导内容。</p>
+<p><b>证据说什么。</b>最严重的断轨都发生在近距操作大件或可变形物体的时候：视频核实的 <code>Fold_the_Suit</code> ep 1615 冻结 21.9 秒、Episode 7 约 5 秒遮挡，以及——据 Antigravity 跟踪优化报告——<code>FreezerFilling</code> 瞬移率 3.61%、<code>MatFolding</code> 1.85%、<code>FridgeFilling</code> 单帧跳变 979.6 m/s。报告给出的机制是 RANSAC 的：当移动的布、袋子或对侧夹持器超过跟踪关键点的大约 50%，RANSAC 就失去多数内点保证，锁定到移动物体上——夹持器位姿于是相对它握着的物体冻结，或在物体滑脱、移出视野时剧烈瞬移。手符合这个机制的一个特例：手握着夹持器，所以手上的特征点随相机一起动，相对相机没有运动信号——等于在给“相机没动”投票。这和冻结段的失效模式是同一种，但这是从管线几何出发的推理，不是测出来的事实。</p>
+<p><b>还没测什么。</b>掩手到底能不能减少这份数据上的瞬移和冻结。没人跑过这个测试。Gemini 提议的实验——在 egosample 双目 VO 上加动态手/臂掩码——正是这个测试，还没跑。</p>
+<p><b>建议：要加（T3）。</b>在腕部视频上离线跑 SAM 2 的手/臂/对侧夹持器掩码（Antigravity 报告估计 umiSample 约 1–2 小时 GPU），重跑跟踪，前后都用门打分。测试有两个条件。第一，掩码只用于跟踪前端的特征提取，不用于策略输入——策略看到的仍是完整图像，手也在内。第二，掩码会去掉近场特征，如果背景本身也没有纹理（白桌子），跟踪器可能剩得太少——所以这个测试必须跑出来打分，不能凭假设。自然的搭配是 T4（原生鱼眼模型）：掩掉手 + 完整的鱼眼周边，跟踪器就靠静态背景环，而背景环正是真正约束相机的那部分图像。</p>
+<h2>4. DUSt3R 整集跑一遍：一次诊断，不是修复</h2>
+<p>在 6 帧上 DUSt3R 是测过的前端里最好的（尺度 0.628，RMS 35.0 mm——唯一尺度过 0.5、唯一 RMS 低于 40 mm），但它 6 个视角里有 4 个平移精确为 (0,0,0)，说明它的全局对齐器根本没估计这些视角的平移。整集跑一遍是一次有明确过线标准的诊断，不是修复本身。它只测一件事：DUSt3R 的 6 帧优势和零平移退化，在长序列上还在不在。</p>
+<table class="qc-table">
+<tr><th>结果</th><th>意味着什么</th></tr>
+<tr><td><b>过：</b>退化消失，Sim(3) 优势在整集上成立</td><td>DUSt3R 是最好的见证 / 相对几何前端；下一步是尺度锚点 + 后面接后端</td></tr>
+<tr><td><b>不过：</b>退化在长序列上还在</td><td>6 帧优势是小样本的假象；DUSt3R 退回成又一个见证</td></tr>
+</table>
+<p>无论哪种结果，这一跑都不解决问题。解决问题需要四样东西，这一跑一样都不提供：尺度锚点、后端、整库重处理、以及重处理后的位姿能提升 held-out 学习的证明。诚实的可能性是：这一跑几乎肯定能把 DUSt3R 的问题问清楚——退化在长序列上有就是有、没有就是没有，是个干净的二元结果——但它几乎肯定不能靠自己修好跟踪器。回答的可能性高，修复的可能性低。</p>
+<h2>5. 先改什么</h2>
+<p>下面的顺序是对杠杆和成本的判断，不是测出来的排名。每一项都写明它能决定什么。</p>
+<ol>
+<li><b>门的补丁（T12）。</b>标记角速度与位姿–动作不同步。不用训练。先决定“清洗过的”臂到底干不干净——这一步必须在任何“清洗有帮助”的 claim 之前。</li>
+<li><b>故意过拟合测试 + Best-of-K / CI-MSE 重打分（T13、T14）。</b>零到接近零成本。决定配方到底能不能拟合，以及问题是不是在度量上而不在数据上。</li>
+<li><b>egosample 上的离线双向视觉惯性平滑（T1）。</b>杠杆最高的管线改动；头部数据有活的 600 Hz IMU。决定瞬移能不能扛过一个正经的离线 VIO。</li>
+<li><b>原生鱼眼模型 + 全帧率 + 视差关键帧（T4）。</b>决定前端是不是瓶颈。</li>
+<li><b>GNC-TLS 后端 + 回环策略（T2）。</b>便宜。决定误回环是不是瞬移的来源。</li>
+</ol>
+<p>并行做的便宜活：DUSt3R 整集跑一遍（§4，等决定）、掩手测试（§3，T3），以及 HiFi-UMI-2K 与 WorldEngine WEB-Dataset 上的外部验证（T19、T20）。在任何新采集之前，先把给 Starpilot 的升级要单（T24）发出去——用同样的坏同步、死 IMU、标签不分再录 300 个 episode 没有意义。</p>
+<h2>6. 局限</h2>
+<ul>
+<li>本篇只做分析与综合：没有为它跑新实验。盘点是四份深研报告、Antigravity 跟踪优化排名与本地实验的综合，不是经过测试的配方；§5 的顺序是对杠杆的判断，不是测出来的排名。</li>
+<li>外部基准数字按使用处标注。OpenJaws 覆盖率（9%/37% → 约 100%、100% → 18%）、UMA-VI 失败数（0/10 对 6/10）、HiFi-UMI 的 &gt;98% 产出说法、SAVI 省试验次数的说法、角速度/动作尖峰计数，都是据所引来源报告，未在此独立核实。四路对比抽查过的数字——Cowling、Critical-Interval MSE、HiFi-UMI-2K、UMI-Benchmark-v1、WorldEngine、学习率 bug、MEAN_STD 标准差膨胀——是核实过的。</li>
+<li>§3 的“首部”读法是对语音输入的解读；如果原意是别的词，那一节需要重写。</li>
+<li>写本篇时 Stage 1 lrfix 的 verdict 还没出，本篇没有任何结论依赖它。Note 9 附录草稿（带标定 Map-Anything / VGGT）已写好、等发布决定；DUSt3R 整集跑一遍等决定。</li>
+<li>三条作废口径本篇没有使用：“151 → 94.8 mm”轨迹误差数字（度量 bug）、Note 1 的 2.8%/94%（只来自 4 个 episode）、移动 rig“15% 缺位姿”（错了）。旧的“约 2 倍”SLAM 尺度说法也没有使用：修正后的数字是 12.16 倍中位投影失真。</li>
+</ul>
+<h2>7. 参考文献</h2>
+<ul>
+<li>Chi, C., Xu, Z., Pan, C., Cousineau, E., Burchfiel, B., Feng, S., Chitnis, R., Song, S., and Srinivasa, S. Universal Manipulation Interface: In-The-Wild Robot Teaching Without In-The-Wild Robots. RSS 2024. <a href="https://arxiv.org/abs/2402.10329">arXiv:2402.10329</a></li>
+<li>Campos, C., Elvira, R., Rodríguez, J. J. G., Montiel, J. M. M., and Tardós, J. D. ORB-SLAM3: An Accurate Open-Source Library for Visual, Visual-Inertial, and Multi-Map SLAM. IEEE TRO 2021. <a href="https://arxiv.org/abs/2007.11898">arXiv:2007.11898</a></li>
+<li>Usenko, V., Demmel, N., Schubert, D., Stückler, J., and Cremers, D. Visual-Inertial Mapping with Non-Linear Factor Recovery. IEEE RA-L 2020（Basalt）。<a href="https://arxiv.org/abs/1904.06504">arXiv:1904.06504</a></li>
+<li>Yang, H., Antonante, P., Srivatsan, V., and Carlone, L. Graduated Non-Convexity for Robust Spatial Perception: From Non-Minimal Solvers to Global Outlier Rejection. IEEE RA-L 2020. <a href="https://arxiv.org/abs/1909.08605">arXiv:1909.08605</a></li>
+<li>Ravi, N., Gabeur, V., Hu, Y.-T., et al. SAM 2: Segment Anything in Images and Videos. <a href="https://arxiv.org/abs/2408.00714">arXiv:2408.00714</a></li>
+<li>Li, S., et al. MegaSaM: Monocular 3D Motion and Geometry Estimation. CVPR 2025. <a href="https://arxiv.org/abs/2412.04463">arXiv:2412.04463</a></li>
+<li>Chen, W., et al. LEAP-VO: Long-term Effective Any Point Tracking for Visual Odometry. CVPR 2024. <a href="https://arxiv.org/abs/2401.01887">arXiv:2401.01887</a></li>
+<li>Bescos, B., Fácil, J. M., Civera, J., and Neira, J. DynaSLAM: Tracking, Mapping, and Inpainting in Dynamic Scenes. IEEE RA-L 2018. <a href="https://arxiv.org/abs/1806.05620">arXiv:1806.05620</a></li>
+<li>Xu, Y., et al. AirSLAM: An Efficient and Illumination-Robust Point-Line Visual SLAM System. IEEE TRO 2025. <a href="https://arxiv.org/abs/2408.03520">arXiv:2408.03520</a></li>
+<li>Teed, Z., and Deng, J. DROID-SLAM: Deep Visual SLAM for Monocular, Stereo, and RGB-D Cameras. NeurIPS 2021. <a href="https://arxiv.org/abs/2108.10869">arXiv:2108.10869</a></li>
+<li>Lipson, L., et al. DPV-SLAM: Efficient Visual SLAM with Deep Patch VO. ECCV 2024. <a href="https://arxiv.org/abs/2408.01654">arXiv:2408.01654</a></li>
+<li>Wang, H., et al. DBA-Fusion: Deep Dense Bundle Adjustment for Visual SLAM. <a href="https://arxiv.org/abs/2403.13714">arXiv:2403.13714</a></li>
+<li>DeTone, D., Malisiewicz, T., and Rabinovich, A. SuperPoint: Self-Supervised Interest Point Detection and Description. CVPRW 2018. <a href="https://arxiv.org/abs/1712.07629">arXiv:1712.07629</a></li>
+<li>Lindenberger, P., Sarlin, P.-E., and Pollefeys, M. LightGlue: Local Feature Matching at Light Speed. ICCV 2023. <a href="https://arxiv.org/abs/2306.13643">arXiv:2306.13643</a></li>
+<li>Potje, G., et al. XFeat: Accelerated Features for Lightweight Image Matching. CVPR 2024. <a href="https://arxiv.org/abs/2404.19174">arXiv:2404.19174</a></li>
+<li>Berton, G., and Masone, C. MegaLoc: Visual Place Recognition Beyond 100k Places. 2025. <a href="https://arxiv.org/abs/2502.17237">arXiv:2502.17237</a></li>
+<li>Izquierdo, S., and Civera, J. SALAD: A Segmented and Aggregated Learned Descriptor for Visual Place Recognition. CVPR 2024. <a href="https://arxiv.org/abs/2311.15937">arXiv:2311.15937</a></li>
+<li>Pan, L., et al. GLOMAP: Global Structure-from-Motion and Vast Scale 3D Reconstruction. ECCV 2024. <a href="https://arxiv.org/abs/2407.20219">arXiv:2407.20219</a></li>
+<li>Leutenegger, S. OKVIS2: Open Keyframe-based Visual-Inertial SLAM. <a href="https://arxiv.org/abs/2202.09199">arXiv:2202.09199</a></li>
+<li>Usenko, V., Demmel, N., and Cremers, D. The Double Sphere Camera Model. 3DV 2018. <a href="https://arxiv.org/abs/1807.08957">arXiv:1807.08957</a></li>
+<li>Wang, Z., et al. DUSt3R: Geometric 3D Vision Made Easy. CVPR 2024. <a href="https://arxiv.org/abs/2312.14132">arXiv:2312.14132</a></li>
+<li>Wang, J., et al. VGGT: Visual Geometry Grounded Transformer. CVPR 2025. <a href="https://arxiv.org/abs/2503.11651">arXiv:2503.11651</a></li>
+<li>Zhang, Y., et al. Map-Anything: Scalable Visual Metric 3D Reconstruction. 2025. <a href="https://arxiv.org/abs/2509.13414">arXiv:2509.13414</a></li>
+<li>Wang, Z., et al. MASt3R: Grounding Image Matching in 3D with DUSt3R. ECCV 2024. <a href="https://arxiv.org/abs/2406.09756">arXiv:2406.09756</a></li>
+<li>HiFi-UMI: High-Fidelity UMI Dataset and Benchmark. <a href="https://arxiv.org/abs/2607.25895">arXiv:2607.25895</a></li>
+<li>OpenJaws: Open-World Jaw and Benchmark for UMI-style Visual SLAM. <a href="https://arxiv.org/abs/2610.36598">arXiv:2610.36598</a></li>
+<li>Kulkarni, S., Dhar, S., and Cui, Y. RINSE: A Reference-Free Evaluation Metric for Robot Trajectory Data. <a href="https://arxiv.org/abs/2604.23000">arXiv:2604.23000</a></li>
+<li>Cowling, S. Does Validation Loss Predict Real-Robot Success? 2026. <a href="https://arxiv.org/abs/2611.00283">arXiv:2611.00283</a></li>
+<li>Critical Interval MSE：机器人策略的 checkpoint 排名指标。2026. <a href="https://arxiv.org/abs/2606.29898">arXiv:2606.29898</a></li>
+<li>SAVI: Sequential Assessment of Robot Policies via Verified Intervals. 2026. <a href="https://arxiv.org/abs/2603.13616">arXiv:2603.13616</a></li>
+<li>FastUMI-100K. <a href="https://arxiv.org/abs/2510.08022">arXiv:2510.08022</a></li>
+<li>本地报告：<a href="/posts/2026/12/robot-tracking-fixes-four-tests/">Note 9——Fixing the Tracker Instead of Just Flagging It</a>；<a href="/posts/2026/12/visual-tracking-vs-slam/">Note 10——Visual Tracking vs SLAM</a>；<a href="/posts/2026/12/robot-data-quality-screening-methods/">Note 7——Robot Data Quality Screening Methods</a>；<a href="/posts/2026/12/robot-slam-backend-global-optimization/">Note 8——SLAM Backends and Teleports</a></li>
+</ul>
+<p><em>本系列早期的笔记：<a href="/posts/2026/12/robot-data-quality-screening-methods/">Note 7</a> · <a href="/posts/2026/12/robot-slam-backend-global-optimization/">Note 8</a> · <a href="/posts/2026/12/robot-tracking-fixes-four-tests/">Note 9</a> · <a href="/posts/2026/12/visual-tracking-vs-slam/">Note 10</a></em></p>
+</div>
+<script> (function(){ var synth = window.speechSynthesis; if (!synth || typeof window.SpeechSynthesisUtterance === 'undefined') { return; }
+var SEL = '.lang-en p, .lang-en li, .lang-en h2, .lang-zh p, .lang-zh li, .lang-zh h2, .qc-cap > .lang-en, .qc-cap > .lang-zh';
+var PLAY = '▶︎', STOP = '■';
+var token = 0, current = null, all = false, topBtn = null;
+function langOf(el){ return el.closest('.lang-zh') ? 'zh-CN' : 'en-US'; }
+function pageIsZh(){ return document.documentElement.getAttribute('lang') === 'zh-CN'; }
+function chunks(text){ var out = [], cur = '', i, c, nx, brk; for (i = 0; i < text.length; i++) { c = text.charAt(i); nx = text.charAt(i + 1); cur += c; brk = ('。！？；'.indexOf(c) >= 0) || (('.!?;:'.indexOf(c) >= 0) && (nx === ' ' || nx === '')); if (brk && cur.length >= 40) { out.push(cur); cur = ''; } else if (cur.length >= 220 && (c === ' ' || c === '，' || c === ',')) { out.push(cur); cur = ''; } } if (cur.replace(/\s/g, '')) { out.push(cur); } return out; }
+function voiceKey(lang){ return 'qc-voice-choice-' + lang.toLowerCase(); }
+function savedVoiceName(lang){ try { return localStorage.getItem(voiceKey(lang)) || ''; } catch (e) { return ''; } }
+function saveVoiceName(lang, name){ try { if (name) { localStorage.setItem(voiceKey(lang), name); } else { localStorage.removeItem(voiceKey(lang)); } } catch (e) {} }
+function preferredVoiceNames(lang){ if (lang.toLowerCase() === 'zh-cn') { return ['Lili (Premium)', 'Tingting (Enhanced)']; } return []; }
+function findVoice(lang, name){ var vs = synth.getVoices() || [], i; for (i = 0; i < vs.length; i++) { if (vs[i].name === name && vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase() === lang.toLowerCase()) { return vs[i]; } } return null; }
+function pickVoice(lang){ var vs = synth.getVoices() || [], i, pre = lang.slice(0, 2).toLowerCase(), saved = savedVoiceName(lang), v = saved ? findVoice(lang, saved) : null, prefs, p; if (v) { return v; } prefs = preferredVoiceNames(lang); for (p = 0; p < prefs.length; p++) { v = findVoice(lang, prefs[p]); if (v) { return v; } } for (i = 0; i < vs.length; i++) { if (vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase() === lang.toLowerCase()) { return vs[i]; } } for (i = 0; i < vs.length; i++) { if (vs[i].lang && vs[i].lang.toLowerCase().indexOf(pre) === 0) { return vs[i]; } } return null; }
+function currentReadLang(){ return pageIsZh() ? 'zh-CN' : 'en-US'; }
+function fillVoiceSelect(){ var sel = document.getElementById('qc-voice'); if (!sel) { return; } var lang = currentReadLang(), vs = synth.getVoices() || [], list = [], i, saved = savedVoiceName(lang), opt, want, found = false, pv; for (i = 0; i < vs.length; i++) { if (vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase() === lang.toLowerCase()) { list.push(vs[i]); } } list.sort(function(a, b){ return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0); }); sel.innerHTML = ''; if (!list.length) { opt = document.createElement('option'); opt.textContent = '加载中… / Loading…'; opt.disabled = true; sel.appendChild(opt); return; } want = saved; for (i = 0; i < list.length; i++) { if (list[i].name === want) { found = true; } } if (!found) { pv = pickVoice(lang); want = pv ? pv.name : list[0].name; } for (i = 0; i < list.length; i++) { opt = document.createElement('option'); opt.value = list[i].name; opt.textContent = list[i].name; if (list[i].name === want) { opt.selected = true; } sel.appendChild(opt); } }
+function clearMark(){ if (current) { current.classList.remove('qc-speaking'); var b = current.querySelector('.qc-say'); if (b) { b.textContent = PLAY; } current = null; } }
+function updateTop(){ if (!topBtn) { return; } var zh = pageIsZh(); topBtn.textContent = all ? (zh ? STOP + ' 停止朗读' : STOP + ' Stop reading') : (zh ? PLAY + ' 朗读全文' : PLAY + ' Read the whole note aloud'); }
+function stopAll(){ token++; synth.cancel(); clearMark(); all = false; updateTop(); }
+function speak(el, done){ token++; synth.cancel(); clearMark(); var my = token, parts = chunks(el.getAttribute('data-say') || ''), i = 0, lang = langOf(el), voice = pickVoice(lang); current = el; el.classList.add('qc-speaking'); var b = el.querySelector('.qc-say'); if (b) { b.textContent = STOP; }
+function next(){ if (my !== token) { return; } if (i >= parts.length) { clearMark(); if (done) { done(); } return; } var u = new window.SpeechSynthesisUtterance(parts[i]); i++; u.lang = lang; if (voice) { u.voice = voice; } u.onend = next; u.onerror = function(){ if (my === token) { clearMark(); all = false; updateTop(); } }; synth.speak(u); }
+window.setTimeout(next, 80); }
+function readAll(){ var want = pageIsZh() ? 'zh-CN' : 'en-US', list = Array.prototype.filter.call(document.querySelectorAll(SEL), function(el){ return el.hasAttribute('data-say') && langOf(el) === want; }), idx = 0; all = true; updateTop();
+function step(){ if (!all) { return; } if (idx >= list.length) { all = false; updateTop(); return; } var el = list[idx]; idx++; if (el.scrollIntoView) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); } speak(el, step); }
+step(); }
+function init(){ Array.prototype.forEach.call(document.querySelectorAll(SEL), function(el){ var text = (el.textContent || '').replace(/\s+/g, ' ').trim(); if (!text) { return; } el.setAttribute('data-say', text); if (el.tagName === 'H2') { return; } var b = document.createElement('button'), label = langOf(el) === 'zh-CN' ? '朗读这一段' : 'Read this paragraph aloud'; b.type = 'button'; b.className = 'qc-say'; b.textContent = PLAY; b.title = label; b.setAttribute('aria-label', label); b.addEventListener('click', function(){ if (current === el) { stopAll(); } else { all = false; updateTop(); speak(el, null); } }); el.insertBefore(b, el.firstChild); });
+topBtn = document.getElementById('qc-readall'); if (topBtn) { topBtn.hidden = false; topBtn.addEventListener('click', function(){ if (all) { stopAll(); } else { readAll(); } }); }
+var voiceLab = document.getElementById('qc-voice-lab'); if (voiceLab) { voiceLab.hidden = false; } var voiceSel = document.getElementById('qc-voice'); if (voiceSel) { voiceSel.addEventListener('change', function(){ stopAll(); saveVoiceName(currentReadLang(), voiceSel.value); }); } fillVoiceSelect(); if (synth.addEventListener) { synth.addEventListener('voiceschanged', fillVoiceSelect); }
+Array.prototype.forEach.call(document.querySelectorAll('[data-lang-btn]'), function(x){ x.addEventListener('click', function(){ stopAll(); window.setTimeout(updateTop, 0); window.setTimeout(fillVoiceSelect, 0); }); });
+window.addEventListener('pagehide', function(){ token++; synth.cancel(); }); if (synth.getVoices) { synth.getVoices(); } window.setTimeout(updateTop, 0); }
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); } })(); </script>
