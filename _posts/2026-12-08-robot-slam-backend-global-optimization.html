@@ -1,0 +1,157 @@
+---
+title: 'SLAM Backends and Teleports: What Global Optimization Can and Cannot Fix'
+date: 2026-12-08
+permalink: /posts/2026/12/robot-slam-backend-global-optimization/
+excerpt: "Global optimization repairs trajectories; quality gates detect bad data. A SLAM backend can fix drift and relocalization jumps, but it cannot recover motion during a tracking outage with no constraint — and it hides the errors a quality check exists to measure."
+tags:
+  - robot learning
+  - data quality
+  - SLAM
+  - imitation learning
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} .qc-readall{margin:0 0 1rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap} .qc-voice-lab{font-size:.9rem} .qc-voice-lab select{padding:.35rem .6rem;border:1px solid #888;border-radius:999px;background:transparent;font-size:.9rem;max-width:16rem} .qc-readall button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .qc-say{display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;margin:0 .45em 0 0;padding:0;border:1px solid #999;border-radius:50%;background:#fff;color:#333;font-size:.7em;line-height:1;cursor:pointer;vertical-align:.14em;font-family:inherit} .qc-say:hover,.qc-say:focus-visible{background:#222;color:#fff;border-color:#222} .qc-speaking{background:#fff6d6;box-shadow:0 0 0 .3rem #fff6d6;border-radius:2px} .qc-speaking .qc-say{background:#222;color:#fff;border-color:#222} .qc-fig{margin:1.4rem 0} .qc-fig video,.qc-fig img{width:100%;height:auto;border-radius:6px;display:block;background:#111} .qc-cap{font-size:.86rem;color:#555;margin-top:.45rem;line-height:1.45} .qc-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0} .qc-tile{border:1px solid #d5d5d5;border-radius:8px;padding:.7rem .8rem;background:#fafafa} .qc-tile b{display:block;font-size:1.5rem;line-height:1.2} .qc-tile span{font-size:.85rem;line-height:1.35} .qc-chart{margin:1.3rem 0;border:1px solid #e2e2e2;border-radius:8px;padding:.8rem 1rem;background:#fff} .qc-chart h4{margin:.1rem 0 .5rem;font-size:1rem} .qc-row,.qc-drow{display:flex;align-items:center;gap:.6rem;margin:.45rem 0} .qc-lab{width:13rem;flex:none;text-align:right;font-size:.84rem;line-height:1.25} .qc-lab small{color:#666;font-size:.76rem} .qc-track{flex:1;position:relative;height:1.1rem;background:#efefef;border-radius:4px;min-width:0} .qc-fill{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0} .qc-ci{position:absolute;top:50%;height:2px;margin-top:-1px;background:#191919;border-left:2px solid #191919;border-right:2px solid #191919;box-sizing:border-box} .qc-val{width:7.2rem;flex:none;font-size:.86rem;font-variant-numeric:tabular-nums} .qc-val small{color:#666;font-size:.76rem} .qc-dtrack{flex:1;position:relative;height:1.35rem;background:#fff;border:1px solid #e6e6e6;border-radius:4px;min-width:0} .qc-neg{position:absolute;left:0;top:0;bottom:0;background:#f3f3f3} .qc-dfill{position:absolute;top:3px;bottom:3px;border-radius:3px} .qc-zero{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#191919} .qc-dot{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#191919;border:2px solid #fff;box-sizing:border-box} .qc-axis{position:relative;height:1.1rem;margin-left:13.6rem;margin-right:7.8rem;font-size:.75rem;color:#666} .qc-axis span{position:absolute;transform:translateX(-50%)} .qc-sub{font-size:.85rem;font-weight:600;margin:.8rem 0 .2rem} .qc-srow{display:flex;align-items:center;gap:.6rem;margin:.4rem 0} .qc-slab{width:5.2rem;flex:none;font-size:.84rem;text-align:right} .qc-strip{flex:1;height:22px;border-radius:3px;display:block;min-width:0} .qc-sval{width:6rem;flex:none;font-size:.82rem;font-variant-numeric:tabular-nums} .qc-legend{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;font-size:.84rem;margin:.5rem 0} .qc-sw{display:inline-block;width:.8rem;height:.8rem;border-radius:2px;margin-right:.35rem;vertical-align:-1px} .qc-ln{display:inline-block;width:1.3rem;height:3px;border-radius:2px;margin-right:.35rem;vertical-align:3px} .qc-cgrid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem} .qc-curve{width:100%;height:auto;display:block} .qc-cgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem} .qc-cpanel .qc-sub{font-size:.8rem;line-height:1.3;min-height:2.7em;margin-top:.3rem} .qc-tick{font-size:10px;fill:#666} .qc-end{font-size:11px;font-weight:600;fill:#191919} .qc-exgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem} .qc-excell{border:1px solid #e2e2e2;border-radius:6px;padding:.4rem} .qc-ex{width:100%;height:auto;display:block} .qc-excap{font-size:.78rem;line-height:1.35;color:#333} .qc-callout{border-left:4px solid #257de0;background:#f3f8fe;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} .qc-callout.warn{border-left-color:#9c4221;background:#fdf6f1} table.qc-table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.9rem;display:table} table.qc-table th,table.qc-table td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top} table.qc-table th{background:#f0f0f0} @media (max-width:640px){ .qc-cgrid3{grid-template-columns:1fr} .qc-cpanel .qc-sub{min-height:0} .qc-lab{width:7.4rem;font-size:.76rem} .qc-val{width:4.4rem;font-size:.76rem} .qc-val small{display:block} .qc-tiles,.qc-cgrid{grid-template-columns:1fr} .qc-axis{margin-left:8rem;margin-right:5rem} .qc-slab{width:3.6rem;font-size:.76rem} .qc-sval{width:4.6rem;font-size:.74rem} } </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<div class="qc-readall"><button type="button" id="qc-readall" hidden></button> <label class="qc-voice-lab" id="qc-voice-lab" hidden>声音 / Voice <select id="qc-voice" aria-label="朗读声音 / Read-aloud voice"></select></label></div>
+<script> (function(){ var KEY='qc-gate-note-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+<div class="lang-en" lang="en">
+<h1>SLAM Backends and Teleports: What Global Optimization Can and Cannot Fix</h1>
+<p>Global optimization repairs trajectories; quality gates detect bad data — and why the right pipeline runs gates first, optimization second, and gates again</p>
+<p><em>December 8, 2026 · Bilingual research note · Analysis only</em></p>
+<p><b>Thesis:</b> Global optimization repairs trajectories; quality gates detect bad data. They are not substitutes. The right pipeline is gates → global optimization → gates again. A backend can fix drift and relocalization jumps, but it cannot recover motion during a tracking outage with no constraint — and it hides the very errors a QC method exists to measure.</p>
+<h2>1. What LoopSmart does</h2>
+<p><a href="https://arxiv.org/abs/1801.01572">LoopSmart: Smart Visual SLAM Through Surface Loop Closure</a> (Zhang &amp; Chen, arXiv:1801.01572, Jan 2018) combines two things:</p>
+<ul>
+<li><b>Sparse feature matching</b> for visual odometry, plus global camera-pose fine-tuning when a dense loop is detected.</li>
+<li><b>Dense surface alignment</b> for closing large loops and fixing surface mismatch — with a CUDA-based global point cloud registration method and a map-content-dependent loop verification method.</li>
+</ul>
+<p>It reports better camera-trajectory and surface-reconstruction accuracy than the state of the art at the time.</p>
+<h2>2. What a backend can fix</h2>
+<p>A backend — loop-closure detection + pose-graph optimization + bundle adjustment + a robust kernel (Huber) — re-solves the whole trajectory against all constraints at once. That buys three things:</p>
+<ul>
+<li><b>Drift gets distributed.</b> Small per-frame errors that accumulate into a jump are spread across the trajectory instead of appearing as one teleport.</li>
+<li><b>Relocalization jumps get pulled back.</b> If a re-localized segment closes a loop with an earlier part of the trajectory, the optimizer pulls it into consistency.</li>
+<li><b>False loop closures get rejected.</b> Loop verification matters because a <em>wrong</em> loop closure is itself a source of teleports — it snaps the trajectory to a false constraint.</li>
+</ul>
+<p>So for drift-type and relocalization-jump-type teleports, a backend is the principled fix.</p>
+<h2>3. What a backend cannot fix</h2>
+<p><b>A tracking outage with no constraint.</b> The clearest case in our own data is umiSample Episode 7: about 5 seconds of tracking loss, gripper pose jumping at up to ~43 m/s, z dropping to −3.08 m. Between the before and after segments there is no overlapping view and no constraint linking them. No optimizer can invent the missing motion. That is why the Episode 7 repair needed a motion model plus an independent witness — the other arm's IMU (arm 2's own IMU was fully dead, 5,170 frames zero) — with batch smoothing and loop closure, Huber loss with a 10 mm kink. It repaired 476 frames: arm 2 peak jump 42.9 → 1.73 m/s, minimum z −3.08 → +0.05 m.</p>
+<p><b>Scale.</b> The egosample VO scale error (median 12.16× projective distortion) is a calibration problem, not a backend problem. A backend cannot fix a wrong focal length or baseline; the fix was to use the published stereo calibration as-is. See <a href="https://cnpcshangbo.github.io/posts/2026/12/robot-data-what-to-ask-for/">Note 3</a> and <a href="https://cnpcshangbo.github.io/posts/2026/12/robot-data-independent-witnesses/">Note 6</a>.</p>
+<p><b>The dense part of LoopSmart is the wrong tool for a gripper.</b> Its dense surface alignment is built for RGB-D scene reconstruction. What transfers to a handheld gripper is the other half: sparse global fine-tuning and loop verification.</p>
+<h2>4. Why a backend cannot replace the gates</h2>
+<p>An optimizer's job is to make the trajectory look smooth. It absorbs a teleport into a stretch of fast motion — and after that, the number a QC method exists to report is gone. Without the gates, there is no way to say "0.166% of arm-frames are teleports" (706 of 425,288 in our full corpus; Gate 2 marks pose errors with 90% precision by camera check), and no way to say whether a repair made the data cleaner or just smoother.</p>
+<p>The gates are the measurement. The backend is the repair. Measuring and repairing are different jobs, and conflating them destroys the measurement.</p>
+<h2>5. The combined pipeline</h2>
+<ol>
+<li><b>Gates first: detect and score.</b> Flag teleports, frozen frames, sync loss, z drops. Keep the counts — they are the QC result.</li>
+<li><b>Global optimization second: repair.</b> Use the good frames as constraints; downweight or exclude the flagged frames. This is the principled upgrade of the Episode 7 fusion repair (check 2).</li>
+<li><b>Gates again: verify.</b> Re-run the gates on the repaired trajectory. A repair that introduces new flags is a bad repair; a repair that removes flags without inventing motion is a good one.</li>
+</ol>
+<p>This is standard practice, not a new invention: robust bundle adjustment already depends on a front-end that rejects outliers. The gates <em>are</em> that outlier rejection, made explicit and measurable.</p>
+<h2>6. What to try next</h2>
+<ul>
+<li><b>A pose-graph backend on the worst episodes.</b> Run a proper pose-graph + bundle-adjustment backend on Episode 7 and on the FastUMI 437-frame frozen hold (Fold_the_Suit ep 1615, arm 1, video-verified tracking outage) as the full version of check (2), and score it with the gates before/after. The Episode 7 repair is the baseline to beat.</li>
+<li><b>Mind the constraint budget.</b> FastUMI-100K carries no IMU, depth, encoders, mocap, or per-episode calibration, and its <code>action</code> carries no independent information — so a backend there has fewer constraints to work with, and the gain will be smaller than on data with an IMU witness. Say so when reporting the result.</li>
+<li><b>Do not re-litigate scale here.</b> Scale is settled by calibration, not by optimization.</li>
+</ul>
+<h2>Limitations</h2>
+<ul>
+<li>LoopSmart (2018) is one backend design, not the state of the art; modern visual-inertial and learned backends may do better, and this note does not survey them.</li>
+<li>No backend has been run on our data yet — the combined pipeline in §5 is a proposal, not a result. The FastUMI-100K validation is done and its numbers are used in §6 and the References; the DROID validation, the Stage 1 lrfix readout, and a RINSE-vs-gate comparison are still pending. An addendum will follow when they land.</li>
+<li>The "gates hide nothing, optimizers hide errors" distinction is conceptual; the exact amount a given optimizer absorbs depends on its robust kernel and weights, which is why §5 insists on re-running the gates after repair.</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li>Zhang, G. &amp; Chen, Y. LoopSmart: Smart Visual SLAM Through Surface Loop Closure. arXiv:1801.01572 (2018). <a href="https://arxiv.org/abs/1801.01572">https://arxiv.org/abs/1801.01572</a></li>
+<li>Note 3: What Public Robot Data Can and Cannot Prove About Data Quality, and What to Ask For Next. <a href="https://cnpcshangbo.github.io/posts/2026/12/robot-data-what-to-ask-for/">https://cnpcshangbo.github.io/posts/2026/12/robot-data-what-to-ask-for/</a></li>
+<li>Note 6: Triangulation and independent witnesses. <a href="https://cnpcshangbo.github.io/posts/2026/12/robot-data-independent-witnesses/">https://cnpcshangbo.github.io/posts/2026/12/robot-data-independent-witnesses/</a></li>
+<li>Note 7: The question nobody asks: did the sensor lie? (Data-quality screening methodology.) <a href="https://cnpcshangbo.github.io/posts/2026/12/robot-data-quality-screening-methods/">https://cnpcshangbo.github.io/posts/2026/12/robot-data-quality-screening-methods/</a></li>
+<li>FastUMI-100K gate validation (042343, 2026-12-08): teleport rate 0.0062% (514 / 8,246,039 arm-frames); longest frozen hold 437 frames = 21.9 s.</li>
+</ul>
+</div>
+<div class="lang-zh" lang="zh-CN" hidden>
+<h1>SLAM 后端与瞬移：全局优化能修什么、不能修什么</h1>
+<p>全局优化负责修轨迹，质量门负责检出坏数据——正确的管线是门先检、优化再修、修完再过一遍门</p>
+<p><em>2026年12月8日 · 双语研究笔记 · 仅做分析</em></p>
+<p><b>论点：</b>全局优化负责修轨迹，质量门负责检出坏数据，两者不是替代关系。正确的管线是：门先检 → 全局优化去修 → 修完再过一遍门。后端能修漂移和重定位跳变，但修不了没有任何约束的跟踪丢失段；而且它会把 QC 本来要量的误差藏起来。</p>
+<h2>1. LoopSmart 是做什么的</h2>
+<p><a href="https://arxiv.org/abs/1801.01572">LoopSmart: Smart Visual SLAM Through Surface Loop Closure</a>（Zhang &amp; Chen，arXiv:1801.01572，2018 年 1 月）把两件事合在一起：</p>
+<ul>
+<li><b>稀疏特征匹配</b>做视觉里程计，检测到稠密回环时全局微调相机位姿。</li>
+<li><b>稠密表面对齐</b>闭合大回环、修表面错位——用了一个 CUDA 全局点云配准方法和一个按地图内容来的回环验证方法。</li>
+</ul>
+<p>它在相机轨迹和表面重建精度上超过了当时的最好方法。</p>
+<h2>2. 后端能修什么</h2>
+<p>后端——回环检测 + 位姿图优化 + 光束法平差 + 鲁棒核（Huber）——把整条轨迹按所有约束重算一遍。这带来三点：</p>
+<ul>
+<li><b>漂移被摊平。</b>逐帧积累成跳变的小误差被摊到整条轨迹上，而不是表现为一次瞬移。</li>
+<li><b>重定位跳变被拉回。</b>重定位后的那段如果能和之前闭上环，优化器会把它拉回一致。</li>
+<li><b>错误的回环被拒掉。</b>回环验证之所以重要，是因为<em>错的</em>回环本身就是瞬移的一个来源——它会把轨迹按到一个错误的约束上。</li>
+</ul>
+<p>所以对“漂移型”和“重定位跳变型”的瞬移，后端是正解。</p>
+<h2>3. 后端修不了什么</h2>
+<p><b>没有任何约束的跟踪丢失段。</b>我们自己数据里最清楚的例子是 umiSample Episode 7：约 5 秒跟踪丢失，夹持器位姿以最高约 43 m/s 跳变，z 跌至 −3.08 m。前后两段之间没有任何重叠视野、没有任何约束能连起来。再强的优化器也变不出中间的运动。所以当时修它要用运动模型 + 独立见证——另一只手臂的 IMU（手臂 2 自己的 IMU 全程是死的，5,170 帧为零）——再加批量平滑与回环，Huber 损失拐点 10 mm。共修复 476 帧：手臂 2 峰值跳变 42.9 → 1.73 m/s，最低 z −3.08 → +0.05 m。</p>
+<p><b>尺度。</b>egosample 的 VO 尺度误差（中位数 12.16 倍投影失真）是标定问题，不是后端问题。后端修不了错的焦距或基线；修法是原样采用已发表的双目标定。见<a href="https://cnpcshangbo.github.io/posts/2026/12/robot-data-what-to-ask-for/">笔记 3</a>与<a href="https://cnpcshangbo.github.io/posts/2026/12/robot-data-independent-witnesses/">笔记 6</a>。</p>
+<p><b>LoopSmart 的稠密部分对夹持器不对口。</b>它的稠密表面对齐是为 RGB-D 大场景重建设计的。能搬到手持夹持器上的是另一半：稀疏全局微调与回环验证。</p>
+<h2>4. 后端为什么替不了门</h2>
+<p>优化器的工作就是让轨迹看起来平滑。它会把一次瞬移“吸收”成一段快速运动——修完之后，QC 本来要报的那个数就没了。没有门，就没法说“0.166% 的手臂帧是瞬移”（全集 706 / 425,288 帧；Gate 2 经相机核查标记精度 90%），也没法说一次修复是让数据更干净了、还是只让它看起来更平滑了。</p>
+<p>门是测量，后端是修复。测量和修复是两件不同的事，把它们混在一起，测量就没了。</p>
+<h2>5. 串起来的管线</h2>
+<ol>
+<li><b>门先检：检出并打分。</b>标出瞬移、冻结帧、同步丢失、z 跌穿。把数字留下来——它们就是 QC 结果。</li>
+<li><b>全局优化再修。</b>拿好帧当约束，坏帧降权或排除。这是 Episode 7 融合修复（检查 2）的正经升级版。</li>
+<li><b>修完再过一遍门验证。</b>修复后引入新 flag 的是坏修复；去掉 flag 又没编造运动的是好修复。</li>
+</ol>
+<p>这不是新发明，是常规做法：鲁棒光束法平差本来就依赖前端剔除外点。门就是那个外点剔除，只不过把它做成了显式的、可度量的。</p>
+<h2>6. 下一步值得试的</h2>
+<ul>
+<li><b>在最坏的 episode 上跑一次正经的位姿图后端。</b>在 Episode 7 和 FastUMI 那个 437 帧冻结（Fold_the_Suit ep 1615，手臂 1，视频证实是跟踪丢失）上跑位姿图 + 光束法平差，当作检查（2）的完整版，修前后都用门打分。Episode 7 的融合修复就是要超过的基线。</li>
+<li><b>注意约束预算。</b>FastUMI-100K 没有 IMU、深度、编码器、动捕或逐 episode 标定，<code>action</code> 也不含独立信息——所以在它身上后端能用的约束更少，提升会比有 IMU 见证的数据上小。报结果时要明说这一点。</li>
+<li><b>尺度问题不要在这里重吵。</b>尺度由标定解决，不由优化解决。</li>
+</ul>
+<h2>局限</h2>
+<ul>
+<li>LoopSmart（2018）只是一种后端设计，不是最新水平；现代视觉惯性后端和学习式后端可能更好，本篇没有综述它们。</li>
+<li>我们的数据上还没有真正跑过后端——第 5 节的串联管线是提议，不是结果。FastUMI-100K 验证已经完成，其数字用在第 6 节和参考文献里；DROID 验证、Stage 1 结果和 RINSE 对比仍在进行中，结果出来后会补附录。</li>
+<li>“门不藏东西、优化器会藏误差”这个区分是概念上的；具体一个优化器吸收掉多少，取决于它的鲁棒核和权重——所以第 5 节才坚持修完要重过一遍门。</li>
+</ul>
+<h2>参考文献</h2>
+<ul>
+<li>Zhang, G. &amp; Chen, Y. LoopSmart: Smart Visual SLAM Through Surface Loop Closure. arXiv:1801.01572 (2018). <a href="https://arxiv.org/abs/1801.01572">https://arxiv.org/abs/1801.01572</a></li>
+<li>笔记 3：What Public Robot Data Can and Cannot Prove About Data Quality, and What to Ask For Next. <a href="https://cnpcshangbo.github.io/posts/2026/12/robot-data-what-to-ask-for/">https://cnpcshangbo.github.io/posts/2026/12/robot-data-what-to-ask-for/</a></li>
+<li>笔记 6：Triangulation and independent witnesses. <a href="https://cnpcshangbo.github.io/posts/2026/12/robot-data-independent-witnesses/">https://cnpcshangbo.github.io/posts/2026/12/robot-data-independent-witnesses/</a></li>
+<li>笔记 7：The question nobody asks: did the sensor lie?（数据质量筛选方法论）<a href="https://cnpcshangbo.github.io/posts/2026/12/robot-data-quality-screening-methods/">https://cnpcshangbo.github.io/posts/2026/12/robot-data-quality-screening-methods/</a></li>
+<li>FastUMI-100K 门验证（042343，2026-12-08）：瞬移率 0.0062%（514 / 8,246,039 臂帧）；最长冻结 437 帧 = 21.9 秒。</li>
+</ul>
+</div>
+<script> (function(){ var synth = window.speechSynthesis; if (!synth || typeof window.SpeechSynthesisUtterance === 'undefined') { return; }
+var SEL = '.lang-en p, .lang-en li, .lang-en h2, .lang-zh p, .lang-zh li, .lang-zh h2, .qc-cap > .lang-en, .qc-cap > .lang-zh';
+var PLAY = '▶︎', STOP = '■';
+var token = 0, current = null, all = false, topBtn = null;
+function langOf(el){ return el.closest('.lang-zh') ? 'zh-CN' : 'en-US'; }
+function pageIsZh(){ return document.documentElement.getAttribute('lang') === 'zh-CN'; }
+function chunks(text){ var out = [], cur = '', i, c, nx, brk; for (i = 0; i < text.length; i++) { c = text.charAt(i); nx = text.charAt(i + 1); cur += c; brk = ('。！？；'.indexOf(c) >= 0) || (('.!?;:'.indexOf(c) >= 0) && (nx === ' ' || nx === '')); if (brk && cur.length >= 40) { out.push(cur); cur = ''; } else if (cur.length >= 220 && (c === ' ' || c === '，' || c === ',')) { out.push(cur); cur = ''; } } if (cur.replace(/\s/g, '')) { out.push(cur); } return out; }
+function voiceKey(lang){ return 'qc-voice-choice-' + lang.toLowerCase(); }
+function savedVoiceName(lang){ try { return localStorage.getItem(voiceKey(lang)) || ''; } catch (e) { return ''; } }
+function saveVoiceName(lang, name){ try { if (name) { localStorage.setItem(voiceKey(lang), name); } else { localStorage.removeItem(voiceKey(lang)); } } catch (e) {} }
+function preferredVoiceNames(lang){ if (lang.toLowerCase() === 'zh-cn') { return ['Lili (Premium)', 'Tingting (Enhanced)']; } return []; }
+function findVoice(lang, name){ var vs = synth.getVoices() || [], i; for (i = 0; i < vs.length; i++) { if (vs[i].name === name && vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase() === lang.toLowerCase()) { return vs[i]; } } return null; }
+function pickVoice(lang){ var vs = synth.getVoices() || [], i, pre = lang.slice(0, 2).toLowerCase(), saved = savedVoiceName(lang), v = saved ? findVoice(lang, saved) : null, prefs, p; if (v) { return v; } prefs = preferredVoiceNames(lang); for (p = 0; p < prefs.length; p++) { v = findVoice(lang, prefs[p]); if (v) { return v; } } for (i = 0; i < vs.length; i++) { if (vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase() === lang.toLowerCase()) { return vs[i]; } } for (i = 0; i < vs.length; i++) { if (vs[i].lang && vs[i].lang.toLowerCase().indexOf(pre) === 0) { return vs[i]; } } return null; }
+function currentReadLang(){ return pageIsZh() ? 'zh-CN' : 'en-US'; }
+function fillVoiceSelect(){ var sel = document.getElementById('qc-voice'); if (!sel) { return; } var lang = currentReadLang(), vs = synth.getVoices() || [], list = [], i, saved = savedVoiceName(lang), opt, want, found = false, pv; for (i = 0; i < vs.length; i++) { if (vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase() === lang.toLowerCase()) { list.push(vs[i]); } } list.sort(function(a, b){ return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0); }); sel.innerHTML = ''; if (!list.length) { opt = document.createElement('option'); opt.textContent = '加载中… / Loading…'; opt.disabled = true; sel.appendChild(opt); return; } want = saved; for (i = 0; i < list.length; i++) { if (list[i].name === want) { found = true; } } if (!found) { pv = pickVoice(lang); want = pv ? pv.name : list[0].name; } for (i = 0; i < list.length; i++) { opt = document.createElement('option'); opt.value = list[i].name; opt.textContent = list[i].name; if (list[i].name === want) { opt.selected = true; } sel.appendChild(opt); } }
+function clearMark(){ if (current) { current.classList.remove('qc-speaking'); var b = current.querySelector('.qc-say'); if (b) { b.textContent = PLAY; } current = null; } }
+function updateTop(){ if (!topBtn) { return; } var zh = pageIsZh(); topBtn.textContent = all ? (zh ? STOP + ' 停止朗读' : STOP + ' Stop reading') : (zh ? PLAY + ' 朗读全文' : PLAY + ' Read the whole note aloud'); }
+function stopAll(){ token++; synth.cancel(); clearMark(); all = false; updateTop(); }
+function speak(el, done){ token++; synth.cancel(); clearMark(); var my = token, parts = chunks(el.getAttribute('data-say') || ''), i = 0, lang = langOf(el), voice = pickVoice(lang); current = el; el.classList.add('qc-speaking'); var b = el.querySelector('.qc-say'); if (b) { b.textContent = STOP; }
+function next(){ if (my !== token) { return; } if (i >= parts.length) { clearMark(); if (done) { done(); } return; } var u = new window.SpeechSynthesisUtterance(parts[i]); i++; u.lang = lang; if (voice) { u.voice = voice; } u.onend = next; u.onerror = function(){ if (my === token) { clearMark(); all = false; updateTop(); } }; synth.speak(u); }
+window.setTimeout(next, 80); }
+function readAll(){ var want = pageIsZh() ? 'zh-CN' : 'en-US', list = Array.prototype.filter.call(document.querySelectorAll(SEL), function(el){ return el.hasAttribute('data-say') && langOf(el) === want; }), idx = 0; all = true; updateTop();
+function step(){ if (!all) { return; } if (idx >= list.length) { all = false; updateTop(); return; } var el = list[idx]; idx++; if (el.scrollIntoView) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); } speak(el, step); }
+step(); }
+function init(){ Array.prototype.forEach.call(document.querySelectorAll(SEL), function(el){ var text = (el.textContent || '').replace(/\s+/g, ' ').trim(); if (!text) { return; } el.setAttribute('data-say', text); if (el.tagName === 'H2') { return; } var b = document.createElement('button'), label = langOf(el) === 'zh-CN' ? '朗读这一段' : 'Read this paragraph aloud'; b.type = 'button'; b.className = 'qc-say'; b.textContent = PLAY; b.title = label; b.setAttribute('aria-label', label); b.addEventListener('click', function(){ if (current === el) { stopAll(); } else { all = false; updateTop(); speak(el, null); } }); el.insertBefore(b, el.firstChild); });
+topBtn = document.getElementById('qc-readall'); if (topBtn) { topBtn.hidden = false; topBtn.addEventListener('click', function(){ if (all) { stopAll(); } else { readAll(); } }); }
+var voiceLab = document.getElementById('qc-voice-lab'); if (voiceLab) { voiceLab.hidden = false; } var voiceSel = document.getElementById('qc-voice'); if (voiceSel) { voiceSel.addEventListener('change', function(){ stopAll(); saveVoiceName(currentReadLang(), voiceSel.value); }); } fillVoiceSelect(); if (synth.addEventListener) { synth.addEventListener('voiceschanged', fillVoiceSelect); }
+Array.prototype.forEach.call(document.querySelectorAll('[data-lang-btn]'), function(x){ x.addEventListener('click', function(){ stopAll(); window.setTimeout(updateTop, 0); window.setTimeout(fillVoiceSelect, 0); }); });
+window.addEventListener('pagehide', function(){ token++; synth.cancel(); }); if (synth.getVoices) { synth.getVoices(); } window.setTimeout(updateTop, 0); }
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); } })(); </script>
