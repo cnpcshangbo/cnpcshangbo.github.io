@@ -18,7 +18,7 @@ toc: false
 <div class="lang-en" lang="en">
 <h1>Does the Starpilot Pipeline Meet the Bar? A Verdict and an Improvement Plan</h1>
 <p>The question this note answers is the one the six-month expansion plan depends on: before Starpilot collects ten or a hundred times more data, is the current pipeline good enough — and if not, what has to change, in what order? The answer is no, not yet. This note gives the verdict with the evidence, defines "good enough" per stage so the verdict is checkable, and lays out the improvement plan in strict priority order. Every number here is measured on Starpilot's public data or on the external datasets validated against it; literature claims that come from a ChatGPT literature review are marked <b>[UNVERIFIED]</b> — that review's own author describes it as a multi-query web review, not a verified Deep Research execution, and several cited items are late-2026 preprints.</p>
-<p><em>December 9, 2026 · Bilingual research note · Verdict and plan · Updated Dec 9 — depth correction + RGB-D lever (§8)</em></p>
+<p><em>December 9, 2026 · Bilingual research note · Verdict and plan · Updated Dec 9 — depth correction + RGB-D lever (§8); references completed from the ChatGPT review (§9)</em></p>
 <p><b>Thesis:</b> The pipeline fails at every stage that matters — poses, tracking, production-data integrity, and training — but the failures are diagnosed, not mysterious, and they have a strict order. The frontend comes first, because no backend can fix a tracker that reports success while frozen; then the head; then a world reference; then the joint estimator; then the QA infrastructure and the collection spec that stop the failures from being produced in the first place.</p>
 <h2>1. The verdict: no — four pieces of evidence</h2>
 <table class="qc-table">
@@ -105,20 +105,34 @@ toc: false
 <p><b>What does not change — stated plainly.</b> No calibration file exists in any gripper dataset, so RGB-D is blocked until intrinsics are found or estimated, and the depth encoding and scale are unverified. The mobile rig has no depth sensor, so every measured number in this note — best fusion 56.3 / 75.3 / 35.2 / 106.5 mm, best window 34.2 mm, no window under 20 mm, the freeze, the 31 mm head error — is unaffected. Depth gives no head translation (there is no head camera in the fixed-cell data) and does not fix the undocumented pose provenance. The verdict stands: the pipeline does not meet the bar, because it was measured on the mobile rig. RGB-D is a line under test, not a proven fix, and it does not soften the verdict.</p>
 <h2>9. References</h2>
 <ul>
-<li>Local evidence: <code>starpilot-review/SYNTHESIS.md</code>; Note 11, <em>The Tracking Pipeline As It Is</em> (<code>/posts/2026/12/umi-pipeline-stocktake/</code>); Note 12, <em>One Global Optimization for Three Cameras</em> (draft, 2026-12-09); <code>mobile-rig-ep2b-frontend-20261209.md</code>; <code>droid-fastumi-freeze-test-20261209.md</code>; <code>b2-gate-rederivation-20261209.md</code>; <code>pantheon-argus-qa-test-20261209.md</code>; <code>research_notes/umi-companies-20261209/report.md</code>; <code>chatgpt-multi-camera-deep-research-20261209.md</code>; <code>starpilot-datasets-full-inventory-20261209.md</code>.</li>
+<li>Local evidence: <code>starpilot-review/SYNTHESIS.md</code>; Note 11, <em>The Tracking Pipeline As It Is</em> (<code>/posts/2026/12/umi-pipeline-stocktake/</code>); Note 12, <em>One Global Optimization for Three Cameras</em> (<code>/posts/2026/12/multi-camera-global-optimization/</code>); <code>mobile-rig-ep2b-frontend-20261209.md</code>; <code>droid-fastumi-freeze-test-20261209.md</code>; <code>b2-gate-rederivation-20261209.md</code>; <code>pantheon-argus-qa-test-20261209.md</code>; <code>research_notes/umi-companies-20261209/report.md</code>; <code>chatgpt-multi-camera-deep-research-20261209.md</code>; <code>starpilot-datasets-full-inventory-20261209.md</code>.</li>
 <li>Chi, C., et al. Universal Manipulation Interface. RSS 2024. <a href="https://arxiv.org/abs/2402.10329">arXiv:2402.10329</a></li>
 <li>Bescos, B., et al. DynaSLAM. IEEE RA-L 2018. <a href="https://arxiv.org/abs/1806.05620">arXiv:1806.05620</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
 <li>Bescos, B., et al. DynaSLAM II. IEEE RA-L 2021. <a href="https://arxiv.org/abs/2010.07820">arXiv:2010.07820</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
 <li>Yang, Y., et al. Online Self-Calibration for Visual-Inertial Navigation Systems: Models, Analysis and Degeneracy. <a href="https://arxiv.org/abs/2201.09170">arXiv:2201.09170</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
-<li>TagSLAM: Flexible SLAM with Tags (GTSAM-based) — <b>[UNVERIFIED — via ChatGPT review; URL not captured]</b></li>
+<li>Pfrommer, B., et al. TagSLAM: Robust SLAM with Fiducial Markers. <a href="https://arxiv.org/abs/1910.00679">arXiv:1910.00679</a>; project site <a href="https://berndpfrommer.github.io/tagslam_web/">berndpfrommer.github.io/tagslam_web</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
 <li>"A Head Camera Is (Almost) All You Need" (Max Robotics, 2026) — <b>[UNVERIFIED — via ChatGPT review; URL not captured]</b></li>
-<li>YUBI — Yielding Universal Bidirectional Interface (AIRoA, CoRL 2026) — <b>[UNVERIFIED — via ChatGPT review; URL not captured]</b></li>
+<li>YUBI — Yielding Universal Bidigital Interface (AIRoA, CoRL 2026) — <b>[UNVERIFIED — via ChatGPT review; URL not captured]</b></li>
+<li>Muñoz-Salinas, R., et al. UcoSLAM: Simultaneous Localization and Mapping by Fusion of KeyPoints and Squared Planar Markers. Pattern Recognition, 2020. <a href="https://arxiv.org/abs/1902.03729">arXiv:1902.03729</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
+<li>Wang, C., et al. DexCap: Scalable and Portable Mocap Data Collection System for Dexterous Manipulation. <a href="https://arxiv.org/abs/2403.07788">arXiv:2403.07788</a>; project page <a href="https://dex-cap.github.io/">dex-cap.github.io</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
+<li>Hwang, G., et al. AnchorHEC: Targetless Hand-Eye Calibration of Wrist and Fixed Cameras. <a href="https://arxiv.org/abs/2611.02884">arXiv:2611.02884</a> (preprint, Nov 2026) <b>[UNVERIFIED — via ChatGPT review]</b></li>
+<li>Campos, C., et al. ORB-SLAM3: An Accurate Open-Source Library for Visual, Visual-Inertial and Multi-Map SLAM. IEEE Transactions on Robotics 37(6), 2021. Code: <a href="https://github.com/UZ-SLAMLab/ORB_SLAM3">UZ-SLAMLab/ORB_SLAM3</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
+<li>GTSAM: Georgia Tech Smoothing and Mapping library (factor-graph optimizer). <a href="https://github.com/borglab/gtsam">borglab/gtsam</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
+<li>Qin, T., et al. VINS-Fusion: an optimization-based multi-sensor state estimator. <a href="https://github.com/HKUST-Aerial-Robotics/VINS-Fusion">HKUST-Aerial-Robotics/VINS-Fusion</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
+<li>Usenko, V., et al. Basalt: visual-inertial odometry and mapping (GitHub mirror; canonical repository on GitLab). <a href="https://github.com/VladyslavUsenko/basalt">VladyslavUsenko/basalt</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
+<li>Leutenegger, S. OKVIS2: Realtime Scalable Visual-Inertial SLAM with Loop Closure. arXiv, 2022. Code: <a href="https://github.com/ethz-mrl/okvis2">ethz-mrl/okvis2</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
+<li>TIMA SLAM: Tracking Independently and Mapping Altogether for an Uncalibrated Multi-Camera System — <b>[UNVERIFIED — via ChatGPT review; URL not captured]</b></li>
+<li>Scale Recovery in Multicamera Cluster SLAM with Non-overlapping Fields of View (2014) — <b>[UNVERIFIED — via ChatGPT review; URL not captured]</b></li>
+<li>Fiducial Markers for Pose Estimation (2021) — experimental comparison of ArUco, AprilTag, ARTag and STag — <b>[UNVERIFIED — via ChatGPT review; URL not captured]</b></li>
+<li>OpenMAVIS — multi-camera extension of ORB-SLAM3 — <b>[UNVERIFIED — via ChatGPT review; URL not captured]</b></li>
+<li>Kimera — modular visual-inertial odometry and mapping — <b>[UNVERIFIED — via ChatGPT review; URL not captured]</b></li>
+<li>Kalibr — camera–IMU calibration toolbox — <b>[UNVERIFIED — via ChatGPT review; URL not captured]</b></li>
 </ul>
 </div>
 <div class="lang-zh" lang="zh">
 <h1>Starpilot 的 pipeline 达标吗？一个结论和一份改进计划</h1>
 <p>这篇笔记回答的问题，就是六个月扩张计划的前提：Starpilot 在把数据量放大十倍一百倍之前，现在的 pipeline 够不够好——如果不够，要改什么，按什么顺序改？答案是：还不够。这篇笔记给出带证据的结论，按阶段定义“够好”到什么程度（让结论可以检验），再按严格的优先级列出改进计划。这里的每个数字都是在 Starpilot 的公开数据或我们验证过的外部数据集上实测的；来自 ChatGPT 文献综述的说法标为 <b>[未核实]</b>——那份综述的作者自己也说它是一次多查询网络综述，不是核实过的 Deep Research 执行，引的几篇还是 2026 年底的预印本。</p>
-<p><em>2026 年 12 月 9 日 · 中英双语研究笔记 · 结论与计划 · 12 月 9 日更新——depth 更正 + RGB-D 杠杆（§8）</em></p>
+<p><em>2026 年 12 月 9 日 · 中英双语研究笔记 · 结论与计划 · 12 月 9 日更新——depth 更正 + RGB-D 杠杆（§8）；参考文献补齐 ChatGPT 综述引文（§9）</em></p>
 <p><b>论点：</b>pipeline 在每个关键阶段都不达标——位姿、跟踪、生产数据完整性、训练——但这些失败都已经诊断清楚了，不神秘，而且有严格的顺序。前端最先，因为后端修不了一个一边冻结一边报成功的跟踪器；然后是头；然后是世界参考；然后是联合估计器；最后是 QA 基础设施和采集规范——让这些失败从一开始就不要被生产出来。</p>
 <h2>1. 结论：不达标——四条证据</h2>
 <table class="qc-table">
@@ -205,13 +219,27 @@ toc: false
 <p><b>什么没变——明说。</b>没有任何一个夹爪数据集带标定文件，所以 RGB-D 要等内参找到或估计出来才能做，深度编码和尺度也没验证过。移动 rig 没有深度传感器，所以这篇笔记里的每个实测数字——最好融合 56.3 / 75.3 / 35.2 / 106.5 毫米、最好窗口 34.2 毫米、没有窗口低于 20 毫米、冻结、头 31 毫米误差——都不受影响。深度给不了头平移（固定工位没有头相机），也修不好来源无文档的位姿。结论不变：pipeline 不达标，因为它是在移动 rig 上实测的。RGB-D 是一条在测的线，不是已证明的解法，也不会让结论变软。</p>
 <h2>9. 参考</h2>
 <ul>
-<li>本地证据：<code>starpilot-review/SYNTHESIS.md</code>；Note 11《The Tracking Pipeline As It Is》（<code>/posts/2026/12/umi-pipeline-stocktake/</code>）；Note 12《One Global Optimization for Three Cameras》（草稿，2026-12-09）；<code>mobile-rig-ep2b-frontend-20261209.md</code>；<code>droid-fastumi-freeze-test-20261209.md</code>；<code>b2-gate-rederivation-20261209.md</code>；<code>pantheon-argus-qa-test-20261209.md</code>；<code>research_notes/umi-companies-20261209/report.md</code>；<code>chatgpt-multi-camera-deep-research-20261209.md</code>；<code>starpilot-datasets-full-inventory-20261209.md</code>。</li>
+<li>本地证据：<code>starpilot-review/SYNTHESIS.md</code>；Note 11《The Tracking Pipeline As It Is》（<code>/posts/2026/12/umi-pipeline-stocktake/</code>）；Note 12《One Global Optimization for Three Cameras》（<code>/posts/2026/12/multi-camera-global-optimization/</code>）；<code>mobile-rig-ep2b-frontend-20261209.md</code>；<code>droid-fastumi-freeze-test-20261209.md</code>；<code>b2-gate-rederivation-20261209.md</code>；<code>pantheon-argus-qa-test-20261209.md</code>；<code>research_notes/umi-companies-20261209/report.md</code>；<code>chatgpt-multi-camera-deep-research-20261209.md</code>；<code>starpilot-datasets-full-inventory-20261209.md</code>。</li>
 <li>Chi, C., et al. Universal Manipulation Interface. RSS 2024. <a href="https://arxiv.org/abs/2402.10329">arXiv:2402.10329</a></li>
 <li>Bescos, B., et al. DynaSLAM. IEEE RA-L 2018. <a href="https://arxiv.org/abs/1806.05620">arXiv:1806.05620</a> <b>[未核实——经 ChatGPT 综述]</b></li>
 <li>Bescos, B., et al. DynaSLAM II. IEEE RA-L 2021. <a href="https://arxiv.org/abs/2010.07820">arXiv:2010.07820</a> <b>[未核实——经 ChatGPT 综述]</b></li>
 <li>Yang, Y., et al. Online Self-Calibration for Visual-Inertial Navigation Systems: Models, Analysis and Degeneracy. <a href="https://arxiv.org/abs/2201.09170">arXiv:2201.09170</a> <b>[未核实——经 ChatGPT 综述]</b></li>
-<li>TagSLAM: Flexible SLAM with Tags（基于 GTSAM）——<b>[未核实——经 ChatGPT 综述；链接未取到]</b></li>
+<li>Pfrommer, B., et al. TagSLAM: Robust SLAM with Fiducial Markers. <a href="https://arxiv.org/abs/1910.00679">arXiv:1910.00679</a>；项目页 <a href="https://berndpfrommer.github.io/tagslam_web/">berndpfrommer.github.io/tagslam_web</a> <b>[未核实——经 ChatGPT 综述]</b></li>
 <li>“A Head Camera Is (Almost) All You Need”（Max Robotics，2026）——<b>[未核实——经 ChatGPT 综述；链接未取到]</b></li>
-<li>YUBI — Yielding Universal Bidirectional Interface（AIRoA，CoRL 2026）——<b>[未核实——经 ChatGPT 综述；链接未取到]</b></li>
+<li>YUBI — Yielding Universal Bidigital Interface（AIRoA，CoRL 2026）——<b>[未核实——经 ChatGPT 综述；链接未取到]</b></li>
+<li>Muñoz-Salinas, R., et al. UcoSLAM: Simultaneous Localization and Mapping by Fusion of KeyPoints and Squared Planar Markers. Pattern Recognition, 2020. <a href="https://arxiv.org/abs/1902.03729">arXiv:1902.03729</a> <b>[未核实——经 ChatGPT 综述]</b></li>
+<li>Wang, C., et al. DexCap: Scalable and Portable Mocap Data Collection System for Dexterous Manipulation. <a href="https://arxiv.org/abs/2403.07788">arXiv:2403.07788</a>；项目页 <a href="https://dex-cap.github.io/">dex-cap.github.io</a> <b>[未核实——经 ChatGPT 综述]</b></li>
+<li>Hwang, G., et al. AnchorHEC: Targetless Hand-Eye Calibration of Wrist and Fixed Cameras. <a href="https://arxiv.org/abs/2611.02884">arXiv:2611.02884</a>（2026 年 11 月预印本）<b>[未核实——经 ChatGPT 综述]</b></li>
+<li>Campos, C., et al. ORB-SLAM3: An Accurate Open-Source Library for Visual, Visual-Inertial and Multi-Map SLAM. IEEE Transactions on Robotics 37(6), 2021. 代码：<a href="https://github.com/UZ-SLAMLab/ORB_SLAM3">UZ-SLAMLab/ORB_SLAM3</a> <b>[未核实——经 ChatGPT 综述]</b></li>
+<li>GTSAM: Georgia Tech Smoothing and Mapping library（因子图优化器）。<a href="https://github.com/borglab/gtsam">borglab/gtsam</a> <b>[未核实——经 ChatGPT 综述]</b></li>
+<li>Qin, T., et al. VINS-Fusion: an optimization-based multi-sensor state estimator. <a href="https://github.com/HKUST-Aerial-Robotics/VINS-Fusion">HKUST-Aerial-Robotics/VINS-Fusion</a> <b>[未核实——经 ChatGPT 综述]</b></li>
+<li>Usenko, V., et al. Basalt: visual-inertial odometry and mapping（GitHub 镜像；正本在 GitLab）。<a href="https://github.com/VladyslavUsenko/basalt">VladyslavUsenko/basalt</a> <b>[未核实——经 ChatGPT 综述]</b></li>
+<li>Leutenegger, S. OKVIS2: Realtime Scalable Visual-Inertial SLAM with Loop Closure. arXiv, 2022. 代码：<a href="https://github.com/ethz-mrl/okvis2">ethz-mrl/okvis2</a> <b>[未核实——经 ChatGPT 综述]</b></li>
+<li>TIMA SLAM: Tracking Independently and Mapping Altogether for an Uncalibrated Multi-Camera System ——<b>[未核实——经 ChatGPT 综述；链接未取到]</b></li>
+<li>Scale Recovery in Multicamera Cluster SLAM with Non-overlapping Fields of View（2014）——<b>[未核实——经 ChatGPT 综述；链接未取到]</b></li>
+<li>Fiducial Markers for Pose Estimation（2021）——ArUco、AprilTag、ARTag 与 STag 的实验对比——<b>[未核实——经 ChatGPT 综述；链接未取到]</b></li>
+<li>OpenMAVIS ——ORB-SLAM3 的多相机扩展——<b>[未核实——经 ChatGPT 综述；链接未取到]</b></li>
+<li>Kimera ——模块化视觉惯性里程计与建图——<b>[未核实——经 ChatGPT 综述；链接未取到]</b></li>
+<li>Kalibr ——相机–IMU 标定工具箱——<b>[未核实——经 ChatGPT 综述；链接未取到]</b></li>
 </ul>
 </div>
