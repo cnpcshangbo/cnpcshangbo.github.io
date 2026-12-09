@@ -18,7 +18,7 @@ toc: false
 <div class="lang-en" lang="en">
 <h1>Does the Starpilot Pipeline Meet the Bar? A Verdict and an Improvement Plan</h1>
 <p>The question this note answers is the one the six-month expansion plan depends on: before Starpilot collects ten or a hundred times more data, is the current pipeline good enough — and if not, what has to change, in what order? The answer is no, not yet. This note gives the verdict with the evidence, defines "good enough" per stage so the verdict is checkable, and lays out the improvement plan in strict priority order. Every number here is measured on Starpilot's public data or on the external datasets validated against it; literature claims that come from a ChatGPT literature review are marked <b>[UNVERIFIED]</b> — that review's own author describes it as a multi-query web review, not a verified Deep Research execution, and several cited items are late-2026 preprints.</p>
-<p><em>December 9, 2026 · Bilingual research note · Verdict and plan, no new experiments yet</em></p>
+<p><em>December 9, 2026 · Bilingual research note · Verdict and plan · Updated Dec 9 — depth correction + RGB-D lever (§8)</em></p>
 <p><b>Thesis:</b> The pipeline fails at every stage that matters — poses, tracking, production-data integrity, and training — but the failures are diagnosed, not mysterious, and they have a strict order. The frontend comes first, because no backend can fix a tracker that reports success while frozen; then the head; then a world reference; then the joint estimator; then the QA infrastructure and the collection spec that stop the failures from being produced in the first place.</p>
 <h2>1. The verdict: no — four pieces of evidence</h2>
 <table class="qc-table">
@@ -45,6 +45,7 @@ toc: false
 <li><b>Joint global optimization — GTSAM + TagSLAM, offline batch first.</b> <b>[UNVERIFIED]</b> The ChatGPT review's recommendation, and the main research bet of Note 12: one factor graph over head poses, gripper poses, the cube landmark, wrist VO factors and wrist IMU factors, with t_gc as a variable — but with the observability caveat that joint optimization is necessary, not sufficient: it improves consistency, it cannot make common-mode error observable alone, so it needs the world anchor from (3). Fix extrinsics to independently calibrated values first (never fit them as if they were calibration — t_gc fitted 209–483 mm, inconsistent everywhere), and ablate: head+cube vs joint visual vs joint visual–inertial vs world-anchored. Success is Note 12 §7: beat the dense-VO baseline (56.3 / 75.3 / 35.2 / 106.5) <em>and</em> reach under 20 mm in at least one window. If it does not beat the baseline, the information argument needs revisiting — which information is actually missing?</li>
 <li><b>QA infrastructure — Argus-style checks plus Dyna-style provenance and grades, plus the voter detector from (1).</b> Adopt the free deterministic checks once the measured Argus run lands: the <code>recorded_jumps</code> p95-relative rule (a leap ≥ max(3 cm, 5× p95 step) and ≥ 3× its neighbours, unless the wrist camera shows matching motion), the 2.0 m/s speed cap, stream pairing, sensor death/pinned checks, and the timebase scan/apply pattern — all read from Argus's code (Dec 9), not yet run on our data. Adopt Dyna's process layer, which Argus does not cover: a per-episode provenance stamp (schema + ingestion-pipeline + robot-software versions), an Airflow DAG with a blocking quality-check gate stage, and production grades (Dyna's published figures: grades 4–5/5, 98% of folds ≥ grade 3, 75% at the production bar — company-reported). One JSON per episode, named checks, named <code>not_assessed</code> reasons instead of silent skips. Two gaps to keep in mind: Argus has no pose-accuracy check at all (a wrong-but-smooth pose passes every free check) and no windowed freeze check — that is what the detector from (1) is for.</li>
 <li><b>Collection spec — the data engineer writes the spec, and the QA loop closes at collection time.</b> Texture, fiducial, lighting and scene requirements for the capture environment (a blank white wall next to the workspace is a defect, not a backdrop — the wrist camera needs features to track); per-machine calibration in the Sunday style (every unit tracked by serial number with assembler, calibration date, sensor-drift history and quality score); provenance documented at capture time, not reconstructed later; and ship/no-ship authority for the data engineer. The point is the feedback loop: every collection run gets its gate report before the next run, so the loop is days, not the year-long publish-and-wait of academic data collection.</li>
+<li><b>RGB-D wrist tracking on production data — a second frontend lever, in parallel with (1), not after (6).</b> New, Dec 9: the full inventory found aligned wrist depth streams in all 20 fixed-cell datasets (19/20 file-listing-verified; the 20th, cell1_20260519, same-cohort inferred) plus 2 fixed scene cameras per cell (4 in VanityRestock). Depth gives metric scale directly, and geometry tracking that does not depend on visual texture, so it may mitigate the freeze on the production data — the data the VLA actually trains on. Test on umiSample first (31 episodes, 119,267 frames, the largest), then cell1_20260513 (8 episodes, same electronics-packing task, repetition). First step: check intrinsics and depth encoding in <code>meta/info.json</code> and the parquet — no calibration file exists in any gripper dataset, so if intrinsics are absent the test is blocked until they are estimated, not assumed. In parallel, try the base cameras as an independent gripper reference (triangulate from the fixed views): their extrinsics are unpublished, so this is a recovery experiment, and a self-calibrated reference is not independent in the same way a surveyed tag grid is. The layer-2 RGB-D test is already running. Acceptance: 0 freezes and no teleports on the umiSample episodes under RGB-D tracking, with the freeze/robustness result reported against monocular wrist VO on the same episodes. Accuracy against the provided poses is a consistency check only — the poses are the undocumented tracker output, not a reference.</li>
 </ol>
 <h2>4. What to borrow from others</h2>
 <table class="qc-table">
@@ -61,13 +62,13 @@ toc: false
 </table>
 <h2>5. What is still unknown</h2>
 <ul>
-<li><b>PENDING — Gemini deep research</b> on the multi-camera problem (Note 12 §5): in flight, not returned.</li>
-<li><b>PENDING — Antigravity deep research</b> on the multi-camera problem: in flight, not returned.</li>
-<li><b>PENDING — Claude Code multi-camera experiments:</b> the fisheye head-frontend re-run, the joint GTSAM prototype, and the t_gc identifiability test (Note 12 §6): in flight, no results yet.</li>
-<li><b>PENDING — Argus measured run:</b> executing the cloned code and installing <code>uv</code> + Python 3.11 on the 5090 was approved Dec 9; the run itself has not happened. Every Argus claim in this note is a code-reading prediction until it lands — in particular whether <code>recorded_jumps</code> actually flags the ep7 leaps, and whether any check moves during the ep2 B freeze.</li>
+<li><b>Done Dec 9 — Gemini deep research</b> on the multi-camera problem (Note 12 §5): report <code>gemini-multi-camera-deep-research-20261209.md</code> (138 websites); three upstream mechanisms + roadmap folded into Note 12 §9.</li>
+<li><b>Done — Antigravity deep research</b> on the multi-camera problem: report <code>antigravity-multi-camera-20261209.md</code> (517 lines, 95 references).</li>
+<li><b>Done Dec 9 — Claude Code multi-camera experiments:</b> the fisheye head-frontend re-run, the joint GTSAM prototype, and the t_gc identifiability test (Note 12 §6): report <code>multi-camera-global-opt-20261209.md</code>; joint optimization did not beat the dense-VO baseline in any window — falsified as stated (Note 12 §7–§8).</li>
+<li><b>Done — Argus measured run:</b> measured results in <code>pantheon-argus-qa-test-20261209-measured-results.md</code>; $0.00 spent, no paid label run. Argus sees the teleport events but flags none of them; the freeze is invisible to every check. Every Argus claim in this note that was a code-reading prediction now reads against this run.</li>
 <li>Why FastUMI-100K is 27× cleaner than Starpilot (calibration, motion speed, tracker, curation, or a mix — not established).</li>
 <li>Whether the voter filter fully unfreezes ep2 B. The geometric mask is a proof of concept that costs 27% of the frame and wanders 2.7–4.3× in [100,200); the principled filter is untested.</li>
-<li>Whether joint optimization beats the dense-VO baseline and reaches under 20 mm in any window (Note 12 §7 falsification condition).</li>
+<li>Whether joint optimization beats the dense-VO baseline and reaches under 20 mm in any window (Note 12 §7 falsification condition) — <b>answered Dec 9: no.</b> Best joint variant 62.5 / 69.6 / 45.5 / 99.8 mm vs dense-VO baseline 56.3 / 75.3 / 35.2 / 106.5 mm; no window under 20 mm (Note 12 §8).</li>
 <li>Whether the sink-basin freeze (DROID ep25125, no voter signature) is detectable by any VO-internal signal, and whether its depth is stable across runs (the re-run gave ratios 0.23–0.56 vs 0.04–0.08).</li>
 <li>The ep1 B [900,1050) late bump; the ArUco marker ID 24 contradiction; the head pitch-bias mechanism (~11.5° on ep1).</li>
 <li>Whether 20 mm poses actually train better than 35 mm poses — the bar is a judgement about trust, not a measured training requirement; the training evidence (§1.4) is the check that matters.</li>
@@ -87,15 +88,24 @@ toc: false
 </table>
 <h2>7. Limitations</h2>
 <ul>
-<li>The mobile rig is the only dataset with all three streams plus a reference. umiSample has none of the three inputs (no head camera, no trackable cube, no wrist calibration) — the architecture in §3.1–3.4 does not transfer there. What transfers is the dense-VO + scale-state machinery, the bad-window detector as code + thresholds, and the negative lessons.</li>
+<li>The mobile rig is the only dataset with all three streams plus a reference. umiSample has none of the three inputs (no head camera, no trackable cube, no wrist calibration) — the architecture in §3.1–3.4 does not transfer there. What transfers is the dense-VO + scale-state machinery, the bad-window detector as code + thresholds, and the negative lessons. Correction (Dec 9): the fixed-cell data does have aligned wrist depth streams (all 20 sets) and 2 fixed scene cameras per cell (4 in VanityRestock), plus <code>arm*_imu_*</code> columns in the parquet (often all-zero) — so the production data has an RGB-D lever the mobile rig lacks; what it still lacks is any calibration file, a head camera, and a trackable cube. See §8.</li>
 <li>The cube-pose reference is a same-method consistency check, not absolute truth; the ~2 mm / ~2° figures are precision against the same pipeline, not accuracy against an independent instrument.</li>
 <li>The 20 mm bar is a target for poses as training data, not a proven training requirement (§5, last item).</li>
 <li>Literature claims marked <b>[UNVERIFIED]</b> come from a ChatGPT literature review (Dec 9, 2026) that its own author describes as a multi-query web review, not a verified Deep Research execution; several cited items are late-2026 preprints. Verify before citing in a paper.</li>
 <li>The three retired metrics (the 151→94.8 mm trajectory-error claim, Note 1's 2.8%/94% as full-corpus figures, the mobile-rig "15% of frames missing poses") must not appear in this note or in work citing it.</li>
 </ul>
-<h2>8. References</h2>
+<h2>8. Correction — December 9, 2026: the production data has wrist depth</h2>
+<p><b>What was wrong.</b> The survey that fed this note treated the fixed-cell production data (umiSample / YAM / cell) as monocular RGB with no IMU — the note itself never wrote the words "no depth" or "no IMU", but its improvement plan had no RGB-D item and its limitations section implied the production data was monocular-only. A full org-level inventory on Dec 9 (<code>starpilot-datasets-full-inventory-20261209.md</code>; all 29 repos, live Hugging Face API plus per-repo file listings) corrects that:</p>
 <ul>
-<li>Local evidence: <code>starpilot-review/SYNTHESIS.md</code>; Note 11, <em>The Tracking Pipeline As It Is</em> (<code>/posts/2026/12/umi-pipeline-stocktake/</code>); Note 12, <em>One Global Optimization for Three Cameras</em> (draft, 2026-12-09); <code>mobile-rig-ep2b-frontend-20261209.md</code>; <code>droid-fastumi-freeze-test-20261209.md</code>; <code>b2-gate-rederivation-20261209.md</code>; <code>pantheon-argus-qa-test-20261209.md</code>; <code>research_notes/umi-companies-20261209/report.md</code>; <code>chatgpt-multi-camera-deep-research-20261209.md</code>.</li>
+<li>All 20 fixed-cell datasets have aligned wrist depth streams — 19 of 20 verified from the file listings, the 20th (cell1_20260519) inferred from its cohort. The May cohort is RealSense-named (<code>arm2_realsense_rgb_depth</code>, <code>realsense_rgb_depth</code>); later cohorts use <code>left/right_wrist_0_camera_rgb_image_depth</code>. Fixed-cell totals: 72 episodes, 115.4 min (1.9 h), 207,660 frames.</li>
+<li>The parquet files carry <code>arm*_imu_*</code> columns — often all-zero (47 of 80 tracks all zero in second-generation cells; umiSample 36 of 62), but present. A zero IMU track means the sensor was not recording, not that the gripper was still.</li>
+<li>Every cell has 2 fixed scene/base cameras (4 in YAMGripper_Bathroom_VanityRestock) — a potential independent gripper reference, never mentioned before this inventory.</li>
+</ul>
+<p><b>What changes.</b> The improvement plan gains a new item, §3.7: RGB-D wrist tracking on production data. Depth gives metric scale directly, and geometry tracking that does not depend on visual texture, so it may mitigate the freeze on the data the VLA actually trains on. The test sets are now 19, not 1 (best: umiSample, 31 episodes / 119,267 frames; cell1_20260513, 8 episodes of the same electronics-packing task). The base cameras are a second new experiment: an independent reference by triangulation from the fixed views — their extrinsics must be recovered first. The layer-2 RGB-D test is already running.</p>
+<p><b>What does not change — stated plainly.</b> No calibration file exists in any gripper dataset, so RGB-D is blocked until intrinsics are found or estimated, and the depth encoding and scale are unverified. The mobile rig has no depth sensor, so every measured number in this note — best fusion 56.3 / 75.3 / 35.2 / 106.5 mm, best window 34.2 mm, no window under 20 mm, the freeze, the 31 mm head error — is unaffected. Depth gives no head translation (there is no head camera in the fixed-cell data) and does not fix the undocumented pose provenance. The verdict stands: the pipeline does not meet the bar, because it was measured on the mobile rig. RGB-D is a line under test, not a proven fix, and it does not soften the verdict.</p>
+<h2>9. References</h2>
+<ul>
+<li>Local evidence: <code>starpilot-review/SYNTHESIS.md</code>; Note 11, <em>The Tracking Pipeline As It Is</em> (<code>/posts/2026/12/umi-pipeline-stocktake/</code>); Note 12, <em>One Global Optimization for Three Cameras</em> (draft, 2026-12-09); <code>mobile-rig-ep2b-frontend-20261209.md</code>; <code>droid-fastumi-freeze-test-20261209.md</code>; <code>b2-gate-rederivation-20261209.md</code>; <code>pantheon-argus-qa-test-20261209.md</code>; <code>research_notes/umi-companies-20261209/report.md</code>; <code>chatgpt-multi-camera-deep-research-20261209.md</code>; <code>starpilot-datasets-full-inventory-20261209.md</code>.</li>
 <li>Chi, C., et al. Universal Manipulation Interface. RSS 2024. <a href="https://arxiv.org/abs/2402.10329">arXiv:2402.10329</a></li>
 <li>Bescos, B., et al. DynaSLAM. IEEE RA-L 2018. <a href="https://arxiv.org/abs/1806.05620">arXiv:1806.05620</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
 <li>Bescos, B., et al. DynaSLAM II. IEEE RA-L 2021. <a href="https://arxiv.org/abs/2010.07820">arXiv:2010.07820</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
@@ -108,7 +118,7 @@ toc: false
 <div class="lang-zh" lang="zh">
 <h1>Starpilot 的 pipeline 达标吗？一个结论和一份改进计划</h1>
 <p>这篇笔记回答的问题，就是六个月扩张计划的前提：Starpilot 在把数据量放大十倍一百倍之前，现在的 pipeline 够不够好——如果不够，要改什么，按什么顺序改？答案是：还不够。这篇笔记给出带证据的结论，按阶段定义“够好”到什么程度（让结论可以检验），再按严格的优先级列出改进计划。这里的每个数字都是在 Starpilot 的公开数据或我们验证过的外部数据集上实测的；来自 ChatGPT 文献综述的说法标为 <b>[未核实]</b>——那份综述的作者自己也说它是一次多查询网络综述，不是核实过的 Deep Research 执行，引的几篇还是 2026 年底的预印本。</p>
-<p><em>2026 年 12 月 9 日 · 中英双语研究笔记 · 草稿——结论与计划，尚无新实验</em></p>
+<p><em>2026 年 12 月 9 日 · 中英双语研究笔记 · 结论与计划 · 12 月 9 日更新——depth 更正 + RGB-D 杠杆（§8）</em></p>
 <p><b>论点：</b>pipeline 在每个关键阶段都不达标——位姿、跟踪、生产数据完整性、训练——但这些失败都已经诊断清楚了，不神秘，而且有严格的顺序。前端最先，因为后端修不了一个一边冻结一边报成功的跟踪器；然后是头；然后是世界参考；然后是联合估计器；最后是 QA 基础设施和采集规范——让这些失败从一开始就不要被生产出来。</p>
 <h2>1. 结论：不达标——四条证据</h2>
 <table class="qc-table">
@@ -135,6 +145,7 @@ toc: false
 <li><b>联合全局优化——GTSAM + TagSLAM，先离线批优化。</b><b>[未核实]</b> ChatGPT 综述的推荐，也是 Note 12 的主要研究赌注：一个因子图同时优化头位姿、夹持器位姿、Cube 路标、腕部 VO 因子和腕部 IMU 因子，t_gc 作变量——但要带着可观测性的警告：联合优化是必要的，不是充分的；它改善一致性，单靠它消灭不了共模误差，所以它需要第 (3) 项的世界锚。外参先固定在独立标定的值上（永远别把拟合参数当标定——t_gc 拟合值 209–483 毫米，各处不一致），再做消融：头+Cube、联合视觉、联合视觉-惯性、世界锚定。成功标准是 Note 12 §7：赢过稠密 VO 基线（56.3 / 75.3 / 35.2 / 106.5），<em>并且</em>至少一个窗口低于 20 毫米。赢不了基线，信息论证就得重审——到底缺的是哪部分信息？</li>
 <li><b>QA 基础设施——Argus 式检查加 Dyna 式 provenance 和分级，再加上第 (1) 项的投票者检测器。</b>等 Argus 实测跑完，就采用它的免费确定性检查：<code>recorded_jumps</code> 的 p95 相对规则（单帧跳变 ≥ max(3 cm, 5× p95 步长）且 ≥ 邻步 3 倍，除非腕部相机显示了匹配的运动）、2.0 m/s 速度上限、流配对、传感器死亡/卡住检查、timebase 扫描/应用模式——这些都是 12 月 9 日读代码读出来的，还没在我们的数据上跑过。采用 Dyna 那套 Argus 没有的流程层：逐 episode provenance 戳（schema + 采集 pipeline + 机器人软件版本）、带阻塞式质量检查门的 Airflow DAG、生产分级（Dyna 公布的数字：4–5/5 分，98% 的 fold ≥ 3 分，75% 达到生产标准——公司自述）。每个 episode 一个 JSON，检查有名、<code>not_assessed</code> 有名，不静默跳过。两个缺口要记在心里：Argus 完全没有位姿精度检查（平滑但是错的位姿能通过所有免费检查），也没有分窗口的冻结检查——那正是第 (1) 项检测器要补的。</li>
 <li><b>采集规范——数据工程师写规范，QA 回路在采集时就闭合。</b>采集环境的纹理、fiducial、光照和场景要求（工作区旁边一面白花花的墙是缺陷，不是背景——腕部相机要靠特征跟踪）；逐台标定，按 Sunday 的做法（每台按序列号跟踪：组装人、标定日期、传感器漂移历史、质量分）；provenance 在采集时就记下来，不是事后重建；数据工程师有 ship / no-ship 的决定权。关键是反馈回路：每次采集跑完，先出 gate 报告再跑下一次，让回路以天计，而不是学术数据采集那种发论文等一年的节奏。</li>
+<li><b>生产数据上的 RGB-D 腕部跟踪——第二条前端杠杆，和第 (1) 项并行，不排在第 (6) 项之后。</b>12 月 9 日新增：全量清查发现 20 个固定工位数据集全有对齐的腕部深度流（19/20 已逐文件清单核实；第 20 个 cell1_20260519 同批推断），每工位另有 2 个固定场景相机（VanityRestock 4 个）。深度直接给米制尺度，几何跟踪不依赖视觉纹理，所以可能缓解生产数据上的冻结——那是 VLA 真正拿来训练的数据。先在 umiSample 上测（31 个 episode、119,267 帧，最大），再测 cell1_20260513（8 个 episode、同一个电子打包任务，可重复）。第一步是查 <code>meta/info.json</code> 和 parquet 里的内参与深度编码：没有任何一个夹爪数据集带标定文件，所以内参没有的话，测试要等内参估计出来才能做，不能先假设。并行再试固定场景相机当独立夹持器参考（从固定视角三角化）：它们的外参没公布，所以这是个恢复实验，而且自标定的参考和测绘过的码阵参考不是同一种独立。层二的 RGB-D 测试已经在跑。验收：RGB-D 跟踪在 umiSample 各 episode 上 0 冻结、0 瞬移，冻结/稳健性结果和同一批 episode 上的单目腕部 VO 对照。拿提供位姿对精度只能算一致性检查——那些位姿是来源无文档的跟踪器输出，不是参考。</li>
 </ol>
 <h2>4. 从别人那里借什么</h2>
 <table class="qc-table">
@@ -151,13 +162,13 @@ toc: false
 </table>
 <h2>5. 还不知道什么</h2>
 <ul>
-<li><b>待定——Gemini deep research</b>（多相机问题，Note 12 §5）：在跑，还没回。</li>
-<li><b>待定——Antigravity deep research</b>（多相机问题）：在跑，还没回。</li>
-<li><b>待定——Claude Code 多相机实验：</b>鱼眼头前端重跑、联合 GTSAM 原型、t_gc 可辨识性测试（Note 12 §6）：在跑，还没结果。</li>
-<li><b>待定——Argus 实测：</b>执行克隆代码、装 <code>uv</code> + Python 3.11 已于 12 月 9 日批准；跑本身还没发生。这篇笔记里所有 Argus 的说法在实测落地之前都只是读代码的预测——特别是 <code>recorded_jumps</code> 是不是真的能抓住 ep7 的跳变，以及 ep2 B 冻结时有没有检查会动。</li>
+<li><b>已完成（12 月 9 日）——Gemini deep research</b>（多相机问题，Note 12 §5）：报告 <code>gemini-multi-camera-deep-research-20261209.md</code>（138 个网站）；三条上游机制 + 路线图已写进 Note 12 §9。</li>
+<li><b>已完成——Antigravity deep research</b>（多相机问题）：报告 <code>antigravity-multi-camera-20261209.md</code>（517 行、95 条参考文献）。</li>
+<li><b>已完成（12 月 9 日）——Claude Code 多相机实验：</b>鱼眼头前端重跑、联合 GTSAM 原型、t_gc 可辨识性测试（Note 12 §6）：报告 <code>multi-camera-global-opt-20261209.md</code>；联合优化在任何窗口都没赢过稠密 VO 基线——按原话证伪（Note 12 §7–§8）。</li>
+<li><b>已完成——Argus 实测：</b>实测结果见 <code>pantheon-argus-qa-test-20261209-measured-results.md</code>；花费 $0.00，没跑付费 label。Argus 能看见瞬移事件，但一个 flag 都没报；冻结对所有检查都不可见。这篇笔记里原来是读代码预测的 Argus 说法，现在都以这次实测为准。</li>
 <li>FastUMI-100K 为什么比 Starpilot 干净 27 倍（标定、运动速度、跟踪器、筛选，还是混合——没定论）。</li>
 <li>投票者过滤器能不能把 ep2 B 完全解冻。几何掩罩只是概念证明，代价是 27% 的画面，而且在 [100,200) 游走 2.7–4.3 倍；有原则的过滤器还没测过。</li>
-<li>联合优化能不能赢过稠密 VO 基线、能不能在任何窗口低于 20 毫米（Note 12 §7 的证伪条件）。</li>
+<li>联合优化能不能赢过稠密 VO 基线、能不能在任何窗口低于 20 毫米（Note 12 §7 的证伪条件）——<b>12 月 9 日已有答案：不能。</b>最好联合变体 62.5 / 69.6 / 45.5 / 99.8 毫米，对稠密 VO 基线 56.3 / 75.3 / 35.2 / 106.5 毫米；没有窗口低于 20 毫米（Note 12 §8）。</li>
 <li>水槽冻结（DROID ep25125，没有投票者信号）能不能被任何 VO 内部信号检出，以及它的深度在运行之间稳不稳定（重跑比值 0.23–0.56，对第一次的 0.04–0.08）。</li>
 <li>ep1 B [900,1050) 的晚期凸起；ArUco marker ID 24 的矛盾；ep1 头俯仰偏置的机制（约 11.5°）。</li>
 <li>20 毫米的位姿是不是真的比 35 毫米训得更好——这条线是对“可信任”的判断，不是测出来的训练要求；真正说了算的检查是训练证据（§1.4）。</li>
@@ -177,15 +188,24 @@ toc: false
 </table>
 <h2>7. 局限</h2>
 <ul>
-<li>移动 rig 是唯一同时有三路信号加参考的数据集。umiSample 三样输入全缺（没有头相机、没有可跟踪的 Cube、没有腕部标定）——§3.1–3.4 的架构搬不过去。能搬的是稠密 VO 因子加时变尺度状态那套机器、坏窗口检测器的代码加阈值，以及反面教训。</li>
+<li>移动 rig 是唯一同时有三路信号加参考的数据集。umiSample 三样输入全缺（没有头相机、没有可跟踪的 Cube、没有腕部标定）——§3.1–3.4 的架构搬不过去。能搬的是稠密 VO 因子加时变尺度状态那套机器、坏窗口检测器的代码加阈值，以及反面教训。更正（12 月 9 日）：固定工位数据确实有对齐的腕部深度流（20 个全有）和每工位 2 个固定场景相机（VanityRestock 4 个），parquet 里还有 <code>arm*_imu_*</code> 列（经常全零）——所以生产数据有一条移动 rig 没有的 RGB-D 杠杆；它仍然缺的是标定文件、头相机和可跟踪的 Cube。见 §8。</li>
 <li>Cube 位姿参考是同方法一致性检验，不是绝对真值；约 2 毫米 / 约 2° 是对同一 pipeline 的精度，不是相对独立仪器的准确度。</li>
 <li>20 毫米这条线是针对“位姿当训练数据”的目标，不是已证明的训练要求（§5，最后一项）。</li>
 <li>标为 <b>[未核实]</b> 的文献说法来自 2026 年 12 月 9 日的一次 ChatGPT 文献综述，其作者自己说那是一次多查询网络综述，不是核实过的 Deep Research 执行；引的几篇是 2026 年底的预印本。写进论文引用之前先核实。</li>
 <li>三条作废口径（151→94.8 毫米轨迹误差、Note 1 的 2.8%/94% 当作全集数字、移动 rig“15% 帧缺位姿”）不得出现在这篇笔记或引用它的工作里。</li>
 </ul>
-<h2>8. 参考</h2>
+<h2>8. 更正——2026 年 12 月 9 日：生产数据有腕部深度</h2>
+<p><b>错在哪。</b>给这篇笔记供数的那次清查，把固定工位生产数据（umiSample / YAM / cell）当成了没有 IMU 的单目 RGB——这篇笔记本身没有写过“没有 depth”“没有 IMU”这几个字，但它的改进计划里没有 RGB-D 这一项，局限一节也默认生产数据是单目的。12 月 9 日的全组织清查（<code>starpilot-datasets-full-inventory-20261209.md</code>；29 个仓库全数，实时 Hugging Face API 加逐仓库文件清单）纠正了这一点：</p>
 <ul>
-<li>本地证据：<code>starpilot-review/SYNTHESIS.md</code>；Note 11《The Tracking Pipeline As It Is》（<code>/posts/2026/12/umi-pipeline-stocktake/</code>）；Note 12《One Global Optimization for Three Cameras》（草稿，2026-12-09）；<code>mobile-rig-ep2b-frontend-20261209.md</code>；<code>droid-fastumi-freeze-test-20261209.md</code>；<code>b2-gate-rederivation-20261209.md</code>；<code>pantheon-argus-qa-test-20261209.md</code>；<code>research_notes/umi-companies-20261209/report.md</code>；<code>chatgpt-multi-camera-deep-research-20261209.md</code>。</li>
+<li>20 个固定工位数据集全有对齐的腕部深度流——19/20 已逐文件清单核实，第 20 个（cell1_20260519）同批推断。5 月那批是 RealSense 命名（<code>arm2_realsense_rgb_depth</code>、<code>realsense_rgb_depth</code>）；后来的批次用 <code>left/right_wrist_0_camera_rgb_image_depth</code>。固定工位合计：72 个 episode、115.4 分钟（1.9 小时）、207,660 帧。</li>
+<li>parquet 文件里有 <code>arm*_imu_*</code> 列——经常全零（第二代 80 条里 47 条全零；umiSample 62 条里 36 条），但列是有的。全零的 IMU 轨迹意思是传感器没在记录，不是夹持器没在动。</li>
+<li>每个工位有 2 个固定场景/基座相机（YAMGripper_Bathroom_VanityRestock 4 个）——一个此前从未提过的潜在独立夹持器参考。</li>
+</ul>
+<p><b>改了什么。</b>改进计划新增第 7 项（§3.7）：生产数据上的 RGB-D 腕部跟踪。深度直接给米制尺度，几何跟踪不依赖视觉纹理，所以可能缓解 VLA 真正拿来训练的数据上的冻结。可测的数据集现在是 19 个，不是 1 个（最好的是 umiSample，31 个 episode / 119,267 帧；cell1_20260513，8 个 episode、同一个电子打包任务）。固定场景相机是第二个新实验：从固定视角三角化，做独立参考——外参要先恢复。层二的 RGB-D 测试已经在跑。</p>
+<p><b>什么没变——明说。</b>没有任何一个夹爪数据集带标定文件，所以 RGB-D 要等内参找到或估计出来才能做，深度编码和尺度也没验证过。移动 rig 没有深度传感器，所以这篇笔记里的每个实测数字——最好融合 56.3 / 75.3 / 35.2 / 106.5 毫米、最好窗口 34.2 毫米、没有窗口低于 20 毫米、冻结、头 31 毫米误差——都不受影响。深度给不了头平移（固定工位没有头相机），也修不好来源无文档的位姿。结论不变：pipeline 不达标，因为它是在移动 rig 上实测的。RGB-D 是一条在测的线，不是已证明的解法，也不会让结论变软。</p>
+<h2>9. 参考</h2>
+<ul>
+<li>本地证据：<code>starpilot-review/SYNTHESIS.md</code>；Note 11《The Tracking Pipeline As It Is》（<code>/posts/2026/12/umi-pipeline-stocktake/</code>）；Note 12《One Global Optimization for Three Cameras》（草稿，2026-12-09）；<code>mobile-rig-ep2b-frontend-20261209.md</code>；<code>droid-fastumi-freeze-test-20261209.md</code>；<code>b2-gate-rederivation-20261209.md</code>；<code>pantheon-argus-qa-test-20261209.md</code>；<code>research_notes/umi-companies-20261209/report.md</code>；<code>chatgpt-multi-camera-deep-research-20261209.md</code>；<code>starpilot-datasets-full-inventory-20261209.md</code>。</li>
 <li>Chi, C., et al. Universal Manipulation Interface. RSS 2024. <a href="https://arxiv.org/abs/2402.10329">arXiv:2402.10329</a></li>
 <li>Bescos, B., et al. DynaSLAM. IEEE RA-L 2018. <a href="https://arxiv.org/abs/1806.05620">arXiv:1806.05620</a> <b>[未核实——经 ChatGPT 综述]</b></li>
 <li>Bescos, B., et al. DynaSLAM II. IEEE RA-L 2021. <a href="https://arxiv.org/abs/2010.07820">arXiv:2010.07820</a> <b>[未核实——经 ChatGPT 综述]</b></li>
