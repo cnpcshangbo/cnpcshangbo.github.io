@@ -1,0 +1,197 @@
+---
+title: "Does the Starpilot Pipeline Meet the Bar? A Verdict and an Improvement Plan"
+date: 2026-12-09
+permalink: /posts/2026/12/starpilot-pipeline-improvement/
+excerpt: "No — not yet. The poses fail the 20 mm bar, the tracker fails silently, the production data fails the integrity bar, and training does not yet show the data is good enough. This note states the verdict with evidence, defines the bar per stage so it is checkable, and lays out the improvement plan in strict priority order: frontend first, then head SLAM, then an external world reference, then joint optimization, then QA infrastructure, then the collection spec."
+tags:
+  - robot learning
+  - data quality
+  - SLAM
+  - visual odometry
+  - data pipeline
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} .qc-callout{border-left:4px solid #257de0;background:#f3f8fe;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} .qc-callout.warn{border-left-color:#9c4221;background:#fdf6f1} table.qc-table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.9rem;display:table} table.qc-table th,table.qc-table td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top} table.qc-table th{background:#f0f0f0} </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='qc-note13-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+<div class="lang-en" lang="en">
+<h1>Does the Starpilot Pipeline Meet the Bar? A Verdict and an Improvement Plan</h1>
+<p>The question this note answers is the one the six-month expansion plan depends on: before Starpilot collects ten or a hundred times more data, is the current pipeline good enough — and if not, what has to change, in what order? The answer is no, not yet. This note gives the verdict with the evidence, defines "good enough" per stage so the verdict is checkable, and lays out the improvement plan in strict priority order. Every number here is measured on Starpilot's public data or on the external datasets validated against it; literature claims that come from a ChatGPT literature review are marked <b>[UNVERIFIED]</b> — that review's own author describes it as a multi-query web review, not a verified Deep Research execution, and several cited items are late-2026 preprints.</p>
+<p><em>December 9, 2026 · Bilingual research note · Verdict and plan, no new experiments yet</em></p>
+<p><b>Thesis:</b> The pipeline fails at every stage that matters — poses, tracking, production-data integrity, and training — but the failures are diagnosed, not mysterious, and they have a strict order. The frontend comes first, because no backend can fix a tracker that reports success while frozen; then the head; then a world reference; then the joint estimator; then the QA infrastructure and the collection spec that stop the failures from being produced in the first place.</p>
+<h2>1. The verdict: no — four pieces of evidence</h2>
+<table class="qc-table">
+<tr><th>#</th><th>Stage</th><th>Evidence</th><th>What it means</th></tr>
+<tr><td>1</td><td>Poses</td><td>Best fusion on the mobile rig: holdout Sim(3) RMS 56.3 / 75.3 / 35.2 / 106.5 mm; best window 34.2 mm; no window under 20 mm. Mean fused RMS 68.3 mm vs pure VO 123.1 mm — a 44.5% improvement that still leaves ~71% further reduction to reach 20 mm (arithmetic on the four supplied values). The fully self-produced run is worse than pure VO (102.7 / 114.6 / 43.4 / 108.5 mm).</td><td>The poses are not accurate enough to trust as training targets, and the pipeline that produces them end to end is worse than its weakest component.</td></tr>
+<tr><td>2</td><td>Tracking</td><td>The wrist VO freezes: in mobile-rig ep2 B the pose stops after ~frame 200 while the gripper keeps moving (path 86 vs 455 mm in [200,250); net displacement 77 vs 1115 mm; 0 lost frames, tracking state OK). It generalises: DROID freezes in 2 of 4 episodes against a clean encoder-FK reference — ep91689 reproduces the voter mechanism across two runs (towel filling the frame; voter fraction 0.68–0.81, median keypoint displacement ~1 px; rotation frozen too, 3.1° vs 154.6°), and ep25125 freezes by a second trigger with no voter signature (textureless specular sink basin; ratios 0.04–0.08). FastUMI-100K is untestable: no wrist calibration is published anywhere.</td><td>A tracker that reports OK while frozen cannot be trusted as a data source — and the failure is general, not a mobile-rig artifact.</td></tr>
+<tr><td>3</td><td>Production data</td><td>umiSample teleports in 0.166% of arm-frames (706 frames, worst 43 m/s, z to −3.08 m) in episodes human QA had passed; pose provenance is undocumented and no calibration is published for the production poses. By comparison, FastUMI-100K is 27× cleaner (0.0062%, 514 / 8,246,039 arm-frames) and DROID has 0 teleports in 27.5M steps — because its poses come from encoder forward kinematics, not a visual tracker.</td><td>The pipeline produces bad data and has no way to know it did. Cleaning works after the fact (pooled-clean repaired 7,016 frames and excluded 3,577, residual teleports 0) — but cleaning is repair of data the pipeline produced broken. The bar is about the pipeline, not the repair shop.</td></tr>
+<tr><td>4</td><td>Training</td><td>Stage 1 lrfix: train cosine 0.7146 (passes the 0.6 bar — the model can fit), held-out cosine 0.1011, only +0.0148 above the 0.0863 reference with the confidence interval including 0 — FITTED but overall FAIL. Gate 0: cleaning helps the model fit training data (Cell-02 +19 points) but held-out direction cosine stays below 0.1 in both arms, and all 13 trained models score 0.06–0.13 against a no-model constant direction at 0.10–0.15. No model beats "stay still" on held-out data.</td><td>The data has not yet been shown good enough to learn from on new episodes. More data of the same quality would scale the failure, not fix it.</td></tr>
+</table>
+<h2>2. What "meets requirements" means — the bar per stage</h2>
+<table class="qc-table">
+<tr><th>Stage</th><th>The bar (checkable)</th><th>Current status</th></tr>
+<tr><td>Collection</td><td>Every episode ships with a provenance stamp (pose source, schema version, ingestion-pipeline version, robot-software version) and a per-unit calibration record (published intrinsics + extrinsics). No stamp, no pool entry.</td><td>Mobile rig: yes (published ChArUco calibration + cube-triangulation provenance). Production (umiSample / YAM / cell): no — provenance undocumented, no calibration published.</td></tr>
+<tr><td>Tracking</td><td>No silent freeze: voter fraction and median keypoint displacement stay near baseline (baseline 0.11 / 42 px; frozen 0.42–0.46 / 3.5 px; the cleanest detector rule is voter fraction &gt; 0.5 plus displacement collapse), tracked-count floor, no keyframe-gap burst at near-identical poses. No teleports above the physics gates on recorded poses. VO health signals computed inside the tracker, with no reference truth.</td><td>Freeze proven (mobile rig + DROID); the detector is not built; the gates catch teleports after the fact, not at the source.</td></tr>
+<tr><td>Fusion / poses</td><td>Holdout Sim(3) RMS under 20 mm in at least one window (the success criterion of Note 12 §7); mean holdout RMS under 20 mm as the full bar; never fuse an absolute anchor whose error exceeds the target accuracy.</td><td>Best window 34.2 mm; mean 68.3 mm; the fully self-produced run is worse than pure VO.</td></tr>
+<tr><td>Training</td><td>Held-out direction cosine clearly above the no-model constant-direction baseline (0.10–0.15); held-out RMSE below the stay-still baseline. The model must beat doing nothing on new episodes.</td><td>0.06–0.13; loses to stay still.</td></tr>
+</table>
+<p>A note on the ego-video line, for completeness: the head-trajectory auxiliary signal for ego pretraining passes its own re-derived B2 gate on 114/219 segments (626,453 tracked frames, 611,150 usable, ~17.0 h) — but that gate is about coverage for a pretraining signal, not about pose accuracy, and the ego-pretrain experiment itself remains paused after the Stage 1 lrfix verdict (FITTED but overall FAIL; pre-registered stop, no Stage 2 on public held-out data).</p>
+<h2>3. The improvement plan, in strict priority order</h2>
+<ol>
+<li><b>Frontend first — the voter filter and the VO-internal bad-window detector.</b> This is first because no backend can fix it: every graph-side treatment failed on the freeze (Huber, gating, kf-drop, motion sigma, noise modelling), because the VO reports ~0 motion with high confidence and the graph has no information that it is wrong. Three steps, in order: (a) a fixed geometric mask of camera-rigid content — the zero-effort version, proved to work (the masked run does not freeze: path ratios 0.78–1.11 vs 0.05–0.19 unmasked), though it costs 27% of the frame and wanders; (b) a voter filter inside the tracker — drop map points whose keypoint has not moved in the image over many frames; (c) a bad-window detector built from the measured signals (voter fraction, median keypoint displacement, tracked-count collapse 522 → 115, keyframe gap of 67 frames followed by a burst at near-identical poses, Laplacian variance collapse 279 → 108), all computable with no reference. Acceptance: no sustained false-stationary interval on ep2 B; trajectory length within 10% of the reference in the affected window (a proposed criterion from the ChatGPT review, not a literature standard). One warning from DROID: the voter signal alone misses the sink-basin freeze (ep25125, voter fraction 0.03–0.08), so the detector needs the median-displacement signal too, and the textureless-trigger case needs its own test.</li>
+<li><b>Head SLAM — add the published Kannala-Brandt fisheye distortion to the vo-calib frontend, re-run, target ep1 ≲10–15 mm / ≲3°.</b> This is a prerequisite, not the solution: even if ep1 head error falls to ep2 levels, the VO bridge floor of ~35 mm is still above the 20 mm line. One sharper diagnosis to carry into it: head <em>orientation</em> error dominates over translation, because the lever arm amplifies it — <b>[UNVERIFIED]</b> the ChatGPT review's geometric calculation gives 11.9° at a 500 mm head-to-gripper distance ≈ 104 mm of gripper-position error, and 2.68° ≈ 23.4 mm. A head trajectory with an apparently acceptable 11.5 mm translation RMS can still be an inadequate anchor.</li>
+<li><b>An external world reference — stationary workspace fiducials.</b> Joint optimization cannot fix common-mode error without an external reference (the cube only constrains the head→gripper relative pose), so the cheapest path to absolute accuracy may be a surveyed static marker or a prebuilt map rather than a better estimator. <b>[UNVERIFIED]</b> The ChatGPT review cites a 2026 head-camera system observing wearable fiducials plus stationary workspace markers at a reported median position error of 6.5 mm with a $122 camera — below the 20 mm target, though a median is not an RMS guarantee. Test this before or alongside the joint optimizer: it is cheap, and it is the only item on this list that makes the absolute frame observable.</li>
+<li><b>Joint global optimization — GTSAM + TagSLAM, offline batch first.</b> <b>[UNVERIFIED]</b> The ChatGPT review's recommendation, and the main research bet of Note 12: one factor graph over head poses, gripper poses, the cube landmark, wrist VO factors and wrist IMU factors, with t_gc as a variable — but with the observability caveat that joint optimization is necessary, not sufficient: it improves consistency, it cannot make common-mode error observable alone, so it needs the world anchor from (3). Fix extrinsics to independently calibrated values first (never fit them as if they were calibration — t_gc fitted 209–483 mm, inconsistent everywhere), and ablate: head+cube vs joint visual vs joint visual–inertial vs world-anchored. Success is Note 12 §7: beat the dense-VO baseline (56.3 / 75.3 / 35.2 / 106.5) <em>and</em> reach under 20 mm in at least one window. If it does not beat the baseline, the information argument needs revisiting — which information is actually missing?</li>
+<li><b>QA infrastructure — Argus-style checks plus Dyna-style provenance and grades, plus the voter detector from (1).</b> Adopt the free deterministic checks once the measured Argus run lands: the <code>recorded_jumps</code> p95-relative rule (a leap ≥ max(3 cm, 5× p95 step) and ≥ 3× its neighbours, unless the wrist camera shows matching motion), the 2.0 m/s speed cap, stream pairing, sensor death/pinned checks, and the timebase scan/apply pattern — all read from Argus's code (Dec 9), not yet run on our data. Adopt Dyna's process layer, which Argus does not cover: a per-episode provenance stamp (schema + ingestion-pipeline + robot-software versions), an Airflow DAG with a blocking quality-check gate stage, and production grades (Dyna's published figures: grades 4–5/5, 98% of folds ≥ grade 3, 75% at the production bar — company-reported). One JSON per episode, named checks, named <code>not_assessed</code> reasons instead of silent skips. Two gaps to keep in mind: Argus has no pose-accuracy check at all (a wrong-but-smooth pose passes every free check) and no windowed freeze check — that is what the detector from (1) is for.</li>
+<li><b>Collection spec — the data engineer writes the spec, and the QA loop closes at collection time.</b> Texture, fiducial, lighting and scene requirements for the capture environment (a blank white wall next to the workspace is a defect, not a backdrop — the wrist camera needs features to track); per-machine calibration in the Sunday style (every unit tracked by serial number with assembler, calibration date, sensor-drift history and quality score); provenance documented at capture time, not reconstructed later; and ship/no-ship authority for the data engineer. The point is the feedback loop: every collection run gets its gate report before the next run, so the loop is days, not the year-long publish-and-wait of academic data collection.</li>
+</ol>
+<h2>4. What to borrow from others</h2>
+<table class="qc-table">
+<tr><th>Source</th><th>What to borrow</th><th>Status</th></tr>
+<tr><td>Pantheon Argus</td><td><code>recorded_jumps</code> p95-relative rule; per-episode <code>context.json</code> + board; stream pairing; sensor checks; timebase scan/apply; <code>review --free</code> / <code>label --kind dry</code> as a zero-spend rehearsal</td><td>Read-only code inspection (Dec 9); measured run pending (§5)</td></tr>
+<tr><td>Dyna</td><td>Per-episode provenance stamp; Airflow DAG with a blocking QC gate; MCAP tuning; production grades and fold-level "% at bar" reporting</td><td>Published process description (company-reported)</td></tr>
+<tr><td>Sunday</td><td>Per-unit calibration discipline: every unit tracked by serial number with assembler, calibration date, sensor-drift history, quality score</td><td>Second-hand (summary of an ETH lecture)</td></tr>
+<tr><td>DROID / TRI</td><td>Calibration included in the release; encoder-FK poses eliminate the teleport class entirely — the failure mode tracks the sensor, not the task</td><td>Measured (0 teleports / 27.5M steps)</td></tr>
+<tr><td>FastUMI-100K</td><td>27× cleaner teleport rate; the open question is why — compare per-task teleport rates against motion speed and scene type</td><td>Gap measured; cause unknown</td></tr>
+<tr><td>EgoVerse (Mecka)</td><td>Provenance schema: per-frame hand + head pose, demonstrator / scene / object metadata, subtask descriptions</td><td>Published docs</td></tr>
+<tr><td>YUBI / headsets</td><td>Quest 3S rigid-controller tracking as a comparison point (reported ~8,434 h, 1.2M episodes, 500+ robots); table-calibrated world coordinates. The key distinction is rigid-controller tracking vs visual pose estimation — the former is a much easier measurement problem.</td><td><b>[UNVERIFIED]</b> ChatGPT literature review</td></tr>
+<tr><td>Generalist</td><td>Ingestion checks: missing frames, duplicate episodes, timing errors, adversarial-data detection, clock alignment of human vs robot recordings</td><td>Job postings (company-reported)</td></tr>
+<tr><td>Humanoid</td><td>Cheap programmatic checks on everything, expensive checks (decoding every frame, model-based review) only where needed; screening at collection sites "so bad data never ships"; immutable copy of every raw delivery; per-vendor analytics</td><td>Published job posting</td></tr>
+</table>
+<h2>5. What is still unknown</h2>
+<ul>
+<li><b>PENDING — Gemini deep research</b> on the multi-camera problem (Note 12 §5): in flight, not returned.</li>
+<li><b>PENDING — Antigravity deep research</b> on the multi-camera problem: in flight, not returned.</li>
+<li><b>PENDING — Claude Code multi-camera experiments:</b> the fisheye head-frontend re-run, the joint GTSAM prototype, and the t_gc identifiability test (Note 12 §6): in flight, no results yet.</li>
+<li><b>PENDING — Argus measured run:</b> executing the cloned code and installing <code>uv</code> + Python 3.11 on the 5090 was approved Dec 9; the run itself has not happened. Every Argus claim in this note is a code-reading prediction until it lands — in particular whether <code>recorded_jumps</code> actually flags the ep7 leaps, and whether any check moves during the ep2 B freeze.</li>
+<li>Why FastUMI-100K is 27× cleaner than Starpilot (calibration, motion speed, tracker, curation, or a mix — not established).</li>
+<li>Whether the voter filter fully unfreezes ep2 B. The geometric mask is a proof of concept that costs 27% of the frame and wanders 2.7–4.3× in [100,200); the principled filter is untested.</li>
+<li>Whether joint optimization beats the dense-VO baseline and reaches under 20 mm in any window (Note 12 §7 falsification condition).</li>
+<li>Whether the sink-basin freeze (DROID ep25125, no voter signature) is detectable by any VO-internal signal, and whether its depth is stable across runs (the re-run gave ratios 0.23–0.56 vs 0.04–0.08).</li>
+<li>The ep1 B [900,1050) late bump; the ArUco marker ID 24 contradiction; the head pitch-bias mechanism (~11.5° on ep1).</li>
+<li>Whether 20 mm poses actually train better than 35 mm poses — the bar is a judgement about trust, not a measured training requirement; the training evidence (§1.4) is the check that matters.</li>
+</ul>
+<h2>6. What not to do — falsified paths</h2>
+<table class="qc-table">
+<tr><th>Path</th><th>Why it is closed</th></tr>
+<tr><td>Graph-side weighting (Huber, gating, kf-drop, motion sigma, noise modelling)</td><td>All failed on the freeze: the VO reports ~0 motion with high confidence, so the graph has no information that it is wrong. The only graph-side defence is detection + exclusion of the bad window's factors — and even that leaves a bridge error.</td></tr>
+<tr><td>Fitting calibration parameters as if they were calibration</td><td>t_gc fitted 209–483 mm, inconsistent everywhere; an unconstrained extrinsic fit absorbs trajectory and model error. Fix extrinsics to independently calibrated values first.</td></tr>
+<tr><td>Relaxing the motion model</td><td>Net flat: scale rises 3–9% and saturates; the motion model explains at most ~1/4 of the scale gap.</td></tr>
+<tr><td>Robust losses on dense factors</td><td>Zero result: the ep2 B plateau stays ~160–169 mm; kf pollution is refuted.</td></tr>
+<tr><td>Noise inflation</td><td>Measured per-frame noise is 4–10× too small to explain the 30–50% scale bias; the scale is set by graph interactions, not by VO displacement magnitudes.</td></tr>
+<tr><td>Uncalibrated feed-forward models as the main tracker</td><td>VGGT 0.231 / 87.0 mm and MASt3R 0.117 / 84.7 mm fail the bar; MegaSaM states it cannot handle strong radial distortion. Allowed only as auxiliary masks or initializers, never as the tracker.</td></tr>
+<tr><td>Fusing an absolute anchor whose error exceeds the target accuracy</td><td>The end-to-end lesson: the self-produced head (+48 mm on ep1 A) drags cube-visible segments from ~2 mm to ~80 mm. Weak absolute anchors poison the fusion.</td></tr>
+<tr><td>The old <code>egosample/vo/</code> output and the three retired metrics</td><td>Retired: 12.16× median projective distortion (not ~2× scale); the "151 → 94.8 mm" trajectory-error claim (metric bug); Note 1's 2.8%/94% (4 episodes only); the mobile-rig "15% of frames missing poses" (wrong).</td></tr>
+<tr><td>Presenting ego SLAM poses as ground truth</td><td>Standing rule: no camera intrinsics, uncalibrated scale. The B2 gate re-derivation (114/219 segments) is a coverage gate for a pretraining signal, not an accuracy claim.</td></tr>
+</table>
+<h2>7. Limitations</h2>
+<ul>
+<li>The mobile rig is the only dataset with all three streams plus a reference. umiSample has none of the three inputs (no head camera, no trackable cube, no wrist calibration) — the architecture in §3.1–3.4 does not transfer there. What transfers is the dense-VO + scale-state machinery, the bad-window detector as code + thresholds, and the negative lessons.</li>
+<li>The cube-pose reference is a same-method consistency check, not absolute truth; the ~2 mm / ~2° figures are precision against the same pipeline, not accuracy against an independent instrument.</li>
+<li>The 20 mm bar is a target for poses as training data, not a proven training requirement (§5, last item).</li>
+<li>Literature claims marked <b>[UNVERIFIED]</b> come from a ChatGPT literature review (Dec 9, 2026) that its own author describes as a multi-query web review, not a verified Deep Research execution; several cited items are late-2026 preprints. Verify before citing in a paper.</li>
+<li>The three retired metrics (the 151→94.8 mm trajectory-error claim, Note 1's 2.8%/94% as full-corpus figures, the mobile-rig "15% of frames missing poses") must not appear in this note or in work citing it.</li>
+</ul>
+<h2>8. References</h2>
+<ul>
+<li>Local evidence: <code>starpilot-review/SYNTHESIS.md</code>; Note 11, <em>The Tracking Pipeline As It Is</em> (<code>/posts/2026/12/umi-pipeline-stocktake/</code>); Note 12, <em>One Global Optimization for Three Cameras</em> (draft, 2026-12-09); <code>mobile-rig-ep2b-frontend-20261209.md</code>; <code>droid-fastumi-freeze-test-20261209.md</code>; <code>b2-gate-rederivation-20261209.md</code>; <code>pantheon-argus-qa-test-20261209.md</code>; <code>research_notes/umi-companies-20261209/report.md</code>; <code>chatgpt-multi-camera-deep-research-20261209.md</code>.</li>
+<li>Chi, C., et al. Universal Manipulation Interface. RSS 2024. <a href="https://arxiv.org/abs/2402.10329">arXiv:2402.10329</a></li>
+<li>Bescos, B., et al. DynaSLAM. IEEE RA-L 2018. <a href="https://arxiv.org/abs/1806.05620">arXiv:1806.05620</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
+<li>Bescos, B., et al. DynaSLAM II. IEEE RA-L 2021. <a href="https://arxiv.org/abs/2010.07820">arXiv:2010.07820</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
+<li>Yang, Y., et al. Online Self-Calibration for Visual-Inertial Navigation Systems: Models, Analysis and Degeneracy. <a href="https://arxiv.org/abs/2201.09170">arXiv:2201.09170</a> <b>[UNVERIFIED — via ChatGPT review]</b></li>
+<li>TagSLAM: Flexible SLAM with Tags (GTSAM-based) — <b>[UNVERIFIED — via ChatGPT review; URL not captured]</b></li>
+<li>"A Head Camera Is (Almost) All You Need" (Max Robotics, 2026) — <b>[UNVERIFIED — via ChatGPT review; URL not captured]</b></li>
+<li>YUBI — Yielding Universal Bidirectional Interface (AIRoA, CoRL 2026) — <b>[UNVERIFIED — via ChatGPT review; URL not captured]</b></li>
+</ul>
+</div>
+<div class="lang-zh" lang="zh">
+<h1>Starpilot 的 pipeline 达标吗？一个结论和一份改进计划</h1>
+<p>这篇笔记回答的问题，就是六个月扩张计划的前提：Starpilot 在把数据量放大十倍一百倍之前，现在的 pipeline 够不够好——如果不够，要改什么，按什么顺序改？答案是：还不够。这篇笔记给出带证据的结论，按阶段定义“够好”到什么程度（让结论可以检验），再按严格的优先级列出改进计划。这里的每个数字都是在 Starpilot 的公开数据或我们验证过的外部数据集上实测的；来自 ChatGPT 文献综述的说法标为 <b>[未核实]</b>——那份综述的作者自己也说它是一次多查询网络综述，不是核实过的 Deep Research 执行，引的几篇还是 2026 年底的预印本。</p>
+<p><em>2026 年 12 月 9 日 · 中英双语研究笔记 · 草稿——结论与计划，尚无新实验</em></p>
+<p><b>论点：</b>pipeline 在每个关键阶段都不达标——位姿、跟踪、生产数据完整性、训练——但这些失败都已经诊断清楚了，不神秘，而且有严格的顺序。前端最先，因为后端修不了一个一边冻结一边报成功的跟踪器；然后是头；然后是世界参考；然后是联合估计器；最后是 QA 基础设施和采集规范——让这些失败从一开始就不要被生产出来。</p>
+<h2>1. 结论：不达标——四条证据</h2>
+<table class="qc-table">
+<tr><th>#</th><th>阶段</th><th>证据</th><th>意味着什么</th></tr>
+<tr><td>1</td><td>位姿</td><td>移动 rig 上最好的融合：holdout Sim(3) RMS 为 56.3 / 75.3 / 35.2 / 106.5 毫米；最好窗口 34.2 毫米；没有窗口低于 20 毫米。平均融合 RMS 68.3 毫米，对纯 VO 的 123.1 毫米——好了 44.5%，但离 20 毫米还差约 71%（由四个数算出的算术结果）。全自产跑出来 102.7 / 114.6 / 43.4 / 108.5 毫米，比纯 VO 还差。</td><td>位姿还不够准，不能当作训练目标来信任，而且端到端跑出来的 pipeline 比它最弱的部件还差。</td></tr>
+<tr><td>2</td><td>跟踪</td><td>腕部 VO 会冻结：移动 rig ep2 B 里约 200 帧后位姿停住、夹持器还在动（[200,250) 窗口路径 86 对 455 毫米；净位移 77 对 1115 毫米；0 帧丢失，跟踪状态正常）。而且会泛化：DROID 上 4 个 episode 里 2 个冻住了，以干净的编码器 FK 为参考——ep91689 在两次运行里都复现了投票者机制（毛巾铺满画面；投票者比例 0.68–0.81，关键点中位位移约 1 px；旋转也冻住了，3.1° 对 154.6°），ep25125 是第二种触发、没有投票者信号（光滑不锈钢水槽；比值 0.04–0.08）。FastUMI-100K 测不了：腕部标定哪儿都没公布。</td><td>一个一边冻结一边报正常的跟踪器，不能当作数据源来信任——而且这是通用失效，不是移动 rig 的特例。</td></tr>
+<tr><td>3</td><td>生产数据</td><td>umiSample 的瞬移占手臂帧的 0.166%（706 帧，最高 43 m/s，z 跌至 −3.08 m），而这些 episode 人工 QA 是通过了的；位姿来源没有文档，生产位姿没有公布标定。对比：FastUMI-100K 干净 27 倍（0.0062%，514 / 8,246,039 手臂帧），DROID 在 2750 万步里 0 次瞬移——因为它的位姿来自关节编码器正向运动学，不是视觉跟踪器。</td><td>pipeline 会产出坏数据，而且自己不知道。事后清洗是有效的（pooled-clean 修复了 7,016 帧、排除了 3,577 帧，残余瞬移为 0）——但清洗是对 pipeline 已经产坏了的数据做修复。达标与否看的是 pipeline，不是修理工间。</td></tr>
+<tr><td>4</td><td>训练</td><td>Stage 1 lrfix：训练余弦 0.7146（过了 0.6 的线——模型能拟合），held-out 余弦 0.1011，只比 0.0863 的参考高 +0.0148，置信区间包含 0——FITTED 但总体 FAIL。Gate 0：清洗帮模型拟合训练数据（Cell-02 +19 分），但 held-out 方向余弦两只臂都低于 0.1，13 个训过的模型得分 0.06–0.13，对无模型恒定方向的 0.10–0.15；没有模型在 held-out 上赢过“原地不动”。</td><td>数据还没被证明好到能在新 episode 上学到东西。同等质量的数据再多，只会把失败放大，不会修好它。</td></tr>
+</table>
+<h2>2.“达标”是什么意思——按阶段定义</h2>
+<table class="qc-table">
+<tr><th>阶段</th><th>标准（可检验）</th><th>现状</th></tr>
+<tr><td>采集</td><td>每个 episode 都带 provenance 戳（位姿来源、schema 版本、采集 pipeline 版本、机器人软件版本）和逐台标定记录（公布的内参 + 外参）。没有戳，就不进池子。</td><td>移动 rig：有（已发表的 ChArUco 标定 + Cube 三角化 provenance）。生产数据（umiSample / YAM / cell）：没有——来源无文档、标定未公布。</td></tr>
+<tr><td>跟踪</td><td>没有静默冻结：投票者比例与关键点中位位移保持在基线附近（基线 0.11 / 42 px；冻结时 0.42–0.46 / 3.5 px；最干净的检测规则是投票者比例 &gt; 0.5 加上位移崩塌）、跟踪数有下限、没有在近乎相同位姿处连发关键帧；记录位姿上没有超过物理门的瞬移。VO 健康信号在跟踪器内部算，不需要参考真值。</td><td>冻结已证实（移动 rig + DROID）；检测器还没建；门是事后抓瞬移，不是事发时抓。</td></tr>
+<tr><td>融合 / 位姿</td><td>至少一个 holdout 窗口的 Sim(3) RMS 低于 20 毫米（Note 12 §7 的成功标准）；平均 holdout RMS 低于 20 毫米是完整标准；永远不把误差比目标精度还大的绝对锚融进去。</td><td>最好窗口 34.2 毫米；平均 68.3 毫米；全自产比纯 VO 还差。</td></tr>
+<tr><td>训练</td><td>held-out 方向余弦明显高于无模型恒定方向基线（0.10–0.15）；held-out RMSE 低于“原地不动”基线。模型必须在新 episode 上赢过什么都不做。</td><td>0.06–0.13；输给原地不动。</td></tr>
+</table>
+<p>顺带说一句 ego 视频那条线：人头轨迹辅助信号用的 B2 门，在重算后 114/219 段通过（626,453 已跟踪帧、611,150 可用帧，约 17.0 小时）——但那是给预训练信号用的覆盖率门，不是精度门，而且 ego 预训练实验本身在 Stage 1 lrfix 的结论（FITTED 但总体 FAIL；预注册的停）之后仍暂停，不在公开 held-out 数据上做 Stage 2。</p>
+<h2>3. 改进计划，按严格优先级</h2>
+<ol>
+<li><b>前端最先——跟踪器内的投票者过滤器和 VO 内部坏窗口检测器。</b>它排第一，是因为后端修不了它：图侧所有处理在冻结上全失败了（Huber、门控、丢 kf、运动 sigma、噪声建模），因为 VO 以高置信度报告约 0 运动，图里没有它错了的信息。分三步：(a) 相机刚性内容的固定几何掩罩——零成本版本，已证明有效（遮掉后不冻结：[200,250) 之后路径比 0.78–1.11，对未遮的 0.05–0.19），代价是丢掉 27% 的画面而且会游走；(b) 跟踪器内的投票者过滤器——丢掉在图像中多帧不动的地图点；(c) 用已测到的信号建坏窗口检测器（投票者比例、关键点中位位移、跟踪数崩塌 522 → 115、67 帧关键帧间隔后在近乎相同位姿处连发、Laplacian 方差崩塌 279 → 108），全部不需要参考真值就能算。验收：ep2 B 上没有持续的假静止区间；受影响窗口内的轨迹长度恢复到参考的 10% 以内（ChatGPT 综述提议的标准，不是文献标准）。DROID 给了一个警告：只靠投票者信号会漏掉水槽冻结（ep25125，投票者比例 0.03–0.08），所以检测器还得要中位位移信号，而且无纹理触发那一类要单独测。</li>
+<li><b>头 SLAM——把已发表的 Kannala-Brandt 鱼眼畸变加进 vo-calib 前端，重跑，目标 ep1 ≲10–15 毫米 / ≲3°。</b>这是前提，不是解法：即使 ep1 头误差降到 ep2 水平，VO 桥底约 35 毫米仍在 20 毫米线之上。带进这一步的还有一个更尖锐的诊断：头的<em>方向</em>误差比平移误差更致命，因为杠杆会放大它——<b>[未核实]</b> ChatGPT 综述的几何换算：头到夹持器 500 毫米距离上，11.9° 就是约 104 毫米的夹持器位置误差，2.68° 是 23.4 毫米。平移 RMS 看着还行的 11.5 毫米头轨迹，照样可以是一个不合格的锚。</li>
+<li><b>外部世界参考——工作区固定 fiducial。</b>没有外部参考，联合优化纠正不了共模误差（Cube 只约束头→夹持器的相对位姿），所以通向绝对精度最便宜的路可能是一个测绘过的静态标记或一张预建地图，而不是一个更好的估计器。<b>[未核实]</b> ChatGPT 综述引了一篇 2026 年的头相机系统：头相机看可穿戴 fiducial 加工作区固定标记，报告的中位位置误差 6.5 毫米，相机 122 美元——低于 20 毫米目标，但中位不是 RMS 保证。在联合优化之前或同时测这一项：它便宜，而且是这张单子上唯一能让绝对坐标系变得可观测的东西。</li>
+<li><b>联合全局优化——GTSAM + TagSLAM，先离线批优化。</b><b>[未核实]</b> ChatGPT 综述的推荐，也是 Note 12 的主要研究赌注：一个因子图同时优化头位姿、夹持器位姿、Cube 路标、腕部 VO 因子和腕部 IMU 因子，t_gc 作变量——但要带着可观测性的警告：联合优化是必要的，不是充分的；它改善一致性，单靠它消灭不了共模误差，所以它需要第 (3) 项的世界锚。外参先固定在独立标定的值上（永远别把拟合参数当标定——t_gc 拟合值 209–483 毫米，各处不一致），再做消融：头+Cube、联合视觉、联合视觉-惯性、世界锚定。成功标准是 Note 12 §7：赢过稠密 VO 基线（56.3 / 75.3 / 35.2 / 106.5），<em>并且</em>至少一个窗口低于 20 毫米。赢不了基线，信息论证就得重审——到底缺的是哪部分信息？</li>
+<li><b>QA 基础设施——Argus 式检查加 Dyna 式 provenance 和分级，再加上第 (1) 项的投票者检测器。</b>等 Argus 实测跑完，就采用它的免费确定性检查：<code>recorded_jumps</code> 的 p95 相对规则（单帧跳变 ≥ max(3 cm, 5× p95 步长）且 ≥ 邻步 3 倍，除非腕部相机显示了匹配的运动）、2.0 m/s 速度上限、流配对、传感器死亡/卡住检查、timebase 扫描/应用模式——这些都是 12 月 9 日读代码读出来的，还没在我们的数据上跑过。采用 Dyna 那套 Argus 没有的流程层：逐 episode provenance 戳（schema + 采集 pipeline + 机器人软件版本）、带阻塞式质量检查门的 Airflow DAG、生产分级（Dyna 公布的数字：4–5/5 分，98% 的 fold ≥ 3 分，75% 达到生产标准——公司自述）。每个 episode 一个 JSON，检查有名、<code>not_assessed</code> 有名，不静默跳过。两个缺口要记在心里：Argus 完全没有位姿精度检查（平滑但是错的位姿能通过所有免费检查），也没有分窗口的冻结检查——那正是第 (1) 项检测器要补的。</li>
+<li><b>采集规范——数据工程师写规范，QA 回路在采集时就闭合。</b>采集环境的纹理、fiducial、光照和场景要求（工作区旁边一面白花花的墙是缺陷，不是背景——腕部相机要靠特征跟踪）；逐台标定，按 Sunday 的做法（每台按序列号跟踪：组装人、标定日期、传感器漂移历史、质量分）；provenance 在采集时就记下来，不是事后重建；数据工程师有 ship / no-ship 的决定权。关键是反馈回路：每次采集跑完，先出 gate 报告再跑下一次，让回路以天计，而不是学术数据采集那种发论文等一年的节奏。</li>
+</ol>
+<h2>4. 从别人那里借什么</h2>
+<table class="qc-table">
+<tr><th>来源</th><th>借什么</th><th>状态</th></tr>
+<tr><td>Pantheon Argus</td><td><code>recorded_jumps</code> 的 p95 相对规则；逐 episode <code>context.json</code> + 看板；流配对；传感器检查；timebase 扫描/应用；<code>review --free</code> / <code>label --kind dry</code> 的零花钱排练</td><td>只读代码检查（12 月 9 日）；实测待定（§5）</td></tr>
+<tr><td>Dyna</td><td>逐 episode provenance 戳；带阻塞式 QC 门的 Airflow DAG；MCAP 调优；生产分级和 fold 级“达标比例”统计</td><td>已公布的流程描述（公司自述）</td></tr>
+<tr><td>Sunday</td><td>逐台标定纪律：每台按序列号跟踪组装人、标定日期、传感器漂移历史、质量分</td><td>二手（一次 ETH 讲座的纪要）</td></tr>
+<tr><td>DROID / TRI</td><td>发布时附标定；编码器 FK 位姿彻底消灭瞬移这一类失效——失效模式跟着传感器走，不跟着任务走</td><td>实测（2750 万步 0 瞬移）</td></tr>
+<tr><td>FastUMI-100K</td><td>干净 27 倍的瞬移率；开放问题是为什么——拿逐任务瞬移率对运动速度和场景类型做对比</td><td>差距已测；原因未知</td></tr>
+<tr><td>EgoVerse（Mecka）</td><td>provenance schema：逐帧手 + 头位姿、演示者 / 场景 / 物体元数据、子任务描述</td><td>已公布文档</td></tr>
+<tr><td>YUBI / 头显</td><td>Quest 3S 刚性控制器跟踪作为对照点（自述约 8,434 小时、120 万条、500+ 机器人）；桌面标定的世界坐标。关键区别是刚性控制器跟踪和视觉位姿估计——前者是容易得多的测量问题。</td><td><b>[未核实]</b> ChatGPT 文献综述</td></tr>
+<tr><td>Generalist</td><td>采集检查：缺帧、重复 episode、时间错误、对抗数据检测、人与机器人录制之间的时钟对齐</td><td>招聘启事（公司自述）</td></tr>
+<tr><td>Humanoid</td><td>便宜的程序化检查全量跑，贵的检查（逐帧解码、模型评审）只用在需要的数据上；采集点筛查“让坏数据永远不出货”；每份原始交付的不可变副本；逐供应商分析</td><td>已公布的招聘启事</td></tr>
+</table>
+<h2>5. 还不知道什么</h2>
+<ul>
+<li><b>待定——Gemini deep research</b>（多相机问题，Note 12 §5）：在跑，还没回。</li>
+<li><b>待定——Antigravity deep research</b>（多相机问题）：在跑，还没回。</li>
+<li><b>待定——Claude Code 多相机实验：</b>鱼眼头前端重跑、联合 GTSAM 原型、t_gc 可辨识性测试（Note 12 §6）：在跑，还没结果。</li>
+<li><b>待定——Argus 实测：</b>执行克隆代码、装 <code>uv</code> + Python 3.11 已于 12 月 9 日批准；跑本身还没发生。这篇笔记里所有 Argus 的说法在实测落地之前都只是读代码的预测——特别是 <code>recorded_jumps</code> 是不是真的能抓住 ep7 的跳变，以及 ep2 B 冻结时有没有检查会动。</li>
+<li>FastUMI-100K 为什么比 Starpilot 干净 27 倍（标定、运动速度、跟踪器、筛选，还是混合——没定论）。</li>
+<li>投票者过滤器能不能把 ep2 B 完全解冻。几何掩罩只是概念证明，代价是 27% 的画面，而且在 [100,200) 游走 2.7–4.3 倍；有原则的过滤器还没测过。</li>
+<li>联合优化能不能赢过稠密 VO 基线、能不能在任何窗口低于 20 毫米（Note 12 §7 的证伪条件）。</li>
+<li>水槽冻结（DROID ep25125，没有投票者信号）能不能被任何 VO 内部信号检出，以及它的深度在运行之间稳不稳定（重跑比值 0.23–0.56，对第一次的 0.04–0.08）。</li>
+<li>ep1 B [900,1050) 的晚期凸起；ArUco marker ID 24 的矛盾；ep1 头俯仰偏置的机制（约 11.5°）。</li>
+<li>20 毫米的位姿是不是真的比 35 毫米训得更好——这条线是对“可信任”的判断，不是测出来的训练要求；真正说了算的检查是训练证据（§1.4）。</li>
+</ul>
+<h2>6. 别走的路——已证伪的</h2>
+<table class="qc-table">
+<tr><th>路</th><th>为什么堵死了</th></tr>
+<tr><td>图侧加权（Huber、门控、丢 kf、运动 sigma、噪声建模）</td><td>在冻结上全失败：VO 以高置信度报告约 0 运动，图里没有它错了的信息。图侧唯一的防御是检测 + 排除坏窗口的因子——而且那还留下一个桥接误差。</td></tr>
+<tr><td>把标定参数拟合出来当标定用</td><td>t_gc 拟合值 209–483 毫米，各处不一致；无约束的外参拟合会吸收轨迹和模型误差。外参先固定在独立标定的值上。</td></tr>
+<tr><td>放宽运动模型</td><td>净持平：尺度只涨 3–9% 就饱和；运动模型最多解释约四分之一的尺度缺口。</td></tr>
+<tr><td>稠密因子上的鲁棒损失</td><td>零结果：ep2 B 平台约 160–169 毫米纹丝不动；kf 污染已证伪。</td></tr>
+<tr><td>噪声膨胀</td><td>实测逐帧噪声比 30–50% 的尺度偏差小 4–10 倍；尺度由图内相互作用决定，不由 VO 位移量级决定。</td></tr>
+<tr><td>无标定的前馈模型当主跟踪器</td><td>VGGT 0.231 / 87.0 毫米、MASt3R 0.117 / 84.7 毫米都过不了线；MegaSaM 声明处理不了强径向畸变。只允许当辅助掩罩或初始化，绝不当跟踪器。</td></tr>
+<tr><td>把误差比目标精度还大的绝对锚融进去</td><td>端到端的教训：自产头（ep1 A 上 +48 毫米）把 Cube 看得见的段从约 2 毫米拖到约 80 毫米。弱的绝对锚会毒化整个融合。</td></tr>
+<tr><td>旧 <code>egosample/vo/</code> 输出和三条作废口径</td><td>已作废：12.16 倍中位投影畸变（不是约 2 倍尺度）；“151 → 94.8 毫米”轨迹误差（度量 bug）；Note 1 的 2.8%/94%（只有 4 个 episode）；移动 rig“15% 帧缺位姿”（错）。</td></tr>
+<tr><td>把 ego SLAM 位姿当作真值呈现</td><td>常设规则：没有相机内参，尺度未标定。B2 门重算（114/219 段）是给预训练信号用的覆盖率门，不是精度声明。</td></tr>
+</table>
+<h2>7. 局限</h2>
+<ul>
+<li>移动 rig 是唯一同时有三路信号加参考的数据集。umiSample 三样输入全缺（没有头相机、没有可跟踪的 Cube、没有腕部标定）——§3.1–3.4 的架构搬不过去。能搬的是稠密 VO 因子加时变尺度状态那套机器、坏窗口检测器的代码加阈值，以及反面教训。</li>
+<li>Cube 位姿参考是同方法一致性检验，不是绝对真值；约 2 毫米 / 约 2° 是对同一 pipeline 的精度，不是相对独立仪器的准确度。</li>
+<li>20 毫米这条线是针对“位姿当训练数据”的目标，不是已证明的训练要求（§5，最后一项）。</li>
+<li>标为 <b>[未核实]</b> 的文献说法来自 2026 年 12 月 9 日的一次 ChatGPT 文献综述，其作者自己说那是一次多查询网络综述，不是核实过的 Deep Research 执行；引的几篇是 2026 年底的预印本。写进论文引用之前先核实。</li>
+<li>三条作废口径（151→94.8 毫米轨迹误差、Note 1 的 2.8%/94% 当作全集数字、移动 rig“15% 帧缺位姿”）不得出现在这篇笔记或引用它的工作里。</li>
+</ul>
+<h2>8. 参考</h2>
+<ul>
+<li>本地证据：<code>starpilot-review/SYNTHESIS.md</code>；Note 11《The Tracking Pipeline As It Is》（<code>/posts/2026/12/umi-pipeline-stocktake/</code>）；Note 12《One Global Optimization for Three Cameras》（草稿，2026-12-09）；<code>mobile-rig-ep2b-frontend-20261209.md</code>；<code>droid-fastumi-freeze-test-20261209.md</code>；<code>b2-gate-rederivation-20261209.md</code>；<code>pantheon-argus-qa-test-20261209.md</code>；<code>research_notes/umi-companies-20261209/report.md</code>；<code>chatgpt-multi-camera-deep-research-20261209.md</code>。</li>
+<li>Chi, C., et al. Universal Manipulation Interface. RSS 2024. <a href="https://arxiv.org/abs/2402.10329">arXiv:2402.10329</a></li>
+<li>Bescos, B., et al. DynaSLAM. IEEE RA-L 2018. <a href="https://arxiv.org/abs/1806.05620">arXiv:1806.05620</a> <b>[未核实——经 ChatGPT 综述]</b></li>
+<li>Bescos, B., et al. DynaSLAM II. IEEE RA-L 2021. <a href="https://arxiv.org/abs/2010.07820">arXiv:2010.07820</a> <b>[未核实——经 ChatGPT 综述]</b></li>
+<li>Yang, Y., et al. Online Self-Calibration for Visual-Inertial Navigation Systems: Models, Analysis and Degeneracy. <a href="https://arxiv.org/abs/2201.09170">arXiv:2201.09170</a> <b>[未核实——经 ChatGPT 综述]</b></li>
+<li>TagSLAM: Flexible SLAM with Tags（基于 GTSAM）——<b>[未核实——经 ChatGPT 综述；链接未取到]</b></li>
+<li>“A Head Camera Is (Almost) All You Need”（Max Robotics，2026）——<b>[未核实——经 ChatGPT 综述；链接未取到]</b></li>
+<li>YUBI — Yielding Universal Bidirectional Interface（AIRoA，CoRL 2026）——<b>[未核实——经 ChatGPT 综述；链接未取到]</b></li>
+</ul>
+</div>
