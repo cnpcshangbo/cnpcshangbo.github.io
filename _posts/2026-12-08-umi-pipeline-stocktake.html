@@ -48,7 +48,7 @@ toc: false
 <tr><td>MEAN_STD normalization confound: found and verified</td><td>Antigravity deep-research finding; verified against <code>stats.json</code> on 5090</td><td>Arm2 action std inflated 3.8–4.1× by teleports; the falsification test (raw + QUANTILES) is not yet run — see To add</td></tr>
 <tr><td>External gate validation: FastUMI-100K + DROID</td><td>Local validation reports (042343, aimob)</td><td>FastUMI: 0.0062% teleports (514 / 8,246,039 arm-frames), video spot-check 4/4 true; DROID: 0 teleports / 27.5M steps; Gate 2 catches 12/12 jump-after-hold events</td></tr>
 <tr><td>RINSE smoothness-metric comparison</td><td>Local report (042343)</td><td>SAL rates teleports as smoother than clean data (94% of teleport episodes in the smoothest 10%); TED splits — blind on frozen holds, useful on teleports</td></tr>
-<tr><td>Frontend tests: Map-Anything / VGGT / DUSt3R / MASt3R</td><td>Local report (042343)</td><td>DUSt3R best (0.628 / 35.0 mm); MASt3R worst (0.117 / 84.7 mm); VGGT mid-pack (0.231 / 87.0 mm); no model passes scale ~1.0 / RMS under 20 mm; anchored Map-Anything failed (see Not to add)</td></tr>
+<tr><td>Frontend tests: Map-Anything / VGGT / DUSt3R / MASt3R</td><td>Local report (042343)</td><td>DUSt3R best (0.628 / 35.0 mm); MASt3R worst (0.117 / 84.7 mm); VGGT mid-pack (0.231 / 87.0 mm); no model passes scale ~1.0 / RMS under 20 mm; anchored Map-Anything failed (see Not to add); full-episode DUSt3R run failed (0.406 / 197.6 mm; see §4)</td></tr>
 <tr><td>Atlas as an independent witness</td><td>Local test (World Labs API)</td><td>On the fold1615 frozen pair Atlas reports 1.073 m / 48.63° where the recorded pose was frozen — a witness, not a frontend</td></tr>
 </table>
 <h3>2.2 To add</h3>
@@ -64,7 +64,7 @@ toc: false
 <tr><td><b>T8.</b> Calibrated stereo + head-mounted stereo-inertial + wrist cubes + multi-camera fusion — Antigravity #6</td><td>Future capture (new rig revision); on existing data, joint fusion of head stereo + wrist VIO/IMU on the mobile rig is not yet run</td><td>Whether sensor placement is the binding constraint (OpenJaws coverage figures: as reported in the cited source, not independently verified here; HiFi-UMI reports 3 mm workspace-local accuracy — abstract-verified — its &gt;98% yield claim is as reported, not independently verified here)</td></tr>
 <tr><td><b>T9.</b> Hardware sync (GPIO) + global shutter + exposure cap + live IMU interlock — Antigravity #8</td><td>Future capture only; cannot fix recorded data</td><td>Whether capture-time sensor faults (dead IMU, frozen clock, swapped cameras) recur</td></tr>
 <tr><td><b>T10.</b> Per-unit fisheye calibration of the wrist cameras</td><td>Calibration session per wrist unit; no published wrist calibration exists (the published stereo calibration belongs to the head rig, not the wrist)</td><td>Whether a real wrist calibration — not model-recovered focal length — anchors scale</td></tr>
-<tr><td><b>T11.</b> Full-episode DUSt3R run + scale anchor + backend behind DUSt3R</td><td>Run DUSt3R over a full Episode 7; needs a decision (see §4)</td><td>Whether DUSt3R's 6-frame advantage is real</td></tr>
+<tr><td><b>T11.</b> Full-episode DUSt3R run + scale anchor + backend behind DUSt3R</td><td>Done 2026-12-08: 30-view run (f1000–f3494) — degeneracy persists (6/30 at (0,0,0)); non-degenerate-only fit worse (0.508 / 215.6 mm); 6-frame advantage was an artifact; do not pursue DUSt3R as a frontend (see §4)</td><td>Whether DUSt3R's 6-frame advantage is real — answered: no</td></tr>
 <tr><td><b>T12.</b> Gate-builder fix: flag angular velocity (above 6 rad/s) + pose–action desync</td><td>Data audit; no training (spike counts as reported in the Antigravity deep-research report, not independently verified here)</td><td>Whether the "cleaned" arm is actually clean</td></tr>
 <tr><td><b>T13.</b> Deliberate overfitting / memory test (16 fixed windows) — ChatGPT's best item</td><td>Cheapest diagnostic; no new data</td><td>Whether the recipe can fit at all</td></tr>
 <tr><td><b>T14.</b> Best-of-K (K=16) / Critical-Interval MSE / SO(3) + gripper-F1 re-scoring of saved checkpoints</td><td>Zero training, inference only (Cowling and Critical-Interval MSE figures verified against the arXiv pages in the four-way comparison)</td><td>Multimodality vs collapse; whether cleaning helps in grasp windows</td></tr>
@@ -97,7 +97,6 @@ toc: false
 <table class="qc-table">
 <tr><th>Item</th><th>What would decide it</th></tr>
 <tr><td>Whether Starpilot's cell poses were produced with the UMI static mask applied</td><td>The provenance bundle ask (T24), or masked-vs-unmasked re-processing of one episode</td></tr>
-<tr><td>Whether DUSt3R's zero-translation degeneracy persists on a full episode</td><td>The full-episode run (T11; see §4)</td></tr>
 <tr><td>Whether the angular-spike / action-spike counts (537 above 6 rad/s, 42 above 1.5 m/s) and the ±1-frame desync examples are right</td><td>The gate-builder audit (T12). The core std inflation (3.8–4.1×) is verified; the spike counts are as reported in the Antigravity deep-research report, not independently verified here</td></tr>
 <tr><td>Whether the external benchmark figures motivating T1/T5/T8 hold (OpenJaws 9%/37% → ~100%, UMA-VI 0/10 vs 6/10, HiFi-UMI &gt;98% yield)</td><td>The local experiments, not re-reading the papers</td></tr>
 </table>
@@ -108,13 +107,13 @@ toc: false
 <p><b>What is not yet measured.</b> Whether masking the hands actually reduces teleports and freezes on this data. No one has run the test. Gemini's proposed experiment — dynamic hand/arm masks on the egosample stereo VO — is exactly this test, not yet run.</p>
 <p><b>Recommendation: to add (T3).</b> Run SAM 2 hand/arm/opposing-gripper masks on the wrist video offline (the Antigravity report estimates ~1–2 hours of GPU for umiSample), re-run tracking, and score the result with the gates before and after. Two conditions on the test. First, the mask applies only to the tracking frontend's feature extraction, not to the policy's input — the policy still sees the full image, hands included. Second, masking removes near-field features, so if the background is also textureless (a white table), the tracker may have too little left — which is why the test must be run and scored, not assumed. The natural pairing is T4 (native fisheye model): masked hands plus the full fisheye periphery means the tracker relies on the static background ring, which is the part of the image that actually constrains the camera.</p>
 <h2>4. The DUSt3R full-episode run: a diagnostic, not a fix</h2>
-<p>On six frames DUSt3R is the best frontend tested (scale 0.628, RMS 35.0 mm — the only scale above 0.5, the only RMS below 40 mm), but four of its six views sit at exactly (0,0,0) translation, which means its global aligner did not estimate their translations at all. The full-episode run is a diagnostic with a clear pass/fail, not a fix by itself. It tests one thing: whether DUSt3R's 6-frame advantage and its zero-translation degeneracy survive a long sequence.</p>
+<p>On six frames DUSt3R is the best frontend tested (scale 0.628, RMS 35.0 mm — the only scale above 0.5, the only RMS below 40 mm), but four of its six views sit at exactly (0,0,0) translation, which means its global aligner did not estimate their translations at all. <b>Update 2026-12-08: the full-episode run has been done, and the answer is Fail</b> (see the table). On a 30-view sequence (f1000–f3494, step 86; 435 pairs — the largest tractable long sequence on the 48 GB A6000, after the 51- and 40-view attempts both died with CUDA out of memory), the Sim(3) fit against the fusion-repaired poses collapses to scale 0.406, RMS 197.6 mm, and the degeneracy persists: 6 of 30 views (20%) sit at exactly (0,0,0). Restricting to the 24 non-degenerate views makes the fit worse (0.508 / 215.6 mm) — the non-degenerate views are themselves wrongly placed. The 6-frame advantage was an artifact of the small set. Do not pursue DUSt3R as a frontend on this data, and do not run the GTSAM backend behind this output. The full report is in Note 9, Appendix B.</p>
 <table class="qc-table">
 <tr><th>Outcome</th><th>What it would mean</th></tr>
 <tr><td><b>Pass:</b> degeneracy disappears, Sim(3) advantage holds on the full episode</td><td>DUSt3R is the best witness / relative-geometry frontend; next step is a scale anchor plus a backend behind it</td></tr>
-<tr><td><b>Fail:</b> degeneracy persists on the long sequence</td><td>The 6-frame advantage was an artifact of the small set; DUSt3R drops back to one more witness</td></tr>
+<tr><td><b>Fail — this is what happened:</b> degeneracy persists on the long sequence</td><td>The 6-frame advantage was an artifact of the small set; DUSt3R is not a frontend for this data, and not a reliable witness either — its own poses are wrong, so it cannot adjudicate the recorded poses</td></tr>
 </table>
-<p>Either way, the run does not solve the problem. Solving needs four things the run alone provides none of: a scale anchor, a backend, re-processing the archive, and proof that the re-processed poses improve held-out learning. The run will almost certainly settle the DUSt3R question — the degeneracy is either there or not on a long sequence, a clean binary outcome — and will almost certainly not, by itself, fix the tracker. That is the honest likelihood: high on answering, low on fixing.</p>
+<p>The run did not solve the problem, as expected: solving needs four things the run alone provides none of — a scale anchor, a backend, re-processing the archive, and proof that the re-processed poses improve held-out learning. What it did do is settle the DUSt3R question, in the negative: the degeneracy is there on a long sequence, the 6-frame advantage was an artifact, and DUSt3R drops out of the frontend candidates entirely. Four feed-forward image-to-3D models (Map-Anything, VGGT, DUSt3R, MASt3R) have now all failed the bar.</p>
 <h2>5. What changes first</h2>
 <p>The order below is a judgment about leverage and cost, not a measured ranking. Each item names the decision it would settle.</p>
 <ol>
@@ -124,13 +123,13 @@ toc: false
 <li><b>Native fisheye model + full frame rate + disparity keyframing (T4).</b> Settles whether the frontend is the binding constraint.</li>
 <li><b>GNC-TLS backend + loop policy (T2).</b> Cheap. Settles whether false loop closures are a teleport source.</li>
 </ol>
-<p>In parallel, and cheap: the DUSt3R full-episode run (§4, pending a decision), the hand-masking test (§3, T3), and external validation on HiFi-UMI-2K and the WorldEngine WEB-Dataset (T19, T20). Before any new collection, the upgraded ask to Starpilot (T24) goes out — there is no point recording 300 more episodes with the same broken sync, dead IMUs, and unseparated labels.</p>
+<p>In parallel, and cheap: the DUSt3R full-episode run (§4, done — failed), the hand-masking test (§3, T3), and external validation on HiFi-UMI-2K and the WorldEngine WEB-Dataset (T19, T20). Before any new collection, the upgraded ask to Starpilot (T24) goes out — there is no point recording 300 more episodes with the same broken sync, dead IMUs, and unseparated labels.</p>
 <h2>6. Limitations</h2>
 <ul>
 <li>This note is analysis and synthesis only: no new experiment was run for it. The stock-take is a synthesis of the four deep-research reports, the Antigravity tracking-optimization ranking, and the local experiments — not a tested recipe, and the order in §5 is a judgment about leverage, not a measured ranking.</li>
 <li>External benchmark figures are labelled where used. OpenJaws coverage (9%/37% → ~100%, 100% → 18%), UMA-VI failure counts (0/10 vs 6/10), HiFi-UMI's &gt;98% yield claim, SAVI's trial savings, and the angular/action spike counts are as reported in the cited sources, not independently verified here. The figures the four-way comparison spot-checked — Cowling, Critical-Interval MSE, HiFi-UMI-2K, UMI-Benchmark-v1, WorldEngine, the learning-rate bug, the MEAN_STD std inflation — are verified.</li>
 <li>The "首部" reading in §3 is an interpretation of a voice input; if the intended word was different, that section needs revising.</li>
-<li>The Stage 1 lrfix verdict was pending when this note was written, so nothing here depends on it. The Note 9 appendix draft (anchored Map-Anything / VGGT) is written and awaiting a publish decision; the DUSt3R full-episode run is awaiting a decision.</li>
+<li>The Stage 1 lrfix verdict was pending when this note was written, so nothing here depends on it. The Note 9 appendix (anchored Map-Anything / VGGT) has since been published as Appendix A; the DUSt3R full-episode run has since been done and failed (see §4 and Note 9, Appendix B).</li>
 <li>Three deprecated claims are not used in this note: the "151 → 94.8 mm" trajectory-error numbers (a metric bug), Note 1's 2.8%/94% (from only 4 episodes), and the mobile rig "15% missing poses" (wrong). The old "~2×" SLAM scale story is not used either: the corrected figure is a 12.16× median projective distortion.</li>
 </ul>
 <h2>7. References</h2>
@@ -203,7 +202,7 @@ toc: false
 <tr><td>MEAN_STD 归一化混杂：找到并核实</td><td>Antigravity 深研的发现；已对 5090 上的 <code>stats.json</code> 核实</td><td>arm2 动作标准差被瞬移吹大 3.8–4.1 倍；证伪测试（raw + QUANTILES）还没跑——见“要加”</td></tr>
 <tr><td>外部门验证：FastUMI-100K + DROID</td><td>本地验证报告（042343、aimob）</td><td>FastUMI：瞬移率 0.0062%（514 / 8,246,039 臂帧），视频抽查 4/4 为真；DROID：27.5M 步零瞬移；Gate 2 抓住 12/12 次冻结后跳变</td></tr>
 <tr><td>RINSE 平滑度指标对比</td><td>本地报告（042343）</td><td>SAL 把瞬移评得比干净数据更平滑（94% 的瞬移 episode 落在最平滑 10%）；TED 分裂——对冻结帧瞎，对瞬移有用</td></tr>
-<tr><td>前端测试：Map-Anything / VGGT / DUSt3R / MASt3R</td><td>本地报告（042343）</td><td>DUSt3R 最好（0.628 / 35.0 mm）；MASt3R 最差（0.117 / 84.7 mm）；VGGT 居中（0.231 / 87.0 mm）；没有一个过线（尺度约 1.0 / RMS 小于 20 mm）；带标定的 Map-Anything 失败（见“不加”）</td></tr>
+<tr><td>前端测试：Map-Anything / VGGT / DUSt3R / MASt3R</td><td>本地报告（042343）</td><td>DUSt3R 最好（0.628 / 35.0 mm）；MASt3R 最差（0.117 / 84.7 mm）；VGGT 居中（0.231 / 87.0 mm）；没有一个过线（尺度约 1.0 / RMS 小于 20 mm）；带标定的 Map-Anything 失败（见“不加”）；DUSt3R 整集跑一遍失败（0.406 / 197.6 mm；见 §4）</td></tr>
 <tr><td>Atlas 作独立见证</td><td>本地测试（World Labs API）</td><td>fold1615 冻结对上 Atlas 报 1.073 m / 48.63°，而记录位姿是冻结的——是见证，不是前端</td></tr>
 </table>
 <h3>2.2 要加</h3>
@@ -219,7 +218,7 @@ toc: false
 <tr><td><b>T8.</b> 标定双目 + 头戴离线双目惯性 SLAM + 腕部基准方块 + 多相机融合——Antigravity 第 6 名</td><td>未来采集（新版 rig）；在现有数据上，移动 rig 的头部双目 + 腕部 VIO/IMU 联合融合还没跑</td><td>传感器布置是不是瓶颈（OpenJaws 覆盖率数字：据所引来源报告，未在此独立核实；HiFi-UMI 称 3 mm 工作区局部精度——摘要已核实——其 &gt;98% 产出说法据所引来源报告，未在此独立核实）</td></tr>
 <tr><td><b>T9.</b> 硬件同步（GPIO）+ 全局快门 + 曝光封顶 + 活 IMU 预检联锁——Antigravity 第 8 名</td><td>只对未来采集；修不了已录的数据</td><td>采集期传感器故障（IMU 死亡、时钟冻结、相机接反）会不会再犯</td></tr>
 <tr><td><b>T10.</b> 腕部相机逐单元鱼眼标定</td><td>每个腕部单元做一次标定；已发表的腕部标定不存在（已发表的双目标定属于头部 rig，不是腕部）</td><td>真实的腕部标定——不是模型恢复的焦距——能不能锚住尺度</td></tr>
-<tr><td><b>T11.</b> DUSt3R 整集跑一遍 + 尺度锚点 + DUSt3R 后面接后端</td><td>在完整 Episode 7 上跑 DUSt3R；要先定（见 §4）</td><td>DUSt3R 的 6 帧优势是不是真的</td></tr>
+<tr><td><b>T11.</b> DUSt3R 整集跑一遍 + 尺度锚点 + DUSt3R 后面接后端</td><td>2026-12-08 已做完：30 个视角（f1000–f3494）——退化还在（6/30 在 (0,0,0)）；只拿非退化视角拟合更差（0.508 / 215.6 mm）；6 帧优势是假象；这组数据上不要再追 DUSt3R 当前端（见 §4）</td><td>DUSt3R 的 6 帧优势是不是真的——已答：不是</td></tr>
 <tr><td><b>T12.</b> 门的补丁：标记角速度（大于 6 rad/s）+ 位姿–动作不同步</td><td>数据审计；不用训练（尖峰计数据 Antigravity 深研报告，未在此独立核实）</td><td>“清洗过的”臂到底干不干净</td></tr>
 <tr><td><b>T13.</b> 故意过拟合 / 记忆测试（16 个固定窗口）——ChatGPT 最有价值的一项</td><td>最便宜的诊断；不用新数据</td><td>这个配方到底能不能拟合</td></tr>
 <tr><td><b>T14.</b> 已存 checkpoint 的 Best-of-K（K=16）/ Critical-Interval MSE / SO(3) + 夹持器 F1 重打分</td><td>零训练，只做推理（Cowling 与 Critical-Interval MSE 的数字已在四路对比中对照 arXiv 页核实）</td><td>多模态还是坍缩；清洗在抓取窗口里有没有帮助</td></tr>
@@ -252,7 +251,6 @@ toc: false
 <table class="qc-table">
 <tr><th>事项</th><th>什么能决定</th></tr>
 <tr><td>Starpilot 的机位位姿是不是用了 UMI 静态掩码做的</td><td>来源包要单（T24），或对一个 episode 做掩码/不掩码重处理对比</td></tr>
-<tr><td>DUSt3R 的零平移退化在整集上还在不在</td><td>整集跑一遍（T11；见 §4）</td></tr>
 <tr><td>角速度尖峰 / 动作尖峰计数（537 个大于 6 rad/s、42 个大于 1.5 m/s）与 ±1 帧不同步例子对不对</td><td>门的补丁审计（T12）。核心的标准差膨胀（3.8–4.1 倍）已核实；尖峰计数据 Antigravity 深研报告，未在此独立核实</td></tr>
 <tr><td>支撑 T1/T5/T8 的外部基准数字站不站得住（OpenJaws 9%/37% → 约 100%、UMA-VI 0/10 对 6/10、HiFi-UMI &gt;98% 产出）</td><td>本地实验，不是重读论文</td></tr>
 </table>
@@ -263,13 +261,13 @@ toc: false
 <p><b>还没测什么。</b>掩手到底能不能减少这份数据上的瞬移和冻结。没人跑过这个测试。Gemini 提议的实验——在 egosample 双目 VO 上加动态手/臂掩码——正是这个测试，还没跑。</p>
 <p><b>建议：要加（T3）。</b>在腕部视频上离线跑 SAM 2 的手/臂/对侧夹持器掩码（Antigravity 报告估计 umiSample 约 1–2 小时 GPU），重跑跟踪，前后都用门打分。测试有两个条件。第一，掩码只用于跟踪前端的特征提取，不用于策略输入——策略看到的仍是完整图像，手也在内。第二，掩码会去掉近场特征，如果背景本身也没有纹理（白桌子），跟踪器可能剩得太少——所以这个测试必须跑出来打分，不能凭假设。自然的搭配是 T4（原生鱼眼模型）：掩掉手 + 完整的鱼眼周边，跟踪器就靠静态背景环，而背景环正是真正约束相机的那部分图像。</p>
 <h2>4. DUSt3R 整集跑一遍：一次诊断，不是修复</h2>
-<p>在 6 帧上 DUSt3R 是测过的前端里最好的（尺度 0.628，RMS 35.0 mm——唯一尺度过 0.5、唯一 RMS 低于 40 mm），但它 6 个视角里有 4 个平移精确为 (0,0,0)，说明它的全局对齐器根本没估计这些视角的平移。整集跑一遍是一次有明确过线标准的诊断，不是修复本身。它只测一件事：DUSt3R 的 6 帧优势和零平移退化，在长序列上还在不在。</p>
+<p>在 6 帧上 DUSt3R 是测过的前端里最好的（尺度 0.628，RMS 35.0 mm——唯一尺度过 0.5、唯一 RMS 低于 40 mm），但它 6 个视角里有 4 个平移精确为 (0,0,0)，说明它的全局对齐器根本没估计这些视角的平移。<b>更新 2026-12-08：整集跑一遍已经做完了，答案是不过</b>（见下表）。在 30 个视角的序列上（f1000–f3494，步长 86；435 对——48 GB 的 A6000 上能跑完的最大长序列，51 和 40 个视角的尝试都爆显存了），对照融合修复后位姿的 Sim(3) 拟合塌到尺度 0.406、RMS 197.6 毫米，退化还在：30 个视角里 6 个（20%）平移精确为 (0,0,0)。只拿 24 个非退化视角拟合更差（0.508 / 215.6 毫米）——非退化视角自己的位置也是错的。6 帧的优势是小样本的假象。这组数据上不要再追 DUSt3R 当前端，也不要在这份输出后面跑 GTSAM 后端。完整报告在 Note 9 附录 B。</p>
 <table class="qc-table">
 <tr><th>结果</th><th>意味着什么</th></tr>
 <tr><td><b>过：</b>退化消失，Sim(3) 优势在整集上成立</td><td>DUSt3R 是最好的见证 / 相对几何前端；下一步是尺度锚点 + 后面接后端</td></tr>
-<tr><td><b>不过：</b>退化在长序列上还在</td><td>6 帧优势是小样本的假象；DUSt3R 退回成又一个见证</td></tr>
+<tr><td><b>不过——实际结果就是这个：</b>退化在长序列上还在</td><td>6 帧优势是小样本的假象；DUSt3R 这组数据上不是前端，连可靠的见证都不是——它自己的位姿就是错的，没法评判记录位姿</td></tr>
 </table>
-<p>无论哪种结果，这一跑都不解决问题。解决问题需要四样东西，这一跑一样都不提供：尺度锚点、后端、整库重处理、以及重处理后的位姿能提升 held-out 学习的证明。诚实的可能性是：这一跑几乎肯定能把 DUSt3R 的问题问清楚——退化在长序列上有就是有、没有就是没有，是个干净的二元结果——但它几乎肯定不能靠自己修好跟踪器。回答的可能性高，修复的可能性低。</p>
+<p>这一跑没有解决问题，本来也不指望它解决：解决问题需要四样东西，这一跑一样都不提供——尺度锚点、后端、整库重处理、以及重处理后的位姿能提升 held-out 学习的证明。但它把 DUSt3R 的问题问清楚了，而且答案是否定的：长序列上退化在，6 帧优势是假象，DUSt3R 彻底退出前端候选。四个前馈图像转三维模型（Map-Anything、VGGT、DUSt3R、MASt3R）现在全都没过线。</p>
 <h2>5. 先改什么</h2>
 <p>下面的顺序是对杠杆和成本的判断，不是测出来的排名。每一项都写明它能决定什么。</p>
 <ol>
@@ -279,13 +277,13 @@ toc: false
 <li><b>原生鱼眼模型 + 全帧率 + 视差关键帧（T4）。</b>决定前端是不是瓶颈。</li>
 <li><b>GNC-TLS 后端 + 回环策略（T2）。</b>便宜。决定误回环是不是瞬移的来源。</li>
 </ol>
-<p>并行做的便宜活：DUSt3R 整集跑一遍（§4，等决定）、掩手测试（§3，T3），以及 HiFi-UMI-2K 与 WorldEngine WEB-Dataset 上的外部验证（T19、T20）。在任何新采集之前，先把给 Starpilot 的升级要单（T24）发出去——用同样的坏同步、死 IMU、标签不分再录 300 个 episode 没有意义。</p>
+<p>并行做的便宜活：DUSt3R 整集跑一遍（§4，已做完——失败）、掩手测试（§3，T3），以及 HiFi-UMI-2K 与 WorldEngine WEB-Dataset 上的外部验证（T19、T20）。在任何新采集之前，先把给 Starpilot 的升级要单（T24）发出去——用同样的坏同步、死 IMU、标签不分再录 300 个 episode 没有意义。</p>
 <h2>6. 局限</h2>
 <ul>
 <li>本篇只做分析与综合：没有为它跑新实验。盘点是四份深研报告、Antigravity 跟踪优化排名与本地实验的综合，不是经过测试的配方；§5 的顺序是对杠杆的判断，不是测出来的排名。</li>
 <li>外部基准数字按使用处标注。OpenJaws 覆盖率（9%/37% → 约 100%、100% → 18%）、UMA-VI 失败数（0/10 对 6/10）、HiFi-UMI 的 &gt;98% 产出说法、SAVI 省试验次数的说法、角速度/动作尖峰计数，都是据所引来源报告，未在此独立核实。四路对比抽查过的数字——Cowling、Critical-Interval MSE、HiFi-UMI-2K、UMI-Benchmark-v1、WorldEngine、学习率 bug、MEAN_STD 标准差膨胀——是核实过的。</li>
 <li>§3 的“首部”读法是对语音输入的解读；如果原意是别的词，那一节需要重写。</li>
-<li>写本篇时 Stage 1 lrfix 的 verdict 还没出，本篇没有任何结论依赖它。Note 9 附录草稿（带标定 Map-Anything / VGGT）已写好、等发布决定；DUSt3R 整集跑一遍等决定。</li>
+<li>写本篇时 Stage 1 lrfix 的 verdict 还没出，本篇没有任何结论依赖它。Note 9 的附录（带标定 Map-Anything / VGGT）后来已作为附录 A 发表；DUSt3R 整集跑一遍后来已做完而且失败（见 §4 与 Note 9 附录 B）。</li>
 <li>三条作废口径本篇没有使用：“151 → 94.8 mm”轨迹误差数字（度量 bug）、Note 1 的 2.8%/94%（只来自 4 个 episode）、移动 rig“15% 缺位姿”（错了）。旧的“约 2 倍”SLAM 尺度说法也没有使用：修正后的数字是 12.16 倍中位投影失真。</li>
 </ul>
 <h2>7. 参考文献</h2>
