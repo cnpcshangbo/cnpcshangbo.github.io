@@ -1,0 +1,206 @@
+---
+title: "What To Do Next: The Gate, the Tracker, and the Questions Only Starpilot Can Answer"
+date: 2026-12-10
+permalink: /posts/2026/12/starpilot-what-next/
+excerpt: "Note 13 became a quality gate, and an independent review checked it line by line. This note is the plan that follows: finish the gate, keep the tracking work the gate does not cover, and the questions only Starpilot can answer."
+tags:
+  - robot learning
+  - data quality
+  - quality gate
+  - data pipeline
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} .n14-callout{border-left:4px solid #257de0;background:#f3f8fe;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} .n14-callout.warn{border-left-color:#9c4221;background:#fdf6f1} table.n14-table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.9rem;display:table} table.n14-table th,table.n14-table td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top} table.n14-table th{background:#f0f0f0} @media (max-width:640px){ table.n14-table{font-size:.84rem} } </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='note14-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+
+<div class="lang-en" lang="en">
+<h1>What To Do Next: The Gate, the Tracker, and the Questions Only Starpilot Can Answer</h1>
+
+<p><em>December 10, 2026 · Bilingual research note · Forward plan after Note 13 and its independent review</em></p>
+
+<p><b>Thesis:</b> Note 13 is now a quality gate, not a verdict on Starpilot's pipeline — and that is the right call. But a gate measures data quality; it does not make poses more accurate. The work ahead therefore splits into two tracks that must not be confused: <b>(A) finish and run the gate</b>, and <b>(B) fix the tracker</b> — the wrist tracking, RGB-D, and observability problems the gate does not solve. Both tracks share one dependency: <b>(C) the questions only Starpilot can answer.</b> This note is the plan. It states no new verdict; every number in it is already verified in Note 13 or in the December 10 independent review of it.</p>
+
+<h2>0. First: fix Note 13 before citing it</h2>
+
+<p>Note 13 (the quality-gate rewrite, live since December 9) is the publication baseline — the independent review found it clearly better than the earlier verdict page on almost every fact and number it checked. But it also found three factual errors that must be fixed before the page is cited as settled, plus wording and precision issues. In brief:</p>
+
+<ul>
+<li><b>Depth decoding:</b> the page says depth was "decoded in 2 datasets (VanityRestock and umiSample)". On December 9 only VanityRestock had saved pixel-decode evidence. The review has since decoded all 20 fixed-cell datasets directly (ffmpeg, December 10): all 20 are H.264 yuv420p 8-bit JET colour-mapped video, not metric depth. The page should now say <b>20/20 directly decoded and verified</b>, and note that the December 9 claim overstated the umiSample evidence.</li>
+<li><b>FastUMI:</b> the page says FastUMI-100K's source files "are not on our machine". They are — on our GPU server (514 teleports in 8,246,039 arm-frames, 0.0062%, 5-task subset, 20 fps). The comparison should be restored with its caveats: against the 22-dataset rate the ratio is ~27×, against umiSample alone it is 20×, and the frame-rate difference (15 cm/frame vs 10 cm/frame at the 3.0 m/s threshold) must be stated.</li>
+<li><b>"All 15 models":</b> the training section counts 15 models while calling one of them "not counted" in the same sentence (12 + 1 + 1 = 14). Rewrite as 14 + 1, or state the counting explicitly.</li>
+<li><b>Precision nits:</b> the timestamp grid bound is 7.121 µs, not "within 7.1 µs"; the 32.65 m action step is a 3-D norm (29.59 m along a single axis); the mobile-rig reproduction note must distinguish <code>pose_head</code> from <code>pose_world</code>.</li>
+</ul>
+
+<p>The DROID "0 teleports in 27.5M steps" comparison stays removed: no script or log for it was found on any accessible machine, so it is unverifiable, and the "because its poses come from encoder forward kinematics" was an inference. The review's full correction list (exact wording, in priority order) is the working checklist for this step.</p>
+
+<h2>A. Track A — build the gate</h2>
+
+<p>Note 13 §8 lists the next steps in priority order. The ones that need nothing from Starpilot come first; the rest wait on its answers. The acceptance criteria are the point: each step is done only when its stated check passes.</p>
+
+<table class="n14-table">
+<tr><th>Step</th><th>What it is</th><th>Done when</th><th>Needs from Starpilot</th></tr>
+<tr><td><b>N1. Gate code v1</b></td><td>One versioned program merging the validation and cleaning checks, adding L0, L1.6, L1.10 and L2.9, writing JSON reports and the per-frame sidecar.</td><td>On the pinned revisions it reproduces the 706 teleports (22 datasets) and the 297 (umiSample), the L2.8 totals, and the §3 expected outcome; flags every injected defect class at the repair test's rates; reports the exact masked total instead of the ~8,742-frame estimate.</td><td>Nothing — engineering time.</td></tr>
+<tr><td><b>N7. Missing witnesses</b></td><td>Build the freeze witness (L3.5), the action-alignment check (L1.6) and the orientation check (L2.9); test on the injected hold and an injected one-frame action shift.</td><td>Flags the injected 149-frame hold and the shift; disagreement measured on held-out data.</td><td>Nothing — engineering time.</td></tr>
+<tr><td><b>N8. Cost of the checks</b></td><td>Measure decoding and optical-flow cost per hour of video on the 18 datasets (5.7 GB of video).</td><td>Wall time and CPU/GPU hours per hour of video; the L3 sampling rate set from it.</td><td>Nothing — compute time.</td></tr>
+<tr><td><b>N3. Blind hand sample</b></td><td>100 flags per admitted check, fixed cell first, at most 5 per arm-episode from at least 20 arm-episodes, with 100 unflagged steps of similar speed shuffled in; reviewers answer agree / disagree / cannot tell from wrist + scene video.</td><td>Observed share with a cluster-bootstrap interval; F1 applied at about 70%; reviewer agreement reported; "cannot tell" reported, not dropped.</td><td>Ideally their reviewer or QA labels; can run with our own reviewers.</td></tr>
+<tr><td><b>N4. Declarations</b></td><td>Pose source per dataset and per frame; fixed-cell intrinsics and extrinsics; channel units and action meaning; clock method and sync bound; depth colour map and range; per-episode QA labels, rejects included; licence and consent.</td><td>L0 fields filled for at least one dataset; L3 re-run with witness independence resolved.</td><td>The declarations.</td></tr>
+<tr><td><b>N5. Reference session</b></td><td>One 10-minute fixed-cell session recorded alongside an independent reference (motion capture, or a robot arm's encoders holding the gripper), with a shared or estimated clock.</td><td>A per-frame distribution of the recorded pose against the reference; the clock offset estimated; the 1.5 m/s and 20 mm floors re-checked. This is the only route to an accuracy number.</td><td>The session.</td></tr>
+<tr><td><b>N6. Capture-mode pilot</b></td><td>L0.11 quick checks and a full report on one new batch.</td><td>Report within 3 working days, with all L0 fields and the not_assessed counts.</td><td>One batch and an ingestion hook.</td></tr>
+<tr><td><b>N10. Release</b></td><td>Release the gate code, pinned revisions and per-episode reports, so Starpilot can reproduce or dispute any flag.</td><td>A public repository with reports for all 22 datasets.</td><td>Nothing — but share each report with Starpilot before it is released.</td></tr>
+<tr><td><b>N9. Training experiment</b></td><td>Pre-registered: a task with at least 70 episodes (50 + 20), three arms, at least 12 seeds for ±4 points, firewall stated.</td><td>The pre-registered comparison completed; falsification rule F8 applied.</td><td>A task with at least 70 episodes — and an explicit decision to train.</td></tr>
+</table>
+
+<p>Two things are deliberately <b>not</b> in this track. The paired robot test (Note 3, about 93 trials per policy) needs a robot, and it is the only test that measures task success — open-loop error is not task success. And no training run belongs here until N9's preconditions (task, episodes, decision) are met: the December 9 evidence is that cleaning helps the model fit training data, not that it improves held-out prediction (Cell-02 held-out +19 points falls to about +1.3 after cross-fitted rescaling).</p>
+
+<h2>B. Track B — the tracking problem the gate does not solve</h2>
+
+<p>The gate tells Starpilot which episodes to trust. It does not improve a single pose. The December 9 Layer-2/3 work found three engineering facts that the gate rewrite dropped, and they are the actual research agenda. None of them is fixed by running the gate.</p>
+
+<h3>B1. RGB-D wrist tracking is double-blocked</h3>
+
+<p>The fixed-cell data has wrist depth streams in all 20 datasets — but they are 8-bit JET colour-mapped H.264 video, not metric depth (now verified by direct decoding in 20/20 datasets), and no dataset in the corpus ships camera intrinsics (0/20). So the RGB-D lever is blocked on <b>two</b> counts, not one: even with intrinsics, these depth streams cannot be consumed as metres unless Starpilot supplies the colour map and range (to approximately recover — 8-bit steps plus compression loss) or real metric depth. The clean unblock is Starpilot-supplied per-cell calibration: intrinsics plus depth colour map and range. Self-calibration is unvalidated and must never be presented as calibration. This is already asked: the December 9 email to John asks for raw metric depth, the colour map/range/units, intrinsics and registration, and whether the older <code>realsense_rgb_depth</code> streams are the same. <b>Next step: wait for that reply; do not start building on assumed depth.</b></p>
+
+<h3>B2. The freeze is a frontend failure, and only a geometric mask fixes it</h3>
+
+<p>Our own ORB-SLAM3 wrist-VO re-tracking freezes on mobile_umi_test_3 episode 2, gripper B (pose stops after ~frame 200 while the gripper keeps moving). The in-tracker voter filter was built and, on its own, did not unfreeze it; Layer-3 map-culling and relocalisation did not either. The geometric mask — dropping map points that stay still in the image — is the only mechanism that unfreezes it. <b>Next step: port the mask into the tracker as a frontend fix (voter filter inside the tracker plus a reference-free bad-window detector), and re-test on the same episodes.</b> The gate's freeze witness (N7) detects freezes; it does not fix them, and the two should not be confused.</p>
+
+<h3>B3. Common-mode head error is unobservable without an external world reference</h3>
+
+<p>The joint multi-camera optimisation cannot see a common-mode head translation error: a cube factor only constrains the head-to-gripper relative pose, so perturbing both by the same error leaves zero residual. The "31 mm head error" is the median disagreement between our jointly optimised head trajectory and the dataset's own head trajectory — not an error against truth. <b>Next step: an external world reference.</b> The concrete options are a surveyed stationary fiducial grid in the workspace, or the 10-minute reference session (N5) — which is also the only route to an accuracy number. Until one exists, no accuracy claim about Starpilot's poses can be made, and the 20 mm bar stays what it always was: a working goal we set ourselves, with no external source.</p>
+
+<h3>B4. The wrist pairing question — settled, with one cause still open</h3>
+
+<p>cell1_20260518 has a reversed wrist pairing — and the December 10 independent check settled which side. Each arm's pose correlates with the <i>other</i> wrist camera (0.719 / 0.746 with the other wrist vs −0.067 / −0.026 with the named wrist, recomputed from the raw parquets and videos). Five independent lines of evidence prove the wrist video pairs are swapped — <code>left_wrist_0</code> films the operator's right hand and <code>right_wrist_0</code> films the left — while the <code>arm1</code>/<code>arm2</code> parquet streams (poses, actions, IMU, gripper width) are not swapped and still match the other cell1 datasets. The check also decoded all 22 datasets (429,862 frames): cell1_20260518 is the only reversed one (1 of 76 episodes). What remains unknown is only the upstream cause — a physical/USB swap or an export-script mapping error — which needs Starpilot to confirm. <b>Next step: publish the proven wording, not "side unknown": the video pairs are swapped, the arm labels are not, the cause is unknown — and decide explicitly whether this finding and the PhoneStand all-zero action stream belong on the public page at all.</b></p>
+
+<h2>C. What only Starpilot can answer</h2>
+
+<p>Everything in this section is a request, not a finding. It is the December 9 email (already sent, awaiting reply) plus the declarations in N4 and the sessions in N5–N6:</p>
+
+<ul>
+<li>Is there raw metric depth anywhere, or only the colour-mapped visualisation? If only the visualisation: the colour map, the near/far range, the units, and whether the range is fixed.</li>
+<li>Wrist-camera and depth intrinsics, and whether depth is registered to wrist RGB. Same question for the older <code>realsense_rgb_depth</code> streams.</li>
+<li>Pose source per dataset and per frame; fixed-cell intrinsics and extrinsics; channel units and action meaning; clock method and sync bound; per-episode QA labels, rejects included; licence and consent.</li>
+<li>A 10-minute reference session (N5), and one new batch with an ingestion hook (N6).</li>
+</ul>
+
+<p>Work on tracks A and B that needs nothing from Starpilot (N1, N7, N8, N3 with our own reviewers; the mask frontend fix; the pairing check) proceeds while these are outstanding. Nothing else should be built on an assumed answer.</p>
+
+<h2>What would change this plan</h2>
+
+<ul>
+<li><b>John replies with raw depth, or with the colour map and range:</b> the RGB-D lever unblocks (B1) and the wrist-tracking test on the production data can run — acceptance: 0 freezes and no teleports on the YAM episodes under RGB-D tracking, reported against monocular wrist VO on the same episodes.</li>
+<li><b>The gate code (N1) fails to reproduce the numbers:</b> the 706 teleports, the 297 in umiSample, the L2.8 totals — then the gate, not the data, is wrong, and N1 is not done.</li>
+<li><b>The reference session (N5) returns an accuracy distribution:</b> the 1.5 m/s and 20 mm floors get re-checked against a real reference for the first time, and the 20 mm working goal can be replaced by a measured bar — or retired.</li>
+<li><b>The pairing check finds more reversed datasets, or settles which side:</b> the affected episodes change, and the publication wording in B4 changes with it.</li>
+<li><b>Starpilot declines the reference session or the declarations:</b> N4–N6 stall, and the gate runs on the public data alone — which is still useful, but no accuracy number will exist.</li>
+</ul>
+
+<h2>Open decisions (for the author, not for this note to settle)</h2>
+
+<ul>
+<li>Disclose the cell1_20260518 reversed wrist pairing and the PhoneStand all-zero action stream on the public page, or keep them in the internal record? The finding is verified; the disclosure is a judgement call.</li>
+<li>DROID "0 teleports in 27.5M steps": leave it removed as unverifiable, or re-derive it from a recoverable source?</li>
+<li>Note 13's length (about 5,500 words of prose plus ~3,500 of tables): trim the repeated 89% / 87% numbers, or leave the repetition as a deliberate emphasis?</li>
+</ul>
+
+<p><b>What this note is not:</b> it is not a verdict on Starpilot's pipeline (Note 13 withdrew that), not a new measurement, and not a promise that the gate or the tracker fixes will clear the 20 mm bar. It is a plan with acceptance criteria, so that each item can be marked done or failed on its own evidence.</p>
+
+<p><i>Sources: Note 13 (quality-gate rewrite, live); December 10 independent review of Note 13 versions A and B (Antigravity, Gemini 4 Neon XHigh) — verdict table, recomputations, and correction list; Layer-2/3 reports (voter filter, wall fusion, M2b fusion, voter follow-up); RGB-D verification (VanityRestock 66-frame JET audit, December 9; full 20-dataset decode, December 10).</i></p>
+</div>
+
+<div class="lang-zh" lang="zh-CN" hidden>
+<h1>接下来怎么做：质量门、跟踪器，以及只有 Starpilot 能回答的问题</h1>
+
+<p><em>2026 年 12 月 10 日 · 中英双语研究笔记 · Note 13 及其独立复核之后的行动计划</em></p>
+
+<p><b>主旨：</b>Note 13 现在是一个质量门，不再是对 Starpilot 管线的是非判决——这个转向是对的。但质量门衡量的是数据质量，它不会让任何一个位姿变准。所以接下来的工作分成两条线，绝不能混淆：<b>（A）把质量门做完、跑起来</b>，以及 <b>（B）修跟踪器</b>——质量门覆盖不到的腕部跟踪、RGB-D 与可观测性问题。两条线共享一个依赖：<b>（C）只有 Starpilot 能回答的问题。</b>这篇笔记就是这份计划。它不下新的结论；里面的每个数字都已在 Note 13 或 12 月 10 日的独立复核里核实过。</p>
+
+<h2>0. 先修 Note 13，再引用它</h2>
+
+<p>Note 13（12 月 9 日上线的质量门重写版）是发布的基线——独立复核发现，它在几乎所有核查过的事实与数字上都明显优于旧的 verdict 版。但复核也发现了三处必须在引用前修掉的事实错误，另有一些措辞与精度问题。简述如下：</p>
+
+<ul>
+<li><b>深度解码：</b>页面说深度“在 2 个数据集里解码过（VanityRestock 与 umiSample）”。12 月 9 日时，只有 VanityRestock 有留存的像素级解码证据。复核此后直接解码了全部 20 个固定工位数据集（ffmpeg，12 月 10 日）：20 个全是 H.264 yuv420p 8 位 JET 伪彩色视频，不是度量深度。页面现在应写 <b>20/20 已直接解码验证</b>，并注明 12 月 9 日的说法把 umiSample 的证据拔高了。</li>
+<li><b>FastUMI：</b>页面说 FastUMI-100K 的源文件“不在我们机器上”。其实在——在我们的 GPU 服务器上（8,246,039 个 arm-frame 里 514 个瞬移，0.0062%，5 任务子集，20 fps）。这组对比应恢复，并写清限定条件：对 22 个数据集的比率约 27 倍，对 umiSample 单独是 20 倍，且帧率差异（3.0 m/s 阈值下是 15 cm/帧对 10 cm/帧）必须注明。</li>
+<li><b>“全部 15 个模型”：</b>训练一节数了 15 个模型，却在同一句里把其中一个说成“不计入”（12 + 1 + 1 = 14）。改写成 14 + 1，或把计数方式写明白。</li>
+<li><b>精度细节：</b>时间戳网格上限是 7.121 µs，不是“在 7.1 µs 以内”；32.65 m 的动作步长是三维欧氏范数（单轴最大 29.59 m）；移动 rig 的复现说明必须区分 <code>pose_head</code> 与 <code>pose_world</code>。</li>
+</ul>
+
+<p>DROID “2750 万步 0 瞬移”那组对比维持删除：在任何能读到的机器上都找不到它的脚本或日志，属于无法核实，而且“因为位姿来自编码器 FK”本来就是推断。复核的完整修正清单（按优先级排的确切措辞）就是这一步的工作清单。</p>
+
+<h2>A. A 线——把质量门做出来</h2>
+
+<p>Note 13 §8 按优先级列了下一步。不需要 Starpilot 的先做，其余的等它回复。关键是验收标准：每一步只有通过写明的检查才算完成。</p>
+
+<table class="n14-table">
+<tr><th>步骤</th><th>内容</th><th>完成标准</th><th>需要 Starpilot 提供</th></tr>
+<tr><td><b>N1. 质量门代码 v1</b></td><td>一个带版本号的程序，合并验证与清洗检查，加上 L0、L1.6、L1.10、L2.9，输出 JSON 报告与逐帧 sidecar。</td><td>在 pinned 的版本上复现 706 个瞬移（22 个数据集）与 297 个（umiSample）、L2.8 总量与 §3 的预期结果；按 repair test 的检出率检出每一类注入缺陷；报出确切的屏蔽总量，取代约 8,742 帧的估计值。</td><td>无——工程时间。</td></tr>
+<tr><td><b>N7. 缺失的见证项</b></td><td>建冻结见证（L3.5）、动作对齐检查（L1.6）与朝向检查（L2.9）；在注入的 hold 与注入的单帧动作平移上测试。</td><td>检出注入的 149 帧 hold 与平移；在留出数据上量出分歧。</td><td>无——工程时间。</td></tr>
+<tr><td><b>N8. 检查的成本</b></td><td>在 18 个数据集（5.7 GB 视频）上量解码与光流每小時视频的成本。</td><td>每小時视频的 wall time 与 CPU/GPU 小时数；据此定 L3 的采样率。</td><td>无——算力时间。</td></tr>
+<tr><td><b>N3. 盲测人工样本</b></td><td>每个通过的检查抽 100 个 flag，固定工位优先，每个 arm-episode 至多 5 个、至少 20 个 arm-episode，混入 100 个速度相近的未 flag 步；评审看腕部加场景视频，对照记录位姿的轨迹，回答一致 / 不一致 / 无法判断。</td><td>观测到的比例加 cluster-bootstrap 区间；F1 在约 70% 处应用；评审间一致性报告；“无法判断”要报告，不能丢掉。</td><td>最好有他们的评审或 QA 标签；也可以用自己的评审先跑。</td></tr>
+<tr><td><b>N4. 声明</b></td><td>每个数据集及每帧的位姿来源；固定工位内外参；通道单位与动作含义；时钟方法与同步界；深度彩色映射与量程；每 episode 的 QA 标签（含被拒的）；许可与知情同意。</td><td>至少一个数据集的 L0 字段填满；见证独立性解决后重跑 L3。</td><td>这些声明。</td></tr>
+<tr><td><b>N5. 参考 session</b></td><td>一个 10 分钟固定工位 session，同步录一个独立参考（动捕，或夹着夹持器的机械臂编码器），时钟共享或估计。</td><td>记录位姿对参考的逐帧分布；时钟偏移估计出来；1.5 m/s 与 20 mm 两道底线重检。这是得到精度数字的唯一路线。</td><td>这个 session。</td></tr>
+<tr><td><b>N6. 采集模式试点</b></td><td>对一个新批次跑 L0.11 快速检查与完整报告。</td><td>3 个工作日内出报告，含全部 L0 字段与 not_assessed 计数。</td><td>一个新批次与一个接入 hook。</td></tr>
+<tr><td><b>N10. 发布</b></td><td>发布质量门代码、pinned 版本与每 episode 报告，让 Starpilot 能复现或反驳任何一个 flag。</td><td>一个公开仓库，含 22 个数据集的报告。</td><td>无——但每份报告发布前先与 Starpilot 分享。</td></tr>
+<tr><td><b>N9. 训练实验</b></td><td>预注册：至少 70 个 episode（50 + 20）的任务，三条臂，至少 12 个 seed（±4 分），防火墙写明。</td><td>预注册的对比完成；证伪规则 F8 应用。</td><td>一个至少 70 个 episode 的任务——以及一个明确的训练决定。</td></tr>
+</table>
+
+<p>有两件事刻意<b>不</b>在这条线里。配对机器人测试（Note 3，约每策略 93 次 trial）需要机器人，而且它是唯一量任务成功率的测试——开环误差不是任务成功率。训练跑在 N9 的前提（任务、episode 数、决定）满足之前也不属于这里：12 月 9 日的证据是清洗帮助模型拟合训练数据，不是提升留出预测（Cell-02 留出 +19 分经 cross-fitted 重缩放后落到约 +1.3）。</p>
+
+<h2>B. B 线——质量门解决不了的跟踪问题</h2>
+
+<p>质量门告诉 Starpilot 哪些 episode 可信。它不改进任何一个位姿。12 月 9 日 Layer-2/3 的工作发现了三个工程事实，质量门重写版把它们丢掉了，而它们才是真正的研究议程。跑质量门修不好其中任何一个。</p>
+
+<h3>B1. RGB-D 腕部跟踪堵在两个地方</h3>
+
+<p>固定工位数据 20 个数据集全有腕部深度流——但它们是 8 位 JET 伪彩色 H.264 视频，不是度量深度（现已 20/20 直接解码验证），而且全库没有任何一个数据集带相机内参（0/20）。所以 RGB-D 这条杠杆堵在<b>两</b>个地方，不是一个：就算有了内参，这些深度流也不能当米来用，除非 Starpilot 提供彩色映射与量程（用来近似还原——只有 8 位量化加压缩损失）或真正的度量深度。干净的解法是 Starpilot 提供逐 cell 的标定：内参与深度彩色映射/量程。自标定未经验证，绝不能当作标定来呈现。这已经问过了：12 月 9 日给 John 的邮件问了原始度量深度、彩色映射/量程/单位、内参与配准，以及老的 <code>realsense_rgb_depth</code> 是否同理。<b>下一步：等这封回信；在假定的深度上什么都不要先建。</b></p>
+
+<h3>B2. 冻结是前端故障，只有几何掩码能解开</h3>
+
+<p>我们自己在 mobile_umi_test_3 episode 2 夹持器 B 上重跑的 ORB-SLAM3 单目腕部 VO 会冻结（约第 200 帧后位姿停住，夹持器还在动）。跟踪器内的投票者过滤已建成，单用解不开；Layer-3 的地图清理与重定位也不行。只有几何掩码——去掉在图像里静止不动的地图点——能解开它。<b>下一步：把掩码做到跟踪器前端里去（跟踪器内投票者过滤加无参考坏窗口检测器），在同一批 episode 上重测。</b>质量门的冻结见证（N7）是检测冻结，不是修复冻结，两者不要混淆。</p>
+
+<h3>B3. 共模头误差没有外部世界参考就不可观测</h3>
+
+<p>多相机联合优化看不见共模头平移误差：cube 因子只约束头到夹持器的相对位姿，头和夹持器一起偏同样的误差，残差是零。“31 mm 头误差”是我们联合优化出的头轨迹与数据集自有头轨迹的中位分歧，不是对真值的误差。<b>下一步：要一个外部世界参考。</b>具体选项是工作区里测绘过的固定 fiducial 网格，或 10 分钟参考 session（N5）——它同时也是得到精度数字的唯一路线。在此之前，关于 Starpilot 位姿的任何精度断言都做不出来，20 mm 这道线也还是它一直以来的身份：我们自己设的工作目标，没有外部来源。</p>
+
+<h3>B4. 腕部配对问题——已定论，只剩一个成因未明</h3>
+
+<p>cell1_20260518 的腕部配对是反的——而 12 月 10 日的独立核查已经定出了是哪一侧。每条臂的位姿与<i>另一侧</i>腕部相机相关（与另一侧腕部 0.719 / 0.746，与标称腕部 −0.067 / −0.026，从原始 parquet 与视频重算）。五条独立证据证明是腕部视频成对互换——<code>left_wrist_0</code> 拍的是操作员右手，<code>right_wrist_0</code> 拍的是左手——而 parquet 里的 <code>arm1</code>/<code>arm2</code>（位姿、动作、IMU、夹爪宽度）没有互换，仍与其余 cell1 数据集一致。核查还解码了全部 22 个数据集（429,862 帧）：只有 cell1_20260518 反了（76 个 episode 里 1 个）。唯一仍未知的只是上游成因——物理/USB 接反还是导出脚本映射反了——需 Starpilot 确认。<b>下一步：发布已证明的措辞，而不是“哪侧未知”：视频成对互换、臂标签没反、成因未知；并明确决定，这条发现与 PhoneStand 全零动作流要不要上公开页面。</b></p>
+
+<h2>C. 只有 Starpilot 能回答的问题</h2>
+
+<p>这一节全是请求，不是结论。是 12 月 9 日已发出的邮件（等回复中）加上 N4 与 N5–N6 的声明：</p>
+
+<ul>
+<li>到底有没有原始度量深度，还是只有伪彩色可视化？如果只有可视化：彩色映射、近/远量程、单位，以及量程是否固定。</li>
+<li>腕相机与深度内参，以及深度是否与腕部 RGB 配准。老的 <code>realsense_rgb_depth</code> 同问。</li>
+<li>每个数据集及每帧的位姿来源；固定工位内外参；通道单位与动作含义；时钟方法与同步界；每 episode 的 QA 标签（含被拒的）；许可与知情同意。</li>
+<li>一个 10 分钟参考 session（N5），以及一个带接入 hook 的新批次（N6）。</li>
+</ul>
+
+<p>不需要 Starpilot 的工作（N1、N7、N8、用自己评审的 N3；掩码前端修复；配对核查）在等回复期间照常推进。其余的不要建立在假定的答案上。</p>
+
+<h2>什么会改变这份计划</h2>
+
+<ul>
+<li><b>John 回了原始深度，或给了彩色映射与量程：</b>RGB-D 杠杆解开（B1），生产数据上的腕部跟踪测试可以跑——验收：YAM 各 episode 上 RGB-D 跟踪 0 冻结、0 瞬移，与同一批 episode 上的单目腕部 VO 对照报告。</li>
+<li><b>质量门代码（N1）复现不出那些数字：</b>706 个瞬移、umiSample 的 297 个、L2.8 总量——那就是门错了，不是数据错了，N1 不算完成。</li>
+<li><b>参考 session（N5）给出了精度分布：</b>1.5 m/s 与 20 mm 两道底线第一次有了真参考可对照，20 mm 这个工作目标可以换成实测的线——或被废掉。</li>
+<li><b>配对核查发现更多反了的数据集，或定出了是哪一侧：</b>受影响的 episode 会变，B4 的公开措辞也跟着变。</li>
+<li><b>Starpilot 拒绝参考 session 或声明：</b>N4–N6 停住，质量门只在公开数据上跑——仍有用，但精度数字永远不会有。</li>
+</ul>
+
+<h2>待定的决定（留给作者，不是这篇笔记来定）</h2>
+
+<ul>
+<li>cell1_20260518 腕部配对反了、PhoneStand 全零动作流，这两条发现上不上公开页面？发现本身已核实，公开与否是判断。</li>
+<li>DROID “2750 万步 0 瞬移”：维持删除（无法核实），还是从可恢复的来源重新推导？</li>
+<li>Note 13 的篇幅（正文约 5,500 词加约 3,500 词表格）：把重复出现的 89% / 87% 删繁，还是留着当刻意强调？</li>
+</ul>
+
+<p><b>这篇笔记不是什么：</b>它不是对 Starpilot 管线的判决（Note 13 已撤回），不是新的测量，也不是质量门或跟踪修复一定能过 20 mm 线的承诺。它是一份带验收标准的计划，每一项都能按自己的证据单独标完成或失败。</p>
+
+<p><i>来源：Note 13（质量门重写版，已上线）；12 月 10 日对 Note 13 A/B 两版的独立复核（Antigravity，Gemini 4 Neon XHigh）——裁决表、重算与修正清单；Layer-2/3 报告（投票者过滤、墙面融合、M2b 融合、投票者后续）；RGB-D 核查（VanityRestock 66 帧 JET 实测，12 月 9 日；全库 20 个数据集解码，12 月 10 日）。</i></p>
+</div>
