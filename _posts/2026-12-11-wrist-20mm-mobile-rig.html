@@ -1,0 +1,155 @@
+---
+title: "Wrist Tracking Under 20 mm on the Mobile Rig: Gyro-Locked Rotation, Short-Baseline Hand–Eye Calibration, and Local Visual-Inertial Bundle Adjustment"
+date: 2026-12-11
+permalink: /posts/2026/12/wrist-20mm-mobile-rig/
+excerpt: "On the mobile UMI rig, a gyro-locked, locally anchored visual-inertial pipeline scores 18.6 mm mean error over 1,800 held-out frames — 8 of 12 five-second windows under 20 mm — against 68.3 mm for the previous best method on the same protocol. This note records the result, the four ingredients that produced it, and what it does not prove."
+tags:
+  - robot tracking
+  - wrist pose
+  - visual-inertial
+  - UMI
+  - Starpilot
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} .n-callout{border-left:4px solid #257de0;background:#f3f8fe;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} .n-callout.warn{border-left-color:#9c4221;background:#fdf6f1} table.n-table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.9rem;display:table} table.n-table th,table.n-table td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top} table.n-table th{background:#f0f0f0} @media (max-width:640px){ table.n-table{font-size:.84rem} } </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='note-wrist-20mm-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+
+<div class="lang-en" lang="en">
+<h1>Wrist Tracking Under 20 mm on the Mobile Rig</h1>
+
+<p><em>December 11, 2026 · Bilingual research note · Fifteenth note in the robot-data series</em></p>
+
+<p><b>Thesis:</b> The wrist tracker clears the self-set 20 mm bar on the mobile rig — 18.6 mm mean error over 1,800 held-out frames, 8 of 12 five-second windows under 20 mm, best window 12.2 mm, zero teleports — against 68.3 mm for the previous best method on the same protocol. The win comes from four ingredients, none of them a new algorithm: a 300 Hz gyro that locks rotation, a short-baseline hand–eye calibration that survives a drifting world frame, local-window anchoring with a gyro-aligned learned initializer, and an accelerometer factor that bridges one-second occlusions. This note records the result, the recipe, and what it does not prove. It is a direct sequel to <a href="/posts/2026/12/multi-camera-global-optimization/">Note 12</a>, which recommended exactly these three fixes — hand–eye calibration, joint optimization, and a better tracker — and to <a href="/posts/2026/12/starpilot-what-next/">Note 14</a>, which listed the questions only Starpilot can answer.</p>
+
+<h2>1. The result</h2>
+
+<p>On the mobile UMI rig (<code>mobile_umi_test_3</code>, Starpilot's public dataset), the winning pipeline — Route D+ — scores <b>18.6 mm</b> mean error across four arms (19.3 / 20.5 / 17.7 / 16.9 mm per arm), 19.0 mm frame-weighted over 1,800 holdout frames, 15.1 mm median. <b>8 of 12</b> five-second windows are under 20 mm, the best window is <b>12.2 mm</b>, and there are <b>zero teleports</b>. Rotation error is 0.70°–1.09° median. Against the previous best method on the exact same protocol — the dense-VO baseline at 68.3 mm mean, best window 34.2 mm — that is a <b>3.67×</b> improvement. The notorious <code>ep2 B</code> freeze arm, where the tracker used to freeze for seconds, goes from 106.5 mm to 16.9 mm.</p>
+
+<img src="/assets/research/wrist-20mm/route-dplus-vs-baseline.png" alt="Per-window mean error of Route D+ against the dense-VO baseline on the same 12 five-second holdout windows, with a dashed 20 mm bar" loading="lazy">
+<p><em>Figure 1.</em> Per-window mean error (mm) of Route D+ against the dense-VO baseline, on the same 12 five-second holdout windows. Dashed line: the 20 mm bar. Route D+ wins every window; 8 of 12 are under the bar. The one window above 30 mm is <code>ep1 B [300,450)</code>, a one-second occlusion (§3.4, §5).</p>
+
+<h2>2. What was measured</h2>
+
+<p>The dataset is <code>mobile_umi_test_3</code>: a head stereo pair, two wrist cameras, ArUco-cube gripper references, a 300 Hz wrist IMU, and published wrist intrinsics — the only public rig in the series where wrist tracking can actually be scored. The reference poses are the dataset's own <code>ps == 1</code> poses, independently checked against stereo triangulation of the cube (median 2.87 mm over 7,117 frames), so the reference itself is good to about 3 mm.</p>
+
+<p>The protocol is twelve five-second holdout windows — four on <code>ep1</code> (<code>[300,450)</code>, <code>[900,1050)</code>, <code>[1500,1650)</code>, <code>[2100,2250)</code>) and two on <code>ep2</code> (<code>[100,250)</code>, <code>[350,500)</code>), 1,800 frames in total. The metric is mean absolute position error in millimetres, in the world frame, with <b>zero post-hoc Sim(3) fitting on holdout</b> — no alignment is allowed to hide error after the fact. All calibration and all anchors come strictly from non-holdout frames. The dense-VO baseline is scored under the identical protocol with the identical anchors, so the comparison is apples-to-apples.</p>
+
+<h2>3. How it was done — four ingredients</h2>
+
+<p><b>3.1 The 300 Hz gyro already solves rotation.</b> Calibrating time offset, gyro-to-IMU rotation and bias on non-holdout frames gives a per-frame step rotation error of 0.026°–0.054° median, and 0.39°–2.40° median when bridged across a full five-second holdout. Pure monocular visual odometry was wasting degrees of freedom estimating rotation from noisy, partly occluded wrist images — and rotation error couples into translation and scale. Fixing rotation from the gyro collapses the unknown pose to 3-DoF translation (plus a tiny refinement). This is the single biggest structural change: stop asking vision to do what the gyro already does better.</p>
+
+<p><b>3.2 Short-baseline Sampson hand–eye calibration.</b> The wrist-to-gripper transform <code>T_gc</code> was previously called unidentifiable: episode-global bundle adjustment gave 3.6–6.6 px reprojection error and <code>t_gc</code> scattered by 85–158 mm across episodes. The cause is that the head stereo VO world frame (<code>Hw</code>) itself drifts by tens of millimetres over a 76-second episode, so a single episode-global static map is geometrically self-inconsistent. The fix is to calibrate on 10-frame (0.33 s) baselines, where drift cannot accumulate: short-baseline Sampson epipolar error drops to <b>0.40–0.86 px median</b>, and the recovered lever arms agree across episodes to <b>8.2 mm / 0.47°</b> (against 116 mm scatter before). Gripper A: <code>t_gc = [83.7, −3.5, 24.4] mm</code>; gripper B: <code>[−3.0, 84.0, 7.3] mm</code> on <code>ep1</code> and <code>[1.5, 90.4, 5.0] mm</code> on <code>ep2</code>. Lesson: when the reference frame drifts, calibrate on the shortest baseline that still constrains the geometry.</p>
+
+<p><b>3.3 Local-window anchoring with a gyro-aligned learned initializer.</b> The bundle adjustment is anchored strictly to local non-holdout frames, ±4 seconds around each holdout window — about 13 seconds inside which <code>Hw</code> is locally rigid (0.4–1.1 px reprojection error). Initialization comes from VGGT-1B (camera head only, zero training), but with its global rotation locked directly to roughly 70 frames of gyro rotations (VGGT-vs-gyro agreement 0.5°–2.4° median). That lock matters: a naive 7-DoF Sim(3) fit of VGGT to the anchors twisted the world rotation by 10–20° and cost 70–85 mm. The gyro-aligned initialization alone fixes <code>ep1 B [900,1050)</code> from 44.4 mm to 17.0 mm.</p>
+
+<p><b>3.4 The accelerometer bridges one-second occlusions.</b> On <code>ep1 B [300,450)</code>, the ArUco cube, the hand and a cardboard box occlude about 70% of gripper B's view for roughly one second. Calibrated accelerometer data (0.70–0.90 m/s² median residual) bridges a 1.0 s gap at 18.0 mm mean with zero vision. Inside the Schur-complement bundle adjustment as an inertial factor — with the measured lever-arm acceleration and a per-window gravity/bias state — it cuts that window's worst error from 223.8 mm to 120.7 mm and its mean from 48.7 mm to 33.9 mm, pulling every arm to at most 20.5 mm. Pure five-second IMU double integration, by contrast, drifts 212–1,706 mm: the accelerometer only works tightly coupled to visual anchors, never on its own.</p>
+
+<h2>4. The ladder: from 123 mm to 18.6 mm</h2>
+
+<p>Every step below is scored on the same 12 holdout windows. The ladder is the evidence that each ingredient earned its place — and the record of what did not work.</p>
+
+<table class="n-table">
+<tr><th>Method</th><th>4-arm mean (mm)</th><th>What it is, and what happened</th></tr>
+<tr><td>Pure wrist VO (ORB-SLAM3 mono)</td><td>123.1</td><td>Prior baseline. Uncalibrated drifting monocular scale, 2.1–8.6× within one episode.</td></tr>
+<tr><td>Linear bridge (no sensors)</td><td>93.8</td><td>Sanity floor: straight-line interpolation between window edges.</td></tr>
+<tr><td>Dense-VO baseline (prior best)</td><td>68.3</td><td>Dataset <code>Hw</code> + cube + dense wrist VO. Best window 34.2 mm.</td></tr>
+<tr><td>Joint graph 2b fisheye (prior best self-anchored)</td><td>69.4</td><td>Self head + self cube + VO + gyro/gravity. Head translation error left a ~35–60 mm floor.</td></tr>
+<tr><td>Route A (global map + PnP)</td><td>78.8</td><td><b>Failed.</b> Global map hit <code>Hw</code> drift; <code>T_gc</code> never converged.</td></tr>
+<tr><td>Route B (VGGT-1B alone)</td><td>59.9</td><td>First sub-20 mm window (19.7 mm), but 7-DoF anchor fitting twisted rotation.</td></tr>
+<tr><td>Route B-Gyro (VGGT + gyro-locked rotation)</td><td>44.8</td><td>Fixing the anchor rotation from gyro: <code>ep2 B [350,500)</code> at 7.8 mm.</td></tr>
+<tr><td>Route C-v1 (pure CPU, no VGGT)</td><td>24.8</td><td>Local-window Schur gyro-visual BA + Sampson <code>T_gc</code>. <b>No neural network, no GPU.</b></td></tr>
+<tr><td>Route D (gyro-aligned VGGT + local BA)</td><td>20.0</td><td>Strong initialization plus local BA, zero-acceleration smoothness prior.</td></tr>
+<tr><td><b>Route D+ (D + accelerometer factor)</b></td><td><b>18.6</b></td><td><b>Winner.</b> 8/12 windows under 20 mm, best 12.2 mm, zero teleports.</td></tr>
+</table>
+
+<p>Two rows deserve emphasis. Route C-v1 at 24.8 mm uses no neural network and no GPU at all — the method is classical geometry plus inertial sensing, and it already beats every prior pipeline. And the dead ends are part of the result: the global map (Route A), the naive Sim(3) anchor fit (Route B), an aggressive gyro-voter filter that deleted 419–571 valid static tracks (Route C-v2, regressed <code>ep1</code> from 18.2/30.7 mm to 28.7/38.5 mm), and pure IMU double integration all failed for reasons this note states, so the next person does not repeat them.</p>
+
+<h2>5. What it does not prove</h2>
+
+<p><b>It is gap-bridging, not end-to-end.</b> Route D+ anchors to dataset <code>Hw</code> poses outside each holdout window. In a fully self-anchored world-frame pipeline — replacing dataset <code>Hw</code> with our own fisheye stereo head SLAM across a full 76-second episode — head-SLAM global translation error (about 31 mm median on <code>ep1</code>, about 17 mm on <code>ep2</code>) remains an additive world-frame floor. The wrist side is solved given good head anchors; the end-to-end system is not yet at 20 mm.</p>
+
+<p><b>The mean is not every window.</b> The worst window is <code>ep1 B [300,450)</code> at 33.9 mm mean and 120.7 mm max — the occlusion window. The median (15.1 mm) is better than the mean, and 10 of 12 windows are under 23 mm, but 18.6 mm should not be read as "every window passed".</p>
+
+<p><b>The fixed-cell datasets are still a no-go on current data.</b> On the 20 fixed-cell YAMGripper / <code>umiSample</code> datasets (72 episodes, 207,660 frames), blind self-calibration diverges (Sampson median 23.70 px against 0.40–0.86 px on the mobile rig); wrist IMUs are all-zero on 56.5% of arm-frames, and the live ones are 30 Hz downsampled gyros 10–22× noisier than the mobile rig's 300 Hz gyro; all 20 of 20 wrist depth streams are lossy 8-bit JET colour video, not metric depth. Route D+ transfers directly to fixed-cell rigs if and only if three inputs arrive from Starpilot: (1) wrist camera intrinsics and distortion (<code>K, D</code>) per camera; (2) uncompressed raw wrist IMU at 200–300 Hz on both arms; (3) either raw 16-bit metric depth, or calibrated base-camera extrinsics with pose provenance. These were sent to Starpilot on December 11, 2026; their reply so far is that they will review with their team.</p>
+
+<h2>6. Reproducibility and provenance</h2>
+
+<p>The work was run on December 11, 2026, by an Antigravity agent (Gemini 4 Neon) inside Orca on an RTX 5090 server, in about an hour from brief to written report, with zero GPU training runs and about 4.2 GiB of VRAM for light inference. The recipe, from the report: verify the gyro with <code>diag_gyro.py</code>; calibrate <code>T_gc</code> with <code>calibrate_tgc_sampson.py</code>; run the winner with <code>route_d_plus_accel.py</code> (about 7 minutes); the pure-CPU Route C-v1 runs with <code>route_c_local_gyro_ba.py</code> (about 6 minutes, no GPU). The scripts live on the lab server and are not yet public; the method in §3 is written so the pipeline can be reimplemented from this note, and the full write-up with exact commands was shared with Starpilot on December 11.</p>
+
+<p>Every number in this note was checked against the result files (<code>route_d_plus_results.json</code>, <code>route_c_local_ba_results.json</code>) and the dense-VO score file (<code>score_all_dv5.txt</code>). One labelling trap, flagged in the report itself: the baseline score file prints values under a "RMS" label that are in fact means — the same metric Route D+ reports, so the comparison is apples-to-apples, but the label should not be quoted as RMS.</p>
+
+<div class="n-callout warn"><b>Sources and caveats.</b> The data is Starpilot's public <code>mobile_umi_test_3</code> rig; VGGT-1B is the published model, used as an initializer only, with no training. The fixed-cell datasets are public too. The three asks to Starpilot were sent December 11, 2026; no substantive reply has arrived yet. No claim here goes beyond what was measured on the twelve holdout windows.</div>
+
+<p><em>Published December 11, 2026.</em></p>
+</div>
+
+<div class="lang-zh" lang="zh-CN">
+<h1>移动 rig 上的腕部跟踪过了 20 mm</h1>
+
+<p><em>2026 年 12 月 11 日 · 双语研究笔记 · 机器人数据系列第十五篇</em></p>
+
+<p><b>主旨：</b>腕部跟踪器在移动 rig 上过了自己定的 20 mm 线——1,800 帧 holdout 上平均误差 18.6 mm，12 个 5 秒窗口里 8 个低于 20 mm，最好的窗口 12.2 mm，零 teleport——而同一协议下之前最好的方法是 68.3 mm。胜利来自四个要素，没有一个是新算法：300 Hz 陀螺锁住旋转、短基线手眼标定扛住漂移的世界系、局部窗口锚定加陀螺对齐的学习初始化、加速度计因子桥接一秒钟的遮挡。这篇笔记记录结果、做法，以及它证明不了的东西。它是<a href="/posts/2026/12/multi-camera-global-optimization/">第 12 篇</a>的直接续篇——那篇建议的正是这三件事：手眼标定、联合优化、更好的跟踪器；也是<a href="/posts/2026/12/starpilot-what-next/">第 14 篇</a>列出的“只有 Starpilot 能回答的问题”的后续。</p>
+
+<h2>1. 结果</h2>
+
+<p>在移动 UMI rig（Starpilot 公开数据集 <code>mobile_umi_test_3</code>）上，获胜的 Route D+ 做到四条臂平均 <b>18.6 mm</b>（每条臂 19.3 / 20.5 / 17.7 / 16.9 mm），1,800 帧 holdout 上按帧加权 19.0 mm，中位数 15.1 mm。<b>12 个</b> 5 秒窗口里 <b>8 个</b>低于 20 mm，最好的窗口 <b>12.2 mm</b>，<b>零 teleport</b>。旋转误差中位数 0.70°–1.09°。同一协议下之前最好的方法——dense-VO 基线，平均 68.3 mm、最好的窗口 34.2 mm——被拉开了 <b>3.67 倍</b>。曾经卡住好几秒的 <code>ep2 B</code> freeze 臂，从 106.5 mm 降到了 16.9 mm。</p>
+
+<img src="/assets/research/wrist-20mm/route-dplus-vs-baseline.png" alt="Route D+ 与 dense-VO 基线在相同的 12 个 5 秒 holdout 窗口上的逐窗口平均误差，虚线为 20 mm 线" loading="lazy">
+<p><em>图 1.</em> Route D+ 与 dense-VO 基线在相同的 12 个 5 秒 holdout 窗口上的逐窗口平均误差（mm）。虚线是 20 mm 线。Route D+ 每个窗口都赢，8 个窗口在 20 mm 以下。唯一超过 30 mm 的窗口是 <code>ep1 B [300,450)</code>，一个一秒钟的遮挡窗口（§3.4、§5）。</p>
+
+<h2>2. 测的是什么</h2>
+
+<p>数据集是 <code>mobile_umi_test_3</code>：头戴双目、两个腕部相机、ArUco 立方体夹持器参考、300 Hz 腕部 IMU、公开的腕部内参——这是这个系列里唯一能真正给腕部跟踪打分的公开 rig。参考位姿用数据集自己的 <code>ps == 1</code> 位姿，并用立方体的双目三角化独立核对过（7,117 帧，中位数 2.87 mm），所以参考本身好到约 3 mm。</p>
+
+<p>协议是 12 个 5 秒 holdout 窗口——<code>ep1</code> 上四个（<code>[300,450)</code>、<code>[900,1050)</code>、<code>[1500,1650)</code>、<code>[2100,2250)</code>），<code>ep2</code> 上两个（<code>[100,250)</code>、<code>[350,500)</code>），共 1,800 帧。指标是世界系下的平均绝对位置误差（mm），<b>holdout 上不做任何事后 Sim(3) 拟合</b>——不允许事后对齐来掩盖误差。所有标定和所有锚点都只来自非 holdout 帧。dense-VO 基线在完全相同的协议、完全相同的锚点下打分，所以比较是同口径的。</p>
+
+<h2>3. 怎么做到的——四个要素</h2>
+
+<p><b>3.1 300 Hz 陀螺已经解决了旋转。</b>在非 holdout 帧上标定时间偏移、陀螺到 IMU 的旋转和零偏，逐帧旋转步进误差中位数 0.026°–0.054°，桥接整个 5 秒 holdout 后中位数 0.39°–2.40°。纯单目视觉里程计一直在浪费自由度，用噪声大、部分遮挡的腕部图像去估计旋转——而旋转误差会耦合进平移和尺度。用陀螺把旋转锁死，未知位姿就只剩 3 自由度平移（加一点微调）。这是结构上最大的一处改变：别再让视觉去做陀螺已经做得更好的事。</p>
+
+<p><b>3.2 短基线 Sampson 手眼标定。</b>腕部到夹持器的变换 <code>T_gc</code> 以前被认为标不出来：整段 episode 的全局 BA 重投影误差 3.6–6.6 px，<code>t_gc</code> 在不同 episode 间散布 85–158 mm。原因是头戴双目 VO 的世界系（<code>Hw</code>）本身在 76 秒里漂移了几十毫米，所以整段 episode 的一张静态地图在几何上就是自不一致的。办法是只在 10 帧（0.33 秒）的短基线上标定，漂移来不及积累：短基线 Sampson 对极误差降到<b>中位数 0.40–0.86 px</b>，标出的力臂在不同 episode 间一致到 <b>8.2 mm / 0.47°</b>（之前是 116 mm 的散布）。夹持器 A：<code>t_gc = [83.7, −3.5, 24.4] mm</code>；夹持器 B：<code>ep1</code> 上 <code>[−3.0, 84.0, 7.3] mm</code>，<code>ep2</code> 上 <code>[1.5, 90.4, 5.0] mm</code>。教训：参考系在漂移的时候，标定要用刚好能约束几何的最短基线。</p>
+
+<p><b>3.3 局部窗口锚定加陀螺对齐的学习初始化。</b>BA 只锚定到每个 holdout 窗口前后 ±4 秒的局部非 holdout 帧——约 13 秒的范围，在这范围内 <code>Hw</code> 是局部刚性的（重投影误差 0.4–1.1 px）。初始化用 VGGT-1B（只用 camera head，零训练），但它的全局旋转直接锁到约 70 帧的陀螺旋转上（VGGT 与陀螺的一致性中位数 0.5°–2.4°）。这个锁很关键：直接对 VGGT 做 7 自由度 Sim(3) 拟合会把世界旋转拧歪 10–20°，代价是 70–85 mm。只这一项就把 <code>ep1 B [900,1050)</code> 从 44.4 mm 修到了 17.0 mm。</p>
+
+<p><b>3.4 加速度计桥接一秒钟的遮挡。</b>在 <code>ep1 B [300,450)</code>，ArUco 立方体、手和一个纸箱挡住了夹持器 B 约 70% 的视野，持续约一秒。标定过的加速度计数据（中位数残差 0.70–0.90 m/s²）在零视觉的情况下能把 1.0 秒的缺口桥到平均 18.0 mm。把它作为惯性因子放进 Schur 补 BA——带实测的力臂加速度和逐窗口的重力/零偏状态——这个窗口的最坏误差从 223.8 mm 降到 120.7 mm，平均从 48.7 mm 降到 33.9 mm，四条臂全部拉到 20.5 mm 以内。相比之下，纯 5 秒 IMU 二次积分会漂 212–1,706 mm：加速度计只有紧耦合在视觉锚点里才管用，单独用不行。</p>
+
+<h2>4. 阶梯：从 123 mm 到 18.6 mm</h2>
+
+<p>下面每一步都在相同的 12 个 holdout 窗口上打分。这张阶梯表就是每个要素立足的证据——也是哪些路走不通的记录。</p>
+
+<table class="n-table">
+<tr><th>方法</th><th>四条臂平均 (mm)</th><th>是什么，结果如何</th></tr>
+<tr><td>纯腕部 VO（ORB-SLAM3 单目）</td><td>123.1</td><td>之前的基线。单目尺度无标定漂移，一个 episode 内漂 2.1–8.6 倍。</td></tr>
+<tr><td>线性桥接（不用传感器）</td><td>93.8</td><td>合理性下限：窗口两端直线插值。</td></tr>
+<tr><td>Dense-VO 基线（之前最好）</td><td>68.3</td><td>数据集 <code>Hw</code> + 立方体 + dense 腕部 VO。最好的窗口 34.2 mm。</td></tr>
+<tr><td>Joint graph 2b fisheye（之前最好的自锚定）</td><td>69.4</td><td>自研头部 + 自研立方体 + VO + 陀螺/重力。头部平移误差留下约 35–60 mm 的地板。</td></tr>
+<tr><td>Route A（全局地图 + PnP）</td><td>78.8</td><td><b>失败。</b>全局地图撞上 <code>Hw</code> 漂移；<code>T_gc</code> 始终没收敛。</td></tr>
+<tr><td>Route B（只用 VGGT-1B）</td><td>59.9</td><td>第一个低于 20 mm 的窗口（19.7 mm），但 7 自由度锚点拟合拧歪了旋转。</td></tr>
+<tr><td>Route B-Gyro（VGGT + 陀螺锁旋转）</td><td>44.8</td><td>用陀螺固定锚点旋转：<code>ep2 B [350,500)</code> 做到 7.8 mm。</td></tr>
+<tr><td>Route C-v1（纯 CPU，不用 VGGT）</td><td>24.8</td><td>局部窗口 Schur 陀螺-视觉 BA + Sampson <code>T_gc</code>。<b>不用神经网络，不用 GPU。</b></td></tr>
+<tr><td>Route D（陀螺对齐 VGGT + 局部 BA）</td><td>20.0</td><td>好的初始化加局部 BA，零加速度平滑先验。</td></tr>
+<tr><td><b>Route D+（D + 加速度计因子）</b></td><td><b>18.6</b></td><td><b>获胜。</b>12 个窗口里 8 个低于 20 mm，最好 12.2 mm，零 teleport。</td></tr>
+</table>
+
+<p>其中两行值得单提。Route C-v1 的 24.8 mm 完全不用神经网络、不用 GPU——方法就是经典几何加惯性传感，已经赢过之前所有的 pipeline。而死胡同也是结果的一部分：全局地图（Route A）、直接做 Sim(3) 锚点拟合（Route B）、激进的陀螺 voter 过滤（误删了 419–571 条有效静态 track，让 Route C-v2 把 <code>ep1</code> 从 18.2/30.7 mm 打回 28.7/38.5 mm）、纯 IMU 二次积分，全都因为这里写明的原因失败了，下一个人不必再走一遍。</p>
+
+<h2>5. 它证明不了什么</h2>
+
+<p><b>这是 gap-bridging，不是端到端。</b>Route D+ 锚定的是每个 holdout 窗口之外的数集 <code>Hw</code> 位姿。在完全自锚定的世界系 pipeline 里——用我们自己的鱼眼双目头部 SLAM 替代数据集 <code>Hw</code>，跑完整个 76 秒 episode——头部 SLAM 的全局平移误差（<code>ep1</code> 上中位数约 31 mm，<code>ep2</code> 上约 17 mm）仍然是一块叠加的世界系地板。腕部这一侧在给定好的头部锚点时是解了；端到端系统还没到 20 mm。</p>
+
+<p><b>平均数不是每个窗口。</b>最差的窗口是 <code>ep1 B [300,450)</code>，平均 33.9 mm、最大 120.7 mm——就是那个遮挡窗口。中位数（15.1 mm）比平均数好看，12 个窗口里 10 个低于 23 mm，但 18.6 mm 不应该被读成“每个窗口都过了”。</p>
+
+<p><b>固定工作站（fixed-cell）的数据集在现有数据上仍然无解。</b>在 20 个固定工作站 YAMGripper / <code>umiSample</code> 数据集（72 个 episode，207,660 帧）上，盲自标定发散（Sampson 中位数 23.70 px，移动 rig 上是 0.40–0.86 px）；腕部 IMU 在 56.5% 的臂帧上全是零，活着的也是 30 Hz 下采样陀螺，比移动 rig 的 300 Hz 陀螺噪声大 10–22 倍；20 个腕部深度流全是 8-bit JET 彩色视频，不是 metric 深度。Route D+ 能直接搬到固定工作站 rig 上，当且仅当 Starpilot 给出三样东西：(1) 每个相机的腕部内参与畸变（<code>K, D</code>）；(2) 双臂 ≥200–300 Hz 未压缩原始腕部 IMU；(3) 16-bit metric 深度，或者标定好的 base 相机外参与位姿来源说明。这三样已于 2026 年 12 月 11 日发给 Starpilot；目前的回复是会和团队一起看。</p>
+
+<h2>6. 可复现性与来源</h2>
+
+<p>这项工作于 2026 年 12 月 11 日由一个 Antigravity agent（Gemini 4 Neon）在 Orca 里、5090 服务器上跑出，从任务书到书面报告约一小时，零 GPU 训练，轻量推理约 4.2 GiB 显存。做法按报告写：先用 <code>diag_gyro.py</code> 核陀螺，再用 <code>calibrate_tgc_sampson.py</code> 标 <code>T_gc</code>，然后跑获胜的 <code>route_d_plus_accel.py</code>（约 7 分钟）；纯 CPU 的 Route C-v1 用 <code>route_c_local_gyro_ba.py</code>（约 6 分钟，不用 GPU）。脚本目前在实验室服务器上，还没公开；§3 的方法是按“照着这篇笔记能重新实现”来写的，带精确命令的完整报告已于 12 月 11 日分享给 Starpilot。</p>
+
+<p>这篇笔记里的每个数字都对照结果文件核对过（<code>route_d_plus_results.json</code>、<code>route_c_local_ba_results.json</code>）和 dense-VO 的打分文件（<code>score_all_dv5.txt</code>）。一个标签陷阱，报告里自己也标出来了：基线打分文件把数值标成 "RMS"，实际印的是平均值——和 Route D+ 是同一个指标，所以比较是同口径的，但那个标签不应该被当成 RMS 来引用。</p>
+
+<div class="n-callout warn"><b>来源与注意事项。</b>数据是 Starpilot 公开的 <code>mobile_umi_test_3</code> rig；VGGT-1B 是已发表的模型，只作初始化用，没有训练。固定工作站的数据集也是公开的。给 Starpilot 的三点要求发于 2026 年 12 月 11 日，目前还没有实质回复。这篇笔记没有任何超出 12 个 holdout 窗口实测范围的主张。</div>
+
+<p><em>发表于 2026 年 12 月 11 日。</em></p>
+</div>
