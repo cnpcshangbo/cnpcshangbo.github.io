@@ -1,0 +1,177 @@
+---
+title: "What a Nature Perspective on Autonomous Driving Teaches Us — and How We Get There"
+date: 2026-12-11
+permalink: /posts/2026/12/nature-av-perspective-lessons/
+excerpt: "Henry Liu's Nature Perspective traces 20 years of autonomous driving through one dilemma: safety versus scalability. This note studies the paper, what is worth learning from it, and the realistic routes from our own work to that level."
+tags:
+  - autonomous driving
+  - Nature
+  - safety
+  - foundation models
+  - research strategy
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} .n-callout{border-left:4px solid #257de0;background:#f3f8fe;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} .n-callout.warn{border-left-color:#9c4221;background:#fdf6f1} table.n-table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.9rem;display:table} table.n-table th,table.n-table td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top} table.n-table th{background:#f0f0f0} @media (max-width:640px){ table.n-table{font-size:.84rem} } </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='note-nature-av-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+
+<div class="lang-en" lang="en">
+<h1>What a Nature Perspective on Autonomous Driving Teaches Us — and How We Get There</h1>
+
+<p><em>December 11, 2026 · Bilingual research note</em></p>
+
+<p><b>Thesis:</b> A single dilemma — safety versus scalability — organises twenty years of autonomous driving into three generations, each defeated by the same structural problem in a new form. This note studies Henry Liu's <i>Nature</i> Perspective through that lens, extracts what is worth learning from it, and maps the realistic routes from our own work to that level. The honest conclusion: the Perspective is the product of a research programme, not a single paper, and the nearest route for us runs through rigorous evaluation, not through a bigger model.</p>
+
+<h2>1. The paper at a glance</h2>
+
+<p>"The safety and scalability trade-off over 20 years of autonomous driving", <i>Nature</i> vol. 660, pp. 353–361 (2026), published online December 9, 2026; received March 11, 2026, accepted October 29, 2026. DOI: <a href="https://doi.org/10.1038/s41586-026-11374-x">10.1038/s41586-026-11374-x</a>. Authors: Henry X. Liu (University of Michigan, Civil and Environmental Engineering and Transportation Research Institute; corresponding author), Zhong Cao (Michigan), Xintao Yan (University of Hong Kong), Shuo Feng (Tsinghua University), Qiujing Lu (Tsinghua), Alberto Broggi (VisLab, Ambarella Inc.), Matt Cragun (NVIDIA), Shinpei Kato (TIER IV, Inc.). Liu, Cao, Yan and Feng contributed equally. 134 references.</p>
+
+<p>Two facts about genre matter before anything else. First, this is a <b>Perspective</b>, not a research article: it reports no new experiment. It is an invited-style synthesis by people who have led the field for two decades — Liu directs UMTRI and built Mcity. Second, it is <b>not open access</b>; the full text was read on December 11, 2026 through the University of Maryland library proxy. The PDF download failed repeatedly in the cloud browser, so this note is based on the on-page full text, read in full.</p>
+
+<h2>2. The central argument</h2>
+
+<p>Twenty years of autonomous driving is the story of one structural dilemma repeatedly defeating each generation of the field. The authors organise the history into three paradigms:</p>
+
+<table class="n-table">
+<tr><th>Paradigm</th><th>Era</th><th>How it drives</th><th>What defeated it</th></tr>
+<tr><td><b>AV 1.0 — by design</b></td><td>2004–2017</td><td>Rule-based, modular pipeline; hand-written logic, HD maps, explicit finite-state behaviour</td><td>Adding rules and modules made the system more fragile, not more capable; safety was bought by restricting the operational domain</td></tr>
+<tr><td><b>AV 2.0 — by data</b></td><td>2012–2024</td><td>Deep learning on large driving datasets; structured representations (BEV, vectorised maps), end-to-end systems (UniAD, VAD)</td><td>More data and more miles improved common cases (FSD v11 → V12.3.x: ~3× miles per disengagement) but not rare, safety-critical cases that need reasoning and commonsense</td></tr>
+<tr><td><b>AV 3.0 — by foundation model</b></td><td>~2022–</td><td>Vision–language models and vision–language–action models; world models for generation and planning</td><td>VLM hallucination; a reasoning–planning disconnect (language reasoning sounds right while the planned trajectory is wrong); world models lack a unified definition and face a co-evolution problem as the policy leaves the training distribution</td></tr>
+</table>
+
+<p>Two structural causes sit underneath all three generations. The <b>curse of dimensionality</b>: the open-world driving environment is inherently high-dimensional, so scaling a model to cover it is hard. The <b>curse of rarity</b> (Liu &amp; Feng, <i>Nat. Commun.</i> 15, 4808, 2024): safety-critical events are so rare they are almost absent from training and testing data, so a system can be statistically excellent and still fail catastrophically on the cases that matter. The paper cites that more than 90% of AV failures occurred in situations without dangerous behaviours — the failures are in the ordinary-looking tail, not in obviously dangerous scenes.</p>
+
+<p>The authors' conclusion is that the dilemma can only be resolved through the <b>synergy of three things</b> — foundation-model-based learning, world models, and rigorous safety evaluation. No single paradigm, more data, or more miles alone will do it. Their proposed future direction is <b>mobility general intelligence (MGI)</b>: foundational intelligence for all forms of mobility, not a driving-only model, with autonomous driving as the representative application.</p>
+
+<p>Deployment numbers the paper uses as anchors: Waymo providing over 500,000 paid trips per week; Waymo rider-only crash data versus human benchmarks at 7.1 million miles, including around 80% fewer injury-reported crashes and 76% fewer property-damage liability claims per mile; only 13% of US drivers comfortable with self-driving vehicles in a 2025 AAA survey. The counterweight to deployment is the 2018 Uber ATG fatal pedestrian collision in Tempe and the Cruise incident in which a pedestrian was hit and dragged, followed by a recall of all its driverless cars.</p>
+
+<h2>3. What repeatedly failed</h2>
+
+<p>The paper's most useful move is naming the failure pattern, not just the successes:</p>
+
+<ul>
+<li><b>The demo-to-deployment gap.</b> Impressive demonstrations relied on tightly controlled, demo-tailored conditions; broadening the domain required rebuilding nearly the entire system from scratch. Scalability cannot be assumed to follow from safe performance in a limited setting; it must be built into the model from the outset.</li>
+<li><b>AV 1.0: safety by restriction.</b> Each new scenario needed hand-written rules; the system became brittle as modules interacted. Hardware advances from the era endure; the paradigm does not scale.</li>
+<li><b>AV 2.0: scaling without reasoning.</b> General-purpose architectures applied to driving, and imitation learning on more data, improved the common case but not the rare case. Statistical mileage cannot validate rarity — the evaluation problem, not the model, becomes the bottleneck.</li>
+<li><b>AV 3.0 (so far): reasoning without grounding.</b> Directly prompting VLMs to drive, and VLA models that reason in language but plan in trajectories, suffer hallucination and a reasoning–planning disconnect. World models have no agreed definition, so it is unclear what they must predict, at what fidelity, and how errors compound in closed loop.</li>
+</ul>
+
+<p>On "how safe is safe enough", the paper reframes the question: the issue is not only whether an AV is safer than a human driver, but how to build a systematic and convincing safety argument that connects AV capabilities with deployment, regulation and public acceptance. Large-scale safety evaluation methods remain an open challenge.</p>
+
+<h2>4. What is worth learning</h2>
+
+<p><b>(1) The writing itself is a lesson.</b> The whole paper uses one lens to organise twenty years: one dilemma, three paradigms, four failure modes. A <i>Nature</i> Perspective derives its force not from data volume but from a clean narrative frame that holds the entire field. The same move is available when writing a research statement or a proposal: one tension, stated early, carried through every section.</p>
+
+<p><b>(2) This paper is the product of a programme, not a single paper.</b> The curse of rarity is Liu and Feng's own 2024 <i>Nature Communications</i> concept, and the empirical base is their 2023 <i>Nature</i> paper on dense reinforcement learning for safety validation. The order cannot be reversed: hard result first, synthesis second. Anyone aiming at a Perspective should first aim at the research article that earns it.</p>
+
+<p><b>(3) The VLA reasoning–planning disconnect points directly at our Starpilot work.</b> The paper cites 2025 work showing language reasoning can sound right while the planned trajectory is wrong. Our own training curve — training fits, held-out stays flat — is a live instance of the paper's claim that more training and more miles do not fix rare cases. And our audit finding (89%/87% pose–video disagreement) is the curse of rarity in robot data form: if it can be quantified as systematic corruption of embodied-AI training data exactly in the safety-critical tail, with a reproducible measurement method and a fix, that is a paper in its own right.</p>
+
+<p><b>(4) Evaluation is the third leg, and the most missing one.</b> The paper repeats that statistical mileage cannot validate rare events, and that the field lacks a systematic safety argument. Our PAR proposal for evaluating LLM-based systems sits exactly in that gap — the nearest route we have to this level.</p>
+
+<p><b>(5) Roadside perception has a seat at the table.</b> V2X combined with foundation models is listed as a direction in its own right (V2X-VLM, 2026). Our PACO result (scene visibility 37% → 61% → 82%) is pointed in the right direction; to reach this level it must rise from one intersection's visibility gain to a general principle, backed by large-scale real deployment data.</p>
+
+<p><b>(6) A warning to ourselves.</b> The demo-to-deployment gap is the paper's number-one named failure mode. Any result that works only under demo-tailored conditions should be flagged as such before it is presented — including our own.</p>
+
+<h2>5. How we get to Nature level</h2>
+
+<p>First, separate the two roads. A Perspective is written by invitation for recognised field leaders; it is not the near-term target. The realistic road is a <i>Nature</i> research article, or a hard result at the <i>Nature Communications</i> / <i>Nature Machine Intelligence</i> / <i>Science Robotics</i> level, and then upward.</p>
+
+<p>A Nature-level research paper usually satisfies four conditions at once: a result that changes what the field believes or does, not an incremental improvement; large-scale, hard-to-replicate empirical evidence; significance beyond its own subfield; and a clean, falsifiable claim that survives rigorous evaluation.</p>
+
+<p>Three routes are most realistic from the work we already have:</p>
+
+<ul>
+<li><b>VLA data quality.</b> Turn the Starpilot data audit into a formal experiment: prove that foundation-model-era embodied data is systematically corrupted in the long tail, with a reproducible measurement method and a repair, using the 50-train + 20-held-out design. Target: <i>Nature Communications</i> or <i>Nature Machine Intelligence</i>.</li>
+<li><b>Cooperative perception.</b> Extend PACO from a single intersection to multi-intersection, multi-city real deployment, and argue that roadside sensing is a general answer to the safety–scalability dilemma for a whole class of intersections.</li>
+<li><b>Evaluation standards.</b> Turn the PAR proposal into a benchmark plus empirical evidence that current evaluation methods systematically mislead conclusions about VLA and autonomous driving — the evaluation itself as the contribution.</li>
+</ul>
+
+<p>All three routes share one requirement: <b>multi-institution plus industry collaboration</b>. This paper's authors span Michigan, Tsinghua, HKU, NVIDIA, Ambarella and TIER IV; Nature-level autonomous driving papers are almost always built that way. Our distinctive assets are the roadside LiDAR dataset, the CERRA platform, and the Starpilot-scale data audit — but they need senior collaborators (Prof. Yang, Prof. Li) to carry them.</p>
+
+<p>Finally, an honest note on timescale and motive. By our own standard, a <i>Nature</i> paper is a byproduct of solving a real, hard, general problem, not a goal in itself. The authors of this Perspective spent twenty years building Mcity and doing safety validation before writing it. The timescale is years of programme-building, not one paper.</p>
+
+<div class="n-callout warn"><b>Sources and caveats.</b> All numbers are as the paper cites them (Waymo 500,000+ paid trips/week; 7.1 million miles in the Kusano comparison; 76% fewer property-damage liability claims per mile; ~3× FSD miles-per-disengagement improvement, v11 → V12.3.x; 13% in the 2025 AAA survey; &gt;90% of failures in non-dangerous situations). The full text was read via the UMD library proxy on December 11, 2026; the PDF was also downloaded and verified (1.2 MB, 16 pages). No claim here goes beyond what was read on the page.</div>
+
+<p><em>Published December 11, 2026.</em></p>
+</div>
+
+<div class="lang-zh" lang="zh-CN">
+<h1>一篇 Nature 展望教我们的事：自动驾驶二十年，以及我们怎么够得上这个级别</h1>
+
+<p><em>2026 年 12 月 11 日 · 双语研究笔记</em></p>
+
+<p><b>主旨：</b>一个矛盾——安全与可扩展性——把自动驾驶二十年组织成三代范式，每一代都被同一个结构性问题以新的形式击败。这篇笔记以此为透镜研读 Henry Liu 的 Nature 展望，提炼值得学的地方，并画出从我们现有工作出发够得上这个级别的现实路线。诚实的结论是：展望是研究纲领的产物，不是单篇论文；离我们最近的路在严格的评估上，不在更大的模型上。</p>
+
+<h2>1. 这篇论文一览</h2>
+
+<p>《The safety and scalability trade-off over 20 years of autonomous driving》，Nature 第 660 卷，353–361 页（2026），2026 年 12 月 9 日在线发表；3 月 11 日投稿，10 月 29 日接受。DOI：<a href="https://doi.org/10.1038/s41586-026-11374-x">10.1038/s41586-026-11374-x</a>。作者：Henry X. Liu（密歇根大学土木与环境工程系、密歇根大学交通研究所 UMTRI，通讯作者）、Zhong Cao（密歇根）、Xintao Yan（香港大学）、Shuo Feng（清华大学）、Qiujing Lu（清华）、Alberto Broggi（VisLab，Ambarella 公司）、Matt Cragun（NVIDIA）、Shinpei Kato（TIER IV 公司）。Liu、曹、严、冯为共同第一作者。134 篇参考文献。</p>
+
+<p>先说体裁，两点很重要。第一，这是 <b>Perspective（展望）</b>，不是研究论文：它没有报告新实验，是由在这个领域领头干了二十年的人写的邀请式综述——Liu 是 UMTRI 主任，建了 Mcity。第二，它<b>不是开放获取</b>；全文是 2026 年 12 月 11 日通过马里兰大学图书馆代理读到的。PDF 多次下载失败（云端浏览器下载反复中断），所以这篇笔记基于在线全文逐页阅读。</p>
+
+<h2>2. 核心论点</h2>
+
+<p>自动驾驶二十年的历史，就是一个结构性矛盾反复击败每一代的故事。作者把历史排成三代范式：</p>
+
+<table class="n-table">
+<tr><th>范式</th><th>年代</th><th>怎么开车</th><th>败在哪里</th></tr>
+<tr><td><b>AV 1.0——靠设计</b></td><td>2004–2017</td><td>基于规则的模块化 pipeline：手写逻辑、高精地图、显式有限状态机行为</td><td>规则和模块越多系统越脆弱，而不是越强；安全是靠限制运行范围换来的</td></tr>
+<tr><td><b>AV 2.0——靠数据</b></td><td>2012–2024</td><td>大规模驾驶数据上的深度学习；结构化表征（BEV、向量化地图）、端到端系统（UniAD、VAD）</td><td>数据和里程越多，常见场景越好（FSD v11 到 V12.3.x，每次接管里程约 3 倍），但需要推理和常识的稀有安全关键场景没有同步变好</td></tr>
+<tr><td><b>AV 3.0——靠基础模型</b></td><td>约 2022–</td><td>视觉语言模型、视觉-语言-动作模型；世界模型用于生成与规划</td><td>VLM 幻觉；推理与规划脱节（语言推理听起来对，规划出的轨迹是错的）；世界模型没有统一定义，策略离开训练分布后模型与策略的协同演化问题</td></tr>
+</table>
+
+<p>三代背后是两个结构性原因。<b>维度诅咒</b>：开放世界的驾驶环境本身就是高维的，模型要覆盖它很难。<b>稀有诅咒</b>（curse of rarity，Liu &amp; Feng，Nat. Commun. 15, 4808, 2024）：安全关键事件太稀有，在训练和测试数据里几乎不存在，所以系统统计上再好，也会在关键处灾难性翻车。文中引用的一项发现：90% 以上的自动驾驶失效发生在没有危险行为的场景里——失效藏在看起来普通的长尾里，而不是明显危险的场景。</p>
+
+<p>作者的结论是，这个矛盾只能靠<b>三者协同</b>解决——基础模型学习、世界模型、严格的安全评估，缺一不可。单靠一个范式、更多数据或更多里程都不行。他们提出的未来方向是 <b>mobility general intelligence（移动通用智能，MGI）</b>：不只为开车，而是为一切移动形态服务的基础智能，自动驾驶是其代表性应用。</p>
+
+<p>文中用作锚点的部署数字：Waymo 每周 50 万次以上付费行程；Waymo 无人驾驶事故数据与人类基准在 710 万英里上的对比，其中伤亡事故少约 80%、财产损失责任索赔每英里少 76%；2025 年 AAA 调查只有 13% 的美国司机对自动驾驶感到放心。部署的另一面是 2018 年 Uber ATG 在 Tempe 撞死行人，以及 Cruise 撞倒行人后拖行、随后召回全部无人车。</p>
+
+<h2>3. 反复失败的模式</h2>
+
+<p>这篇最有用的地方是点名了失败模式，而不只是成功：</p>
+
+<ul>
+<li><b>演示与部署的鸿沟。</b>惊艳的演示靠的是为演示量身定做的受控条件；扩大运行范围时几乎要整个系统重写。在有限场景里安全，不等于可扩展；可扩展性必须从一开始就 built into 模型本身。</li>
+<li><b>AV 1.0：靠限制换安全。</b>每个新场景都要手写规则，模块一交互系统就变脆。那个时代的硬件进步留下来了，范式本身无法扩展。</li>
+<li><b>AV 2.0：只扩展，不推理。</b>通用架构套在驾驶上、模仿学习加更多数据，改善了常见场景，没解决稀有场景。统计里程验证不了稀有性——瓶颈变成了评估问题，而不是模型问题。</li>
+<li><b>AV 3.0（目前）：有推理，没 grounding。</b>直接让 VLM 开车、VLA 模型用语言推理、用轨迹规划，存在幻觉和推理–规划脱节。世界模型没有公认定义，不清楚它到底要预测什么、以什么精度预测、闭环里误差如何累积。</li>
+</ul>
+
+<p>关于“多安全才算够安全”，论文把问题重新框定：关键不只是自动驾驶是否比人类司机更安全，而是如何建立一套系统性的、有说服力的安全论证，把自动驾驶的能力、部署、监管和公众接受连起来。大规模安全评估方法至今仍是开放难题。</p>
+
+<h2>4. 值得学的几点</h2>
+
+<p><b>（1）写法本身就是一课。</b>全文只用一个透镜组织二十年：一个矛盾、三代范式、四种失败模式。Nature Perspective 的力量不在数据量，而在把整个领域装进一个干净的叙事框架。写 research statement 和提案时可以偷这一招：开篇立一个张力，贯穿全文。</p>
+
+<p><b>（2）这篇是纲领的产物，不是单篇论文。</b>稀有诅咒是 Liu 和 Feng 自己 2024 年在 Nature Communications 提出的概念，实证打底是他们 2023 年那篇 Nature（dense RL 加速安全验证）。顺序不能反：先有硬结果，再有综述性的展望。想写展望，先去挣那篇打底的研究论文。</p>
+
+<p><b>（3）VLA 的推理–规划脱节，直接点中我们的 Starpilot 工作。</b>文中引用了 2025 年的研究：语言推理听起来对，规划出的轨迹是错的。我们自己的训练曲线——训练拟合、held-out 平坦——正是文中“多训、多跑解决不了稀有情形”的活例子。而我们审计发现的 89%/87% 位姿–视频不一致，如果能量化成“具身 AI 训练数据在安全关键长尾处系统性损坏”，配上可复现的测量方法和修复，本身就是一篇论文。</p>
+
+<p><b>（4）评估是第三条腿，而且是最缺的那条。</b>论文反复说，统计里程验证不了稀有事件，领域缺少系统性的安全论证。我们的 PAR 评估标准提案正好卡在这个空位上，这是离 Nature 最近的一条线。</p>
+
+<p><b>（5）路侧感知在文中有一席之地。</b>V2X 加基础模型被单列为一个方向（V2X-VLM，2026）。我们的 PACO（场景可见度 37%→61%→82%）方向是对的；要上这个级别，得从“一个路口的可见度提升”上升到一般性原理，再加大规模真实部署数据。</p>
+
+<p><b>（6）对我们自己的警示。</b>演示与部署的鸿沟是文中点名的头号失败模式。任何只在演示条件下成立的结果，在展示之前就应该自己先标出来——包括我们自己的。</p>
+
+<h2>5. 我们怎么够得上 Nature 这个级别</h2>
+
+<p>先分清两条路。Perspective 是请领域领袖写的，不是近期目标。现实的路是 Nature 的研究论文，或者 Nature Communications、Nature Machine Intelligence、Science Robotics 这个级别的硬结果，再往上走。</p>
+
+<p>一篇 Nature 级研究论文通常要同时满足四条：改变领域信念的结果，不是渐进改进；大规模、别人难复制的实证；意义超出自己这个子领域；主张干净、可证伪、经得起严格评估。</p>
+
+<p>结合我们手里的牌，三条具体路线最现实：</p>
+
+<ul>
+<li><b>VLA 数据质量线。</b>把 Starpilot 的数据审计做成正式实验：证明基础模型时代的具身数据在长尾处系统性损坏，给出可复现的测量方法和修复，用 50 训 + 20 测的设计。投 Nature Communications 或 Nature Machine Intelligence。</li>
+<li><b>协同感知线。</b>PACO 从单一路口扩展到多路口、多城市的真实部署，论证路侧感知是破解安全–可扩展性矛盾的一般性答案。</li>
+<li><b>评估标准线。</b>把 PAR 提案做成基准加实证，证明现有评估方法系统性地误导了关于 VLA 和自动驾驶的结论——评估本身就是贡献。</li>
+</ul>
+
+<p>三条线有一个共同要求：<b>多机构加产业合作</b>。这篇的作者横跨密歇根、清华、港大、NVIDIA、Ambarella、TIER IV，Nature 这个级别的自动驾驶论文几乎都是这个配置。我们的独特资产是别人没有的：路侧 LiDAR 数据集、CERRA 平台、Starpilot 规模的数据审计，但需要 Prof. Yang、Prof. Li 这样的一作级合作者一起扛。</p>
+
+<p>最后说句实在的，按我们自己的标准，Nature 是解决真问题的副产品，不是目标本身。这篇的作者花了二十年建 Mcity、做安全验证，才写出这篇展望。时间尺度要按年来算，不是一篇论文的事。</p>
+
+<div class="n-callout warn"><b>来源与说明。</b>所有数字均按文中引用（Waymo 每周 50 万次以上付费行程；Kusano 对比中的 710 万英里；财产损失责任索赔每英里少 76%；FSD v11 到 V12.3.x 每次接管里程约 3 倍；2025 年 AAA 调查 13%；90% 以上失效发生在无危险行为的场景）。全文于 2026 年 12 月 11 日经 UMD 图书馆代理在线阅读；PDF 也已下载并验证（1.2 MB，16 页）。本文所有主张不超过在线阅读到的内容。</div>
+
+<p><em>2026 年 12 月 11 日发表。</em></p>
+</div>
