@@ -40,6 +40,8 @@ toc: false
 <tr><td><b>AV 3.0 — by foundation model</b></td><td>~2022–</td><td>Vision–language models and vision–language–action models; world models for generation and planning</td><td>VLM hallucination; a reasoning–planning disconnect (language reasoning sounds right while the planned trajectory is wrong); world models lack a unified definition and face a co-evolution problem as the policy leaves the training distribution</td></tr>
 </table>
 
+<p><b>A note on dates:</b> the ~2022 start of AV 3.0 marks when the research paradigm began, not when production systems adopted it. The production mainstream is still AV 2.0: Tesla's FSD v12–v14 are end-to-end neural networks trained on fleet data, and Waymo's EMMA multimodal model is a research prototype, not the production driver — Waymo's production cars pair an end-to-end foundation model with a Gemini-based VLM that handles only rare, novel semantic scenarios, a hybrid rather than a pure VLM driver.</p>
+
 <p>Two structural causes sit underneath all three generations. The <b>curse of dimensionality</b>: the open-world driving environment is inherently high-dimensional, so scaling a model to cover it is hard. The <b>curse of rarity</b> (Liu &amp; Feng, <i>Nat. Commun.</i> 15, 4808, 2024): safety-critical events are so rare they are almost absent from training and testing data, so a system can be statistically excellent and still fail catastrophically on the cases that matter. The paper cites that more than 90% of AV failures occurred in situations without dangerous behaviours — the failures are in the ordinary-looking tail, not in obviously dangerous scenes.</p>
 
 <p>The authors' conclusion is that the dilemma can only be resolved through the <b>synergy of three things</b> — foundation-model-based learning, world models, and rigorous safety evaluation. No single paradigm, more data, or more miles alone will do it. Their proposed future direction is <b>mobility general intelligence (MGI)</b>: foundational intelligence for all forms of mobility, not a driving-only model, with autonomous driving as the representative application.</p>
@@ -119,6 +121,8 @@ toc: false
 <tr><td><b>AV 2.0——靠数据</b></td><td>2012–2024</td><td>大规模驾驶数据上的深度学习；结构化表征（BEV、向量化地图）、端到端系统（UniAD、VAD）</td><td>数据和里程越多，常见场景越好（FSD v11 到 V12.3.x，每次接管里程约 3 倍），但需要推理和常识的稀有安全关键场景没有同步变好</td></tr>
 <tr><td><b>AV 3.0——靠基础模型</b></td><td>约 2022–</td><td>视觉语言模型、视觉-语言-动作模型；世界模型用于生成与规划</td><td>VLM 幻觉；推理与规划脱节（语言推理听起来对，规划出的轨迹是错的）；世界模型没有统一定义，策略离开训练分布后模型与策略的协同演化问题</td></tr>
 </table>
+
+<p><b>关于年代的一点说明：</b>AV 3.0 的约 2022 年是研究范式开始的时间，不是量产时间。量产主力仍是 AV 2.0：特斯拉 FSD v12–v14 是端到端神经网络，Waymo 的 EMMA 多模态模型是研究原型、没有上车；Waymo 量产车上是端到端基础模型加一个 Gemini VLM 并联，VLM 只处理稀有、陌生、语义复杂的场景，是混合形态，不是纯 VLM 在开车。</p>
 
 <p>三代背后是两个结构性原因。<b>维度诅咒</b>：开放世界的驾驶环境本身就是高维的，模型要覆盖它很难。<b>稀有诅咒</b>（curse of rarity，Liu &amp; Feng，Nat. Commun. 15, 4808, 2024）：安全关键事件太稀有，在训练和测试数据里几乎不存在，所以系统统计上再好，也会在关键处灾难性翻车。文中引用的一项发现：90% 以上的自动驾驶失效发生在没有危险行为的场景里——失效藏在看起来普通的长尾里，而不是明显危险的场景。</p>
 
