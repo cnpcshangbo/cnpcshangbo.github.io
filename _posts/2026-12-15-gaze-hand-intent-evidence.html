@@ -1,0 +1,145 @@
+---
+title: "Gaze Arrives First, the Hand Decides: Evidence Accumulation and Abstention for Short-Term Intent Prediction"
+date: 2026-12-15
+permalink: /posts/2026/12/gaze-hand-intent-evidence/
+excerpt: "A first, deliberately small study of gaze + hand motion + first-person context for predicting which object a person will touch next, and when the system should abstain instead of guessing. I don't have prior gaze or human-object-interaction results, so this note is honest about what it is: a simulation anchored to published eye-hand timing (gaze leads manipulation by about 0.56 s), with candidate-scoring baselines for gaze-only, hand-only, context-only and fused evidence at six prediction horizons, plus coverage-accuracy abstention curves. The real-data run on egocentric gaze+hand datasets is specified as the next step, with access terms checked dataset by dataset."
+tags:
+  - gaze
+  - human intent
+  - egocentric video
+  - hand tracking
+  - abstention
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} .n-callout{border-left:4px solid #257de0;background:#f3f8fe;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem} .n-callout.warn{border-left-color:#9c4221;background:#fdf6f1} table.n-table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.9rem;display:table} table.n-table th,table.n-table td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top} table.n-table th{background:#f0f0f0} @media (max-width:640px){ table.n-table{font-size:.84rem} } </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='note-gaze-intent-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+
+<div class="lang-en" lang="en">
+<h1>Gaze Arrives First, the Hand Decides</h1>
+
+<p><em>December 15, 2026 · Bilingual research note · A first study, simulation only</em></p>
+
+<p><b>Thesis:</b> For short-term intent prediction, which object will this person touch next, gaze and hand motion are not two views of the same signal. They arrive at different times and fail in different ways. Gaze is early and ambiguous; the hand is late and decisive; scene/task context is earlier than both and quietly does much of the work in any scripted setting. A useful system therefore needs three things: a fusion rule that knows what time it is, a calibrated posterior, and an explicit option to abstain when the evidence has not accumulated yet. This note tests that claim in the cheapest honest way available to me today: a simulation whose timing parameters come from the eye–hand coordination literature, with gaze-only, hand-only, context-only and fused baselines scored at six horizons before contact, plus coverage–accuracy curves for abstention. <b>I don't have prior gaze or human–object-interaction results.</b> My adjacent work is wrist-camera + IMU hand trajectory tracking (<a href="/posts/2026/12/wrist-20mm-mobile-rig/">11.515 mm mean error on the mobile rig</a>) and visibility/observability analysis for roadside perception (PACO: scene visibility 37% → 61% → 82%). This note is the bridge: the hand side I can measure, the gaze side is new, and the abstention question is the same observability question in a different sensor suite.</p>
+
+<h2>1. The problem, concretely</h2>
+
+<p>Someone stands at a kitchen counter. There is a mug, a kettle, a tea box, a spoon. Their eyes move between the kettle and the mug; their hand is still at their side, then starts to rise. A system that must act, pre-fetch, assist, record, warn, wants to know which object the hand will contact, as early as possible, and it wants to know how much to trust that guess. Predicting at contact is trivial and useless. Predicting two seconds early from gaze alone is mostly reading the task script. The interesting regime is the half-second where gaze has committed but the hand has barely moved, and the honest output there is often not a label but a short list with probabilities, or silence.</p>
+
+<h2>2. What the eye–hand literature already establishes</h2>
+
+<p>Three findings set the timing budget. First, in natural tea-making, the first object-related fixation led the first sign of manipulation by <b>0.56 s</b> on average, and gaze moved on to the next object about <b>0.61 s</b> before manipulation of the previous object finished; an average object-related act lasted 3.3 s with about 7 fixations (<a href="https://doi.org/10.1068/p2935">Land, Mennie &amp; Rusted 1999</a>). Second, in object manipulation, gaze fixates task landmarks, grasp site, target, support surface, and leads the hand between them; people essentially never fixate the moving hand itself (<a href="https://doi.org/10.1523/JNEUROSCI.21-17-06917.2001">Johansson et al. 2001</a>). Third, the same anticipatory pattern appears when observing someone else act: observers fixate the goal before the actor's hand arrives (<a href="https://doi.org/10.1038/nature01861">Flanagan &amp; Johansson 2003</a>). So gaze is a genuine early signal, roughly half a second ahead, but note the 0.61 s figure: late in an act, gaze is already on the <em>next</em> object while the hand finishes the current one. Any model that treats "currently fixated" as "currently intended" will be systematically wrong at act boundaries.</p>
+
+<h2>3. Where real data would come from, and why not today</h2>
+
+<p>I checked the obvious egocentric datasets for the three ingredients, gaze, hand, action/object labels, and their access terms on December 15, 2026:</p>
+
+<table class="n-table">
+<tr><th>Dataset</th><th>Gaze</th><th>Hand</th><th>Labels / benchmark</th><th>Access</th></tr>
+<tr><td><a href="https://ego4d-data.org/">Ego4D</a> (<a href="https://arxiv.org/abs/2110.07058">Grauman et al. 2022</a>)</td><td>Subset only</td><td>Hand boxes / tracks in benchmark subsets</td><td>Short-term object interaction anticipation (forecasting)</td><td>Licence agreement; credentials by email, not same-day</td></tr>
+<tr><td><a href="https://ego-exo4d-data.org/">Ego-Exo4D</a> (<a href="https://arxiv.org/abs/2311.18259">Grauman et al. 2024</a>)</td><td>2D/3D gaze on ~99% of takes</td><td>3D hand pose on a subset of takes</td><td>Keystep recognition, proficiency, pose</td><td>Licence agreement, ~48 h approval</td></tr>
+<tr><td><a href="https://www.projectaria.com/datasets/aea/">Aria Everyday Activities</a> (<a href="https://arxiv.org/abs/2402.13349">2024</a>)</td><td>Per-frame 3D gaze ray</td><td>No hand-pose annotation in the release</td><td>Speech transcription, trajectories, point cloud</td><td>Email signup + dataset licence; ~353 GB total</td></tr>
+<tr><td><a href="https://holoassist.github.io/">HoloAssist</a> (<a href="https://arxiv.org/abs/2309.17024">Wang et al. 2023</a>)</td><td>Eye gaze (HoloLens 2)</td><td>3D hand pose, both hands</td><td>Fine/coarse action segments with verb+noun</td><td>CDLA-Permissive-2.0; per-modality downloads are large</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2006.00626">EGTEA Gaze+</a> (Li, Liu &amp; Rehg)</td><td>30 Hz gaze</td><td>Hand masks (sampled frames)</td><td>10,325 fine-grained action instances</td><td>Georgia Tech page; download not verified reachable on Dec 15</td></tr>
+<tr><td><a href="https://epic-kitchens.github.io/">EPIC-KITCHENS</a> (<a href="https://arxiv.org/abs/1804.02748">Damen et al. 2018</a>)</td><td>None (head GoPro)</td><td>Automatic hand–object annotations</td><td>Action segments, narrations</td><td>CC BY-NC 4.0, direct download</td></tr>
+</table>
+
+<p>The two datasets with gaze + hand + action labels at scale, Ego4D and Ego-Exo4D, need a signed licence and emailed credentials. HoloAssist is permissively licensed and has all three ingredients, but the hand-pose modality alone is a very large download, and Aria Everyday Activities has gaze without hand annotation. So a same-day real-data run was not available without either waiting on approvals or pulling hundreds of gigabytes. Rather than fake it, this note runs a simulation with stated parameters and specifies the real-data protocol (§6) so the same code path can be re-run on HoloAssist or Ego4D once access lands. <b>Every number below is from the simulation. None of it is a measurement of human behaviour.</b></p>
+
+<h2>4. Simulation design</h2>
+
+<p>Each episode: 6 candidate objects scattered on a table, one is the target of the next manipulation, contact at t = 0. Three evidence streams are generated up to a prediction horizon t &lt; 0. <b>Gaze:</b> fixations from t = −2.6 s at 7/3.3 ≈ 2.1 fixations/s (Land et al.'s rate); before the gaze-lead window each fixation lands on the target with probability 0.30, inside it 0.72, with the lead drawn around the published 0.56 s mean; other fixations follow object salience. Feature: dwell share per object. <b>Hand:</b> movement starts at −0.85 ± 0.30 s, approaches the target with heading noise that decays as the reach progresses. Features: heading alignment toward each object and hand–object distance. <b>Context:</b> a task-script prior, the target is the scripted successor of the previous object with probability 0.55. Feature: successor indicator. The model is a candidate-scoring logistic regression (shared weights across objects) per modality subset, fitted on 3,000 episodes and tested on 3,000 held-out episodes, seed fixed. Chance accuracy is 1/6 ≈ 16.7%. Code (<a href="/assets/research/gaze-hand-intent-evidence/simulate_intent.py">simulate_intent.py</a>), parameters and <a href="/assets/research/gaze-hand-intent-evidence/results.json">results.json</a> are published with this note; one command reproduces every number.</p>
+
+<h2>5. Results: who knows what, when</h2>
+
+<table class="n-table">
+<tr><th>Horizon</th><th>Context only</th><th>Gaze only</th><th>Hand only</th><th>Gaze+hand</th><th>Gaze+hand+context</th></tr>
+<tr><td>−2.00 s</td><td>62.1%</td><td>35.9%</td><td>15.3%</td><td>36.1%</td><td>62.1%</td></tr>
+<tr><td>−1.50 s</td><td>62.1%</td><td>41.2%</td><td>16.6%</td><td>42.4%</td><td>62.3%</td></tr>
+<tr><td>−1.00 s</td><td>62.1%</td><td>45.2%</td><td>30.5%</td><td>54.3%</td><td>68.6%</td></tr>
+<tr><td>−0.56 s</td><td>62.1%</td><td>49.6%</td><td>70.1%</td><td>80.7%</td><td>86.1%</td></tr>
+<tr><td>−0.30 s</td><td>62.1%</td><td>52.5%</td><td>91.7%</td><td>94.7%</td><td>95.7%</td></tr>
+<tr><td>0.00 s</td><td>62.1%</td><td>59.7%</td><td>98.5%</td><td>98.8%</td><td>99.1%</td></tr>
+</table>
+
+<p>Three readings, each with its caveat. <b>Early, context dominates, by construction.</b> A script prior that is right 55% of the time plus chance gives 62.1% before any sensor speaks; in a real kitchen the script is weaker and learned, not given. The honest comparison is the increment: at −1.00 s, gaze+hand+context (68.6%) beats context alone by 6.5 points, and gaze+hand without context (54.3%) beats either sensor alone. <b>The crossover is where the literature says it should be.</b> Gaze beats hand at −2.0, −1.5 and −1.0 s (hand has barely started: 31% of episodes at −1.0 s); by −0.56 s, Land et al.'s mean lead, hand (70.1%) has passed gaze (49.6%), and fusion (80.7% without context, 86.1% with) is well ahead of both. Gaze alone never gets good: dwell share is a weak, salience-contaminated signal, topping out at 59.7% even at contact. <b>Abstention buys accuracy at a stated price.</b> At −1.00 s, answering only when the fused posterior is at least 0.7 covers 50.0% of episodes at 87.4% accuracy (vs 68.6% answering everything); at −0.56 s, threshold 0.9 covers 59.6% at 98.3%. Calibration of the fused model is reasonable but not perfect (expected calibration error 0.019–0.041 across horizons), which is exactly why the threshold must be chosen on validation data, not assumed.</p>
+
+<p>Sensitivity, one parameter at a time: weakening the script prior to 0.25 drops fused accuracy at −0.56 s from 86.1% to 82.3% and makes gaze's early contribution visible (gaze+hand+context 56.2% vs context-only at that setting); strengthening gaze (late fixation-on-target 0.85) raises gaze-only at −1.0 s to 58.7% and fused to 73.9%; noisier hand heading drops hand-only at −0.56 s to 61.6% while fusion holds at 82.0%. The qualitative pattern, gaze early, hand late, fusion ahead, abstention trades coverage for accuracy, survives all three. The absolute numbers are properties of my parameters, not of people.</p>
+
+<h2>6. The real-data protocol this sets up</h2>
+
+<p>On HoloAssist (first choice: permissive licence, gaze + 3D hand + verb/noun action segments) or the Ego4D forecasting subset intersected with its gaze subset, the same study becomes: predict the noun (and verb) of the next fine-grained action at horizons −2.0 to 0 s relative to action start; split by participant/session, never by frame; report top-1 and mean AP, time-to-first-confident-prediction, coverage–accuracy curves at fixed thresholds, and ECE; ablate gaze / hand / context (context = previous action + object co-occurrence prior, fitted on train only); inject gaze calibration error (constant angular offset) and hand-pose dropout as stress-test arms, because consumer eye tracking drifts and hands leave the field of view. The context-only baseline is mandatory: in scripted tasks it is the number to beat, and reporting sensor fusion without it overstates what the sensors add.</p>
+
+<h2>7. Failure modes I expect on real data</h2>
+
+<p>Gaze used for checking state (water level, whether the lid is on) looks like intent but is not. Gaze on the next object while the hand finishes the current act (the 0.61 s effect) poisons naive dwell features at boundaries. Salient distractors attract fixations with no intent behind them. Two hands break the single-trajectory assumption. Eye-tracker calibration drift turns dwell share into a biased feature whose bias changes per session, the per-session split and offset-injection arm exist to catch exactly that. And a script prior fitted on one kitchen or one task set will leak confidence into settings where the script doesn't hold; abstention thresholds chosen in-distribution will then be wrong in the dangerous direction.</p>
+
+<div class="n-callout warn"><b>What this note is and is not.</b> It is a first, small, reproducible study of evidence timing and abstention, with parameters anchored to Land et al. (1999) where the literature gives numbers and stated as choices where it does not. It is not a gaze result, not a human–object-interaction result, and not evidence about any real dataset. The claim worth keeping is structural: modality value is a function of horizon, fusion beats either sensor across the crossover, and a calibrated abstention option converts early uncertainty into a coverage price instead of silent errors. The next step is the HoloAssist run in §6.</div>
+
+<p><em>Published December 15, 2026. Simulation code and results: <a href="/assets/research/gaze-hand-intent-evidence/simulate_intent.py">simulate_intent.py</a> / <a href="/assets/research/gaze-hand-intent-evidence/results.json">results.json</a> (seed 20261215, n = 6,000 episodes, 3,000/3,000 split).</em></p>
+</div>
+
+<div class="lang-zh" lang="zh-CN">
+<h1>目光先到，手来定案</h1>
+
+<p><em>2026 年 12 月 15 日 · 双语研究笔记 · 第一次做这个方向，只有仿真</em></p>
+
+<p><b>主旨：</b>做短期意图预测：这个人接下来会碰哪个物体：目光和手部运动不是同一信号的两种看法。它们到达的时间不同，失败的方式也不同。目光早，但含糊；手晚，但一锤定音；场景/任务上下文比两者都早，在有脚本的场景里悄悄干了大半的活。所以一个有用的系统需要三样东西：一个知道“现在几点”的融合规则、一个校准过的后验概率、以及一个明确的弃权选项：证据还没攒够时就不猜。这篇笔记用我今天能拿到的最便宜也最诚实的方法验证这个说法：一个时间参数取自眼-手协调文献的仿真，在接触前六个时间点上给 gaze-only、hand-only、context-only 和融合基线打分，再给出弃权的覆盖率-准确率曲线。<b>我此前没有 gaze 或人-物交互方面的结果。</b>相邻的工作是腕部相机 + IMU 的手部轨迹跟踪（<a href="/posts/2026/12/wrist-20mm-mobile-rig/">移动 rig 上平均误差 11.515 mm</a>）和路侧感知的可见性/可观测性分析（PACO：场景可见性 37% → 61% → 82%）。这篇笔记是桥：手这一侧我能测，目光这一侧是新的，而弃权问题本质上是换了一套传感器的可观测性问题。</p>
+
+<h2>1. 问题，具体一点</h2>
+
+<p>一个人站在厨房台面前。台面上有杯子、水壶、茶盒、勺子。他的眼睛在水壶和杯子之间移动；手还垂在身侧，然后开始抬起来。一个需要行动的系统：预取、辅助、记录、提醒：想尽早知道手会碰到哪个物体，也想知道这个猜测有多可信。在接触时刻预测，又容易又没用。提前两秒只靠目光预测，基本是在读任务脚本。真正有意思的是那半秒：目光已经表态，手却刚动了一点，而那时诚实的输出往往不是一个标签，而是一张带概率的短名单：或者沉默。</p>
+
+<h2>2. 眼-手文献已经确立了什么</h2>
+
+<p>三个发现定下了时间预算。第一，自然泡茶过程中，第一次与物体相关的注视平均比操作的第一迹象早 <b>0.56 秒</b>，而目光在上一个物体操作完成前约 <b>0.61 秒</b>就移到了下一个物体；一个物体相关动作平均 3.3 秒、约 7 次注视（<a href="https://doi.org/10.1068/p2935">Land, Mennie &amp; Rusted 1999</a>）。第二，操作物体时，目光注视的是任务地标：抓取点、目标、支撑面：并在地标之间领先于手；人基本从不注视运动中的手本身（<a href="https://doi.org/10.1523/JNEUROSCI.21-17-06917.2001">Johansson et al. 2001</a>）。第三，同样的预期模式出现在观察别人行动时：观察者在行动者的手到达之前就注视了目标（<a href="https://doi.org/10.1038/nature01861">Flanagan &amp; Johansson 2003</a>）。所以目光是真实的早期信号，领先约半秒：但注意那个 0.61 秒：一个动作的后段，目光已经在<em>下一个</em>物体上，手还在收尾。任何把“当前注视的”当成“当前意图的”模型，在动作边界上都会系统性出错。</p>
+
+<h2>3. 真实数据从哪来，为什么今天不用</h2>
+
+<p>我核查了几个主流第一人称数据集是否同时有目光、手、动作/物体标签，以及它们的获取条款（2026 年 12 月 15 日）：</p>
+
+<table class="n-table">
+<tr><th>数据集</th><th>目光</th><th>手</th><th>标签 / benchmark</th><th>获取</th></tr>
+<tr><td><a href="https://ego4d-data.org/">Ego4D</a>（<a href="https://arxiv.org/abs/2110.07058">Grauman et al. 2022</a>）</td><td>仅子集</td><td>benchmark 子集里有手框/轨迹</td><td>短期物体交互预期（forecasting）</td><td>签 licence 协议，凭据邮件发送，非当日可得</td></tr>
+<tr><td><a href="https://ego-exo4d-data.org/">Ego-Exo4D</a>（<a href="https://arxiv.org/abs/2311.18259">Grauman et al. 2024</a>）</td><td>约 99% 的 take 有 2D/3D gaze</td><td>部分 take 有 3D 手部姿态</td><td>keystep 识别、熟练度、姿态</td><td>签 licence 协议，约 48 小时审批</td></tr>
+<tr><td><a href="https://www.projectaria.com/datasets/aea/">Aria Everyday Activities</a>（<a href="https://arxiv.org/abs/2402.13349">2024</a>）</td><td>逐帧 3D gaze 射线</td><td>发布版无手部姿态标注</td><td>语音转写、轨迹、点云</td><td>邮箱注册 + 数据集 licence；总量约 353 GB</td></tr>
+<tr><td><a href="https://holoassist.github.io/">HoloAssist</a>（<a href="https://arxiv.org/abs/2309.17024">Wang et al. 2023</a>）</td><td>眼动 gaze（HoloLens 2）</td><td>双手 3D 手部姿态</td><td>带 verb+noun 的细/粗粒度动作段</td><td>CDLA-Permissive-2.0；按模态下载，体积大</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2006.00626">EGTEA Gaze+</a>（Li, Liu &amp; Rehg）</td><td>30 Hz gaze</td><td>手部 mask（采样帧）</td><td>10,325 个细粒度动作实例</td><td>Georgia Tech 页面；12 月 15 日未验证可下载</td></tr>
+<tr><td><a href="https://epic-kitchens.github.io/">EPIC-KITCHENS</a>（<a href="https://arxiv.org/abs/1804.02748">Damen et al. 2018</a>）</td><td>无（头戴 GoPro）</td><td>自动手-物标注</td><td>动作段、旁白</td><td>CC BY-NC 4.0，可直接下载</td></tr>
+</table>
+
+<p>两个同时具备 gaze + 手 + 动作标签的大数据集 Ego4D 和 Ego-Exo4D 都要签协议、等凭据邮件。HoloAssist 是宽松 licence、三样都有，但仅手部姿态一个模态就是很大的下载量；Aria Everyday Activities 有 gaze 没手。所以当天跑真实数据，要么等审批，要么拉几百 GB。与其造假，不如把参数写明的仿真跑完，并把真实数据协议写清楚（§6），等权限下来用同一条代码路径在 HoloAssist 或 Ego4D 上重跑。<b>下面每一个数字都来自仿真，没有一个是对人类行为的测量。</b></p>
+
+<h2>4. 仿真设计</h2>
+
+<p>每个 episode：桌上 6 个候选物体，其中一个是下一次操作的目标，接触时刻 t = 0。在预测时刻 t &lt; 0 之前生成三路证据。<b>目光：</b>从 t = −2.6 秒起以 7/3.3 ≈ 2.1 次/秒注视（Land 等人的速率）；进入 gaze-lead 窗口前每次注视落在目标上的概率 0.30，窗口内 0.72，lead 按已发表的 0.56 秒均值抽取；其余注视按物体突出程度分布。特征：每个物体的注视停留占比。<b>手：</b>运动在 −0.85 ± 0.30 秒开始，朝目标接近，朝向噪声随接近过程衰减。特征：朝向与每个物体的对齐程度、手-物距离。<b>上下文：</b>任务脚本先验：目标以 0.55 概率是上一个物体的脚本后继。特征：后继指示。模型是候选打分逻辑回归（物体间共享权重），按模态子集分别拟合，3,000 个 episode 训练、3,000 个留出测试，种子固定。随机准确率 1/6 ≈ 16.7%。代码（<a href="/assets/research/gaze-hand-intent-evidence/simulate_intent.py">simulate_intent.py</a>）、参数和 <a href="/assets/research/gaze-hand-intent-evidence/results.json">results.json</a> 随本笔记一同发布，一条命令复现全部数字。</p>
+
+<h2>5. 结果：谁在什么时候知道什么</h2>
+
+<table class="n-table">
+<tr><th>时刻</th><th>仅上下文</th><th>仅目光</th><th>仅手</th><th>目光+手</th><th>目光+手+上下文</th></tr>
+<tr><td>−2.00 秒</td><td>62.1%</td><td>35.9%</td><td>15.3%</td><td>36.1%</td><td>62.1%</td></tr>
+<tr><td>−1.50 秒</td><td>62.1%</td><td>41.2%</td><td>16.6%</td><td>42.4%</td><td>62.3%</td></tr>
+<tr><td>−1.00 秒</td><td>62.1%</td><td>45.2%</td><td>30.5%</td><td>54.3%</td><td>68.6%</td></tr>
+<tr><td>−0.56 秒</td><td>62.1%</td><td>49.6%</td><td>70.1%</td><td>80.7%</td><td>86.1%</td></tr>
+<tr><td>−0.30 秒</td><td>62.1%</td><td>52.5%</td><td>91.7%</td><td>94.7%</td><td>95.7%</td></tr>
+<tr><td>0.00 秒</td><td>62.1%</td><td>59.7%</td><td>98.5%</td><td>98.8%</td><td>99.1%</td></tr>
+</table>
+
+<p>三点解读，每点都带保留。<b>早期上下文占主导：这是构造决定的。</b>一个 55% 正确的脚本先验加上随机成分，在任何传感器开口之前就有 62.1%；真实厨房里脚本更弱、且要学，不是给定的。诚实的比较看增量：−1.00 秒时目光+手+上下文（68.6%）比仅上下文高 6.5 个百分点，不带上下文的目光+手（54.3%）也高于任一单传感器。<b>交叉点出现在文献说的位置。</b>−2.0、−1.5、−1.0 秒目光都赢手（−1.0 秒时只有 31% 的 episode 手已经开始动）；到 −0.56 秒：Land 等人的平均 lead：手（70.1%）反超目光（49.6%），融合（不带上下文 80.7%，带上下文 86.1%）领先两者。仅目光始终不好：停留占比是弱信号、被突出程度污染，即使在接触时刻也只有 59.7%。<b>弃权以明码标价换准确率。</b>−1.00 秒时，只在融合后验 ≥ 0.7 时回答，覆盖 50.0% 的 episode、准确率 87.4%（全部回答是 68.6%）；−0.56 秒时阈值 0.9 覆盖 59.6%、准确率 98.3%。融合模型的校准尚可但不完美（各时刻期望校准误差 0.019–0.041），这正是阈值必须在验证集上选、不能假设的原因。</p>
+
+<p>敏感性，每次只改一个参数：脚本先验弱化到 0.25，−0.56 秒融合准确率从 86.1% 降到 82.3%，目光的早期贡献变得可见；目光增强（窗口内注视落目标概率 0.85），−1.0 秒仅目光升到 58.7%、融合 73.9%；手朝向噪声加大，−0.56 秒仅手降到 61.6%，融合仍有 82.0%。定性模式：目光早、手晚、融合领先、弃权以覆盖率换准确率：在三种改动下都成立。绝对数字是我参数的性质，不是人的性质。</p>
+
+<h2>6. 这为真实数据定下的协议</h2>
+
+<p>在 HoloAssist（首选：宽松 licence，gaze + 3D 手 + verb/noun 动作段）或 Ego4D forecasting 子集与 gaze 子集的交集上，同样的研究变成：在动作开始前 −2.0 到 0 秒预测下一个细粒度动作的 noun（和 verb）；按参与者/session 划分，绝不按帧划分；报告 top-1 和 mean AP、首次自信预测时间、固定阈值下的覆盖率-准确率曲线、ECE；消融 gaze / 手 / 上下文（上下文 = 上一个动作 + 物体共现先验，只在训练集拟合）；注入 gaze 标定误差（恒定角度偏移）和手部姿态丢失作为压力测试组，因为消费级眼动会漂移、手会出画。仅上下文基线是必须的：在有脚本的任务里它是要打败的数字，不报它就会夸大传感器带来的增益。</p>
+
+<h2>7. 我预期真实数据上的失败模式</h2>
+
+<p>用来检查状态的目光（水位、盖子盖好没有）看起来像意图，其实不是。手还在收尾、目光已到下一个物体（0.61 秒效应），会污染边界处的停留特征。明显的干扰物吸引注视，背后没有意图。双手打破单轨迹假设。眼动仪标定漂移让停留占比变成有偏特征、且偏差随 session 变：按 session 划分和偏移注入组就是为抓这个。还有，在一个厨房或一套任务上拟合的脚本先验，会把置信度泄漏到脚本不成立的场景；那时分布内选的弃权阈值会在危险方向上出错。</p>
+
+<div class="n-callout warn"><b>这篇笔记是什么、不是什么。</b>它是一次小而可复现的证据时序与弃权研究：文献给数字的地方参数锚定 Land et al. (1999)，不给的地方写明是选择。它不是 gaze 结果，不是人-物交互结果，也不是关于任何真实数据集的证据。值得保留的结论是结构性的：模态价值是预测时刻的函数，融合在交叉点两侧都胜过单传感器，而校准过的弃权选项把早期不确定性变成明码标价的覆盖率，而不是无声的错误。下一步是 §6 的 HoloAssist 实跑。</div>
+
+<p><em>发布于 2026 年 12 月 15 日。仿真代码与结果：<a href="/assets/research/gaze-hand-intent-evidence/simulate_intent.py">simulate_intent.py</a> / <a href="/assets/research/gaze-hand-intent-evidence/results.json">results.json</a>（种子 20261215，n = 6,000 个 episode，3,000/3,000 划分）。</em></p>
+</div>
