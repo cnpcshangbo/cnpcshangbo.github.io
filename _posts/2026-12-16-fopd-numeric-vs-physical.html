@@ -1,0 +1,93 @@
+---
+title: "Fractional-Order PD Works in Numerical Simulation and Is in Doubt in the Physical World: Stating the Problem First"
+date: 2026-12-16
+permalink: /posts/2026/12/fopd-numeric-vs-physical/
+excerpt: "First note in a series re-examining my PhD fractional-order PD quadrotor work. The design specs (crossover 2.51 rad/s, phase margin 83.9 degrees, iso-damping) hold in numerical simulation and are now formalized in Lean, but re-reading my own papers shows the sim-to-physical gap was never actually measured: one outdoor hover flight, no saturation in the model, no measured delay, no noise injection, no repeats. Three and a half candidate explanations (actuator saturation, unmodeled dynamics, definition/implementation error, plus baseline-tuning confounds), a falsifiable describing-function prediction (pure gain-like saturation should slow the response without growing overshoot), and the measurement plan for the series."
+tags:
+  - fractional-order control
+  - quadrotor
+  - visual servoing
+  - saturation
+  - iso-damping
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='note-fopd-1-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+
+<div class="lang-en" lang="en">
+<h1>Fractional-Order PD Works in Numerical Simulation and Is in Doubt in the Physical World: Stating the Problem First</h1>
+
+<p><em>December 16, 2026 · Bilingual research note · Fractional-order control series, note 1</em></p>
+
+<p>My PhD thesis was on fractional-order PD visual servoing for a quadrotor. The controller looks like this: C(s) = 2.6992·(1 + 0.6192·s^0.9694), and the plant is an identified second-order model, P(s) = 1.0263/(s(0.71s+1)). Three design specs: gain crossover at 2.51 rad/s, phase margin 83.9°, and zero phase derivative at crossover, that is, iso-damping. The third is the main selling point of fractional-order over integer-order PD: change the gain and the overshoot barely moves.</p>
+
+<p>All three specs hold in numerical simulation. I have since formalized them in Lean as well; the derivative formula and the approximate specs are proved over the reals, and the rounding error in the reported parameters is accounted for. So "the design is self-consistent" is something I no longer worry about.</p>
+
+<p>What I do worry about is something else. During the PhD years I tried all kinds of UAV simulation platforms and flew real hardware, and my impression never changed: the benefit of fractional order is clear in numerical simulation, and once you move to a physics-engine simulator or real flight, it is not always there. That impression stayed with me for years. But when I recently re-read my own papers, I found something embarrassing. I never actually measured that gap.</p>
+
+<p>Start with what the papers contain. The validation chain is really just one chain. Simulink simulation on the second-order linear model, plus one outdoor hovering flight of a quadrotor: Pixhawk plus Odroid XU3, the fractional-order controller running at the outer-loop velocity-command level, 10 m altitude, each controller flown for 1 minute, once each. The result was a position enclosing-circle radius of 58 pixels against 68 pixels for integer-order PID. The 2019 <a href="https://doi.org/10.1007/s11071-019-05103-5">Nonlinear Dynamics</a> journal version reused the same 2016 flight data; there was no new flight. The two 2018 benchmark papers are pure simulation; their purpose was building an environment, not testing why fractional order might fail.</p>
+
+<p>Then what the papers do not contain. No saturation. The motors and the inner loop are compressed into a first-order lag, and thrust limits do not exist in the model at all. Delay was never measured, noise never injected, no aerodynamic disturbance, no repeated-trial statistics, no hardware-in-the-loop. So my own data can neither support nor refute the claim "works numerically, doubtful physically." The only published flight was a single trial, and its result was positive.</p>
+
+<p>Where did the impression come from, then? Probably from the large amount of PhD-era experimentation that never made it into a paper. The impression may be right, but right now it is only a hypothesis. What this series intends to do is take the hypothesis apart and try to falsify each piece. I have three and a half candidate explanations.</p>
+
+<p>The first is actuator saturation. This is the one I suspect most. A quadrotor's four motors have thrust limits, total thrust and the three axis torques share the same motors, so allocation is coupled; yaw, with its small moment coefficient, tends to saturate first and then contaminates roll and pitch. However well the controller is designed, once the output is clamped, the specs no longer apply.</p>
+
+<p>But there is an estimate here that surprised me. Approximate saturation as a describing function, that is, pure gain reduction, and run my parameter set through it: when the command amplitude is twice the limit, the effective gain drops to 0.609 and the crossover frequency falls from 2.51 to 1.60 rad/s, 36% slower. Yet the phase margin does not drop; it rises, from 83.9° to 84.3°. At three times the limit, crossover falls to 1.12 and the margin is 85.3°. The reason is not hard to see: iso-damping makes the phase flat near crossover by construction, so a pure gain change just slides along that flat phase curve. So if saturation were purely gain-like degradation, overshoot should stay roughly constant and only the response should slow down. That is a falsifiable prediction: if experiments show overshoot growing markedly with amplitude, the mechanism is not pure gain but one-sided bias, cross-axis coupling, or equivalent lag. I have also sized the lag effect: 50 ms of extra delay costs about 4.6° of margin.</p>
+
+<p>The second candidate is unmodeled dynamics, a term too vague to test as stated; it has to be split up. Delay, motor time constant, sensor noise, aerodynamics: each should have its own dose-response curve and failure threshold. The plan uses MuJoCo plus MJX for a full-factorial sweep, chosen for causal isolation: limits, motor lag, delay and noise are all explicit parameters that can be switched one at a time, and it can reproduce the design plant exactly; under ideal conditions it must reproduce 83.9°, and if it cannot, the bench is wrong. Gazebo plus PX4 SITL stays as the ecosystem check; Isaac is too heavy, AirSim is no longer maintained, and IR-SIM is a 2D navigation simulator with nothing to do with quadrotors.</p>
+
+<p>The third candidate is definitions and implementation. The papers list three definitions, Riemann–Liouville, Grünwald–Letnikov and Caputo, then write the Laplace transform L{D^μ f} = s^μ F(s) and proceed to frequency-domain design. The problem is that this identity holds only under zero state. The Caputo and RL Laplace forms each carry initial-value terms. In fact three different things are being conflated: the zero-state frequency-domain operator s^μ, the time-domain operator with a lower limit and a history, and the finite-memory implementation that actually runs on the flight controller. At μ = 0.9694, the ideal phase is 87.25°, only 2.75° short of the integer-order derivative's 90°. A 1° implementation error eats a third of that. How large the phase ripple of the Oustaloup approximation actually is, the literature only gives numbers for s^0.5; for my frequency band and order nobody has measured it. That needs a frequency sweep of my own.</p>
+
+<p>There is also half a candidate, written here as a reminder to myself: different tuning points for the baseline controller, visual-pipeline delay, and inner-loop black-box drift over time can all manufacture the appearance that "fractional order doesn't work." Attribution experiments have to exclude those too, not just chase the explanation I like.</p>
+
+<p>Can putting the limits into the design solve the saturation problem? The literature and the estimates say: it can be solved to the level of predictable, configurable and recoverable, not to the level of specs unchanged. Torques outside the feasible set do not exist physically; what design gets to decide is the order of sacrifice, how to avoid entering saturation, and how to optimize recovery. The rough route ordering is priority-weighted QP allocation as the foundation, then command shaping and reference governors, then derating configurations backed out from the effective-gain table, anti-windup augmentation, and MPC as the ceiling option. One detail deserves its own sentence: my FOPD has no integral term, so there is no classical windup; the risk sits in the outer-loop integrator and in the internal states of the rational approximation of s^μ. The fractional memory kernel makes windup impossible to pull back by back-calculation the way integer-order windup can be, which is a gap in the literature and possibly where a new result lives.</p>
+
+<p>Should the definitions be torn down and rebuilt? My current judgement is that the existing definitions are mathematically self-consistent; the problem is mainly the three-layer conflation and implementation error, not the definitions themselves. But Caputo's "physical initial values" do have a hard flaw: when the system runs with a history, a single x(0) does not determine the future; the initial state is distributed. That maps directly onto controller engagement and post-saturation recovery initialization. If a new definition is proposed later, the criteria I would hold it to are: causal, decaying or finite memory, physically meaningful initial values, frequency-domain behaviour matching s^μ, reduction to the integer-order case, semigroup property, dimensional consistency, implementation complexity. The candidate directions are decaying memory kernels and a rigorous finite-memory truncation; variable order comes last, with the weakest motivation.</p>
+
+<p>This series is planned at ten notes or more. The order: first a reproduction-baseline audit, checking what the flight code of the time actually implemented; then build the bench and zero-calibrate it; the saturation single-factor experiment is the key note, with criteria fixed in advance and results published either way; then unmodeled-dynamics dose sweeps, allocation coupling, saturation-aware design, memory and anti-windup, definition error budget, new-definition criteria, ecosystem validation, and finally a synthesis into a "when is FOPD worth using" decision map.</p>
+
+<p>That is it for the first note. One sentence of conclusion: the gap has not been measured yet; next, measure it piece by piece.</p>
+
+<p><em>Published December 16, 2026 · Bilingual research note · Fractional-order control series, note 1. Papers referred to: <a href="https://doi.org/10.1109/ICUAS.2016.7502645">ICUAS 2016</a>; <a href="https://doi.org/10.1007/s11071-019-05103-5">Nonlinear Dynamics 2019</a>.</em></p>
+</div>
+
+<div class="lang-zh" lang="zh-CN">
+<h1># 分数阶 PD 在数值仿真里有效，物理世界里存疑：先把问题说清楚</h1>
+
+<p><em>2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 1 篇</em></p>
+
+<p>我博士论文里做的是分数阶 PD 无人机视觉伺服。控制器长这样： C(s) = 2.6992·(1 + 0.6192·s^0.9694)，被控对象是辨识出来的二阶模型 P(s) = 1.0263/(s(0.71s+1))。设计指标三条，增益穿越频率 2.51 rad/s、 相位裕度 83.9°、穿越点相位导数为零，也就是 iso-damping。第三条是 分数阶相对整数阶 PD 的主要卖点：增益变了，超调量基本不变。</p>
+
+<p>这些指标在数值仿真里都成立。我后来还把三条指标在 Lean 里形式化过， 导数公式和近似指标在实数上证完了，参数的舍入误差也算清楚了。所以 「设计本身自洽」这件事，我现在是放心的。</p>
+
+<p>不放心的是另一件事。读博那几年试过各种无人机仿真平台，也飞过实机， 我的印象一直是：分数阶的好处在数值仿真里清楚，到了带物理引擎的仿真 和实飞，就不是总有效。这个印象跟了我很多年，但最近把自己的论文重新 翻了一遍，我发现一件尴尬的事。这个落差，我从来没有真正测过。</p>
+
+<p>先说论文里到底有什么。验证链条其实只有一条。二阶线性模型上的 Simulink 仿真，加上一台四旋翼的户外悬停实飞：Pixhawk 加 Odroid XU3， 分数阶控制器跑在外环速度指令层，10 米高度，每个控制器飞 1 分钟， 各飞了一次。结果是位置外接圆半径 58 像素对整数阶 PID 的 68 像素。 2019 年 <a href="https://doi.org/10.1007/s11071-019-05103-5">Nonlinear Dynamics</a> 那篇期刊版，实飞用的还是 2016 年同一组 数据，没有新的实飞。2018 年两篇 benchmark 是纯仿真，目的是建环境， 不是检验分数阶为什么失效。</p>
+
+<p>再说论文里没有什么。饱和没有。电机和内环被压进了一个一阶环节， 推力上限在模型里根本不存在。延迟没有实测过，噪声没有注入过， 气动扰动没有，重复统计没有，硬件在环也没有。所以「数值有效、 物理存疑」这个说法，我自己的数据既支持不了，也反驳不了。已发表的 实飞只有一次，而且结果是正面的。</p>
+
+<p>那印象从哪来？应该是读博期间大量没写进论文的尝试。这个印象可能 是对的，但它现在只能算假设。接下来这个系列想做的事，就是把假设 拆开，逐个证伪。候选解释我列了三个半。</p>
+
+<p>第一个是执行器饱和。这是我最怀疑的一个。四旋翼四个电机的推力有 上下限，总推力和三轴力矩共用同一组电机，分配是耦合的，yaw 因为 力臂系数小最容易先饱和，还会污染 roll 和 pitch。控制器设计得再好， 输出被钳住，指标就无从谈起。</p>
+
+<p>但这里有个出乎我意料的估计结果。把饱和近似成描述函数，也就是 纯增益下降，用我那套参数算：指令幅值是限幅两倍时，等效增益降到 0.609，穿越频率从 2.51 掉到 1.60 rad/s，慢了 36%。可是相位裕度 不降反升，83.9° 变成 84.3°。三倍时穿越频率掉到 1.12，裕度 85.3°。 原因不难想：iso-damping 本来就是让相位在穿越点附近平坦，纯增益 变化只是沿着平坦的相位曲线滑动。所以如果饱和只是纯增益型退化， 超调应该基本不变，只是变慢。这是个可以证伪的预测：实验里要是 看到超调随幅值明显增长，机制就不在纯增益，而在单边偏置、轴间 耦合或者等效滞后里。50 毫秒额外延迟大约吃掉 4.6° 裕度，这个 量级也算过了。</p>
+
+<p>第二个候选是未建模动力学，这个词太笼统，得拆。延迟、电机时间 常数、传感器噪声、气动，每一个都应该有自己的剂量响应曲线和 失效阈值。计划里用 MuJoCo 加 MJX 做全因子扫描，选它的理由是因果 隔离：限幅、电机滞后、延迟、噪声全是显式参数，可以逐项开关； 而且它能精确复现设计对象，理想条件下必须复现 83.9°，复现不了 就是台子错了。Gazebo 加 PX4 SITL 留作生态验证，Isaac 太重， AirSim 已经停更，IR-SIM 是二维导航模拟器，跟四旋翼没关系。</p>
+
+<p>第三个候选是定义和实现。论文里列了 Riemann–Liouville、 Grünwald–Letnikov、Caputo 三种定义，然后写 Laplace 变换 L{D^μ f} = s^μ F(s)，接着就用频域设计了。问题是这个等式只在零状态 下成立。Caputo 和 RL 的 Laplace 式各带初值项。实际上有三层东西 被混在一起：零状态的频域算子 s^μ、带下限和历史的时域算子、最后 真正跑在飞控上的有限记忆实现。μ = 0.9694 的时候，理想相位是 87.25°，比整数阶微分的 90° 只让步了 2.75°。实现误差只要有 1°， 就吃掉三分之一。Oustaloup 近似的相位纹波到底多大，文献里只有 s^0.5 的数字，我这套频带和阶数没人测过，得自己扫频测。</p>
+
+<p>还有半个候选，写在这里提醒自己：对照组整定点不同、视觉链路延迟、 内环黑箱随时间漂移，这些都可能制造「分数阶不灵」的假象。归因实验 设计时要一并排除，不能只盯着自己喜欢的解释。</p>
+
+<p>把限幅放进设计，能不能解决饱和问题？文献和估计给的答案是： 能解决到可预测、可配置、可恢复，不能解决到指标不变。可行集之外的 力矩物理上不存在，设计能决定的是牺牲顺序、避免进入、优化恢复。 路线排序大致是优先权 QP 分配打地基，然后指令整形和参考调节器， 再用等效增益表反推降额配置，anti-windup 增广，MPC 做上限方案。 有个细节值得单独说：我的 FOPD 本身没有积分环节，所以没有经典 windup；风险在外环积分和 s^μ 有理逼近的内部状态。分数阶记忆核 让 windup 没法像整数阶那样被回算拉回来，这是文献空白，也许是 能出新结果的地方。</p>
+
+<p>定义要不要推倒重来？我现在的判断是，现有定义数学上自洽，问题 主要在三层混淆和实现误差，不在定义本身。但 Caputo 的「物理初值」 确实有个硬伤：系统带着历史运行时，单个 x(0) 决定不了未来，初态 是分布式的。这正好对应控制器切入和饱和恢复时的初始化问题。 如果将来提新定义，判据我先列在这里：因果、衰减或有限记忆、初值 有物理意义、频域行为对得上 s^μ、整数阶能退化回去、半群性、 量纲、实现复杂度。候选方向是衰减记忆核和有限记忆截断的严格化， 变阶排最后，动机最弱。</p>
+
+<p>这个系列打算写十篇以上。顺序是先复现基线审计，查当年公开代码里 实飞到底实现了什么；然后建实验台做零点校准；饱和单因素实验是 关键篇，判据提前写死，结果哪边都发；再是未建模动力学剂量扫描、 分配耦合、饱和感知设计、记忆与 anti-windup、定义误差预算、 新定义判据、生态验证，最后综合成一张「FOPD 何时值得用」的 决策图。</p>
+
+<p>第一篇就到这里。结论只有一句：落差还没有被测过，接下来逐个测。</p>
+
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 1 篇。文中论文：<a href="https://doi.org/10.1109/ICUAS.2016.7502645">ICUAS 2016</a>；<a href="https://doi.org/10.1007/s11071-019-05103-5">Nonlinear Dynamics 2019</a>。</em></p>
+</div>
