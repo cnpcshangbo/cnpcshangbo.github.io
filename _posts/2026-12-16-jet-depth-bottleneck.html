@@ -1,0 +1,71 @@
+---
+title: "The Bottleneck Is Not the Colormap: What Pseudocolor Depth Can and Cannot Do for Wrist Tracking"
+date: 2026-12-16
+permalink: /posts/2026/12/jet-depth-bottleneck/
+excerpt: "Pseudocolor JET depth video looks like a calibration problem: no metric values, no intrinsics, no registration. Oracle ablation says otherwise. The depth signal is real (48.46 mm vs 52.74 mm shuffled), but quantization plus H.264 compression costs only about 1 mm over LiDAR-grade depth in simulation (7.2 vs 6.1 mm), while the sensor stream's measured 10-21 percent per-pixel scatter explodes pose error 3.5x to 25.2 mm. Intrinsics and colormap range are not the bottleneck; roughly 1 percent metric depth is what flips the result. Until then the stream is a QC sensor: flow consistency, plane normals, segmentation, grasp timing."
+tags:
+  - wrist tracking
+  - depth sensing
+  - visual-inertial odometry
+  - data quality
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='note-jet-depth-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+
+<div class="lang-en" lang="en">
+<h1>The Bottleneck Is Not the Colormap: What Pseudocolor Depth Can and Cannot Do for Wrist Tracking</h1>
+<p><em>December 16, 2026 · Bilingual research note · Wrist tracking series</em></p>
+<p>Some robot demonstration datasets record depth only as a pseudocolor video: an 8-bit JET rendering, compressed with H.264, with no metric values, no intrinsics, and no registration to the color camera. The natural reaction is to ask the data provider for the real thing: raw 16-bit depth, the colormap range, the intrinsics. We spent several experiment rounds assuming those missing pieces were the problem. They are not. This note reports the test that settled it, because the answer changes what is worth asking for.</p>
+<h2>The depth signal is real</h2>
+<p>First, the pseudocolor stream is not noise. Inverting the JET colormap and filtering per point, depth-based visual odometry over 208 five-second gaps (4 episodes, 4 fixed cells, 8 wrist streams) reaches 48.46 mm mean position error against the recorded tracker poses. That beats matched RGB-only odometry at 58.15 mm, and it beats shuffled depth at 52.74 mm, with paired bootstrap confidence intervals excluding zero in both comparisons. With rotation locked by a live wrist gyro, which isolates pure translation scale, the depth version is 41.73 mm against 44.28 mm for gyro plus RGB and 44.08 mm for gyro plus shuffled depth: a clean scale signal of about 2.4 mm. Smoothing helps; inpainting the holes hurts, nearly doubling boundary error. Using depth as a conflict referee between visual tracks does nothing measurable, because the robust loss in the bundle adjustment already absorbs that part.</p>
+<p>But 48 mm is still more than twice a 20 mm target, and individual gaps regress by 10 to 42.6 mm against the shuffled control. Real signal, wrong magnitude, unstable tail. The question is which ingredient is binding: the 8-bit quantization, the video compression, the missing intrinsics and registration, or the sensor itself.</p>
+<h2>Oracle ablation: give away every missing piece, one at a time</h2>
+<p>We injected oracle values into the real videos one at a time: true focal length, true depth-to-color shift, true colormap scale and offset, true time lag. None of them flips the result; each moves the error by under a millimeter or so. Even oracle hand-eye calibration only reaches 41.6 mm, and even oracle per-step translation magnitude leaves 35.8 mm.</p>
+<p>The decisive test is synthetic. On the exact same recorded trajectories and the exact same corner locations, we simulated four depth sensors:</p>
+<table>
+<thead><tr><th>Simulated depth</th><th>Pose error</th></tr></thead>
+<tbody>
+<tr><td>RGB only, constant depth</td><td>35.1 mm</td></tr>
+<tr><td>Phone-LiDAR class, 1% + 5 mm metric depth</td><td>6.1 mm</td></tr>
+<tr><td>8-bit JET quantization + H.264 codec noise alone</td><td>7.2 mm</td></tr>
+<tr><td>Measured per-pixel scatter of the actual sensor stream, 18% + 30 mm</td><td>25.2 mm</td></tr>
+</tbody>
+</table>
+<p>Read the middle two rows together. Pseudocolor quantization plus video compression costs only about 1 mm over LiDAR-grade depth. If the underlying measurements were accurate, the JET video would be nearly as good as raw depth. What explodes the error, by a factor of 3.5, is the measured per-pixel scatter of the sensor stream itself: 10 to 21 percent relative error per pixel, against roughly 1 percent for a phone LiDAR, compounded by 40 to 65 percent missing or saturated pixels. A separate joint self-calibration attempt, solving for intrinsics, extrinsics, colormap law and time offset from visual tracks, table planes, gripper geometry and tracker poses, confirmed the same point from the other side: the equations solve, but the parameters drift by 30 to 157 percent across episodes, because every available anchor carries its own error. Calibration cannot manufacture accuracy the measurements do not contain.</p>
+<h2>What this depth is actually good for</h2>
+<p>None of this makes the stream useless. It makes it a quality-control sensor rather than a pose sensor. Measured uses that survive shuffle controls: optical-flow consistency checking (held-out flow residual 0.874 px with depth against 1.285 px RGB-only and 1.454 px shuffled), table-plane normal estimation to 0.9 to 2.0 degrees in clean scenes, near-field foreground segmentation and grasp-closure verification at AUC 0.80 to 0.96, and anticipating grasp closure on protruding 3D objects about 0.5 s early at AUC 0.63 to 0.74. Flat paper stacks and thin wires fall below the roughly 4 mm-per-bin quantization floor and get nothing.</p>
+<h2>What to ask for, revised</h2>
+<p>The implication for data collection is sharper than our original request list. Intrinsics, colormap range and registration are worth having, but they are not the bottleneck; handing them over would leave the 10 to 21 percent per-pixel scatter untouched, and the pose error with it. What flips the result is roughly 1 percent metric depth: raw 16-bit depth from a sensor whose per-pixel accuracy is actually at that level, recorded with its calibration. Short of that, the honest engineering position is to use the pseudocolor stream for QC, segmentation and grasp timing, and to get wrist pose from vision and inertial sensing, where our mobile-rig pipeline already runs under 10 mm on held-out windows.</p>
+<p>One open question remains, and it is a fair one: how much of the per-pixel scatter is structured rather than random? If segmentation can identify planar surfaces, a plane fit pools hundreds of pixels and the scatter averages down; probabilistic surface priors might recover metric accuracy the raw pixels do not have. That is a post-processing research question, not a calibration one, and it is next on our list. The caveat on everything above: pose errors measure agreement with recorded tracker poses, which contain their own single-frame jumps, not certified ground truth. The oracle comparison, which is the load-bearing result, does not depend on that reference.</p>
+<p><em>Published December 16, 2026 · Bilingual research note · Wrist tracking series. Companion note: <a href="/posts/2026/12/wrist-20mm-mobile-rig/">Wrist Tracking Under 20 mm on the Mobile Rig</a>.</em></p>
+</div>
+<div class="lang-zh" lang="zh-CN" hidden>
+<h1>瓶颈不在伪彩：伪彩深度对腕部跟踪能做什么、不能做什么</h1>
+<p><em>2026 年 12 月 16 日 · 双语研究笔记 · 腕部跟踪系列</em></p>
+<p>有些机器人示教数据集的深度只存成伪彩视频：8-bit JET 渲染、H.264 压缩，没有米制数值、没有内参、没有和彩色相机的配准。自然的反应是向数据方要真东西：原始 16-bit 深度、色阶范围、内参。我们花了几轮实验，默认缺的就是这些。结论是：缺的不是这些。这篇笔记记录把问题定下来的那个测试，因为答案改变了什么值得要。</p>
+<h2>深度信号是真的</h2>
+<p>先说清：伪彩流不是噪声。反演 JET 色图并逐点滤波后，深度视觉里程计在 208 个 5 秒 gap 上（4 集、4 个固定 cell、8 条腕部流）对记录的 tracker 位姿达到 48.46 mm 平均位置误差，赢 RGB-only 的 58.15 mm，也赢打乱深度的 52.74 mm，两组配对 bootstrap 置信区间都不含零。用活的腕部陀螺锁住旋转、纯隔离平移尺度时，深度版 41.73 mm，对陀螺加 RGB 的 44.28 mm、陀螺加打乱深度的 44.08 mm：干净的尺度信号约 2.4 mm。平滑有用；把空洞 inpaint 填上反而有害，边界误差近乎翻倍。拿深度当视觉轨迹冲突时的裁判，测不出任何增益，因为 bundle adjustment 里的鲁棒损失已经把那部分吃掉了。</p>
+<p>但 48 mm 仍是 20 mm 目标的两倍多，单个 gap 相对打乱对照还有 10 到 42.6 mm 的回归。信号真实，量级不对，尾部不稳。问题是到底哪一环在卡：8-bit 量化、视频压缩、缺失的内参和配准，还是传感器本身。</p>
+<h2>Oracle 消融：把缺的东西一样一样白送</h2>
+<p>我们在真实视频上逐个注入 oracle 值：真焦距、真深度到彩色的平移、真色图 scale 和 offset、真时间滞后。没有一样能翻盘，每样只动约 1 mm 上下。甚至 oracle 手眼标定也只到 41.6 mm，oracle 每步平移模长还剩 35.8 mm。</p>
+<p>决定性的是合成测试。在完全相同的记录轨迹、完全相同的角点位置上，模拟四种深度传感器：</p>
+<table>
+<thead><tr><th>模拟深度</th><th>位姿误差</th></tr></thead>
+<tbody>
+<tr><td>RGB-only，常量深度</td><td>35.1 mm</td></tr>
+<tr><td>手机 LiDAR 级，1% + 5 mm 米制深度</td><td>6.1 mm</td></tr>
+<tr><td>只有 8-bit JET 量化 + H.264 编解码噪声</td><td>7.2 mm</td></tr>
+<tr><td>实际传感器流实测逐像素散布，18% + 30 mm</td><td>25.2 mm</td></tr>
+</tbody>
+</table>
+<p>中间两行要一起看。伪彩量化加视频压缩，相对 LiDAR 级深度只贵约 1 mm。如果底层测量本身准，JET 视频几乎和原始深度一样好。把误差炸到 3.5 倍的，是传感器流本身实测的逐像素散布：每像素 10% 到 21% 相对误差，手机 LiDAR 约 1%，再叠加 40% 到 65% 缺失或饱和像素。另一路联合自标定从反面确认了同一点：用视觉轨迹、桌面平面、夹爪几何和 tracker 位姿联立解内参、外参、色图律和时延，方程能解，但参数跨集漂移 30% 到 157%，因为每个可用锚都带自己的误差。标定造不出测量里没有的精度。</p>
+<h2>这个深度真正适合干什么</h2>
+<p>这不等于这条流没用，而是它适合当质检传感器，不适合当位姿传感器。扛得住打乱对照的实测用途：光流一致性检查（留出光流残差深度版 0.874 px，RGB-only 1.285 px，打乱 1.454 px）、干净场景桌面平面法向 0.9 到 2.0 度、近距前景分割与抓取闭合验证 AUC 0.80 到 0.96、3D 突出物上提前约 0.5 秒预判抓取闭合 AUC 0.63 到 0.74。平纸堆和细线低于约 4 mm 每 bin 的量化地板，什么都得不到。</p>
+<h2>该要什么，修订版</h2>
+<p>对数据采集的含义比我们最初的清单更锋利。内参、色阶范围、配准值得有，但不是瓶颈；把它们交出来，10% 到 21% 的逐像素散布原样不动，位姿误差也原样不动。能翻盘的是约 1% 级米制深度：逐像素精度真到那个量级的传感器出的原始 16-bit 深度，连同它的标定一起录。达不到这个，诚实的工程位置是：伪彩流用于质检、分割和抓取时序，腕部位姿交给视觉加惯性——我们的移动 rig 管线在留出窗上已经跑到 10 mm 以内。</p>
+<p>还剩一个开放问题，而且问得对：逐像素散布里有多少是结构化的、不是随机的？如果分割能认出平面，平面拟合把几百个像素池化，散布会被平均下去；概率曲面先验也许能恢复原始像素没有的米制精度。那是后处理研究问题，不是标定问题，已经排进我们的下一步。以上全部的保留：位姿误差量的是与记录 tracker 位姿的一致性，tracker 本身有单帧跳变，不是认证真值。承重的 oracle 对比不依赖那个参考。</p>
+<p><em>2026 年 12 月 16 日发布 · 双语研究笔记 · 腕部跟踪系列。配套笔记：<a href="/posts/2026/12/wrist-20mm-mobile-rig/">移动 rig 上 20 mm 以内的腕部跟踪</a>。</em></p>
+</div>
