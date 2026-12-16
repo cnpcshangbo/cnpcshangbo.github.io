@@ -1,0 +1,57 @@
+---
+title: "Did Discretization Eat the Fractional-Order Advantage: The Real Mechanism of Large-Sampling Tolerance"
+date: 2026-12-16
+permalink: /posts/2026/12/fopd-discretization-sampling-tolerance/
+excerpt: "Fifth note in the fractional-order control series. During my PhD I suspected discretization had eaten the fractional-order controller's advantage, and observed that it tolerated larger sampling periods than the integer-order one. I had cited an Automatica paper to compute a maximum sampling period; that paper is Kao and Lincoln 2004, a sufficient stability criterion for time-varying delays, so 0.933 s versus 0.546 s were guaranteed bounds, not true maxima, and its stable strictly proper plant assumption does not match my integrating plant. Discretization error now has exact scaling: the Grünwald–Letnikov phase error is exactly minus mu omega Ts over 2, minus 40.4 degrees at the 2.51 rad/s crossover with 580 ms sampling, exceeding the 2.75-degree phase concession of mu equals 0.9694 already at about 40 ms, while the 83.9-degree loop margin survives much longer. The 580 ms cliff is decided at the Nyquist frequency, loop gain 0.13 fractional versus 1.30 integer. What remains true and is now proved in Lean: with plant, crossover and margin aligned, the fractional-order phase slope is zero at the specified 83.9-degree margin while the integer-order slope is forced nonzero, so margin change under gain perturbation is second-order versus first-order, within one tenth in a small window; under pure zero-order-hold delay the margin losses are exactly equal."
+tags:
+  - fractional-order control
+  - discretization
+  - sampling period
+  - Lean
+  - iso-damping
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='note-fopd-5-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+
+<div class="lang-en" lang="en">
+<h1>Did Discretization Eat the Fractional-Order Advantage: The Real Mechanism of Large-Sampling Tolerance</h1>
+
+<p><em>December 16, 2026 · Bilingual research note · Fractional-order control series, note 5</em></p>
+
+<p>During my PhD I kept suspecting one thing: discretization had eaten the fractional-order controller's advantage. Another observation was that the fractional-order controller tolerated larger sampling periods than the integer-order one. Back then I cited an Automatica paper to compute a maximum sampling period, trying to support that observation, but that was not a pure mathematical proof. This note settles all three: what that paper actually proved, how discretization error scales with the sampling period, and whether "more tolerant" can be written as a true statement and proved in Lean.</p>
+
+<p>First, the Automatica paper. It is Kao and Lincoln's 2004 stability criterion for time-varying delays, and it gives a sufficient condition: satisfy the criterion and the system is stable; fail it and nothing follows. The 0.933 s versus 0.546 s computed back then are guaranteed bounds from the criterion, not true maximum periods; and the theorem assumes a stable, strictly proper plant, while my plant contains an integrator, so the assumptions do not align. The criterion itself is rigorous; the problem is misaligned assumptions and an unequal comparison.</p>
+
+<p>Next, discretization error. At μ=0.9694 the ideal phase is 87.25°, a concession of only 2.75° against integer differentiation. The Grünwald–Letnikov phase error is exactly −μωTs/2: at the 2.51 rad/s crossover with Ts=0.58 s it is −40.4°, stacking almost equally with the zero-order-hold loss; at Ts of about 40 ms the GL error already exceeds the 2.75° concession. But the loop phase margin is 83.9°, and the two senses of "eaten" are not the same: the fractional-order phase concession is eaten early, while plenty of closed-loop margin remains. The Tustin generating function's phase error is identically zero, the cost moved to magnitude warping. The Oustaloup approximation has a systematic phase deficit of 0.61° that does not converge away with order.</p>
+
+<p>The mechanism of the 580 ms cliff in the experiments is not at the crossover frequency either. The discrete loop gain at the Nyquist frequency is the deciding factor: 0.13 for the fractional-order loop, 1.30 for the integer-order one; Oustaloup diverges at 580 ms because the gain of s^μ at z=−1 grows to 212. In other words, who survives large sampling depends on the implementation structure in the high-frequency band, not on iso-damping's flat phase.</p>
+
+<p>So what true content remains in "more tolerant"? With plant, crossover frequency and phase margin all aligned, the fractional-order phase slope is zero at the specified 83.9° margin, while the integer-order slope is forced nonzero (about 0.0181). When a gain perturbation moves the crossover point, the fractional-order margin change is therefore second-order small and the integer-order one first-order. This statement is now proved in Lean: in a small shift window the fractional-order margin change is at most one tenth of the integer-order one, 20 new theorems with clean axioms. But it is only a local property; push the gain perturbation far enough and the advantage reverses; and under pure zero-order-hold delay the two margin losses are exactly equal, which Lean proves as an equality.</p>
+
+<p>Conclusion: discretization did eat the fractional-order phase concession, and that now has an exact formula; the real mechanism of large-sampling tolerance is half gain robustness (proved) and half the Nyquist-gain implementation structure (experiment and hand computation), not delay immunity. The old observation was right; the attribution has to change.</p>
+
+<p><em>Published December 16, 2026 · Bilingual research note · Fractional-order control series, note 5. Paper referred to: Kao &amp; Lincoln, <a href="https://doi.org/10.1016/j.automatica.2004.03.011">Simple stability criteria for systems with time-varying delays, Automatica 2004</a>.</em></p>
+</div>
+
+<div class="lang-zh" lang="zh-CN">
+<h1>离散化吃掉分数阶优势了吗：大采样耐受的真机制</h1>
+
+<p><em>2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 5 篇</em></p>
+
+<p>我读博时一直怀疑一件事：离散化把分数阶控制器的优势吃没了。另一个观察是，分数阶控制器比整数阶在大采样周期下更耐受。当年我引用过一篇 Automatica 论文的结论来算最大采样周期，试图支撑这个观察，但那不是纯数学证明。这篇把三件事都查清：那篇论文到底证明了什么、离散化的误差怎么随采样周期标度、「更耐受」能不能写成真命题并在 Lean 里证出来。</p>
+
+<p>先说 Automatica 那篇。它是 Kao 与 Lincoln 2004 年的时变时延稳定性准则，给的是充分条件：满足准则则稳定，不满足什么也说明不了。当年算出的 0.933 秒对 0.546 秒是准则保证界，不是真实最大周期；而且定理假设对象稳定严格真，我的对象含积分环节，假设并不对齐。准则本身严格，问题在假设未对齐、对照不对等。</p>
+
+<p>再说离散化误差。μ=0.9694 时理想相位 87.25°，比整数微分只让步 2.75°。GL 离散化的相位误差精确等于 −μωTs/2，在穿越频率 2.51 rad/s、Ts=0.58 秒时是 −40.4°，和零阶保持的损失几乎等量叠加；Ts 约 40 毫秒时 GL 误差就超过 2.75° 的让步。但回路相位裕度有 83.9°，两个「被吃掉」不是一回事：分数阶的相位让步早被吃掉，闭环裕度还剩很多。Tustin 生成函数的相位误差恒为零，代价转到幅值弯折。Oustaloup 近似有 0.61° 的系统性相位亏空，不随阶数收敛。</p>
+
+<p>实验里 580 毫秒的悬崖，机制也不在穿越频率处。离散环路在 Nyquist 频率的增益才是胜负手：分数阶回路增益 0.13，整数阶 1.30；Oustaloup 在 580 毫秒发散，是 s^μ 在 z=−1 处增益涨到 212。也就是说，大采样下谁活下来，取决于高频段的实现结构，不是 iso-damping 的平坦相位。</p>
+
+<p>那「更耐受」还剩下什么真内容？把对象、穿越频率、相位裕度全部对齐之后，分数阶在指定裕度 83.9° 处相位斜率为零，整数阶的斜率被迫非零（约 0.0181）。于是增益扰动移动穿越点时，分数阶裕度变化是二阶小量，整数阶是一阶。这个命题已经在 Lean 里证完：小移窗内分数阶裕度变化不超过整数阶的十分之一，20 个新定理 axioms 干净。但它只是局部性质，增益扰动大到一定程度优势反转；纯零阶保持延迟下两者裕度损失完全相同，Lean 里证的是等式。</p>
+
+<p>结论：离散化确实吃掉了分数阶的相位让步，这一点现在有精确公式；大采样耐受的真机制一半在增益鲁棒性（已证），一半在 Nyquist 增益的实现结构（实验与自算），不在延迟免疫。当年的观察是对的，归因要改。</p>
+
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 5 篇。文中论文：Kao 与 Lincoln，<a href="https://doi.org/10.1016/j.automatica.2004.03.011">Simple stability criteria for systems with time-varying delays, Automatica 2004</a>。</em></p>
+</div>
