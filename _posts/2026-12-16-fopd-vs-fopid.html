@@ -1,0 +1,69 @@
+---
+title: "Why FOPD and Not FOPID: The Integral Term Has No Room Under My Specs"
+date: 2026-12-16
+permalink: /posts/2026/12/fopd-vs-fopid/
+excerpt: "Seventh note in the fractional-order control series, answering the question I am asked most: why is the controller FOPD and not FOPID, with one more integral order lambda for versatility. Structure first: my plant 1.0263 over s times 0.71 s plus 1 already carries an integrator from velocity command to position, so step steady-state error vanishes without any integral term, and adding s to the minus lambda is double integration that costs 90 lambda degrees of phase. Tuning gives the harder result: under the standard frequency-domain method of Monje et al. 2008, same crossover 2.51 rad/s, same 83.9-degree phase margin, same iso-damping, lambda from 0.3 to 1.0 solves to Ki of about 5 times 10 to the minus 5; the integral term is crushed to negligible by the three specs and FOPID degenerates back to FOPD, while integer-order IOPID solves to negative Ki and fails outright. Forcing Ki equals 0.1 and rebalancing the other gains, FOPID wins constant-disturbance tail error, 0.251 m down to 0.137 m, and ramp lag, but loses exactly where my scenario lives: step overshoot grows with lambda to 7.10 percent, saturation windup at kappa 1.1, noise slow drift, and both variants fail at 580 ms sampling while FOPD stands at 16.94 percent overshoot."
+tags:
+  - fractional-order control
+  - FOPID
+  - iso-damping
+  - windup
+  - visual servoing
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} .fopd-fig{margin:1rem 0} .fopd-fig img{max-width:100%;height:auto} .fopd-fig figcaption{font-size:.9rem;opacity:.85;margin-top:.4rem} </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='note-fopd-7-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+
+<div class="lang-en" lang="en">
+<h1>Why FOPD and Not FOPID: The Integral Term Has No Room Under My Specs</h1>
+
+<p><em>December 16, 2026 · Bilingual research note · Fractional-order control series, note 7</em></p>
+
+<p>One of the questions I am asked most: your fractional-order controller is FOPD, why not design it as FOPID? Would one more integral order λ not make it more versatile? This note answers with same-bench experiments, not verbal defense.</p>
+
+<p>Structure first. My plant is P(s)=1.0263/(s(0.71s+1)); from velocity command to position it already carries a 1/s integrator. The steady-state error of a step position command vanishes through the plant's own integration, and adding s^−λ makes it double integration: phase drops by another 90λ degrees, and my 83.9° phase margin and iso-damping flat phase have to be bought back with the derivative term. FOPID, the PI^λD^μ structure Podlubny proposed in 1999, suits plants without an integrator that need steady-state error eliminated; in my scenario that problem doesn't exist.</p>
+
+<p>Tuning gives a harder result. Under the standard frequency-domain tuning practice of Monje et al. 2008; same crossover frequency 2.51 rad/s, same phase margin 83.9°, same iso-damping; with λ from 0.3 to 1.0 and gains solved at fixed orders, the solved Ki is only about 5×10⁻⁵. The integral term is crushed to negligible by the three specs, and FOPID degenerates back to FOPD on its own. Integer-order IOPID under the same method solves to a negative Ki and the closed loop fails outright. Under my spec system, the integral term has no room to exist.</p>
+
+<p>To give the integral a real chance, I ran a second tuning: fix Ki=0.1, let Kp, Kd and μ all give way and rebalance, still strictly meeting the three specs. Then 136 cells on the same bench: step, constant and ramp force disturbances, thrust saturation, 1 cm measurement noise, sampling periods from 50 to 580 ms, gain perturbation, measurement bias.</p>
+
+<p>The cells FOPID wins are real. Under constant force disturbance the tail deviation improves with λ from FOPD's 0.251 m to 0.137 m (λ=1.0), and ramp-reference lag drops from 0.106 m to 0.062 m. Small-λ weak integral even wins the step: at λ=0.3, ITAE 0.998 and settling 2.89 s, better than FOPD's 1.099 and 3.26 s.</p>
+
+<p>The losing cells are exactly my scenario. Step overshoot grows monotonically with λ: 1.51/4.47/7.10% at λ=0.5/0.8/1.0, settling dragging to 10.87 and 15.00 s, even though iso-damping at crossover holds strictly. The slow mode the low-frequency integral creates is outside the jurisdiction of crossover-frequency specs. Under thrust saturation κ=1.1, λ=0.5 gives 2.48% overshoot and 7.95 s settling against FOPD's −0.21% and 3.81 s; that is windup. Under 1 cm noise the command chatter doesn't grow, but true-state tail error rises from 2.29 mm to 5.74 mm; the integral is accumulating noise slow drift. At 580 ms sampling FOPD stands at 16.94% overshoot while both FOPID variants fail.</p>
+
+<figure class="fopd-fig"><img src="/assets/research/fopd-vs-fopid/sat_windup.png" alt="Step response under thrust saturation kappa equals 1.1: FOPD settles to the 1 m target without overshoot, FOPID with lambda 0.5 overshoots slightly and lingers above target, and FOPID with lambda 1.0 overshoots most and stays above target for many seconds before dipping below, the signature of integral windup" loading="lazy"><figcaption>Step response under thrust saturation κ=1.1. FOPD settles cleanly; the larger λ, the longer FOPID hangs above the target; windup.</figcaption></figure>
+
+<p>There is one more cut at the implementation layer. With 10 s of GL memory, the fractional integral's equivalent gain against a constant error is finite; only 3.57 at λ=0.5; so the disturbance tail improvement is only about half delivered within 25 s. Longer memory helps, but state size and the difficulty of pulling windup back grow together, and fractional long memory can't be handled by ordinary back-calculation.</p>
+
+<p>Conclusion: it's not that FOPID is bad; it's that my scenario puts all its weight on FOPID's losing cells; vision outer loop, large sampling period, hard limiting, pixel noise; while its winning cells (constant disturbance, ramp tracking, eliminating steady-state error in plants without an integrator) carry little weight. If anything is worth adding, it is only weak integral around λ=0.3, with anti-windup and longer memory. Choosing FOPD back then was, in hindsight, right; now there is data.</p>
+
+<p><em>Published December 16, 2026 · Bilingual research note · Fractional-order control series, note 7. Previous note: <a href="/posts/2026/12/fopd-discretization-improvement/">Eating Less Phase in Discretization</a>. Sources: Podlubny 1999, IEEE Transactions on Automatic Control, <a href="https://doi.org/10.1109/9.739144">DOI 10.1109/9.739144</a>; Monje et al. 2008, Control Engineering Practice, <a href="https://doi.org/10.1016/j.conengprac.2007.08.006">DOI 10.1016/j.conengprac.2007.08.006</a>. Bench and pre-registration follow the earlier notes in this series; conclusions hold only for the tested 1DOF structure and tunings.</em></p>
+</div>
+
+<div class="lang-zh" lang="zh-CN">
+<h1>为什么是 FOPD，不是 FOPID</h1>
+
+<p><em>2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 7 篇</em></p>
+
+<p>我被问过最多的问题之一：你设计的分数阶控制器是 FOPD，为什么不设计成 FOPID，多一个积分阶次 λ 不是更全能吗。这篇用同台实验回答，不靠口头答辩。</p>
+
+<p>先说结构。我的对象是 P(s)=1.0263/(s(0.71s+1))，速度指令到位置自带 1/s 积分环节。阶跃位置指令的稳态误差靠对象自己的积分就归零了，再加 s^−λ 是双积分：相位多掉 90λ 度，我 83.9° 的相位裕度和 iso-damping 平坦相位要靠微分项往回补。FOPID（Podlubny 1999 提出 PI^λD^μ 结构）适合对象无积分、需要消静差的场合；我的场景静差问题本来就不存在。</p>
+
+<p>整定层面有个更硬的结果。按 Monje 等 2008 的频率域整定标准做法，同穿越频率 2.51 rad/s、同相位裕度 83.9°、同 iso-damping，λ 取 0.3 到 1.0，固定阶次解增益，解出的 Ki 只有约 5×10⁻⁵。积分项被三条指标压到可忽略，FOPID 自动退化回 FOPD。整数阶 IOPID 同法解出负的 Ki，闭环直接失败。也就是说在我的指标体系下，积分项没有存在的空间。</p>
+
+<p>为了给积分一个真实机会，我又做了一组整定：固定 Ki=0.1，让 Kp、Kd、μ 全部让步重新配平，仍然严格满足三条指标。然后同台跑了 136 格：阶跃、常值与斜坡力扰动、推力饱和、1 cm 测量噪声、50 到 580 ms 采样周期、增益扰动、测量偏置。</p>
+
+<p>FOPID 赢的格子是真实的。常值力扰动下尾段偏差从 FOPD 的 0.251 m 随 λ 改善到 0.137 m（λ=1.0），斜坡参考滞后从 0.106 m 降到 0.062 m。小 λ 弱积分甚至阶跃也赢：λ=0.3 时 ITAE 0.998、调节 2.89 s，优于 FOPD 的 1.099 和 3.26 s。</p>
+
+<p>输的格子恰好全是我的场景。阶跃超调随 λ 单调涨，λ=0.5/0.8/1.0 为 1.51/4.47/7.10%，调节拖到 10.87 和 15.00 s，尽管穿越频率处 iso-damping 严格满足。低频积分造的慢模态不在穿越频率指标管辖内。推力饱和 κ=1.1 下 λ=0.5 超调 2.48%、调节 7.95 s，FOPD 是 −0.21% 和 3.81 s，这是 windup。1 cm 噪声下指令抖振没变大，但真值尾段误差从 2.29 mm 涨到 5.74 mm，积分在累积噪声慢漂。采样 580 ms 时 FOPD 超调 16.94% 还站着，FOPID 两个变体都 failed。</p>
+
+<figure class="fopd-fig"><img src="/assets/research/fopd-vs-fopid/sat_windup.png" alt="推力饱和 κ=1.1 下的阶跃响应：FOPD 无超调收敛到 1 米目标，λ=0.5 的 FOPID 轻微超调并在目标上方滞留，λ=1.0 的 FOPID 超调最大、在目标上方停留数秒后才跌到目标下方，是积分 windup 的典型形态" loading="lazy"><figcaption>推力饱和 κ=1.1 下的阶跃响应。FOPD 干净收敛；λ 越大，FOPID 在目标上方挂得越久，windup。</figcaption></figure>
+
+<p>还有实现层的一刀：分数阶积分的 GL 实现记忆 10 s 时，对常值误差的等效增益是有限的，λ=0.5 只有 3.57，所以扰动尾差 25 s 内只兑现约一半。记忆拉长能改善，但状态量和 windup 拉回的难度一起涨，分数阶长记忆没法用普通 back-calculation 处理。</p>
+
+<p>结论：不是 FOPID 不好，是我的场景权重全在它的输格：视觉外环、大采样、硬限幅、像素噪声；而它的赢格（常值扰动、斜坡跟踪、无积分对象消静差）权重低。真要加，只值得加 λ 约 0.3 的弱积分，配 anti-windup 和更长记忆。当年选 FOPD，事后看是对的，现在有了数据。</p>
+
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 7 篇。上一篇：<a href="/posts/2026/12/fopd-discretization-improvement/">离散化少吃相位</a>。出处：Podlubny 1999, IEEE Trans. Automatic Control，<a href="https://doi.org/10.1109/9.739144">DOI 10.1109/9.739144</a>；Monje et al. 2008, Control Engineering Practice，<a href="https://doi.org/10.1016/j.conengprac.2007.08.006">DOI 10.1016/j.conengprac.2007.08.006</a>。实验台与预注册见系列前文，结论只对所测 1DOF 结构与整定成立。</em></p>
+</div>
