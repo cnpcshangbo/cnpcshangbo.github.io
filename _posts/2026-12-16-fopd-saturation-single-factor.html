@@ -1,0 +1,69 @@
+---
+title: "Saturation as a Single Factor: Overshoot Unchanged, Only Slightly Slower"
+date: 2026-12-16
+permalink: /posts/2026/12/fopd-saturation-single-factor/
+excerpt: "Second note in the fractional-order control series, testing the first note's falsifiable prediction on a calibrated MuJoCo bench: with thrust saturation as the only non-ideality, the fractional-order PD controller's overshoot does not move at all (delta OS about 0.0001 percentage points at a 23 percent saturation duty cycle), while settling time grows only 17 percent, far below the 2.8x the describing-function table predicts for a single step. The integer-order PD baseline also shows zero overshoot at an 83.9 degree margin, so overshoot cannot separate the two controllers here. Pure thrust limiting alone is not toxic enough to explain the sim-to-physical gap; delay, motor lag, noise and allocation coupling are next."
+tags:
+  - fractional-order control
+  - quadrotor
+  - saturation
+  - iso-damping
+  - MuJoCo
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} .fopd-fig{margin:1rem 0} .fopd-fig img{max-width:100%;height:auto} .fopd-fig figcaption{font-size:.9rem;opacity:.85;margin-top:.4rem} </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='note-fopd-2-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+
+<div class="lang-en" lang="en">
+<h1>Saturation as a Single Factor: Overshoot Unchanged, Only Slightly Slower</h1>
+
+<p><em>December 16, 2026 · Bilingual research note · Fractional-order control series, note 2</em></p>
+
+<p>The previous note split the problem into three and a half candidate explanations. The first was actuator saturation, and it left a falsifiable prediction: approximate saturation as a describing function, that is, pure gain reduction, and with my parameter set, when the command amplitude is twice the limit the effective gain drops to 0.609 and the crossover frequency falls from 2.51 to 1.60 rad/s, yet the phase margin rises instead of falling. So overshoot should stay roughly unchanged and only the response should slow down; if overshoot grew markedly with amplitude, the mechanism would not be pure gain. This note measures exactly that. The criteria were fixed before the experiment ran.</p>
+
+<p>First the bench. A vertical slide rail in MuJoCo, with mass and damping reproducing the design plant P(s) = 1.0263/(s(0.71s+1)) exactly, gravity on, hover thrust as the bias, and the controller outputting thrust deviation. No attitude, no allocation coupling, no delay or noise. This note moves only one factor, the limit; everything else is ideal. The controller is two-degree-of-freedom, derivative on measurement, so the derivative kick of the step does not take over the saturation pattern. The fractional derivative is implemented with Grünwald–Letnikov, 10 seconds of memory at 1 kHz. The baseline is an integer-order PD tuned to the same crossover frequency and the same phase margin.</p>
+
+<p>Calibration had to pass first. The implemented loop crosses over at 2.511 rad/s with a phase margin of 83.85°, and the implementation phase error of s^0.9694 is −0.07°. Sweeping the gain from 0.5 to 2 times, the FOPD overshoot moves by 0.0001 percentage points; iso-damping is real on this bench. Calibration also turned up a side finding: the Oustaloup approximation systematically under-delivers phase at this parameter set, −0.76° with 5 pole-zero pairs, −0.61° with 11 pairs, and still not converged at 41 pairs, the plateau phase stopping at 86.64° instead of 87.25°. The Oustaloup recursive approximation is what I used in my papers back then, with the same frequency band as in the paper. 0.6° is not large, but at μ = 0.9694 the total concession relative to the integer-order derivative is only 2.75°, so this alone eats a fifth of it. That account is for the definitions note later; the main experiment switched to the GL implementation to take implementation error out of the picture first.</p>
+
+<p>The experiment itself is simple. Total thrust limited to κ times hover thrust, κ swept from infinity down to 1.1, steps of 0.1, 0.5 and 1.0 m, both controllers run side by side. Overshoot first: the FOPD overshoot stays at −0.21%, that is, there is never any overshoot, and at κ = 1.1 with a 23% saturation duty cycle ΔOS is only 0.0001 percentage points. That half of the prediction is strongly supported; saturation did not bring overshoot out.</p>
+
+<figure class="fopd-fig"><img src="/assets/research/fopd-saturation-single-factor/saturation_responses_r1.png" alt="Step responses of the fractional-order PD (left) and integer-order PD (right) under thrust limits from unlimited down to 1.1 times hover thrust; only the tightest limit visibly slows the rise, and no curve overshoots" loading="lazy"><figcaption>Step responses under thrust saturation, FOPD (left) and integer-order PD (right). Only the tightest limit (κ = 1.1) visibly slows the rise; no curve overshoots.</figcaption></figure>
+
+<p>The other half missed on magnitude. The describing function looks up the peak ratio A/a; at κ = 1.1 with a 1 m step, A/a approaches 4, predicting crossover collapsing to 0.89 rad/s and settling time stretching to about 2.8 times. Measured, it stretched only 17%, from 3.26 s to 3.81 s. The pre-registered support threshold was 1.2 times; the measured 1.169 did not reach it, so by the letter the verdict is intermediate, not full support. The reason is not hard to see: the describing function assumes sustained sinusoidal saturation, while in a step transient the command peak appears only for an instant and decays quickly; saturation is a one-off event, and the time-averaged effective gain is far above the table value. The describing-function table applies to sustained periodic manoeuvres; looking up a single step by its peak ratio systematically overestimates the degradation. That is this experiment's correction to my own estimation method.</p>
+
+<p>There was also a surprise: the PD baseline likewise shows zero overshoot, with ΔOS likewise about zero under saturation. An 83.9° margin is simply too large; in a two-degree-of-freedom structure both controllers sit far from the overshoot region, and the relative advantage of iso-damping does not show on this metric. The PD baseline settles faster, 2.76 s against 3.26 s; under saturation it slows by a slightly larger ratio, 1.21 against 1.17, in the direction iso-damping predicts but tiny in magnitude. To measure separation, either move to a lower-margin design point or change the metric, for example swept-frequency margin measurement, or settling time under a gain sweep.</p>
+
+<p>Two exploratory groups were run on the side and do not enter the main verdict. Symmetric clamping and the physical one-sided limit give nearly identical results cell by cell, because the downward headroom is never touched; saturation is purely upward clamping, and the one-sided-bias mechanism does not appear in this structure. The one-degree-of-freedom structure is a different story entirely: the derivative kick drives the command peak to hundreds of times the limit, and under any finite limit settling stretches two to three times. If a real flight controller uses one degree of freedom, the saturation pattern is dominated by the reference zero, which is not what was measured here.</p>
+
+<p>So the conclusion of this note: single axis, everything else ideal, thrust limit as low as 1.1 times hover thrust, saturation only slows the FOPD by about 17% and overshoot does not move at all. Saturation as the main cause of "doubtful in the physical world" is weakened in this structure; at least the pure thrust-limit form is not toxic enough. The remaining suspects are delay, motor lag, noise and allocation coupling, to be measured one by one in a dose sweep next. Criteria fixed in advance, results published either way; that is how this note came to be.</p>
+
+<p><em>Published December 16, 2026 · Bilingual research note · Fractional-order control series, note 2. Papers referred to: <a href="https://doi.org/10.1109/ICUAS.2016.7502645">ICUAS 2016</a>; <a href="https://doi.org/10.1007/s11071-019-05103-5">Nonlinear Dynamics 2019</a>.</em></p>
+</div>
+
+<div class="lang-zh" lang="zh-CN">
+<h1>饱和单因素实验：超调不变，只变慢一点</h1>
+
+<p><em>2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 2 篇</em></p>
+
+<p>上一篇把问题拆成三个半候选解释，第一个是执行器饱和，并留下一个可证伪预测：把饱和近似成描述函数，也就是纯增益下降，我那套参数指令幅值是限幅两倍时等效增益降到 0.609，穿越频率从 2.51 掉到 1.60 rad/s，但相位裕度不降反升。所以超调应该基本不变，只是变慢；要是超调随幅值明显增长，机制就不在纯增益。这一篇就是来测这个的。判据在跑实验之前写死。</p>
+
+<p>先说台子。MuJoCo 里一根竖直滑轨，质量和阻尼精确复现设计对象 P(s) = 1.0263/(s(0.71s+1))，重力开着，悬停推力做偏置，控制器输出推力偏差。没有姿态、没有分配耦合、没有延迟噪声。这一篇只动限幅一个因素，其他全理想。控制器二自由度，微分作用于测量，免得阶跃的微分冲击把饱和形态全占了。分数阶微分用 Grünwald–Letnikov 实现，记忆 10 秒、1 kHz。对照组是同穿越频率、同相位裕度整定的整数阶 PD。</p>
+
+<p>校准先过门。实现回路穿越频率 2.511 rad/s，相位裕度 83.85°，s^0.9694 的实现相位误差 −0.07°。增益扫 0.5 到 2 倍，FOPD 超调变化 0.0001 个百分点，iso-damping 在台子上是真的。校准里有个附带发现：Oustaloup 逼近在这套参数上系统性少给相位，5 对极零点误差 −0.76°，11 对 −0.61°，加到 41 对也不收敛，平台相位停在 86.64° 而不是 87.25°。我当年论文里用的就是 Oustaloup 递归逼近，频带还是论文里那个。0.6° 不大，但 μ = 0.9694 相对整数微分总共只让步 2.75°，这一下就吃掉五分之一。这个账留到定义那篇细算，主实验换 GL 实现，把实现误差先摘出去。</p>
+
+<p>实验本身很简单。总推力限幅 κ 倍悬停推力，κ 从无穷大扫到 1.1，阶跃 0.1、0.5、1.0 米，两个控制器同跑。结果先说超调：FOPD 超调恒定 −0.21%，也就是始终没有超调，κ = 1.1、饱和占空比 23% 时 ΔOS 只有 0.0001 个百分点。预测的这一半被强支持，饱和没有把超调打出来。</p>
+
+<figure class="fopd-fig"><img src="/assets/research/fopd-saturation-single-factor/saturation_responses_r1.png" alt="推力限幅从无限制收紧到 1.1 倍悬停推力时，分数阶 PD（左）与整数阶 PD（右）的阶跃响应；只有最紧的限幅让上升明显变慢，所有曲线均无超调" loading="lazy"><figcaption>推力饱和下的阶跃响应，左 FOPD、右整数阶 PD。只有最紧的限幅（κ = 1.1）让上升明显变慢，所有曲线均无超调。</figcaption></figure>
+
+<p>另一半没对上量级。描述函数按峰值比 A/a 查表，κ = 1.1、1 米阶跃时 A/a 接近 4，预测穿越频率塌到 0.89 rad/s，调节时间应拉长到约 2.8 倍。实测只拉长 17%，3.26 秒到 3.81 秒。预注册的支持阈值是 1.2 倍，实测 1.169，没够着，所以按字面判定是中间结果，不算完全支持。原因不难想：描述函数假设正弦稳态持续饱和，阶跃暂态里指令峰值只在瞬间出现、迅速衰减，饱和是一次性事件，等效增益的时间平均远高于查表值。描述函数表适用于持续周期机动，拿峰值比去查单次阶跃，会系统性高估退化。这是这次实验对我自己估计方法的修正。</p>
+
+<p>还有一个意外：PD 对照组同样零超调，饱和下 ΔOS 同样约等于零。83.9° 裕度太大了，二自由度结构里两个控制器都远离超调区，iso-damping 的相对优势在这个指标上显不出来。PD 基线调节时间更短，2.76 对 3.26 秒；饱和下变慢比例略大，1.21 对 1.17，方向和 iso 预期一致，量级很小。想测出区分度，要么换低裕度设计点，要么换指标，比如扫频测裕度、看增益扫描下的调节时间。</p>
+
+<p>探索性地多跑了两组，不进主判定。对称钳位和物理单边限幅结果几乎逐格相同，因为向下余量从来没被触及，饱和纯粹是向上钳位，单边偏置机制在这个结构里不显现。一自由度结构则完全是另一回事：微分冲击让指令峰值达到限幅的几百倍，任一有限限幅下调节时间拉长两到三倍。实飞如果用一自由度，饱和形态由参考零点主导，和这里测的不是一回事。</p>
+
+<p>所以这一篇的结论：单轴、理想其余条件、推力限幅低到 1.1 倍悬停推力，饱和只让 FOPD 变慢约 17%，超调纹丝不动。饱和作为「物理世界存疑」的主因，在这个结构里被削弱了。至少纯推力限幅这一形态不够毒。剩下的嫌疑在延迟、电机滞后、噪声、分配耦合，下一篇剂量扫描逐个测。判据提前写死、结果哪边都发，这一篇就是这么来的。</p>
+
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 2 篇。文中论文：<a href="https://doi.org/10.1109/ICUAS.2016.7502645">ICUAS 2016</a>；<a href="https://doi.org/10.1007/s11071-019-05103-5">Nonlinear Dynamics 2019</a>。</em></p>
+</div>
