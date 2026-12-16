@@ -11,7 +11,7 @@ tags:
   - iso-damping
 toc: false
 ---
-<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} </style>
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} .correction{border:1px solid #b58900;border-left:4px solid #b58900;padding:.8rem 1rem;margin:1rem 0;background:rgba(181,137,0,.07)} .correction p{margin:0} </style>
 <div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
 <p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
 <script> (function(){ var KEY='note-fopd-1-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
@@ -21,15 +21,19 @@ toc: false
 
 <p><em>December 16, 2026 · Bilingual research note · Fractional-order control series, note 1</em></p>
 
+<div class="correction" id="correction-en">
+<p><strong>Correction, December 16, 2026.</strong> After this note was published I recovered the full text of my PhD dissertation (137 pages, Northeastern University, 2020), which I had not re-read when writing the note. Chapter 4 of the dissertation contains three layers of simulation that the journal version does not: an OS4 theoretical model, a Simscape real-time physical model, and a Gazebo platform aimed at the real aircraft. In the Gazebo step response the fractional-order controller rose faster but overshot more than the integer-order PID (section 4.3.6, pp. 89-90, Fig. 4.31), while on the linear model its overshoot was smaller. In the Simscape discrete step, the ITAE had already reversed: 1.2519 for the fractional-order controller against 1.1825 for the integer-order PID (p. 81). A commented-out draft in the dissertation source also records that after discretization the fractional-order overshoot grew by 0.4 m while the integer-order overshoot shrank by 0.4 m. So the statements below that I "never actually measured that gap" and that my own data can "neither support nor refute" the claim are not accurate. The accurate version is: the journal version did not measure it; the dissertation's Gazebo and Simscape chapters did measure an overshoot and ITAE reversal, but no attribution was attempted at the time. What does not change: saturation, measured delay, noise injection, repeated-trial statistics and hardware-in-the-loop were still never tested, and the flight data remain the same single trial. The experiments in this series are the attribution step that was missing. The original sentences are kept below, marked where they occur.</p>
+</div>
+
 <p>My PhD thesis was on fractional-order PD visual servoing for a quadrotor. The controller looks like this: C(s) = 2.6992·(1 + 0.6192·s^0.9694), and the plant is an identified second-order model, P(s) = 1.0263/(s(0.71s+1)). Three design specs: gain crossover at 2.51 rad/s, phase margin 83.9°, and zero phase derivative at crossover, that is, iso-damping. The third is the main selling point of fractional-order over integer-order PD: change the gain and the overshoot barely moves.</p>
 
 <p>All three specs hold in numerical simulation. I have since formalized them in Lean as well; the derivative formula and the approximate specs are proved over the reals, and the rounding error in the reported parameters is accounted for. So "the design is self-consistent" is something I no longer worry about.</p>
 
-<p>What I do worry about is something else. During the PhD years I tried all kinds of UAV simulation platforms and flew real hardware, and my impression never changed: the benefit of fractional order is clear in numerical simulation, and once you move to a physics-engine simulator or real flight, it is not always there. That impression stayed with me for years. But when I recently re-read my own papers, I found something embarrassing. I never actually measured that gap.</p>
+<p>What I do worry about is something else. During the PhD years I tried all kinds of UAV simulation platforms and flew real hardware, and my impression never changed: the benefit of fractional order is clear in numerical simulation, and once you move to a physics-engine simulator or real flight, it is not always there. That impression stayed with me for years. But when I recently re-read my own papers, I found something embarrassing. I never actually measured that gap. <a href="#correction-en">[Correction, Dec 16, 2026: the dissertation did measure a reversal; see the correction above.]</a></p>
 
 <p>Start with what the papers contain. The validation chain is really just one chain. Simulink simulation on the second-order linear model, plus one outdoor hovering flight of a quadrotor: Pixhawk plus Odroid XU3, the fractional-order controller running at the outer-loop velocity-command level, 10 m altitude, each controller flown for 1 minute, once each. The result was a position enclosing-circle radius of 58 pixels against 68 pixels for integer-order PID. The 2019 <a href="https://doi.org/10.1007/s11071-019-05103-5">Nonlinear Dynamics</a> journal version reused the same 2016 flight data; there was no new flight. The two 2018 benchmark papers are pure simulation; their purpose was building an environment, not testing why fractional order might fail.</p>
 
-<p>Then what the papers do not contain. No saturation. The motors and the inner loop are compressed into a first-order lag, and thrust limits do not exist in the model at all. Delay was never measured, noise never injected, no aerodynamic disturbance, no repeated-trial statistics, no hardware-in-the-loop. So my own data can neither support nor refute the claim "works numerically, doubtful physically." The only published flight was a single trial, and its result was positive.</p>
+<p>Then what the papers do not contain. No saturation. The motors and the inner loop are compressed into a first-order lag, and thrust limits do not exist in the model at all. Delay was never measured, noise never injected, no aerodynamic disturbance, no repeated-trial statistics, no hardware-in-the-loop. So my own data can neither support nor refute the claim "works numerically, doubtful physically." The only published flight was a single trial, and its result was positive. <a href="#correction-en">[See correction above.]</a></p>
 
 <p>Where did the impression come from, then? Probably from the large amount of PhD-era experimentation that never made it into a paper. The impression may be right, but right now it is only a hypothesis. What this series intends to do is take the hypothesis apart and try to falsify each piece. I have three and a half candidate explanations.</p>
 
@@ -59,15 +63,19 @@ toc: false
 
 <p><em>2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 1 篇</em></p>
 
+<div class="correction" id="correction-zh">
+<p><strong>更正，2026 年 12 月 16 日。</strong>这篇发布之后，我找回了博士论文全文（东北大学，2020，137 页），写这篇时我没有重读它。论文第 4 章有期刊版没有的三层仿真：OS4 理论模型、Simscape 实时物理模型、Gazebo 面向真机平台。Gazebo 环境阶跃里，分数阶控制器上升更快，但超调比整数阶 PID 大（§4.3.6，p.89–90，图 4.31）；在线性模型上它的超调却更小。Simscape 离散阶跃里 ITAE 已经反转：分数阶 1.2519，整数阶 PID 1.1825（p.81）。论文源码里一段注释掉的草稿还记着：离散化后分数阶超调增大 0.4 m，整数阶超调减小 0.4 m。所以下文「这个落差，我从来没有真正测过」和「我自己的数据既支持不了，也反驳不了」这两句不准确。准确的说法是：期刊版没测；论文的 Gazebo 和 Simscape 章节测到了超调与 ITAE 反转，但当年没有做归因。不变的是：饱和、延迟实测、噪声注入、重复统计、硬件在环仍然没有测过，实飞仍是同一组单次数据。这个系列的实验，做的正是当年缺的那一步归因。原文保留在下文，相关处已加标记。</p>
+</div>
+
 <p>我博士论文里做的是分数阶 PD 无人机视觉伺服。控制器长这样： C(s) = 2.6992·(1 + 0.6192·s^0.9694)，被控对象是辨识出来的二阶模型 P(s) = 1.0263/(s(0.71s+1))。设计指标三条，增益穿越频率 2.51 rad/s、 相位裕度 83.9°、穿越点相位导数为零，也就是 iso-damping。第三条是 分数阶相对整数阶 PD 的主要卖点：增益变了，超调量基本不变。</p>
 
 <p>这些指标在数值仿真里都成立。我后来还把三条指标在 Lean 里形式化过， 导数公式和近似指标在实数上证完了，参数的舍入误差也算清楚了。所以 「设计本身自洽」这件事，我现在是放心的。</p>
 
-<p>不放心的是另一件事。读博那几年试过各种无人机仿真平台，也飞过实机， 我的印象一直是：分数阶的好处在数值仿真里清楚，到了带物理引擎的仿真 和实飞，就不是总有效。这个印象跟了我很多年，但最近把自己的论文重新 翻了一遍，我发现一件尴尬的事。这个落差，我从来没有真正测过。</p>
+<p>不放心的是另一件事。读博那几年试过各种无人机仿真平台，也飞过实机， 我的印象一直是：分数阶的好处在数值仿真里清楚，到了带物理引擎的仿真 和实飞，就不是总有效。这个印象跟了我很多年，但最近把自己的论文重新 翻了一遍，我发现一件尴尬的事。这个落差，我从来没有真正测过。<a href="#correction-zh">【更正，2026 年 12 月 16 日：博士论文里测到了反转，见上方更正框。】</a></p>
 
 <p>先说论文里到底有什么。验证链条其实只有一条。二阶线性模型上的 Simulink 仿真，加上一台四旋翼的户外悬停实飞：Pixhawk 加 Odroid XU3， 分数阶控制器跑在外环速度指令层，10 米高度，每个控制器飞 1 分钟， 各飞了一次。结果是位置外接圆半径 58 像素对整数阶 PID 的 68 像素。 2019 年 <a href="https://doi.org/10.1007/s11071-019-05103-5">Nonlinear Dynamics</a> 那篇期刊版，实飞用的还是 2016 年同一组 数据，没有新的实飞。2018 年两篇 benchmark 是纯仿真，目的是建环境， 不是检验分数阶为什么失效。</p>
 
-<p>再说论文里没有什么。饱和没有。电机和内环被压进了一个一阶环节， 推力上限在模型里根本不存在。延迟没有实测过，噪声没有注入过， 气动扰动没有，重复统计没有，硬件在环也没有。所以「数值有效、 物理存疑」这个说法，我自己的数据既支持不了，也反驳不了。已发表的 实飞只有一次，而且结果是正面的。</p>
+<p>再说论文里没有什么。饱和没有。电机和内环被压进了一个一阶环节， 推力上限在模型里根本不存在。延迟没有实测过，噪声没有注入过， 气动扰动没有，重复统计没有，硬件在环也没有。所以「数值有效、 物理存疑」这个说法，我自己的数据既支持不了，也反驳不了。已发表的 实飞只有一次，而且结果是正面的。<a href="#correction-zh">【见上方更正框。】</a></p>
 
 <p>那印象从哪来？应该是读博期间大量没写进论文的尝试。这个印象可能 是对的，但它现在只能算假设。接下来这个系列想做的事，就是把假设 拆开，逐个证伪。候选解释我列了三个半。</p>
 
