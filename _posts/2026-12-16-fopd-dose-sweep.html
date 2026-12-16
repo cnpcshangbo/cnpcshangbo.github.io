@@ -1,0 +1,65 @@
+---
+title: "Unmodeled-Dynamics Dose Sweep: Which One Is Most Toxic"
+date: 2026-12-16
+permalink: /posts/2026/12/fopd-dose-sweep/
+excerpt: "Fourth note in the fractional-order control series, continuing with the design-intent baseline after the audit showed the historical flight ran a different controller. Five unmodeled-dynamics factors are dosed one at a time on the calibrated one-degree-of-freedom MuJoCo bench, criteria fixed in advance. Pure delay is non-toxic: 200 ms adds no overshoot and ITAE improves 7 percent. Plant time-constant error is mild, and iso-damping protection on that axis is real. The most toxic factor is the sampling period, and it is a cliff: at 580 ms, the sampling period of my dissertation flight, FOPD overshoot is 16.94 percent and the integer-order PD reaches 42.65 percent and fails. Noise is the insidious one: true-state ITAE barely moves at 1 cm measurement noise, but the FOPD command RMS is 18.76 N, 2.8 times hover thrust, so noise-times-saturation interaction is the next cell. No single factor reproduces the dissertation's overshoot reversal."
+tags:
+  - fractional-order control
+  - quadrotor
+  - unmodeled dynamics
+  - sampling period
+  - MuJoCo
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} .fopd-fig{margin:1rem 0} .fopd-fig img{max-width:100%;height:auto} .fopd-fig figcaption{font-size:.9rem;opacity:.85;margin-top:.4rem} </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='note-fopd-4-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+
+<div class="lang-en" lang="en">
+<h1>Unmodeled-Dynamics Dose Sweep: Which One Is Most Toxic</h1>
+
+<p><em>December 16, 2026 · Bilingual research note · Fractional-order control series, note 4</em></p>
+
+<p>Earlier I measured saturation: pure limiting only slows the fractional-order PD, overshoot unmoved; the previous note's audit then confirmed that the historical flight did not run the design-intent baseline. This note continues with the design-intent baseline and asks what the design method itself fears. It takes the vague phrase "unmodeled dynamics" apart and doses five factors one at a time: pure delay, plant time-constant error, measurement noise, controller sampling period, and the implementation of s^μ. The bench is still the one-degree-of-freedom MuJoCo bench, design plant P(s)=1.0263/(s(0.71s+1)), fractional-order controller 2.6992(1+0.6192·s^0.9694), integer-order PD tuned to the same crossover frequency and the same margin, saturation off, criteria fixed before the experiment ran.</p>
+
+<p>First the most surprising: pure delay is non-toxic. With 200 ms of command delay added, overshoot is still zero and ITAE actually improves by 7%. The reason is not hard to see: an 83.9° phase margin is too thick, 200 ms eats only about 29° at the crossover frequency, far from the overshoot region; the delay postpones the derivative braking and the response is if anything crisper. The vision-pipeline delay I suspected back then is very unlikely to have acted alone at this margin.</p>
+
+<p>Plant time-constant error is also milder than imagined. A τ error of ±25% is nearly imperceptible; only when τ grows to three times do both controllers show overshoot on the order of 10%, and the fractional-order controller's overshoot and ITAE degradation are both smaller than the integer-order one's. Iso-damping protection on the τ axis is real.</p>
+
+<p>The most toxic factor is the sampling period, and it is a cliff. Within 350 ms both controllers barely degrade; at 580 ms, exactly the sampling period of my dissertation flight, both collapse together: fractional-order overshoot 16.94%, integer-order 42.65% and oscillating to failure. The 10 to 50 ms sampling of modern flight controllers is completely imperceptible on this bench. So sampling is not a disease unique to fractional order; it is a cliff shared by all controllers. The old observation that after discretization fractional-order overshoot grew by 0.4 m while integer-order shrank did not reproduce on this bench; the integer-order controller collapsed worse. The difference may lie in the implementation: in an exploratory cell, the Oustaloup approximation paired with 580 ms sampling diverged outright, which suggests "implementation times large sampling" is the concrete form in which discretization hurts the fractional-order controller, and the IRID coefficients used back then deserve a separate reproduction.</p>
+
+<figure class="fopd-fig"><img src="/assets/research/fopd-dose-sweep/dose_ts_responses.png" alt="Step responses of the fractional-order PD and integer-order PD as the controller sampling period grows from modern flight-controller values to 580 ms; responses are unchanged up to 350 ms, then both break into large overshoot at 580 ms, the integer-order curve still rising at the edge of the plot window" loading="lazy"><figcaption>Step responses across sampling periods. Up to 350 ms the curves barely separate; at 580 ms, the sampling period of the dissertation flight, both controllers break into large overshoot.</figcaption></figure>
+
+<p>Noise is the insidious one. Look at true-state performance and 1 cm of measurement noise barely moves ITAE; look at the control command and the fractional-order controller's tail command RMS is 18.76 N, 2.8 times hover thrust, and already 1.88 N at 1 mm of noise. The Grünwald–Letnikov derivative amplifies white noise by dt to the power of −μ, while the integer-order derivative filter suppresses the chattering by about 23 times. With saturation off the plant filters the chattering away and it looks harmless; but real motors have thrust limits, and chattering of this magnitude means the command is constantly hitting the limit. The noise-times-saturation interaction is invisible to a single-factor sweep and is the next cell to measure.</p>
+
+<p>The implementation itself is a minor poison. Oustaloup with 5 pairs and with 11 pairs both cost 15% in ITAE and 3% slower settling, with no overshoot. The price of under-delivering phase by 0.6° is slowness, not reversal.</p>
+
+<p>The ranking: sampling period first, large τ error second, noise third (toxic in the command, not in the true state), pure delay last. The dissertation's Gazebo overshoot reversal and Simscape ITAE reversal did not reproduce this round; no single one of the five factors produces an overshoot reversal of "fractional-order worse than integer-order". The reversal either comes from factor interactions (noise times saturation, implementation times sampling) or from structure this bench does not have: quadrotor allocation coupling, the inner-loop black box, the different controller parameters from back then. Eliminate one by one, keep measuring.</p>
+
+<p><em>Published December 16, 2026 · Bilingual research note · Fractional-order control series, note 4. Papers referred to: <a href="https://doi.org/10.1109/ICUAS.2016.7502645">ICUAS 2016</a>; <a href="https://doi.org/10.1007/s11071-019-05103-5">Nonlinear Dynamics 2019</a>.</em></p>
+</div>
+
+<div class="lang-zh" lang="zh-CN">
+<h1>未建模动力学剂量扫描：谁最毒</h1>
+
+<p><em>2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 4 篇</em></p>
+
+<p>前面测了饱和：纯限幅只让分数阶 PD 变慢，超调不动；上一篇审计又确认，当年实飞跑的不是设计意图基线。这一篇继续用设计意图基线，问的是设计方法本身怕什么。这一篇把「未建模动力学」这个笼统说法拆开，五个因素逐个加剂量：纯延迟、对象时间常数偏差、测量噪声、控制器采样周期、s^μ 的实现方式。台子还是那个一自由度 MuJoCo 台子，设计对象 P(s)=1.0263/(s(0.71s+1))，分数阶控制器 2.6992(1+0.6192·s^0.9694)，整数阶 PD 同穿越频率同裕度整定，饱和关闭，判据实验前写死。</p>
+
+<p>先说最意外的：纯延迟无毒。200 毫秒指令延迟加进去，超调还是零，ITAE 反而改善 7%。道理不难想，83.9 度相位裕度太厚，200 毫秒在穿越频率处只吃掉约 29 度，离超调区还远；延迟推迟了微分制动，响应反而更利落。当年怀疑的视觉链路延迟，在这个裕度下单独作案的可能性很低。</p>
+
+<p>对象时间常数偏差也比想象中温和。τ 偏差 ±25% 几乎无感；τ 放大到三倍两者才一起出现 10% 量级超调，而且分数阶的超调和 ITAE 退化都比整数阶小。iso-damping 的保护在 τ 这条轴上是真的。</p>
+
+<p>最毒的是采样周期，而且是悬崖。350 毫秒以内两者几乎无退化，580 毫秒，正是我博士论文实飞用的采样周期，两者同时崩：分数阶超调 16.94%，整数阶 42.65% 直接振荡失效。现代飞控 10 到 50 毫秒的采样在这个台子上完全无感。所以采样不是分数阶独有的病，是所有控制器共同的悬崖；当年离散化后分数阶超调增大 0.4 米、整数阶减小的观察，在这个台子上没有复现，整数阶崩得更惨。差别可能在实现方式：探索格里 Oustaloup 近似配 580 毫秒采样直接发散，说明「实现方式乘大采样」才是离散化伤分数阶的具体形态，当年用的 IRID 系数值得单独复现。</p>
+
+<figure class="fopd-fig"><img src="/assets/research/fopd-dose-sweep/dose_ts_responses.png" alt="控制器采样周期从现代飞控量级增大到 580 毫秒时，分数阶 PD 与整数阶 PD 的阶跃响应；350 毫秒以内曲线几乎重合，580 毫秒时两者同时出现大超调，整数阶曲线在图窗边缘仍在上升" loading="lazy"><figcaption>不同采样周期下的阶跃响应。350 毫秒以内曲线几乎不分离；580 毫秒，也就是博士论文实飞的采样周期，两者同时崩出大超调。</figcaption></figure>
+
+<p>噪声是最阴险的一个。看真值性能，1 厘米测量噪声几乎不动 ITAE；看控制指令，分数阶的尾段指令 RMS 是 18.76 牛，是悬停推力的 2.8 倍，1 毫米噪声时已经 1.88 牛。Grünwald–Letnikov 微分把白噪声按 dt 的负 μ 次方放大，整数阶的微分滤波把抖振压低约 23 倍。饱和关闭时对象把抖振滤掉了，看起来无害；但真实电机有推力上限，这种量级的抖振意味着指令持续撞限幅。噪声乘饱和的交互，单因素扫描看不见，是下一格要测的。</p>
+
+<p>实现方式本身是小毒。Oustaloup 5 对和 11 对 ITAE 都贵 15%，调节慢 3%，无超调。相位少给 0.6 度的代价是变慢，不是翻转。</p>
+
+<p>排序：采样周期第一，τ 大偏差第二，噪声第三（毒在指令不在真值），纯延迟垫底。论文里 Gazebo 超调反转和 Simscape ITAE 反转，这一轮没有复现，五个因素单独都造不出「分数阶比整数阶更差」的超调反转。反转要么来自因素交互（噪声乘饱和、实现乘采样），要么来自这个台子没有的结构：四旋翼分配耦合、内环黑箱、当年那套不同的控制器参数。逐个排除，继续测。</p>
+
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 4 篇。文中论文：<a href="https://doi.org/10.1109/ICUAS.2016.7502645">ICUAS 2016</a>；<a href="https://doi.org/10.1007/s11071-019-05103-5">Nonlinear Dynamics 2019</a>。</em></p>
+</div>

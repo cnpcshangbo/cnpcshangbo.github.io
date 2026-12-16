@@ -1,0 +1,64 @@
+---
+title: "Reproduction Baseline Audit: Which Controller Actually Flew"
+date: 2026-12-16
+permalink: /posts/2026/12/fopd-reproduction-audit/
+excerpt: "Third note in the fractional-order control series. Auditing my dissertation, its Overleaf source and the public flight code shows the 2016 outdoor hover flight did not fly the designed controller: the difference-equation coefficients in vision-hovering match the additive form 2.6992 + 0.6192 s^0.9694 (Oustaloup N=4, Tustin, 0.58 s sampling) to hand-copying precision, while the factored design form is excluded, and the 2019 parameter set never entered executable code. The flight input was unnormalized pixel error with output hard-limited at 0.4 m/s, so both axes ran in relay saturation, and the comparison script had its derivative term commented out, making it pure P plus limiting, not IOPID. The 58 vs 68 pixel comparison therefore cannot support or refute any claim about the fractional-order design. Reproduction baselines are fixed as two separate sets: historical flight baseline and design-intent baseline."
+tags:
+  - fractional-order control
+  - quadrotor
+  - reproduction audit
+  - iso-damping
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} .lang-en[hidden],.lang-zh[hidden]{display:none !important} .fopd-fig{margin:1rem 0} .fopd-fig img{max-width:100%;height:auto} .fopd-fig figcaption{font-size:.9rem;opacity:.85;margin-top:.4rem} </style>
+<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time. / 默认英语，首次访问会跟随系统语言，可随时切换。</p>
+<script> (function(){ var KEY='note-fopd-3-lang'; function setLang(lang){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+
+<div class="lang-en" lang="en">
+<h1>Reproduction Baseline Audit: Which Controller Actually Flew</h1>
+
+<p><em>December 16, 2026 · Bilingual research note · Fractional-order control series, note 3</em></p>
+
+<p>The first two notes concluded that the gap was in fact measured in the dissertation's three simulation layers (Gazebo overshoot reversal, Simscape ITAE reversal), and that in the pure-limiting single-factor experiment overshoot did not move at all, only slowing. This note goes back to check the foundation: the 2016 outdoor hover flight, 58 pixels against 68, which controller actually flew? I went through the dissertation, its Overleaf source and the public code repositories from back then, one by one. The conclusion first: what flew was not the controller that was designed.</p>
+
+<p>The designed controller is the factored form, C(s) = 2.6992(1 + 0.6192·s^0.9694). The three specs, crossover frequency 2.51 rad/s, phase margin 83.9°, phase derivative zero at crossover, are satisfied only by this form; I later proved that in Lean. What the papers printed, though, is the additive form, 2.6992 + 0.6192·s^0.9694. The additive form has gain only 0.63 at 2.51 rad/s, phase margin 57.9°, and its actual crossover sits at 1.85 rad/s. They are different controllers. I had always assumed a printing problem; the code audit proves it was not.</p>
+
+<p>The evidence is in the flight script of the public repository <a href="https://github.com/cnpcshangbo/vision-hovering">vision-hovering</a>. Line 438 of objtrack_fopd.py is a 9th-order difference equation. I recomputed the additive form through Oustaloup recursive approximation with N=4, frequency band ωc/1000 to 100ωc, Tustin discretization and a 0.58 s sampling period, and the coefficients match one by one, maximum difference 0.005, the scale of hand-copying rounding. The factored form recomputed under the same conditions differs by 21.88 and is excluded. The new parameter set that appeared in the 2019 journal version, Kp=4.2393, Kd=0.2431, λ=0.9855, has zero hits in all repository text and never entered executable code. As a side result, the Oustaloup order the papers never reported is now pinned down: N=4. The dissertation's description of an "IRID 5th-order" implementation contradicts the flight code; the code agrees with the ICUAS 2016 description.</p>
+
+<p>Two further findings matter more for interpreting the flight result than the parameter form. First, the flight script's input was unnormalized pixel error, and its output was hard-limited by a gain set from the RC switch, 0.4 m/s in the logs, with the limit also entering the IIR state. In the four June 2016 logs in the repository, on nearly every row where the target was detected, vx and vy sit at ±0.4. In other words the controller actually operated in two-axis relay saturation; the pure limiting measured in the previous note was not a single factor in the flight, it was the dominant state. Second, in the comparison script objtrack_IOPD.py the derivative term was commented out; it was actually pure P control with the same limiting, not the IOPID the papers describe. So the 58 against 68 pixel comparison compared two controllers in saturation, one of which was not what it claimed to be. That comparison cannot be used to support or refute any conclusion about the fractional-order design.</p>
+
+<p>The parameter contradiction is also settled. The 4.2393 set, computed in factored form, has gain exactly 1.0000 at 2.51 rad/s, phase margin exactly 60.00°, and phase derivative near zero: it is a self-consistent iso-damping design, same crossover frequency, 60° margin, and the ωc=1.2 and 83.9° the dissertation labels it with are wrong. Why 0.6192 keeps reappearing across parameter sets also has source evidence now: the tuning procedure in Chapter 3 sets the initial Kd to 0.6192 and Kd stays fixed throughout the optimization; in that procedure it is a constant, not an optimization result. The maximum sampling period figure of 0.933 s is likewise hard-coded in the code with the old additive-form parameters; it targets neither the 2019 set nor the factored form.</p>
+
+<p>The three simulation layers also reconcile. In the OS4 nonlinear model the ITAE advantage collapses from −71% in the linear model to −1.4%, and ITSE reverses by +41%; the text only said "stronger robustness". The Simscape ITAE reversal is 1.2519 against 1.1825, and gain robustness reverses at all three levels. The Gazebo set meets its labeled specs only in factored form; the dissertation prints the additive form, and the plant there is also missing its integrator. A source comment that never made the text says: after discretization, integer-order overshoot decreased by 0.4 m and fractional-order overshoot increased by 0.4 m. Back then I had in fact already touched the fact that discretization hurts the fractional-order controller, and did not follow it up.</p>
+
+<p>So the reproduction baseline is fixed as two sets, and mixing them attributes conclusions to the wrong cause. To claim reproduction of the historical flight, use the additive form with Oustaloup N=4, 0.58 s sampling, pixel-error input and hard output limiting, against pure P. To claim a test of the design method, use the factored form. The previous note's saturation experiment used the latter; its conclusion holds for the design method, not as a reproduction of the historical flight.</p>
+
+<p>What cannot be recovered is also listed plainly: the repository holds no evidence tying the 58/68 flight to a specific script version, the inner-loop firmware and parameters were not recorded, script period jitter was not recorded, and whether the Simscape model contains a motor saturation block sits in a binary file that was not unpacked. The next note, the dose sweep, continues with the design-intent baseline and measures the thresholds for delay, motor lag and noise; the saturated controller of the flight baseline is left for the ecosystem-validation note.</p>
+
+<p><em>Published December 16, 2026 · Bilingual research note · Fractional-order control series, note 3. Papers and code referred to: <a href="https://doi.org/10.1109/ICUAS.2016.7502645">ICUAS 2016</a>; <a href="https://doi.org/10.1007/s11071-019-05103-5">Nonlinear Dynamics 2019</a>; <a href="https://github.com/cnpcshangbo/vision-hovering">vision-hovering</a>.</em></p>
+</div>
+
+<div class="lang-zh" lang="zh-CN">
+<h1>复现基线审计：当年实飞的到底是哪个控制器</h1>
+
+<p><em>2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 3 篇</em></p>
+
+<p>前两篇的结论是：落差在博士论文的三层仿真里测到过（Gazebo 超调反转、Simscape ITAE 反转），纯限幅单因素实验里超调纹丝不动、只变慢。这一篇往回查地基：2016 年那次户外悬停实飞，58 像素对 68 像素，飞的到底是哪个控制器？我把博士论文全文、Overleaf 源码和当年的公开代码仓库逐个对了一遍。结论先说：飞的不是设计出来的那个。</p>
+
+<p>设计出来的控制器是因式形式，C(s) = 2.6992(1 + 0.6192·s^0.9694)。三条指标，穿越频率 2.51 rad/s、相位裕度 83.9°、穿越点相位导数为零，只有这个形式满足，我后来在 Lean 里证过。论文里印的却是加法形式，2.6992 + 0.6192·s^0.9694。加法形式在 2.51 rad/s 处增益只有 0.63，相位裕度 57.9°，实际穿越点在 1.85 rad/s。两个是不同的控制器。当年我一直以为是印刷问题，代码审计证明不是。</p>
+
+<p>证据在公开仓库 <a href="https://github.com/cnpcshangbo/vision-hovering">vision-hovering</a> 的实飞脚本里。objtrack_fopd.py 第 438 行是一个 9 阶差分方程。我把加法形式按 Oustaloup 递归逼近 N=4、频带 ωc/1000 到 100ωc、Tustin 离散化、采样周期 0.58 秒复算了一遍，系数逐个对上，最大差 0.005，是手抄四舍五入的量级。因式形式同条件复算差 21.88，排除。2019 年期刊版出现的那组新参数 Kp=4.2393、Kd=0.2431、λ=0.9855，在全部仓库文本里零命中，从未进过可执行代码。顺带把论文没报的 Oustaloup 阶数定下来了：N=4。博士论文里写的「IRID 5 阶」实现描述与实飞代码矛盾，代码和 ICUAS 2016 的描述一致。</p>
+
+<p>还有两个发现，比参数形式更影响实飞结果的解释。第一，实飞脚本的输入是未归一化的像素误差，输出被遥控开关设定的增益硬限幅，日志里是 0.4 m/s，限幅还进了 IIR 状态。仓库里 2016 年 6 月的四份日志，目标被检出的每一行，vx、vy 几乎恒为 ±0.4。也就是说控制器实际工作在双轴继电饱和状态，上一篇测的纯限幅，在实飞里不是单因素，是主导状态。第二，对照组脚本 objtrack_IOPD.py 里微分项被注释掉了，实际是纯 P 控制加同样的限幅，不是论文写的 IOPID。所以 58 对 68 像素对比的，是两个饱和中的控制器，其中一个还不是它声称的那个。这个对比不能用来支持或反驳任何关于分数阶设计的结论。</p>
+
+<p>参数矛盾也裁决了。4.2393 那组按因式形式算，在 2.51 rad/s 处增益恰好 1.0000、相位裕度恰好 60.00°、相位导数约零，它是一套自洽的等阻尼设计，同穿越频率、60° 裕度，论文给它标注的 ωc=1.2、83.9° 是错的。0.6192 为什么在各组参数里反复出现也有了源码证据：第 3 章的调参流程把 Kd 初值设为 0.6192，优化全程 Kd 不变，它在那个流程里是固定常数，不是优化结果。最大采样周期 0.933 秒那个数字，代码里写死的也是加法形式旧参数，针对的不是 2019 新组，也不是因式形式。</p>
+
+<p>三层仿真的账也对完了。OS4 非线性模型里 ITAE 优势从线性的 −71% 塌缩到 −1.4%，ITSE 反转 +41%，正文只写了「鲁棒性更强」。Simscape 的 ITAE 反转 1.2519 对 1.1825，增益鲁棒性三档全反。Gazebo 组只有因式形式才满足标注指标，论文印的是加法形式、被控对象还漏了积分环节。源码注释里有一段没进正文的话：离散化后整数阶超调减小 0.4 米、分数阶超调增大 0.4 米。当年其实已经摸到了离散化伤分数阶这件事，没有追下去。</p>
+
+<p>所以复现基线定版成两套，混用会把结论归错因。声称复现当年实飞，用加法形式加 Oustaloup N=4、0.58 秒采样、像素误差输入、输出硬限幅，对照纯 P。声称检验设计方法，用因式形式。上一篇的饱和实验用的是后者，结论对设计方法成立，不是对当年实飞的复现。</p>
+
+<p>不可考的也列清楚：58/68 那一飞用的脚本版本仓库里没有对应证据，内环固件和参数没记录，脚本周期抖动没记录，Simscape 模型内部有没有电机饱和块在二进制文件里没解包。下一篇剂量扫描继续用设计意图基线，把延迟、电机滞后、噪声的阈值测出来；实飞基线那套饱和中的控制器，留到生态验证那篇再处理。</p>
+
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 3 篇。文中论文与代码：<a href="https://doi.org/10.1109/ICUAS.2016.7502645">ICUAS 2016</a>；<a href="https://doi.org/10.1007/s11071-019-05103-5">Nonlinear Dynamics 2019</a>；<a href="https://github.com/cnpcshangbo/vision-hovering">vision-hovering</a>。</em></p>
+</div>
