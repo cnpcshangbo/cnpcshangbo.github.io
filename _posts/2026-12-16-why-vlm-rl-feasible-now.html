@@ -1,0 +1,203 @@
+---
+title: "Why VLM Reinforcement Learning Fits on One GPU Now"
+date: 2026-12-16
+permalink: /posts/2026/12/why-vlm-rl-feasible-now/
+excerpt: "It isn't that the GPU got bigger. GRPO deletes the critic, verifier rewards delete the reward model, and LoRA with the adapter-disable trick deletes the separate reference model, so a run that would have needed about 108 GB in the PPO era peaked at 13.8 GB on a 32 GB RTX 5090. The last mile landed in 2025, with a 3B instruct VLM that already follows format and frameworks shipping VLM GRPO as a ready trainer."
+tags:
+  - vision-language models
+  - reinforcement learning
+  - GRPO
+  - LoRA
+  - RTX 5090
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} table.n-table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.9rem;display:table} table.n-table th,table.n-table td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top} table.n-table th{background:#f0f0f0} @media (max-width:640px){ table.n-table{font-size:.84rem} } </style>
+<div class="lang-switch" role="group" aria-label="Language"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note" id="lang-note">Default: English. The page follows your system language on first visit; you can switch any time.</p>
+<script> (function(){ var KEY='note-vlm-rl-feasible-lang'; var stash={}; function setLang(lang){ ['en','zh'].forEach(function(l){ var el=document.querySelector('.lang-'+l); if(l===lang){ if(stash[l]){ stash[l].ph.parentNode.replaceChild(stash[l].el, stash[l].ph); delete stash[l]; } } else if(el){ var ph=document.createComment('lang-'+l); el.parentNode.replaceChild(ph, el); stash[l]={el:el, ph:ph}; } }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); var note=document.getElementById('lang-note'); if(note){ note.textContent = lang==='zh' ? '默认英语，首次访问会跟随系统语言，可随时切换。' : 'Default: English. The page follows your system language on first visit; you can switch any time.'; } document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+
+<div class="lang-en" lang="en">
+<h1>Why VLM Reinforcement Learning Fits on One GPU Now</h1>
+
+<p><em>December 16, 2026 · Bilingual research note · VLM RL counting series, note 2</em></p>
+
+<p class="lang-note">Labels: [measured] = round-1 run records, [literature] = primary sources, [estimate] = my arithmetic here.</p>
+
+<p>It isn't that the GPU got bigger. Three cuts each removed a resident model or a block of optimizer state. GRPO (DeepSeekMath, 2024) deletes the critic by using group statistics as the baseline; verifier rewards delete the reward model; LoRA plus the adapter-disable trick deletes the separate reference model and shrinks optimizer state by two orders of magnitude. PPO-era full fine-tuning needs roughly 36 bytes per parameter resident, about 108 GB for a 3B model. Our round-1 run peaked at 13.8 GB on a 32 GB RTX 5090, half of it frozen bf16 weights, with optimizer, reference, critic and reward model together under 0.5 GB. The last mile landed in 2025: a 3B instruct VLM that already follows format and carries counting priors (Qwen2.5-VL, Feb 2025), and frameworks shipping VLM GRPO as a ready trainer (EasyR1 Feb 2025, TRL v0.20 Jul 2025).</p>
+
+<h2>1. The one-sentence answer</h2>
+
+<p>It didn't work before because PPO-era training had to keep four models resident at once: policy, reference, critic, reward model. Now only one has to stay resident, and the trained parameters went from all of them to 1%. The GPU didn't change. The accounting did.</p>
+
+<h2>2. The memory bill: what's inside 13.8 GB</h2>
+
+<p>Round-1 setup [measured]: Qwen2.5-VL-3B-Instruct in bf16, LoRA r16 on the LM's q/k/v/o/gate/up/down only (29.9M trainable, vision tower frozen), TRL 1.20.0 GRPOTrainer, 8 prompts × group 8 = 64 rollouts per round, 150 steps, 4,800 rollouts, 64 minutes, peak 13.8 GB. No vLLM, no gradient checkpointing, no quantization, and CERRA's roughly 4.3 GB resident process stayed untouched.</p>
+
+<table class="n-table">
+<thead>
+<tr><th>Item</th><th>Size</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td>Frozen bf16 weights</td><td>~7.1 GB</td><td>Nominally 3B, actually about 3.7B parameters (LM about 3.09B + ViT about 0.6B), matching the 7.1 GB download size [measured]</td></tr>
+<tr><td>LoRA parameters + gradients + AdamW</td><td>~0.4 GB</td><td>29.9M trainable; a layer-by-layer count gives 29.93M, confirming LoRA sits on the LM only</td></tr>
+<tr><td>Reference model</td><td>0</td><td>Adapter-disable: switch LoRA off and that's the reference. Under PEFT, TRL doesn't load a second model</td></tr>
+<tr><td>Critic / reward model</td><td>0</td><td>GRPO's within-group statistics replace the critic; a programmatic verifier replaces the reward model</td></tr>
+<tr><td>Activations + temporary logits</td><td>~4–6 GB [estimate]</td><td>A 512² image through patch14 + 2×2 merger gives 324 visual tokens, sequence about 380, very short; SDPA doesn't materialize the attention matrix; frozen ViT activations don't enter autograd</td></tr>
+<tr><td>KV cache (generation phase)</td><td>~0.9 GB [estimate]</td><td>GQA has only 2 KV heads; it time-shares with training rather than stacking on top</td></tr>
+<tr><td>Total</td><td>~12.5–15 GB [estimate]</td><td>Measured peak 13.8 GB. The books balance</td></tr>
+</tbody>
+</table>
+
+<p>Weights are half, activation odds and ends are the other half, and the traditional big four (optimizer, reference, critic, reward) come to under 0.5 GB combined.</p>
+
+<h2>3. Against the PPO era: four models become one</h2>
+
+<p>The rule of thumb for full-parameter mixed-precision Adam training is about 16 bytes/param (bf16 weights 2 + fp32 master 4 + Adam first and second moments 8 + gradients 2). In a PPO pipeline, policy and critic both train (16 each) while reference and reward model stay frozen (2 each), for about 36 bytes/param total. For 3B that's roughly 108 GB, more than three times a 32 GB card. Full-parameter GRPO with β=0 still needs about 48 GB. GRPO + LoRA is 2 bytes/param plus small change.</p>
+
+<p>What each of the three cuts removes:</p>
+
+<p><strong>GRPO deletes the critic</strong> (<a href="https://arxiv.org/abs/2402.03300">DeepSeekMath, arXiv:2402.03300</a>, 2024-02). Sample G completions for the same prompt and use the group's reward mean and standard deviation as the baseline. The cost: every prompt needs a whole group sampled, and when there's no variance inside the group, every advantage is zero. Late in round 1, 58% of groups had zero variance [measured]. That's this cost showing up.</p>
+
+<p><strong>Verifier rewards delete the reward model.</strong> A counting reward is programmatically decidable: parse the answer, compare against ground truth, done. DeepSeek-R1 explicitly went rule-based on reasoning tasks instead of a neural RM, on the grounds that an RM is easy to hack and costs extra compute (<a href="https://arxiv.org/abs/2501.12948">arXiv:2501.12948</a>).</p>
+
+<p><strong>LoRA plus adapter-disable deletes the reference and shrinks the optimizer.</strong> Under PEFT, TRL doesn't load a reference model; it temporarily switches the adapter off and computes reference log-probs with the frozen base, so the KL term at β<sub>KL</sub>=0.01 costs zero memory. One boundary: if you continue RL from an already-SFT'd LoRA, switching the adapter off gets you the base, not the SFT policy, so the KL anchor is misplaced. Newer TRL fixes this by copying a frozen reference adapter, which still costs only about 60 MB.</p>
+
+<h2>4. Toolchain timeline: what landed in 2024–2025</h2>
+
+<table class="n-table">
+<thead>
+<tr><th>When</th><th>Event</th><th>Why it matters</th></tr>
+</thead>
+<tbody>
+<tr><td>2023-05</td><td>QLoRA (<a href="https://arxiv.org/abs/2305.14314">arXiv:2305.14314</a>)</td><td>Frozen base compressed to 4-bit without losing accuracy; a small-memory fallback</td></tr>
+<tr><td>2023-07</td><td>FlashAttention-2 (<a href="https://arxiv.org/abs/2307.08691">arXiv:2307.08691</a>)</td><td>Attention memory becomes linear; SDPA later became the default</td></tr>
+<tr><td>2024-02</td><td>GRPO (<a href="https://arxiv.org/abs/2402.03300">arXiv:2402.03300</a>)</td><td>The algorithmic source of deleting the critic</td></tr>
+<tr><td>2024-09</td><td>veRL/HybridFlow (<a href="https://arxiv.org/abs/2409.19256">arXiv:2409.19256</a>)</td><td>The cluster route; training and generation reshard in place</td></tr>
+<tr><td>2025-01</td><td>DeepSeek-R1 (<a href="https://arxiv.org/abs/2501.12948">arXiv:2501.12948</a>)</td><td>The verifier route proven; the community reproduced it at scale</td></tr>
+<tr><td>2025-02</td><td>Qwen2.5-VL technical report (<a href="https://arxiv.org/abs/2502.13923">arXiv:2502.13923</a>)</td><td>At 3B it already sees images, localizes and counts, and answers in format; 4.1T tokens of pretraining</td></tr>
+<tr><td>2025-02</td><td>EasyR1 (a VLM fork of veRL)</td><td>Qwen2.5-VL GRPO turned into a tutorial</td></tr>
+<tr><td>2025-04</td><td>Tina: 1.5B + LoRA-RL (<a href="https://arxiv.org/abs/2504.15777">arXiv:2504.15777</a>)</td><td>Early evidence that LoRA-RL is cheap</td></tr>
+<tr><td>2025-07</td><td>TRL v0.20.0 GRPOTrainer gains VLM support</td><td>The example model is exactly Qwen2.5-VL-3B-Instruct; the direct reason a single pip install runs end to end</td></tr>
+<tr><td>2025-09</td><td>LoRA Without Regret (Thinking Machines)</td><td>RL needs very little adapter capacity; rank-1 can match full-parameter (evidence from text reasoning)</td></tr>
+</tbody>
+</table>
+
+<p>Before 2023, three of the four pieces were missing: the algorithm was four-model PPO, a 3B VLM couldn't yet answer in format reliably, and on the framework side, VLM RL meant writing the whole rollout/reward/KL stack yourself. The CLIP era was more fundamental still: embeddings only, no generative instruction following, so policy gradient had nothing to grab onto.</p>
+
+<p>The evidence that a small VLM is worth sharpening is in round 1's base numbers [measured]: format rate was already 100% before training, exact accuracy only 11.0%, but MAE 1.49, and the errors were almost all systematic undercounts. It isn't that the model can't count; the calibration is off, and shifting probability mass around raises the score. Conversely, if the base had 0% format compliance or random answers, rewards inside a group would all be identical and GRPO would have no signal at all.</p>
+
+<h2>5. Why LoRA-RL works, and where the boundary is</h2>
+
+<p>Thinking Machines' argument is about information: a scalar reward per episode carries only O(1) bits, while a rank-1 adapter already has millions of parameters, so capacity is more than enough. SFT has a supervision signal at every token, so the rank it needs grows with the data. By that theory, round 1's r16/29.9M was an over-provisioned setup. Honest label: the rank-1 result comes from text math reasoning, and extrapolating it to VLM counting still needs an ablation. Two more of their findings are useful: LoRA should go on all linear layers, especially the MLP (ours does, so we're compliant), and LoRA's optimal learning rate is about 10× the full-parameter one (our 2e-5 sits in a reasonable range).</p>
+
+<p>Freezing the vision tower means training readout and calibration only, not perception. The evidence lines up [measured]: in-distribution counts 4–16 improved a lot, out-of-distribution 17–24 didn't improve at all (6% → 2%). The gain is recalibration on top of existing perceptual representations plus some prior fitting, and the ceiling is whatever information the base ViT representations already carry. To break through on extrapolation or move to real aerial imagery, vision LoRA is a bill that has to be paid. It's cheap in memory; what's expensive is perceptual layers overfitting on small data.</p>
+
+<p>What one 5090 still can't do: 7B full-parameter GRPO needs about 112 GB resident, so LoRA only; long CoT (2,000-token completions) multiplies generation volume by roughly 200×, HF generate takes hours, and vLLM becomes mandatory; and for a frontier comparison, R1-Zero used 512 H800s and 101K GPU-hours, five orders of magnitude beyond one card for one hour. Single-card GRPO is for mechanism checks and small-task calibration. It isn't reproducing capability emergence.</p>
+
+<h2>6. Memory tiers at a glance</h2>
+
+<p>Anchors: round 1 measured a 13.8 GB peak for 3B LoRA on a 32 GB card; EasyR1's full-parameter table puts BF16 GRPO at 1×24 GB for 1.5B, 1×40 GB for 3B, 4×40 GB for 7B. The rest is arithmetic extrapolation [estimate], assuming short completions, images at most 512², group 8.</p>
+
+<ul>
+<li><strong>16 GB:</strong> 3B LoRA (small micro-batch or gradient checkpointing), or 7B QLoRA.</li>
+<li><strong>24 GB:</strong> 3B LoRA comfortably, 7B LoRA feasible, 1.5B full-parameter.</li>
+<li><strong>32 GB (5090):</strong> 3B LoRA peaks at just 13.8 GB, leaving headroom for a bigger group or larger images; 7B LoRA comfortable; 3B full-parameter still not enough.</li>
+<li><strong>48 GB:</strong> 3B full-parameter borderline; 7B LoRA with long CoT + vLLM.</li>
+<li><strong>80 GB:</strong> 7B full-parameter still not roomy (needs ZeRO/offload); 32B LoRA.</li>
+</ul>
+
+<p>How to read this: LoRA and full-parameter sit about an order of magnitude apart in memory, so what each tier can run is mostly decided by whether you accept LoRA. And in RL, the cost of accepting LoRA may be close to zero. That's the root reason single-card VLM RL suddenly became common in 2025.</p>
+</div>
+
+<div class="lang-zh" lang="zh-CN">
+<h1>为什么现在单卡就能做 VLM 的 RL？</h1>
+
+<p><em>2026 年 12 月 16 日 · 双语研究笔记 · VLM RL 计数系列，第 2 篇</em></p>
+
+<p class="lang-note">标注：[实测] = Round 1 记录，[文献] = 一手出处，[估算] = 本文算术。</p>
+
+<p>不是 GPU 变大了。三刀各自砍掉了一个常驻模型或一块优化器状态。GRPO（DeepSeekMath，2024）用组内统计做 baseline，删掉 critic；verifier reward 删掉 reward model；LoRA 加 adapter-disable 技巧删掉独立的 reference 模型，并把优化器状态压小两个数量级。PPO 时代全参训练常驻约 36 bytes/param，3B 模型约 108GB。我们的 Round 1 在 32GB 的 RTX 5090 上峰值 13.8GB，其中一半是冻结的 bf16 权重，优化器、reference、critic、reward model 四项合计不到 0.5GB。最后一公里在 2025 年落地：一个已经会按格式答题、带计数先验的 3B instruct VLM（Qwen2.5-VL，2025 年 2 月），以及把 VLM GRPO 做成现成 trainer 的框架（EasyR1 2025 年 2 月，TRL v0.20 2025 年 7 月）。</p>
+
+<h2>1. 一句话答案</h2>
+
+<p>以前做不了，是因为 PPO 时代要同时驻留四个模型：policy、reference、critic、reward model。现在要驻留的只剩一个，训练的参数从全量变成 1%。GPU 没变，是账变了。</p>
+
+<h2>2. 显存账：13.8GB 里有什么</h2>
+
+<p>Round 1 配置 [实测]：Qwen2.5-VL-3B-Instruct bf16，LoRA r16 只挂 LM 的 q/k/v/o/gate/up/down（29.9M 可训练，vision tower 冻结），TRL 1.20.0 GRPOTrainer，8 prompts × group 8 = 64 rollouts/轮，150 steps，4,800 rollouts，64 分钟，峰值 13.8GB。没用 vLLM，没开 gradient checkpointing，没量化，CERRA 的约 4.3GB 常驻进程没动。</p>
+
+<table class="n-table">
+<thead>
+<tr><th>项</th><th>大小</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td>冻结权重 bf16</td><td>~7.1GB</td><td>名义 3B 实际约 3.7B 参数（LM 约 3.09B + ViT 约 0.6B），与下载体积 7.1GB [实测] 吻合</td></tr>
+<tr><td>LoRA 参数 + 梯度 + AdamW</td><td>~0.4GB</td><td>29.9M 可训练；逐层验算 29.93M，确认只挂了 LM</td></tr>
+<tr><td>Reference model</td><td>0</td><td>Adapter-disable：关掉 LoRA 就是 reference，TRL 在 PEFT 下不加载第二份模型</td></tr>
+<tr><td>Critic / reward model</td><td>0</td><td>GRPO 组内统计替代 critic；程序化 verifier 替代 reward model</td></tr>
+<tr><td>激活 + logits 临时量</td><td>~4–6GB [估算]</td><td>512² 图经 patch14 + 2×2 merger = 324 visual tokens，序列约 380，很短；SDPA 不物化注意力矩阵；冻结 ViT 激活不进 autograd</td></tr>
+<tr><td>KV cache（生成阶段）</td><td>~0.9GB [估算]</td><td>GQA 只有 2 个 KV heads；与训练分时，不叠加</td></tr>
+<tr><td>合计</td><td>~12.5–15GB [估算]</td><td>实测峰值 13.8GB，账目闭合</td></tr>
+</tbody>
+</table>
+
+<p>权重占一半，激活杂项占一半，传统四个大项（优化器、reference、critic、reward）合计不到 0.5GB。</p>
+
+<h2>3. 对照 PPO 时代：四模型变一模型</h2>
+
+<p>全参混合精度 Adam 训练的经验法则是约 16 bytes/param（bf16 权重 2 + fp32 master 4 + Adam 一二阶矩 8 + 梯度 2）。PPO 流水线里 policy 和 critic 都在训（各 16），reference 和 reward model 冻结（各 2），合计约 36 bytes/param，3B 就是约 108GB，32GB 卡差三倍多。GRPO 全参 β=0 也要约 48GB。GRPO + LoRA 是 2 bytes/param 加零头。</p>
+
+<p>三刀分别砍掉什么：</p>
+
+<p><strong>GRPO 删 critic</strong>（<a href="https://arxiv.org/abs/2402.03300">DeepSeekMath, arXiv:2402.03300</a>，2024-02）。同一 prompt 采样 G 个 completion，用组内 reward 均值/标准差做 baseline。代价是每 prompt 必须采样一组，且组内无方差时 advantage 全零。Round 1 后期 58% 组零方差 [实测] 正是这个代价的显现。</p>
+
+<p><strong>Verifier reward 删 reward model。</strong>计数 reward 是程序可判定的，解析答案与真值比对即可。DeepSeek-R1 在推理任务上明确走 rule-based reward、不用神经 RM，理由是 RM 易被 hacking 且需额外算力（<a href="https://arxiv.org/abs/2501.12948">arXiv:2501.12948</a>）。</p>
+
+<p><strong>LoRA + adapter-disable 删 reference 并压优化器。</strong>TRL 在 PEFT 下不加载 reference 模型，临时关 adapter 用冻结 base 算 reference log-probs，β<sub>KL</sub>=0.01 的 KL 项零显存成本。边界：如果从已 SFT 的 LoRA 继续 RL，关 adapter 得到的是 base 而非 SFT 策略，KL 基准错位，新版 TRL 改为复制冻结 ref adapter 解决，代价仍只是约 60MB。</p>
+
+<h2>4. 工具链时间线：2024–2025 落地了什么</h2>
+
+<table class="n-table">
+<thead>
+<tr><th>时间</th><th>事件</th><th>意义</th></tr>
+</thead>
+<tbody>
+<tr><td>2023-05</td><td>QLoRA（<a href="https://arxiv.org/abs/2305.14314">arXiv:2305.14314</a>）</td><td>冻结 base 压 4-bit 不掉点，小显存后备</td></tr>
+<tr><td>2023-07</td><td>FlashAttention-2（<a href="https://arxiv.org/abs/2307.08691">arXiv:2307.08691</a>）</td><td>注意力显存线性化，SDPA 后来成为默认</td></tr>
+<tr><td>2024-02</td><td>GRPO（<a href="https://arxiv.org/abs/2402.03300">arXiv:2402.03300</a>）</td><td>删 critic 的算法源头</td></tr>
+<tr><td>2024-09</td><td>veRL/HybridFlow（<a href="https://arxiv.org/abs/2409.19256">arXiv:2409.19256</a>）</td><td>集群路线，训练/生成原地 reshard</td></tr>
+<tr><td>2025-01</td><td>DeepSeek-R1（<a href="https://arxiv.org/abs/2501.12948">arXiv:2501.12948</a>）</td><td>Verifier 路线被证明，社区大规模复现</td></tr>
+<tr><td>2025-02</td><td>Qwen2.5-VL 技术报告（<a href="https://arxiv.org/abs/2502.13923">arXiv:2502.13923</a>）</td><td>3B 就已会看图、定位计数、按格式答题，4.1T tokens 预训练</td></tr>
+<tr><td>2025-02</td><td>EasyR1（veRL 的 VLM fork）</td><td>Qwen2.5-VL GRPO 教程化</td></tr>
+<tr><td>2025-04</td><td>Tina：1.5B + LoRA-RL（<a href="https://arxiv.org/abs/2504.15777">arXiv:2504.15777</a>）</td><td>LoRA-RL 低成本早期实证</td></tr>
+<tr><td>2025-07</td><td>TRL v0.20.0 GRPOTrainer 支持 VLM</td><td>示例模型正是 Qwen2.5-VL-3B-Instruct，pip install 一把跑通的直接原因</td></tr>
+<tr><td>2025-09</td><td>LoRA Without Regret（Thinking Machines）</td><td>RL 只需极低 adapter 容量，rank-1 可匹配全参（文本推理证据）</td></tr>
+</tbody>
+</table>
+
+<p>2023 年以前四样缺三样：算法是四模型 PPO，3B VLM 还不会稳定按格式答题，框架上 VLM 的 RL 要自己写 rollout/reward/KL 全套。CLIP 时代更根本：它只有 embedding 没有生成式指令跟随，policy gradient 无从下手。</p>
+
+<p>小 VLM 够格被 sharpen 的证据在 Round 1 的 base 表现里 [实测]：format rate 训练前就 100%，exact 只有 11.0% 但 MAE 1.49、错误几乎全是系统性少计。不是不会数，是标定偏了，概率质量挪一挪就涨。反之 base 若 format 0% 或答案随机，组内 reward 全同，GRPO 直接没信号。</p>
+
+<h2>5. LoRA-RL 为什么有效，边界在哪</h2>
+
+<p>Thinking Machines 的论证是信息量：每 episode 的标量 reward 只携带 O(1) bits，rank-1 adapter 已有数百万参数，容量绰绰有余；SFT 每 token 都有监督信号，需要的 rank 随数据量增长。Round 1 的 r16/29.9M 按这个理论是过剩配置。诚实标注：rank-1 结论来自文本数学推理，外推到 VLM 计数待消融验证。另两个有用结论：LoRA 要挂所有线性层尤其 MLP（我们挂了，符合）；LoRA 最优学习率约为全参 10 倍（我们 2e-5 在合理区间）。</p>
+
+<p>Vision tower 冻结等于只训读出与标定、不训感知。证据与此一致 [实测]：分布内 4–16 大幅提升，分布外 17–24 毫无改善（6% → 2%）。增益是已有感知表征上的重标定加部分先验拟合，上限就是 base ViT 表征里已有的信息。想突破外推或迁真实航拍，vision LoRA 是必须付的账，显存上不贵，贵的是小数据下感知层过拟合。</p>
+
+<p>单张 5090 仍然做不了的：7B 全参 GRPO 约 112GB 驻留，只能 LoRA；长 CoT（2,000 tokens completion）生成量涨约 200 倍，HF generate 要数小时量级，必须上 vLLM；前沿对照是 R1-Zero 的 512 张 H800、101K GPU-hours，与单卡 1 小时差 5 个数量级。单卡 GRPO 的定位是机制验证与小任务标定，不是复现能力涌现。</p>
+
+<h2>6. 显存档位速查</h2>
+
+<p>锚点：Round 1 实测 32GB 卡 3B LoRA 峰值 13.8GB；EasyR1 全参表 BF16 GRPO 1.5B 需 1×24GB、3B 需 1×40GB、7B 需 4×40GB。其余为算术外推 [估算]，假设短 completion、图 ≤512²、group 8。</p>
+
+<ul>
+<li><strong>16GB：</strong>3B LoRA（小 micro-batch 或 gradient checkpointing）或 7B QLoRA。</li>
+<li><strong>24GB：</strong>3B LoRA 舒适，7B LoRA 可行，1.5B 全参。</li>
+<li><strong>32GB（5090）：</strong>3B LoRA 峰值仅 13.8GB，余量可加 group 或更大图；7B LoRA 舒适；3B 全参仍不够。</li>
+<li><strong>48GB：</strong>3B 全参临界，7B LoRA 长 CoT + vLLM。</li>
+<li><strong>80GB：</strong>7B 全参仍不宽裕（需 ZeRO/offload），32B LoRA。</li>
+</ul>
+
+<p>读法：LoRA 与全参之间隔着约一个数量级显存，每个档位能跑什么主要由是否接受 LoRA 决定。而 RL 场景接受 LoRA 的代价可能接近零，这正是单卡 VLM-RL 在 2025 年突然普遍的根本原因。</p>
+</div>

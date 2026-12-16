@@ -1,0 +1,253 @@
+---
+title: "Has Anyone Taught a VLM to Count Vehicles with RL? Prior Art and What to Steal"
+date: 2026-12-16
+permalink: /posts/2026/12/vlm-rl-counting-prior-art/
+excerpt: "As of December 16, 2026, nobody seems to have trained a vision-language model with verifiable-reward RL specifically to count vehicles and reported exact accuracy or MAE. The nearest work is crowd counting, referring-expression counting, a small pointing-CoT study, and UAV aerial VQA. Those neighbours still tell us a lot: binary exact rewards are too sparse, shaped rewards fix sparsity but steer bias, pointing enumeration is the strongest auditable structure but comes from SFT data rather than RL emergence, and entropy collapse is structural to GRPO."
+tags:
+  - vision-language models
+  - reinforcement learning
+  - GRPO
+  - vehicle counting
+  - pointing
+toc: false
+---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} table.n-table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.9rem;display:table} table.n-table th,table.n-table td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top} table.n-table th{background:#f0f0f0} @media (max-width:640px){ table.n-table{font-size:.84rem} } </style>
+<div class="lang-switch" role="group" aria-label="Language"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<p class="lang-note" id="lang-note">Default: English. The page follows your system language on first visit; you can switch any time.</p>
+<script> (function(){ var KEY='note-vlm-rl-counting-lang'; var stash={}; function setLang(lang){ ['en','zh'].forEach(function(l){ var el=document.querySelector('.lang-'+l); if(l===lang){ if(stash[l]){ stash[l].ph.parentNode.replaceChild(stash[l].el, stash[l].ph); delete stash[l]; } } else if(el){ var ph=document.createComment('lang-'+l); el.parentNode.replaceChild(ph, el); stash[l]={el:el, ph:ph}; } }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); var note=document.getElementById('lang-note'); if(note){ note.textContent = lang==='zh' ? '默认英语，首次访问会跟随系统语言，可随时切换。' : 'Default: English. The page follows your system language on first visit; you can switch any time.'; } document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); try{ localStorage.setItem(KEY, lang); }catch(e){} } function initial(){ try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); }); }); if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+
+<div class="lang-en" lang="en">
+<h1>Has Anyone Taught a VLM to Count Vehicles with RL? Prior Art and What to Steal</h1>
+<p><em>December 16, 2026 · Bilingual research note · VLM RL counting series, note 1</em></p>
+
+<p>We searched for prior work using reinforcement learning to teach vision-language models to count vehicles. As of December 16, 2026, that specific literature is essentially empty: no paper trains a VLM with verifiable-reward RL (GRPO/R1-style) on vehicle counting and reports exact accuracy or MAE. The nearest neighbours are crowd counting (CrowdVLM-R1), referring-expression counting (REC-RL), a small pointing-CoT counting study, and UAV aerial VQA where counting is one of eight subtasks. The transferable consensus from those neighbours is clear, though. Binary exact rewards are too sparse. Shaped rewards fix sparsity but steer bias. Pointing enumeration is the strongest auditable structure, but it comes from SFT data rather than RL emergence, and entropy collapse is structural to GRPO, with dynamic sampling the best-evidenced fix. Our round-1 run (Qwen2.5-VL-3B LoRA GRPO on synthetic top-down traffic scenes, exact accuracy 11.0% to 63.5%, no reasoning emergence, entropy 0.33 to 0.037, bias overshoot, no extrapolation to 17–24 vehicles) sits where this literature predicts. It doesn't surprise us.</p>
+
+<h2>1. Prior art: vehicle-specific RL is a blank, general counting RL has four comparable papers</h2>
+
+<p>Several rounds of searching (vehicle counting paired with terms like GRPO, RL, VLM and traffic) turned up three kinds of work: driving VLAs using GRPO for rule compliance, traffic anomaly understanding, and UAV aerial VQA with counting as one of eight subtasks. None of them makes counting vehicles itself the main verifiable-reward RL task and reports exact accuracy or MAE. The mature vehicle-counting literature is detection-based (detectors on CARPK/PUCPR+) or density regression. It doesn't go through a VLM plus RL at all.</p>
+
+<p>That's a double-edged result for us. If synthetic top-down to real aerial transfer works, it's genuinely new ground. But the recipe can only be borrowed by analogy from neighbouring tasks; we can't cite anyone as having validated it.</p>
+
+<table class="n-table">
+<thead>
+<tr><th>Method</th><th>Model</th><th>Data</th><th>Reward</th><th>Key numbers (as reported)</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>CrowdVLM-R1 / FGRPR</td><td>Qwen2.5-VL-3B/7B</td><td>5 crowd counting sets + 1 OOD</td><td>Fuzzy precision reward (continuous in the error)</td><td>Binary 0/1 GRPO is worse than SFT; the fuzzy reward beats SFT and GPT-4o in-domain</td><td><a href="https://arxiv.org/abs/2504.03724">arXiv:2504.03724</a></td></tr>
+<tr><td>REC-RL</td><td>Qwen2.5-VL-3B/7B</td><td>Referring-expression counting, only 2,000 training examples</td><td>Range interval + Gaussian precision reward</td><td>3B MAE 5.48, against FGRPR 5.65 and base 9.24</td><td><a href="https://arxiv.org/abs/2605.16460">arXiv:2605.16460</a></td></tr>
+<tr><td>Explainable CoT Counting (Waterloo)</td><td>Qwen2.5-VL-3B + LoRA</td><td>Augmented TallyQA, 1,000 train / 100 eval</td><td>Six in all: format, points (Hungarian matching) and consistency, plus count and two more</td><td>Counting 34.84% → 67.94%, pointing 2.73% → 92.62%; small sample, single seed, so the evidence is weak</td><td><a href="https://openjournals.uwaterloo.ca/vsl/article/view/7124">Waterloo journal</a></td></tr>
+<tr><td>UAV-VL-R1</td><td>Qwen2-VL-2B, SFT + multi-stage GRPO</td><td>HRVQA-VL, 50,019 examples, 8 tasks including counting</td><td>Format + accuracy, three-stage curriculum</td><td>Zero-shot overall accuracy improves a lot (the exact definition needs the original paper); no separate vehicle-count MAE</td><td><a href="https://arxiv.org/abs/2508.11196">arXiv:2508.11196</a></td></tr>
+<tr><td>Our round 1</td><td>Qwen2.5-VL-3B + LoRA r16</td><td>Synthetic top-down traffic, 4–16 vehicles</td><td>0.1 format + 1.0/0.4/0.15 piecewise shaping</td><td>Held-out exact 11.0% → 63.5%, MAE 1.49 → 0.39; OOD 17–24 exact 6% → 2%</td><td>This note</td></tr>
+</tbody>
+</table>
+
+<p>The Waterloo paper is the closest match to what we're doing: same model, same LoRA setup, same pointing enumeration. Its most useful part is the ablation. A single-component reward always gets exploited. Reward only the count and no points come out; reward only the points and the model puts several points on one object while counting collapses to 0.69%. Only the combined reward gets count and pointing at the same time. That supports our round-2 reward structure (exact + point-F1 + consistency + format), and it also warns us that if the point-F1 weight is too high we'll replay their failure: points right, count broken.</p>
+
+<p>Three non-RL references set the ceiling. Molmo/PixMo made count-by-pointing state of the art with SFT on 2.3M pointing annotations, which proves the pointing structure works, but it runs on data scale rather than RL (<a href="https://arxiv.org/abs/2409.17146">arXiv:2409.17146</a>). Qwen2.5-VL itself lists grounding and pointing among its pretraining objectives, counting included, so the 3B base isn't a blank sheet; pointing behaviour already exists in the distribution at low probability (<a href="https://arxiv.org/abs/2502.13923">arXiv:2502.13923</a>). Detector approaches like CountGD still have MAE in the single or double digits on the large-count range of FSC-147, which says a VLM direct answer can only win in the small-count sweet spot. Our 4–16 range is the right choice, but the conclusion won't extrapolate to dense scenes (<a href="https://arxiv.org/abs/2407.04619">arXiv:2407.04619</a>).</p>
+
+<h2>2. Pointing is the best-evidenced structure, but it needs seeding, not emergence</h2>
+
+<p>There are four paradigms on the table. Direct answer is what round 1 did: cheap, but you can't audit it. Point-then-count is auditable and structurally supports extrapolation, at the cost of longer sequences and a real risk of format mimicry. Mark-then-count (Set-of-Mark) outsources localisation to a segmentation model, and its gains rest on GPT-4V-level ability to read the marks; a 3B model may not read them at all (<a href="https://arxiv.org/abs/2310.11441">arXiv:2310.11441</a>). Detector and density methods have the highest accuracy ceiling, but they aren't language models.</p>
+
+<p>Vision-R1 and VL-Rethinker agree on the key point: structured reasoning doesn't emerge from the reward on its own. Vision-R1 cold-starts with 200K CoT examples of SFT before GRPO, and even then GRPO compresses reasoning by default (they call it the overthinking optimization problem), so the length limit has to be relaxed gradually (<a href="https://arxiv.org/abs/2503.06749">arXiv:2503.06749</a>). VL-Rethinker's self-reflection is injected artificially through forced rethinking (<a href="https://arxiv.org/abs/2504.08837">arXiv:2504.08837</a>). DeepSeek-R1-Zero's emergence is real, but look at the conditions: a 671B MoE base, 10,400 steps, 32k sequence length (<a href="https://arxiv.org/abs/2501.12948">arXiv:2501.12948</a>). We're at 3B LoRA and 150 steps, three orders of magnitude away. No emergence in round 1 is exactly what you'd expect, seeding round 2 with oracle SFT before GRPO matches the literature's best practice, and expectations for the no-seed probe should stay low.</p>
+
+<p>There's an auditing problem too. An outcome-only reward lets reasoning and answer drift apart: the box can be right while the reasoning points at a different object. Reporting point-F1 and consistency together isn't decoration; it's the only audit we have against that drift. If exact accuracy is high and F1 is low, the conclusion has to be format mimicry.</p>
+
+<h2>3. Reward design: the shape of the shaping decides the direction of the bias</h2>
+
+<p>When counts are large and successes are sparse, shaping is necessary. CrowdVLM-R1's binary reward losing to SFT is the most direct evidence. When counts are small and exact answers are reachable, shaping costs you bias. Suppose the base model tends to undercount. Under symmetric partial credit, shifting the whole prediction distribution up by one has positive expected reward, so the gradient keeps pushing the distribution right until the +1 errors overtake the −1 errors. Round 1 produced 55 errors of +1 against 14 of −1, which is consistent with that mechanism. Exact-only rewards aren't a silver bullet either; they buy you sparse signal and zero-variance groups arriving earlier.</p>
+
+<p>Our ranking of compromise shapes, in priority order: Gaussian precision reward (exp(−err²/2σ²), with σ scaled by the true count, the REC-RL route) first, then range-then-answer (report an interval, then the exact number, so bias shows up in interval coverage), and asymmetric hand-made shaping last, because it hard-codes a bias direction into the reward and that direction can flip under transfer.</p>
+
+<h2>4. Entropy collapse is structural, and the fixes rank clearly by evidence</h2>
+
+<p>Cui et al. explain it through covariance: tokens the reward model already likes necessarily reduce entropy, and RLVR mostly samples high-probability tokens, so entropy falling monotonically is structural rather than a tuning mistake (<a href="https://arxiv.org/abs/2505.22617">arXiv:2505.22617</a>). Round 1's completions are only about 8.5 tokens and the core decision is a single digit token, so entropy going 0.33 → 0.037 just means the digit distribution became nearly deterministic. The 58% zero-variance groups are the same thing seen from the other side.</p>
+
+<p>Ranked by strength of evidence, the fixes look like this:</p>
+
+<table class="n-table">
+<thead>
+<tr><th>Fix</th><th>Evidence</th><th>Fit for us</th></tr>
+</thead>
+<tbody>
+<tr><td>Dynamic sampling (DAPO: oversample and filter out prompts that are all-correct or all-wrong)</td><td>One of DAPO's four techniques, with the largest ablation contribution; VL-Rethinker's selective replay independently validates the same family of idea (<a href="https://arxiv.org/abs/2503.14476">arXiv:2503.14476</a>)</td><td>Highest. It targets the 58% zero-variance groups directly, changes only the sampling layer and not the loss, and our synthetic data is cheap to generate</td></tr>
+<tr><td>Clip-higher (asymmetric clip, ε_high = 0.28)</td><td>Supported by the DAPO ablation</td><td>High. One line of configuration, and it stacks with dynamic sampling</td></tr>
+<tr><td>Dr. GRPO: drop std and length normalization</td><td>Removes difficulty and length bias (<a href="https://arxiv.org/abs/2503.20783">arXiv:2503.20783</a>)</td><td>The pointing arm's length grows with the count, so length bias would systematically punish large-count trajectories. We should use it</td></tr>
+<tr><td>Entropy bonus / adaptive entropy</td><td>Cui et al.: a coefficient of 0.01 explodes, 0.005 preserves entropy but doesn't beat the baseline</td><td>The most fragile option. Round 2's entropy arm is testing it; if it fails, we shelve it instead of hill-climbing the coefficient</td></tr>
+<tr><td>β_KL constraint</td><td>Both DAPO and Dr. GRPO remove the KL term</td><td>Our β = 0.01 is ten times R1-Zero's. Round 3 should test β = 0</td></tr>
+</tbody>
+</table>
+
+<p>So the round-3 entropy plan should be the trio of dynamic sampling, clip-higher, and β_KL = 0.</p>
+
+<h2>5. The sharpening critique: read 11% → 63.5% through pass@k</h2>
+
+<p>Yue et al. (NeurIPS 2025 oral) found the same pattern across math and code as well as visual tasks: RLVR wins at pass@1 and loses at large-k pass@k, while distillation is what actually expands the boundary (<a href="https://arxiv.org/abs/2504.13837">arXiv:2504.13837</a>). For counting the implication is direct. Round 1 most likely sharpened correct counting paths that already existed in the base model at low probability into the mode, and entropy collapse and bias overshoot, together with failed extrapolation, are three faces of that one phenomenon. Oracle SFT seeding is distillation in essence, with the scene generator as teacher, and under this framework it's more likely than GRPO to expand the boundary. That means the round-2 minus round-1 difference is the net contribution of RL. Round 3 should add a pass@1/8/32 audit comparing base and SFT against GRPO; otherwise greedy exact accuracy will systematically overstate what RL did.</p>
+
+<p>Don't expect reward design to fix extrapolation either. The arithmetic length-generalization literature shows extrapolation failing steeply without priming, and a small number of target-range priming examples unlocking it (<a href="https://arxiv.org/abs/2306.15400">arXiv:2306.15400</a>). Translated to counting: train mostly on 4–16 and mix in 2–5% of 17–32 priming examples. That's cheaper than widening the whole distribution and it protects accuracy better. Pointing gives us the enumeration structure, but a sequence longer than 16 points is still a length the model has never seen, so length extrapolation can still jam.</p>
+
+<h2>6. Choosing benchmarks and a transfer test</h2>
+
+<p>CountBench (540 images) and TallyQA have been public for years, so contamination risk is high; they're sanity checks only. What we should actually build is a two-source crop test from CARPK (aerial parking lots, 1,448 images, fully box-annotated, <a href="https://arxiv.org/abs/1707.05972">arXiv:1707.05972</a>) and VisDrone (urban-street drone footage, vehicle classes convertible to counts, <a href="https://arxiv.org/abs/2001.06303">arXiv:2001.06303</a>). Tile the crops into 4–16 and 17–24 bands, use box centres as point ground truth so F1 is computable, and include a detector baseline. The two sources have domain gaps pointing in different directions, which lets us separate "can't learn real texture" from "can't learn street semantics". A small, clean, self-built real test, even 200 hand-labelled images, carries more evidential weight than a public leaderboard number.</p>
+
+<h2>7. What round 3 should steal, in order</h2>
+
+<ol>
+<li>Dynamic sampling + clip-higher + β_KL = 0 against zero-variance groups and entropy collapse, replacing the entropy-bonus route.</li>
+<li>A CARPK + VisDrone crop transfer test. Measure the gap before deciding how much to invest; this decides the narrative level of the whole program.</li>
+<li>Priming-style extrapolation (mostly 4–16, with 2–5% of 17–32 mixed in) and a Gaussian reward in place of hand-made piecewise shaping.</li>
+<li>A pass@k and coverage audit to separate sharpening from genuine learning.</li>
+<li>Dr. GRPO's removal of std normalization, plus token-level loss, for the pointing arm.</li>
+</ol>
+
+<p>What not to copy: entropy-bonus coefficient tuning, a six-component everything reward, big-model R1 hyperparameters (G = 16, 32k length), CountBench scores as a headline, and pushing synthetic accuracy to 90% before talking about transfer. The sharpening framework predicts that the higher synthetic accuracy goes, the narrower coverage gets, so transfer work should start while we're in the 63–75% range.</p>
+
+<h2>8. Round 1 results and the round-2 design</h2>
+
+<p>Round 1 is done, and its numbers are the ones quoted throughout this note. On held-out synthetic scenes with 4–16 vehicles, exact accuracy went from 11.0% to 63.5% and MAE from 1.49 to 0.39. Entropy fell from 0.33 to 0.037. The errors skewed upward, 55 cases of +1 against 14 of −1, and out-of-distribution scenes with 17–24 vehicles got worse rather than better, exact accuracy 6% → 2%. One limitation hangs over all of it: the scenes are synthetic. Nothing in round 1 says what happens on real aerial imagery.</p>
+
+<p>Round 2 was pre-registered and is running as of December 16, 2026. The main arm seeds pointing enumeration with SFT first and then applies GRPO, which is the order the literature in section 2 points to. Around it sit an entropy-fix arm, an exact-only reward arm, a no-seed emergence probe, and an expanded-range arm, all evaluated on a fresh held-out set that none of the arms trained on. We fixed the criteria before running anything: point-to-count consistency of at least 90%, point F1 of at least 0.80, and out-of-distribution exact accuracy of at least 20% before we call any of it genuine reasoning rather than format mimicry. There are no round-2 results yet, and this note doesn't invent any; the numbers will land in a later note in this series.</p>
+
+<h2>References</h2>
+
+<ul>
+<li>DeepSeek-R1 <a href="https://arxiv.org/abs/2501.12948">arXiv:2501.12948</a></li>
+<li>Vision-R1 <a href="https://arxiv.org/abs/2503.06749">arXiv:2503.06749</a></li>
+<li>VL-Rethinker <a href="https://arxiv.org/abs/2504.08837">arXiv:2504.08837</a></li>
+<li>DAPO <a href="https://arxiv.org/abs/2503.14476">arXiv:2503.14476</a></li>
+<li>Dr. GRPO <a href="https://arxiv.org/abs/2503.20783">arXiv:2503.20783</a></li>
+<li>Entropy mechanism (Cui et al.) <a href="https://arxiv.org/abs/2505.22617">arXiv:2505.22617</a></li>
+<li>Beyond the 80/20 Rule <a href="https://arxiv.org/abs/2506.01939">arXiv:2506.01939</a></li>
+<li>Yue et al., sharpening <a href="https://arxiv.org/abs/2504.13837">arXiv:2504.13837</a></li>
+<li>CrowdVLM-R1 <a href="https://arxiv.org/abs/2504.03724">arXiv:2504.03724</a></li>
+<li>REC-RL <a href="https://arxiv.org/abs/2605.16460">arXiv:2605.16460</a></li>
+<li>Explainable CoT Counting <a href="https://openjournals.uwaterloo.ca/vsl/article/view/7124">Waterloo journal</a></li>
+<li>UAV-VL-R1 <a href="https://arxiv.org/abs/2508.11196">arXiv:2508.11196</a></li>
+<li>Molmo/PixMo <a href="https://arxiv.org/abs/2409.17146">arXiv:2409.17146</a></li>
+<li>Set-of-Mark <a href="https://arxiv.org/abs/2310.11441">arXiv:2310.11441</a></li>
+<li>CountGD <a href="https://arxiv.org/abs/2407.04619">arXiv:2407.04619</a></li>
+<li>Teaching CLIP to Count <a href="https://arxiv.org/abs/2302.12066">arXiv:2302.12066</a></li>
+<li>CARPK <a href="https://arxiv.org/abs/1707.05972">arXiv:1707.05972</a></li>
+<li>VisDrone <a href="https://arxiv.org/abs/2001.06303">arXiv:2001.06303</a></li>
+<li>Qwen2.5-VL <a href="https://arxiv.org/abs/2502.13923">arXiv:2502.13923</a></li>
+<li>Length generalization <a href="https://arxiv.org/abs/2306.15400">arXiv:2306.15400</a></li>
+</ul>
+</div>
+
+<div class="lang-zh" lang="zh-CN">
+<h1>用 RL 教 VLM 数车，之前有人做过吗？先行工作与可借鉴之处</h1>
+<p><em>2026 年 12 月 16 日 · 双语研究笔记 · VLM RL 数车系列，第 1 篇</em></p>
+
+<p>我们检索了用强化学习教视觉语言模型数车辆的先行工作。截至 2026 年 12 月 16 日，这块文献基本是空的：没有论文用 verifiable-reward RL（GRPO/R1 式）训练 VLM 做车辆计数并报告 exact accuracy 或 MAE。最接近的邻居是人群计数（CrowdVLM-R1）、指代表达计数（REC-RL）、一篇小的 pointing-CoT 计数研究，以及把计数放进八个子任务之一的 UAV 航拍 VQA。不过这些邻居能迁移过来的共识很清楚。Binary exact reward 太稀疏。Shaped reward 能解决稀疏，但会把 bias 往一个方向推。Pointing enumeration 是证据最强的可审计结构，但它来自 SFT 数据，不靠 RL 涌现。Entropy collapse 是 GRPO 的结构性现象，dynamic sampling 是目前证据最好的修法。我们的 Round 1（Qwen2.5-VL-3B LoRA GRPO，synthetic top-down 交通场景，exact accuracy 11.0% 到 63.5%，没有 reasoning 涌现，entropy 0.33 到 0.037，bias overshoot，17–24 辆外推失败）正好落在这批文献预测的位置上，不出所料。</p>
+
+<h2>1. 先行工作：数车专用 RL 是空白，通用 counting RL 有四篇可比</h2>
+
+<p>多轮检索（vehicle counting 加 GRPO/RL/VLM/traffic 等组合）命中的是三类东西：驾驶 VLA 用 GRPO 做规则合规、traffic anomaly 理解、UAV 航拍 VQA 把 counting 放进八个子任务。没有一篇把数车辆本身作为 verifiable-reward RL 主任务并报 exact/MAE。车辆计数的成熟文献是 detection-based（CARPK/PUCPR+ 上的 detector）和 density regression，不走 VLM+RL。</p>
+
+<p>这对我们是双刃。Synthetic top-down 到 real aerial 的 transfer 若做出来，是真空白；但 recipe 只能从邻近任务类比迁移，不能引前人已验证。</p>
+
+<table class="n-table">
+<thead>
+<tr><th>方法</th><th>模型</th><th>数据</th><th>Reward</th><th>关键数字（论文报告）</th><th>来源</th></tr>
+</thead>
+<tbody>
+<tr><td>CrowdVLM-R1 / FGRPR</td><td>Qwen2.5-VL-3B/7B</td><td>5 个 crowd counting 集 + 1 OOD</td><td>Fuzzy precision reward（按误差连续给分）</td><td>Binary 0/1 GRPO 不如 SFT；fuzzy reward 反超 SFT 与 GPT-4o（in-domain）</td><td><a href="https://arxiv.org/abs/2504.03724">arXiv:2504.03724</a></td></tr>
+<tr><td>REC-RL</td><td>Qwen2.5-VL-3B/7B</td><td>Referring expression counting，仅 2,000 train</td><td>Range interval + Gaussian precision reward</td><td>3B MAE 5.48；对比 FGRPR 5.65、base 9.24</td><td><a href="https://arxiv.org/abs/2605.16460">arXiv:2605.16460</a></td></tr>
+<tr><td>Explainable CoT Counting (Waterloo)</td><td>Qwen2.5-VL-3B + LoRA</td><td>Augmented TallyQA，train 1,000 / eval 100</td><td>六分量：format + points（Hungarian 匹配）+ consistency + count 等</td><td>Counting 34.84% → 67.94%，pointing 2.73% → 92.62%；小样本单 seed，证据等级低</td><td><a href="https://openjournals.uwaterloo.ca/vsl/article/view/7124">Waterloo journal</a></td></tr>
+<tr><td>UAV-VL-R1</td><td>Qwen2-VL-2B，SFT + 多阶段 GRPO</td><td>HRVQA-VL 50,019 条，8 任务含 counting</td><td>Format + accuracy，三阶段 curriculum</td><td>Zero-shot 整体准确率大幅提升（口径须读原文）；不单独报 vehicle count MAE</td><td><a href="https://arxiv.org/abs/2508.11196">arXiv:2508.11196</a></td></tr>
+<tr><td>我们 Round 1</td><td>Qwen2.5-VL-3B + LoRA r16</td><td>Synthetic top-down traffic，4–16 辆</td><td>0.1 format + 1.0/0.4/0.15 分段 shaping</td><td>Held-out exact 11.0% → 63.5%，MAE 1.49 → 0.39；OOD 17–24 exact 6% → 2%</td><td>本文</td></tr>
+</tbody>
+</table>
+
+<p>与我们最同构的是 Waterloo 那篇：同模型、同 LoRA、同 pointing enumeration。它最有价值的是 ablation。单分量 reward 必被 exploit：只奖 count 则不出 points，只奖 points 则一物多点、counting 崩到 0.69%。组合 reward 才同时拿到 count 与 pointing。这支持 Round 2 的 reward 结构（exact + point-F1 + consistency + format），也警告 point-F1 权重过高会重演 points 对、count 崩。</p>
+
+<p>非 RL 的上限参照有三个。Molmo/PixMo 用 2.3M pointing annotations 的 SFT 数据把 count-by-pointing 做成 SOTA，证明 pointing 结构有效，但靠数据规模不靠 RL（<a href="https://arxiv.org/abs/2409.17146">arXiv:2409.17146</a>）。Qwen2.5-VL 本身把 grounding/pointing/counting 列为预训练目标，3B base 不是白纸，pointing 行为以低概率存在于分布里（<a href="https://arxiv.org/abs/2502.13923">arXiv:2502.13923</a>）。CountGD 这类 detector 路线在 FSC-147 大 count 区间 MAE 仍是个位数到两位数，说明 VLM direct answer 只能打小 count 甜区。我们的 4–16 区间选对了，但结论不能外推到密集场景（<a href="https://arxiv.org/abs/2407.04619">arXiv:2407.04619</a>）。</p>
+
+<h2>2. Pointing 是证据最强的结构，但靠播种不靠涌现</h2>
+
+<p>四种范式：direct answer（Round 1，便宜但不可审计）、point-then-count（可审计、结构上支持外推，但序列变长且有 format mimicry 风险）、mark-then-count（Set-of-Mark 把定位外包给分割模型，增益建立在 GPT-4V 级读标记能力上，3B 未必读得懂，<a href="https://arxiv.org/abs/2310.11441">arXiv:2310.11441</a>）、detector/density（精度天花板最高，但不是语言模型）。</p>
+
+<p>Vision-R1 和 VL-Rethinker 的结论一致：结构化 reasoning 不会从 reward 里自发涌现。Vision-R1 用 200K CoT 数据 cold-start SFT 后才 GRPO，还发现 GRPO 默认把 reasoning 压短（overthinking optimization problem），需要渐进放宽长度（<a href="https://arxiv.org/abs/2503.06749">arXiv:2503.06749</a>）。VL-Rethinker 的 self-reflection 靠 forced rethinking 人工注入（<a href="https://arxiv.org/abs/2504.08837">arXiv:2504.08837</a>）。DeepSeek-R1-Zero 的 emergence 是真的，但条件是 671B MoE base、10,400 steps、32k 长度（<a href="https://arxiv.org/abs/2501.12948">arXiv:2501.12948</a>），与我们 3B LoRA、150 steps 差三个数量级。Round 1 没涌现是预期内，Round 2 的 oracle SFT 播种再 GRPO 与文献最佳实践一致，无播种探针的预期应该放低。</p>
+
+<p>还有一个审计问题。Outcome-only reward 会让 reasoning 与 answer 脱钩（thinking drift），框对了但 reasoning 指向别的物体。Point-F1 加 consistency 双报不是装饰，是防 drift 的唯一审计手段。Exact 高、F1 低，结论必须是 format mimicry。</p>
+
+<h2>3. Reward 设计：shaping 的形状决定 bias 方向</h2>
+
+<p>大 count、成功稀疏时 shaping 必需，CrowdVLM-R1 的 binary 不如 SFT 是最直接证据。小 count、exact 可达时 shaping 的代价是 bias：base 倾向少计时，对称 partial credit 下把预测分布整体 +1 平移的期望收益为正，梯度持续推分布右移，直到 +1 错误反超。Round 1 的 +1 错误 55 次对 −1 错误 14 次与这个机制一致。Exact-only 不是银弹，它换来 sparse signal 和 zero-variance groups 更早出现。</p>
+
+<p>折中形状按优先级排：Gaussian precision reward（exp(−err²/2σ²)，σ 随真值缩放，REC-RL 路线）在前，其次 range-then-answer（先报区间再报 exact，bias 在区间覆盖率上显形），非对称手工 shaping 最后，因为它把 bias 方向写死进 reward，transfer 时方向可能翻转。</p>
+
+<h2>4. Entropy collapse 是结构性的，fix 证据排序明确</h2>
+
+<p>Cui et al. 给出协方差解释：奖励模型本来就喜欢的 token 必然降 entropy，RLVR 采样到的多是高概率 token，所以 entropy 单调下降是结构现象，不是调参失误（<a href="https://arxiv.org/abs/2505.22617">arXiv:2505.22617</a>）。Round 1 的 completion 只有约 8.5 tokens，核心决策是一个数字 token，entropy 0.33 → 0.037 就是数字分布几乎确定化。58% zero-variance groups 是同一件事的另一面。</p>
+
+<p>Fix 按证据强度排序：</p>
+
+<table class="n-table">
+<thead>
+<tr><th>Fix</th><th>证据</th><th>对我们的适用性</th></tr>
+</thead>
+<tbody>
+<tr><td>Dynamic sampling（DAPO：过采样滤掉全对/全错 prompt）</td><td>DAPO 四技术之一，ablation 贡献最大；VL-Rethinker 的 selective replay 独立验证同族思路（<a href="https://arxiv.org/abs/2503.14476">arXiv:2503.14476</a>）</td><td>最高。直接对症 58% zero-variance，采样层改动不动 loss，synthetic 数据生成便宜</td></tr>
+<tr><td>Clip-higher（ε_high = 0.28 非对称 clip）</td><td>DAPO ablation 支持</td><td>高，配置一行，可与 dynamic sampling 叠加</td></tr>
+<tr><td>Dr. GRPO 去 std/length normalization</td><td>去 difficulty/length bias（<a href="https://arxiv.org/abs/2503.20783">arXiv:2503.20783</a>）</td><td>Pointing 臂长度随 count 变，length bias 会系统性惩罚大 count 轨迹，应上</td></tr>
+<tr><td>Entropy bonus / adaptive entropy</td><td>Cui et al.：系数 0.01 即爆炸，0.005 保住 entropy 但不赢 baseline</td><td>最脆弱。Round 2 的 entropy 臂正在测，失败就封存，不要在系数上 hill-climb</td></tr>
+<tr><td>β_KL 约束</td><td>DAPO 与 Dr. GRPO 都去掉 KL</td><td>我们 β = 0.01 是 R1-Zero 的 10 倍，Round 3 应测 β = 0</td></tr>
+</tbody>
+</table>
+
+<p>Round 3 的 entropy 方案应该是 dynamic sampling + clip-higher + β_KL = 0 三件套。</p>
+
+<h2>5. Sharpening 批判：11% → 63.5% 要用 pass@k 读</h2>
+
+<p>Yue et al.（NeurIPS 2025 oral）在 math/code/visual 上一致发现：RLVR 赢 pass@1、输大 k 的 pass@k，distillation 才真正扩 boundary（<a href="https://arxiv.org/abs/2504.13837">arXiv:2504.13837</a>）。对 counting 的含义很直接。Round 1 很可能主要是把 base 已有但低概率的正确计数路径 sharpen 成众数，entropy collapse、bias overshoot、外推失败是同一现象的三个侧面。Oracle SFT 播种本质是 distillation，教师是 scene generator，按这个框架它比 GRPO 更可能扩 boundary，所以 Round 2 减 Round 1 的差值才是 RL 的净贡献。Round 3 应补 base vs SFT vs GRPO 的 pass@1/8/32 审计，否则 greedy exact 会系统性高估 RL。</p>
+
+<p>Extrapolation 同理不要指望 reward 设计。Arithmetic length-generalization 文献显示无 priming 时外推陡峭失败，少量 target-range priming 样本即可解锁（<a href="https://arxiv.org/abs/2306.15400">arXiv:2306.15400</a>）。对应到 counting：主体训 4–16、掺 2–5% 的 17–32 priming，比整体扩分布更省且更保精度。Pointing 提供枚举结构，但没见过 16 个以上 points 的序列长度，长度外推仍会卡。</p>
+
+<h2>6. Benchmark 与 transfer test 怎么选</h2>
+
+<p>CountBench（540 图）和 TallyQA 公开多年、污染风险高，只作 sanity。真正该做的是 CARPK（航拍停车场，1,448 图全框标注，<a href="https://arxiv.org/abs/1707.05972">arXiv:1707.05972</a>）加 VisDrone（城市街道 drone，车辆类可派生 count，<a href="https://arxiv.org/abs/2001.06303">arXiv:2001.06303</a>）双源 crop，tile 切到 4–16 与 17–24 两档，框中心即 point GT 可算 F1，并带 detector baseline。两个源的 domain gap 方向不同，能区分学不会真实纹理和学不会街道语义。自建小而干净的 real test，哪怕 200 张自标注，证据等级也高于刷公开集。</p>
+
+<h2>7. Round 3 偷什么（排序）</h2>
+
+<ol>
+<li>Dynamic sampling + clip-higher + β_KL = 0 治 zero-variance/entropy，替换 entropy bonus 路线。</li>
+<li>CARPK + VisDrone crop transfer test，先测 gap 再决定投入，决定整个 program 的叙事等级。</li>
+<li>Priming 式外推（主体 4–16 掺 2–5% 的 17–32）+ Gaussian reward 替手工分段 shaping。</li>
+<li>Pass@k/coverage 审计，区分 sharpening 与真学习。</li>
+<li>Dr. GRPO 去 std + token-level loss 给 pointing 臂。</li>
+</ol>
+
+<p>不要抄：entropy bonus 调参、六分量全家桶 reward、大模型 R1 超参（G = 16、32k 长度）、用 CountBench 分数作 headline、在 synthetic 上刷到 90% 再谈 transfer。Sharpening 框架预言 synthetic 越高 coverage 越窄，transfer 应在 63–75% 区间就介入。</p>
+
+<h2>8. Round 1 结果与 Round 2 设计</h2>
+
+<p>Round 1 已跑完，数字就是本文通篇引用的那组。Held-out synthetic 场景、4–16 辆时，exact accuracy 从 11.0% 到 63.5%，MAE 从 1.49 到 0.39。Entropy 从 0.33 降到 0.037。错误明显偏上，+1 有 55 次、−1 只有 14 次。OOD 的 17–24 辆场景不升反降，exact 从 6% 到 2%。还有一个压在所有结论上的限制：场景是 synthetic 的。Round 1 对真实航拍图像会发生什么，一句都没说。</p>
+
+<p>Round 2 已预注册，截至 2026 年 12 月 16 日正在跑。主臂先用 SFT 播种 pointing enumeration，再上 GRPO，顺序与第 2 节文献指的方向一致。旁边还有 entropy-fix 臂、exact-only reward 臂、无播种 emergence 探针和 expanded-range 臂，全部在各臂都没训过的新 held-out 集上评估。判据在跑之前就定死了：point 与 count 的一致性至少 90%，point F1 至少 0.80，OOD exact 至少 20%，三条都过才谈得上真 reasoning，否则按 format mimicry 读。Round 2 还没有结果，本文也不编；数字出来后写进本系列后面的笔记。</p>
+
+<h2>参考文献</h2>
+
+<ul>
+<li>DeepSeek-R1 <a href="https://arxiv.org/abs/2501.12948">arXiv:2501.12948</a></li>
+<li>Vision-R1 <a href="https://arxiv.org/abs/2503.06749">arXiv:2503.06749</a></li>
+<li>VL-Rethinker <a href="https://arxiv.org/abs/2504.08837">arXiv:2504.08837</a></li>
+<li>DAPO <a href="https://arxiv.org/abs/2503.14476">arXiv:2503.14476</a></li>
+<li>Dr. GRPO <a href="https://arxiv.org/abs/2503.20783">arXiv:2503.20783</a></li>
+<li>Entropy mechanism（Cui et al.）<a href="https://arxiv.org/abs/2505.22617">arXiv:2505.22617</a></li>
+<li>Beyond the 80/20 Rule <a href="https://arxiv.org/abs/2506.01939">arXiv:2506.01939</a></li>
+<li>Yue et al. sharpening <a href="https://arxiv.org/abs/2504.13837">arXiv:2504.13837</a></li>
+<li>CrowdVLM-R1 <a href="https://arxiv.org/abs/2504.03724">arXiv:2504.03724</a></li>
+<li>REC-RL <a href="https://arxiv.org/abs/2605.16460">arXiv:2605.16460</a></li>
+<li>Explainable CoT Counting <a href="https://openjournals.uwaterloo.ca/vsl/article/view/7124">Waterloo journal</a></li>
+<li>UAV-VL-R1 <a href="https://arxiv.org/abs/2508.11196">arXiv:2508.11196</a></li>
+<li>Molmo/PixMo <a href="https://arxiv.org/abs/2409.17146">arXiv:2409.17146</a></li>
+<li>Set-of-Mark <a href="https://arxiv.org/abs/2310.11441">arXiv:2310.11441</a></li>
+<li>CountGD <a href="https://arxiv.org/abs/2407.04619">arXiv:2407.04619</a></li>
+<li>Teaching CLIP to Count <a href="https://arxiv.org/abs/2302.12066">arXiv:2302.12066</a></li>
+<li>CARPK <a href="https://arxiv.org/abs/1707.05972">arXiv:1707.05972</a></li>
+<li>VisDrone <a href="https://arxiv.org/abs/2001.06303">arXiv:2001.06303</a></li>
+<li>Qwen2.5-VL <a href="https://arxiv.org/abs/2502.13923">arXiv:2502.13923</a></li>
+<li>Length generalization <a href="https://arxiv.org/abs/2306.15400">arXiv:2306.15400</a></li>
+</ul>
+</div>

@@ -1,0 +1,196 @@
+---
+title: "How to Infuse Traffic Domain Knowledge into a General VLM"
+date: 2026-12-16
+permalink: /posts/2026/12/domain-knowledge-infusion-vlm/
+excerpt: "Our earlier attempt to teach CLIP fine-grained truck types failed for mechanistic reasons, not lack of effort: contrastive pretraining only enforces coarse caption alignment, and the zero-shot classifier itself is misplaced. We rank seven infusion routes against our concrete assets and land on a top three: frozen-CLIP triage, LoRA SFT with placement arms, and a geometry hybrid where the VLM proposes semantics and the geometric verifier disposes."
+tags:
+  - vision-language models
+  - CLIP
+  - domain adaptation
+  - truck classification
+  - transportation
+toc: false
+---
+
+<style>
+.lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap}
+.lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem}
+.lang-switch button.active{background:#222;color:#fff;border-color:#222}
+.lang-note{font-size:.9rem;opacity:.85}
+table.n-table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.9rem;display:table}
+table.n-table th,table.n-table td{border:1px solid #bbb;padding:.35rem .5rem;text-align:left;vertical-align:top}
+table.n-table th{background:#f0f0f0}
+@media (max-width:640px){ table.n-table{font-size:.84rem} }
+.n-callout{border-left:4px solid #257de0;background:#f3f8fe;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem}
+</style>
+<div class="lang-switch" role="group" aria-label="Language">
+<button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button>
+<button type="button" data-lang-btn="zh" aria-pressed="false">中文</button>
+</div>
+<p class="lang-note" id="lang-note">Default: English. The page follows your system language on first visit; you can switch any time.</p>
+<script>
+(function(){
+var KEY='note-domain-infusion-lang';
+var stash={};
+function setLang(lang){
+['en','zh'].forEach(function(l){
+var el=document.querySelector('.lang-'+l);
+if(l===lang){
+if(stash[l]){ stash[l].ph.parentNode.replaceChild(stash[l].el, stash[l].ph); delete stash[l]; }
+} else if(el){
+var ph=document.createComment('lang-'+l);
+el.parentNode.replaceChild(ph, el);
+stash[l]={el:el, ph:ph};
+}
+});
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+var active=b.getAttribute('data-lang-btn')===lang;
+b.setAttribute('aria-pressed', active ? 'true' : 'false');
+b.classList.toggle('active', active);
+});
+var note=document.getElementById('lang-note');
+if(note){ note.textContent = lang==='zh' ? '默认英语，首次访问会跟随系统语言，可随时切换。' : 'Default: English. The page follows your system language on first visit; you can switch any time.'; }
+document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en');
+try{ localStorage.setItem(KEY, lang); }catch(e){}
+}
+function initial(){
+try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){}
+var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase();
+return nav.indexOf('zh')===0 ? 'zh' : 'en';
+}
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); });
+});
+if(document.readyState==='loading'){
+document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); });
+} else { setLang(initial()); }
+})();
+</script>
+
+<div class="lang-en" lang="en">
+<h1>How to Infuse Traffic Domain Knowledge into a General VLM</h1>
+<p><em>December 16, 2026 · Bilingual research note · VLM RL counting series, note 3</em></p>
+
+<p>Our earlier attempt to teach CLIP fine-grained truck types failed for mechanistic reasons, not lack of effort: contrastive pretraining only enforces coarse caption alignment, fine-grained class names sit outside the text encoder's distribution so the zero-shot classifier itself is misplaced, attribute binding is near chance, and street-view viewpoint and occlusion geometry dominates the error. The fix is choosing the right entry point. We rank seven infusion routes (prompt/RAG, SFT, PEFT placement, CLIP adaptation, verifiable-reward RL, tool/geometry hybrid, continued pretraining) against our concrete assets: 5,180 labelled GSV truck crops (7 consolidated categories, an EfficientNet-B0 specialist at 80.0% accuracy and macro-F1 0.59) plus a 22,589-pano unlabelled pool, a 90.1% geometric LiDAR counter, and PACO visibility geometry. The top three: (1) frozen-CLIP triage (zero-shot vs. linear probe vs. Tip-Adapter/TaskRes) to locate whether the discriminative information is in the visual features at all; (2) Qwen2.5-VL-3B LoRA SFT with placement arms, with GRPO only as a post-SFT sharpening control; (3) a geometry hybrid where the VLM proposes semantics and the geometric verifier disposes. Continued pretraining isn't justified on a single 5090.</p>
+
+<div class="n-callout">
+<p><strong>The assets, stated plainly.</strong> YOLOv8n here is a 6-class detector. The 18 original truck classes are consolidated into 7 categories, classified by EfficientNet-B0 on <strong>5,180 crops</strong> at 80.0% accuracy and macro-F1 0.59; per-class F1 runs from 0.89 (Delivery) down to 0.29 (Specialty), and the two van classes make up 78.8% of the data. The unlabelled GSV pool holds 22,589 panoramas. At this scale, triage is a matter of minutes, SFT is a small-data long-tail regime, and any distillation has to pass a teacher audit first.</p>
+</div>
+
+<h2>1. Why CLIP struggled with truck types back then: four mechanisms stacked</h2>
+
+<p>First, pretraining granularity. CLIP was trained with a contrastive loss on 400M web image–text pairs, and the objective is "this image goes with this caption." Web captions almost always just say <em>truck</em>; they never name the fine-grained type, so there's no gradient pressure to separate the subtypes. The original authors themselves report that zero-shot trails a logistic probe by 10+ points on fine-grained categories.</p>
+
+<p>Second, the text-encoder bottleneck. Zero-shot classification means embedding the class names with the text encoder and using those embeddings as the classifier. When a fine-grained class name is rare in web text or semantically ambiguous, its text embedding lands in the wrong place. The classifier itself is wrong, and no amount of visual-feature quality can rescue it. The CoOp/TaskRes line of work starts exactly here: add a task residual to the frozen text classifier.</p>
+
+<p>Third, attribute binding failure. The ARO benchmark shows CLIP-style models near chance on attribution and relation: the model knows there's a tank and a chassis in the image, but it can't bind them into a structure. Later work pinned this down: the binding information <em>is</em> encoded in the unimodal embeddings and gets lost in the cross-modal alignment step; a linear transformation can partly recover it. That's good news for us: the information is probably in the features, and a linear probe can dig it out.</p>
+
+<p>Fourth, viewpoint geometry. GSV is oblique street view: heavy occlusion, vehicle bodies often cropped. BoxCars116k's core finding is that viewpoint normalization buys up to 12 points of accuracy and halves the error (<a href="https://arxiv.org/abs/1703.00686">arXiv:1703.00686</a>). The bulk of the error is geometry, not semantics, and rewording a prompt (worth about +3.5 points on ImageNet) can't buy that back.</p>
+
+<p>The upshot: the problem isn't that knowledge won't go in. It's that we picked the wrong entry point. Using a text prompt to pry at a text-side classifier that's misplaced to begin with obviously won't move it. Change the entry point instead: learn the classifier directly on visual features with a linear probe, or write the decision criteria into the LM weights with SFT. That's the fix the literature supports.</p>
+
+<h2>2. The seven routes, side by side</h2>
+
+<table class="n-table">
+<thead>
+<tr><th>Route</th><th>Mechanism</th><th>Data needed</th><th>Cost on one 5090</th><th>Main failure mode</th></tr>
+</thead>
+<tbody>
+<tr><td>Prompt / RAG / few-shot / Set-of-Mark</td><td>Weights untouched; taxonomy, examples, and marks go into the context</td><td>0 labels</td><td>Inference only</td><td>Context ceiling; creates no new perceptual criteria</td></tr>
+<tr><td>SFT on domain instruction data</td><td>Cross-entropy imitation of (image, instruction, answer)</td><td>1k–200k examples</td><td>3B LoRA, hours per epoch</td><td>Distills the teacher's errors; learning the format isn't learning the criteria</td></tr>
+<tr><td>PEFT placement</td><td>LoRA on the LM, the projector, or the vision tower</td><td>Same as SFT</td><td>Same as SFT</td><td>Wrong placement, wasted training</td></tr>
+<tr><td>CLIP adaptation</td><td>Probe / prompt / adapter / cache learned on frozen CLIP</td><td>From 1–16 shots per class</td><td>Minutes to 1 hour</td><td>CoOp-style fit traded against generalization; if the features don't have it, no fix</td></tr>
+<tr><td>RL with verifiable reward</td><td>GRPO group sampling plus verifier scoring</td><td>Prompts plus verifiable answers</td><td>5–10× SFT [estimate]</td><td>Entropy collapse, mode betting, bias overshoot</td></tr>
+<tr><td>Tool / geometry hybrid</td><td>VLM proposes, geometric verifier decides</td><td>Verifier rules plus a little calibration labelling</td><td>Mostly engineering; training near zero</td><td>Outside verifier coverage it falls back to the raw VLM</td></tr>
+<tr><td>Continued pretraining</td><td>Keep training the base model on unlabelled domain corpora</td><td>10M–10B tokens</td><td>Days to weeks</td><td>Poor cost–benefit; small corpora overfit</td></tr>
+</tbody>
+</table>
+
+<p>A few pieces of evidence carry most of the weight. SFT works along two independent routes: LLaVA used GPT-4 to synthesize 158K instruction examples on frozen CLIP features (<a href="https://arxiv.org/abs/2304.08485">arXiv:2304.08485</a>), showing that format behaviour can be synthesized and infused, while the visual criteria come from the CLIP features, not the teacher; Molmo used 712k human dense captions plus 2.3M pointing annotations with no external VLM at all, showing that high-quality human data can replace distillation (<a href="https://arxiv.org/abs/2409.17146">arXiv:2409.17146</a>). LIMA's 1,000 carefully chosen SFT examples only work for <em>presenting knowledge the model already has</em>. Fine-grained criteria aren't in the pretraining, so a handful of samples won't teach them; we need criterion-bearing samples covering viewpoint × class × occlusion, and we have only 5,180 crops, 78.8% of them squeezed into two van classes, with minority classes at 124–453 images each. The long tail is itself the constraint.</p>
+
+<p>PEFT placement decides whether you're learning perception or knowledge. LM-only LoRA changes "how to answer from the visual evidence already there," and Round 1 showed that's enough to pull counting from 11% to 63.5%. Vision-tower LoRA changes the visual evidence itself, and it's only needed when the domain shift is visual: small aerial targets, street-view occlusion, fine-grained structure. Biderman et al. showed low-rank LoRA is clearly weaker than full fine-tuning in the large-data regime but forgets less, so with 5,180 images there's no reason to be greedy about rank (start at r16–32, lean on augmentation and class weighting) [estimate].</p>
+
+<p>The standard-protocol numbers for CLIP adaptation are worth memorizing. Averaged over 11 datasets at 16 shots, zero-shot base/new = 69.3/74.2, CoOp = 82.7/63.2 (base +13.4, new −11.0, harmonic mean going nowhere; prompt learning trades generalization for fit), CoCoOp = 80.5/71.7. Tip-Adapter-F fine-tunes a cache and reaches 65.51 on ImageNet 16-shot, training in 5 minutes against CoOp's 14 hours 40 minutes (<a href="https://arxiv.org/abs/2207.09519">arXiv:2207.09519</a>). TaskRes adds a learnable residual to the text classifier and moves the average from 58.96 to 75.10 (<a href="https://arxiv.org/abs/2211.10277">arXiv:2211.10277</a>). Note that the linear probe looks weak in few-shot settings because there's too little data; our 5,180 images are far beyond 16-shot, so the linear probe is a strong baseline — but we have to report balanced/macro metrics and split by panorama.</p>
+
+<p>RL's role needs to be stated correctly. Learning closed-set classification criteria from scratch is SFT's home turf: cross-entropy gives a gradient over all classes for every sample, while GRPO gives one scalar reward per sampled group, so sample efficiency worse by more than an order of magnitude. GRPO belongs after SFT, as a sharpening control, and it needs an equal-compute continued-SFT/RFT arm beside it, or any gain can't be attributed. Round 1 already measured the trio: entropy collapse, bias overshoot, no extrapolation.</p>
+
+<p>The hybrid is our moat. The VisProg/ViperGPT/ExoViP line shows that LLM planning plus specialized modules plus verifier correction systematically beats an end-to-end VLM. And our verifier isn't learned, it's computed: PACO visibility geometry and the 90.1% geometric counter, both deterministic and interpretable, with known error modes. The right shape for counting isn't VLM-counts vs. geometry-counts; it's geometric enumeration with the VLM arbitrating occlusion and semantics, the count coming from the enumeration, sidestepping the VLM's mode betting and failure to extrapolate.</p>
+
+<p>Continued pretraining: not doing it. The text-side DAPT gains are real (<a href="https://arxiv.org/abs/2004.10964">arXiv:2004.10964</a>), but traffic street view isn't far from web pretraining. What's far is the fine-grained criteria, and that's a labelling problem, not a distribution problem. Full-parameter continued training of a 3B model doesn't even fit in 32 GB. Prompt/RAG stays as a baseline only: it answers "what does this class name mean," not "which class is this structure in the image."</p>
+
+<h2>3. Top three and the experiment menu</h2>
+
+<p>Top-1 is triage: on the 5,180 GSV crops, a frozen-CLIP three-way comparison: zero-shot prompt ensemble vs. linear probe vs. Tip-Adapter-F/TaskRes. Feature extraction plus probes is minutes of work (not 1–2 GPU-hours), against the EfficientNet-B0 reference of 80.0% / macro-F1 0.59. If the linear probe is strong, the criteria are in the features and the problem is alignment, so there's no reason to spend on training the vision tower afterwards; only if the probe is weak too do we invest in visual representation. Highest information per unit cost, and it decides the entire downstream budget.</p>
+
+<p>Top-2 is the main line: Qwen2.5-VL-3B LoRA SFT with three placement arms (LM / +projector / +vision LoRA), classification plus structured attribute output (body type, axle count, occlusion state); multi-attribute supervision is more information-efficient. After that, GRPO exact-match against an equal-compute RFT arm, to test whether RL adds anything on top of SFT. Dedicated vehicle fine-grained training on BoxCars/CompCars sits at 86.5%/95.5%, but that's hundred-thousand-scale data; the honest reference for our 5,180 long-tail crops is the existing specialist at 80.0% / macro-F1 0.59, SFT gains get measured against it, and minority-class F1 is the binding constraint. Distillation to expand the pool goes through a teacher audit first: the teacher's zero-shot ceiling is estimated at 55–75%, with GO gates of macro-F1 ≥ 0.55, balanced accuracy ≥ 65%, and filtered precision ≥ 85% at ≥ 50% coverage.</p>
+
+<p>Top-3 is the moat: a geometry-hybrid prototype. Geometry enumerates candidates with visibility states, the VLM makes a semantic attribute call on each candidate, geometric consistency checks reject contradictory outputs, and the count comes from the enumeration. Set-of-Mark numbering is the interface from geometry to the VLM.</p>
+
+<p>The full menu E1–E8 (each item with data, GPU-hour estimates, and a kill criterion) runs in this order: E1 triage → E3 SFT placement → E6/E7 hybrid evaluation and prototype → E4 GRPO attribution control → E5 VisDrone real-aerial transfer → E2 prompt baseline (can run in parallel with E1) → E8 DoRA micro-optimization. E1+E2 produce a triage verdict in one afternoon.</p>
+
+<p>Three rules of discipline. Split by city and collection batch, never random frames, so the same street view can't leak across the split and inflate the numbers. Attribution needs controls: RL gains against equal-compute RFT, VLM gains against linear-probe and geometric baselines. And the cross-modal teacher–student framing is still pending alignment with Prof. Li, so the hybrid experiments stay at the method-evaluation level for now; the PACO paper is submitted and stays untouched.</p>
+</div>
+
+<div class="lang-zh" lang="zh-CN">
+<h1>怎么把交通领域知识灌进通用 VLM？</h1>
+<p><em>2026 年 12 月 16 日 · 双语研究笔记 · VLM RL 计数系列第 3 篇</em></p>
+
+<p>我们早先想教 CLIP 认细粒度卡车类型，失败是机制性的，不是努力不够：对比预训练只强制粗粒度的 caption 对齐，细分类名落在 text encoder 的分布之外，zero-shot 分类器本身就是错位的，attribute binding 接近随机水平，而街景的视角与遮挡几何主导了误差。解法是选对入口。我们把七条灌注路线（prompt/RAG、SFT、PEFT placement、CLIP adaptation、可验证奖励 RL、tool/geometry hybrid、continued pretraining）对着手头的具体资产排序：5,180 张带标注的 GSV 卡车 crop（7 个合并类，EfficientNet-B0 专家模型准确率 80.0%、macro-F1 0.59），加 22,589 张全景图的未标注池、90.1% 的几何 LiDAR 计数器和 PACO visibility 几何。前三名是：(1) 冻结 CLIP 分诊（zero-shot vs linear probe vs Tip-Adapter/TaskRes），先定位判别信息到底在不在视觉特征里；(2) Qwen2.5-VL-3B LoRA SFT 做 placement 对照臂，GRPO 只作 SFT 之后的 sharpening 对照；(3) geometry hybrid，VLM 提语义、几何 verifier 裁决。单张 5090 上做 continued pretraining 不划算。</p>
+
+<div class="n-callout">
+<p><strong>先把资产说清楚。</strong>这里的 YOLOv8n 是 6 类检测器。18 个原始卡车类并成 7 类，由 EfficientNet-B0 在 <strong>5,180 张 crop</strong> 上分类，准确率 80.0%、macro-F1 0.59；逐类 F1 从 0.89（Delivery）到 0.29（Specialty），两类 van 占 78.8%。未标注 GSV 池是 22,589 张全景图。这个规模下，分诊是分钟级的事，SFT 是小数据长尾 regime，蒸馏扩池得先过 teacher audit。</p>
+</div>
+
+<h2>1. 当年 CLIP 认 truck type 为什么难：四个机制叠加</h2>
+
+<p>第一，预训练粒度。CLIP 在 400M web 图文对上用 contrastive loss 训练，目标是"图配 caption"，web caption 里 truck 几乎永远只写 truck，从不写细分类名，没有梯度压力把细分类分开。原作者自承 zero-shot 在 fine-grained 类别上比 logistic probe 低 10+ points。</p>
+
+<p>第二，text-encoder bottleneck。Zero-shot 分类等于用 text encoder 把类名嵌成 classifier。细分类名在 web text 里罕见或语义含糊时，text embedding 落在错误位置，classifier 本身是错的，视觉特征再好也救不回来。CoOp/TaskRes 一线工作的出发点正是给冻结 text classifier 加任务残差。</p>
+
+<p>第三，attribute binding failure。ARO benchmark 显示 CLIP 类模型在 attribution/relation 上接近 chance，它知道图里有罐体和底盘，但绑不出结构关系。后续工作定位到：binding 信息其实编码在单模态 embedding 里，丢在 cross-modal alignment 一步，linear transformation 可部分恢复。这对我们是好消息，信息大概率在特征里，linear probe 能挖。</p>
+
+<p>第四，视角几何。GSV 是街景斜视角、遮挡多、车体常被裁切。BoxCars116k 的核心发现是 viewpoint 归一化带来 up to 12 points 准确率、error 减半（<a href="https://arxiv.org/abs/1703.00686">arXiv:1703.00686</a>）。误差大头是几何不是语义，prompt 改措辞（ImageNet 上 +3.5 points 量级）补不回。</p>
+
+<p>推论：难的不是知识灌不进去，是入口选错了。用 text prompt 去撬 text-side 本来就错位的 classifier，当然撬不动。换入口，linear probe 直接在视觉特征上学 classifier，或 SFT 把判据写进 LM 权重，是文献支持的解法。</p>
+
+<h2>2. 七条路线总表</h2>
+
+<table class="n-table">
+<thead>
+<tr><th>路线</th><th>机制</th><th>数据需求</th><th>5090 成本</th><th>主要 failure mode</th></tr>
+</thead>
+<tbody>
+<tr><td>Prompt/RAG/few-shot/Set-of-Mark</td><td>不动权重，taxonomy/示例/标记塞上下文</td><td>0 标签</td><td>推理 only</td><td>上下文天花板，不产生新感知判据</td></tr>
+<tr><td>SFT 领域 instruction 数据</td><td>Cross-entropy 模仿（图、指令、答案）</td><td>1k–200k 条</td><td>3B LoRA 小时级/epoch</td><td>蒸馏教师错误，格式学会不等于判据学会</td></tr>
+<tr><td>PEFT placement</td><td>LoRA 挂 LM / projector / vision tower</td><td>同 SFT</td><td>同 SFT</td><td>Placement 选错白训</td></tr>
+<tr><td>CLIP adaptation</td><td>冻结 CLIP 上学 probe/prompt/adapter/cache</td><td>1–16 shots/类起</td><td>分钟到 1 小时</td><td>CoOp 式拟合换泛化，特征没有则无解</td></tr>
+<tr><td>RL verifiable reward</td><td>GRPO 组采样 + verifier 打分</td><td>Prompts + 可验证答案</td><td>SFT 的 5–10 倍 [估算]</td><td>Entropy collapse、众数押注、bias overshoot</td></tr>
+<tr><td>Tool/geometry hybrid</td><td>VLM 提案，几何 verifier 裁决</td><td>Verifier 规则 + 少量校准标注</td><td>工程为主，训练近 0</td><td>Verifier 覆盖外回落纯 VLM</td></tr>
+<tr><td>Continued pretraining</td><td>领域无标注语料续训本体</td><td>10M–10B tokens</td><td>天到周级</td><td>成本收益比差，小语料过拟合</td></tr>
+</tbody>
+</table>
+
+<p>几条关键证据。SFT 两条独立路线都成立：LLaVA 用 GPT-4 合成 158K instruction 数据、冻结 CLIP 特征（<a href="https://arxiv.org/abs/2304.08485">arXiv:2304.08485</a>），证明格式行为可合成灌入，但视觉判据来自 CLIP 特征不是教师；Molmo 用 712k 人工 dense captions 加 2.3M pointing annotations、不用外部 VLM，证明高质量人工数据可替代蒸馏（<a href="https://arxiv.org/abs/2409.17146">arXiv:2409.17146</a>）。LIMA 的 1,000 条精选 SFT 只适用于"已有知识的呈现"，fine-grained 判据不在预训练里，不能指望少量样本教会，需要覆盖视角×类×遮挡的判据样本，而我们只有 5,180 张 crop 且 78.8% 挤在两类 van，少数类每类 124–453 张，长尾本身就是约束。</p>
+
+<p>PEFT placement 决定学的是 perception 还是 knowledge。LM-only LoRA 改"如何用已有视觉证据作答"，Round 1 证明它足以把 counting 从 11% 拉到 63.5%。Vision-tower LoRA 改视觉证据本身，领域偏移是视觉性的（航拍小目标、街景遮挡、细粒度结构）时才需要。Biderman et al. 证明低秩 LoRA 在大数据 regime 明显弱于 full FT 但忘得少，所以 5,180 张小数据下 rank 不必贪大（r16–32 起步、靠增强与类加权）[估算]。</p>
+
+<p>CLIP adaptation 的标准协议数字值得记住：11-dataset 16-shot 平均，zero-shot base/new = 69.3/74.2，CoOp = 82.7/63.2（base +13.4、new −11.0，HM 原地踏步，prompt learning 是拿泛化换拟合），CoCoOp = 80.5/71.7。Tip-Adapter-F 用 cache 微调在 ImageNet 16-shot 达 65.51，训练 5 分钟对 CoOp 的 14 小时 40 分（<a href="https://arxiv.org/abs/2207.09519">arXiv:2207.09519</a>）。TaskRes 给 text classifier 加可学残差，平均 58.96 → 75.10（<a href="https://arxiv.org/abs/2211.10277">arXiv:2211.10277</a>）。注意 few-shot 下 linear probe 弱是数据太少，我们有 5,180 张，仍远超 16-shot，linear probe 是强基线，但必须报 balanced/macro 指标并按全景图分组切分。</p>
+
+<p>RL 的定位要摆正。闭集分类从零学判据是 SFT 主场，cross-entropy 每样本给全类梯度，GRPO 每组采样只给标量奖励，样本效率差一个数量级以上。GRPO 只在 SFT 之后做 sharpening 对照，且必须有等算力继续 SFT/RFT 对照臂，否则增益无法归因。Round 1 已实测 entropy collapse、bias overshoot、无外推三件套。</p>
+
+<p>Hybrid 是我们的护城河。VisProg/ViperGPT/ExoViP 一线证明 LLM 规划加专用模块执行加 verifier 校正系统性优于端到端 VLM。而我们的 verifier 不是学出来的，是算出来的：PACO visibility 几何和 90.1% 几何计数，确定性、可解释、误差模式已知。Counting 的正确形态不是 VLM 数车对几何数车，而是几何枚举加 VLM 做遮挡/语义仲裁，计数由枚举给出，绕开 VLM 的众数押注与无外推。</p>
+
+<p>Continued pretraining 不做。文本侧 DAPT 增益真实（<a href="https://arxiv.org/abs/2004.10964">arXiv:2004.10964</a>），但交通街景在 web 预训练里不算远，远的是细分类判据，那是标签问题不是分布问题；3B 全参续训在 32GB 上显存即不成立。Prompt/RAG 只做基线，它解决"类名定义是什么"，不解决"图里这个结构属于哪类"。</p>
+
+<h2>3. Top-3 与实验菜单</h2>
+
+<p>Top-1 是分诊：GSV 5,180 张 crop 上冻结 CLIP 三件套对照，zero-shot prompt ensemble vs linear probe vs Tip-Adapter-F/TaskRes，特征提取加 probe 是分钟级（不是 1–2 GPU-hour），对照基线是 EfficientNet-B0 的 80.0% / macro-F1 0.59。Linear probe 强，说明判据在特征里、问题在对齐，后面不该花钱训 vision tower；linear probe 也弱，才投视觉表征。信息量成本比最高，决定后续全部预算。</p>
+
+<p>Top-2 是主线：Qwen2.5-VL-3B LoRA SFT 三臂 placement 对照（LM / +projector / +vision LoRA），分类加 attribute 结构化输出（厢型、轴数、遮挡状态），多属性监督信息效率更高。之后 GRPO exact-match 对照等算力 RFT，验证 RL 在 SFT 之上还有没有增量。Vehicle fine-grained 专用训练在 BoxCars/CompCars 是 86.5%/95.5% 量级，但那是十万级数据；我们 5,180 张长尾 crop 的现实参照是现有专家模型 80.0% / macro-F1 0.59，SFT 增益要对着它测，少数类 F1 是绑定约束。蒸馏扩池先过 teacher audit：教师零样本上限估计 55–75%，GO 门槛 macro-F1 ≥0.55、balanced accuracy ≥65%、过滤后精度 ≥85%@≥50% coverage。</p>
+
+<p>Top-3 是护城河：geometry hybrid 原型，几何枚举候选加 visibility 状态，VLM 对每个候选做语义属性判断，几何一致性校验驳回矛盾输出，计数由枚举给出。Set-of-Mark 编号是几何到 VLM 的接口。</p>
+
+<p>完整菜单 E1–E8（每项含数据、GPU-hour 估算、kill criterion）排序：E1 分诊 → E3 SFT placement → E6/E7 hybrid 评测与原型 → E4 GRPO 归因对照 → E5 VisDrone 真实航拍 transfer → E2 prompt 基线（可与 E1 并行）→ E8 DoRA 微优化。E1+E2 一个下午出分诊结论。</p>
+
+<p>纪律三条。切分按城市/采集批次，不随机切帧，防同街景泄漏虚高。归因要有对照，RL 增益对等算力 RFT，VLM 增益对 linear-probe/几何基线。Cross-modal teacher–student 的 framing 还在等与 Prof. Li 对齐，hybrid 实验先只做方法层评测；PACO 已投稿，不动。</p>
+</div>
