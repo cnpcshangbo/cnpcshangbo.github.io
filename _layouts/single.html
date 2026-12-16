@@ -24,7 +24,10 @@ layout: default
     {% if page.modified %}<meta itemprop="dateModified" content="{{ page.modified | date: "%B %d, %Y" }}">{% endif %}
 
     <div class="page__inner-wrap">
-      {% unless page.header.overlay_color or page.header.overlay_image %}
+      {% comment %} Bilingual notes carry their own h1 + date line inside each language div; rendering the layout header too duplicates the title (English title above the Chinese one in zh mode). {% endcomment %}
+      {% assign bilingual_note = false %}
+      {% if content contains 'class="lang-en"' and content contains 'class="lang-zh"' %}{% assign bilingual_note = true %}{% endif %}
+      {% unless page.header.overlay_color or page.header.overlay_image or bilingual_note %}
         <header>
           {% if page.title %}<h1 class="page__title" itemprop="headline">{{ page.title | markdownify | remove: "<p>" | remove: "</p>" }}</h1>{% endif %}
           {% if page.read_time or page.page_views %}
