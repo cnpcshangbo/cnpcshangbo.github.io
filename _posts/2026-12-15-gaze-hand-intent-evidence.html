@@ -2,7 +2,7 @@
 title: "Gaze Arrives First, the Hand Decides: Evidence Accumulation and Abstention for Short-Term Intent Prediction"
 date: 2026-12-15
 permalink: /posts/2026/12/gaze-hand-intent-evidence/
-excerpt: "A first, deliberately small study of gaze + hand motion + first-person context for predicting which object a person will touch next, and when the system should abstain instead of guessing. I don't have prior gaze or human-object-interaction results, so this note is honest about what it is: a simulation anchored to published eye-hand timing (gaze leads manipulation by about 0.56 s), with candidate-scoring baselines for gaze-only, hand-only, context-only and fused evidence at six prediction horizons, plus coverage-accuracy abstention curves. The real-data run on egocentric gaze+hand datasets is specified as the next step, with access terms checked dataset by dataset."
+excerpt: "A first, deliberately small study of gaze + hand motion + first-person context for predicting which object a person will touch next, and when the system should abstain instead of guessing. I don't have prior gaze or human-object-interaction results, so this note is honest about what it is: a simulation anchored to published eye-hand timing (gaze leads manipulation by about 0.56 s), with candidate-scoring baselines for gaze-only, hand-only, context-only and fused evidence at six prediction horizons, plus coverage-accuracy abstention curves. Updated December 16, 2026 with a first real-data run on HoloAssist (963 episodes): fusion still beats every single modality at every horizon and abstention still trades coverage for accuracy, but absolute accuracy is 32-35%, far below the simulation, with almost no horizon trend. The note explains why, including the contact-point proxy caveat."
 tags:
   - gaze
   - human intent
@@ -19,7 +19,7 @@ toc: false
 <div class="lang-en" lang="en">
 <h1>Gaze Arrives First, the Hand Decides</h1>
 
-<p><em>December 15, 2026 · Bilingual research note · A first study, simulation only</em></p>
+<p><em>December 15, 2026, updated December 16 · Bilingual research note · Simulation plus a first real-data run on HoloAssist</em></p>
 
 <p><b>Thesis:</b> For short-term intent prediction, which object will this person touch next, gaze and hand motion are not two views of the same signal. They arrive at different times and fail in different ways. Gaze is early and ambiguous; the hand is late and decisive; scene/task context is earlier than both and quietly does much of the work in any scripted setting. A useful system therefore needs three things: a fusion rule that knows what time it is, a calibrated posterior, and an explicit option to abstain when the evidence has not accumulated yet. This note tests that claim in the cheapest honest way available to me today: a simulation whose timing parameters come from the eye–hand coordination literature, with gaze-only, hand-only, context-only and fused baselines scored at six horizons before contact, plus coverage–accuracy curves for abstention. <b>I don't have prior gaze or human–object-interaction results.</b> My adjacent work is wrist-camera + IMU hand trajectory tracking (<a href="/posts/2026/12/wrist-20mm-mobile-rig/">11.515 mm mean error on the mobile rig</a>) and visibility/observability analysis for roadside perception (PACO: scene visibility 37% → 61% → 82%). This note is the bridge: the hand side I can measure, the gaze side is new, and the abstention question is the same observability question in a different sensor suite.</p>
 
@@ -45,7 +45,7 @@ toc: false
 <tr><td><a href="https://epic-kitchens.github.io/">EPIC-KITCHENS</a> (<a href="https://arxiv.org/abs/1804.02748">Damen et al. 2018</a>)</td><td>None (head GoPro)</td><td>Automatic hand–object annotations</td><td>Action segments, narrations</td><td>CC BY-NC 4.0, direct download</td></tr>
 </table>
 
-<p>The two datasets with gaze + hand + action labels at scale, Ego4D and Ego-Exo4D, need a signed licence and emailed credentials. HoloAssist is permissively licensed and has all three ingredients, but the hand-pose modality alone is a very large download, and Aria Everyday Activities has gaze without hand annotation. So a same-day real-data run was not available without either waiting on approvals or pulling hundreds of gigabytes. Rather than fake it, this note runs a simulation with stated parameters and specifies the real-data protocol (§6) so the same code path can be re-run on HoloAssist or Ego4D once access lands. <b>Every number below is from the simulation. None of it is a measurement of human behaviour.</b></p>
+<p>The two datasets with gaze + hand + action labels at scale, Ego4D and Ego-Exo4D, need a signed licence and emailed credentials. HoloAssist is permissively licensed and has all three ingredients, but the hand-pose modality alone is a very large download, and Aria Everyday Activities has gaze without hand annotation. So a same-day real-data run was not available without either waiting on approvals or pulling hundreds of gigabytes. Rather than fake it, this note first ran a simulation with stated parameters and specified the real-data protocol (§6). <b>Every number in §4–§5 is from the simulation, not a measurement of human behaviour.</b> HoloAssist turned out to be downloadable in slices the next day, so §8 (added December 16) runs the same protocol on real HoloAssist data; Ego4D and Ego-Exo4D licence requests were submitted December 15 and are pending approval.</p>
 
 <h2>4. Simulation design</h2>
 
@@ -75,15 +75,35 @@ toc: false
 
 <p>Gaze used for checking state (water level, whether the lid is on) looks like intent but is not. Gaze on the next object while the hand finishes the current act (the 0.61 s effect) poisons naive dwell features at boundaries. Salient distractors attract fixations with no intent behind them. Two hands break the single-trajectory assumption. Eye-tracker calibration drift turns dwell share into a biased feature whose bias changes per session, the per-session split and offset-injection arm exist to catch exactly that. And a script prior fitted on one kitchen or one task set will leak confidence into settings where the script doesn't hold; abstention thresholds chosen in-distribution will then be wrong in the dangerous direction.</p>
 
-<div class="n-callout warn"><b>What this note is and is not.</b> It is a first, small, reproducible study of evidence timing and abstention, with parameters anchored to Land et al. (1999) where the literature gives numbers and stated as choices where it does not. It is not a gaze result, not a human–object-interaction result, and not evidence about any real dataset. The claim worth keeping is structural: modality value is a function of horizon, fusion beats either sensor across the crossover, and a calibrated abstention option converts early uncertainty into a coverage price instead of silent errors. The next step is the HoloAssist run in §6.</div>
+<h2>8. First real-data run: HoloAssist (added December 16, 2026)</h2>
 
-<p><em>Published December 15, 2026. Simulation code and results: <a href="/assets/research/gaze-hand-intent-evidence/simulate_intent.py">simulate_intent.py</a> / <a href="/assets/research/gaze-hand-intent-evidence/results.json">results.json</a> (seed 20261215, n = 6,000 episodes, 3,000/3,000 split).</em></p>
+<p>One day after the simulation, I ran the §6 protocol on <a href="https://holoassist.github.io/">HoloAssist</a> (<a href="https://arxiv.org/abs/2309.17024">Wang et al. 2023</a>; <a href="https://cdla.dev/permissive-2-0/">CDLA-Permissive-2.0</a>), which has HoloLens 2 gaze rays, 3D hand pose, and fine-grained verb+noun action segments. An episode is one fine-grained "approach" segment: contact is the segment end, the target is its noun, and the candidates are the nouns with at least three fine actions in that session (median 5 candidates, mean chance 17.0%). That gave 963 usable episodes from 110 sessions, split 650 train / 313 test with participant-proxy groups kept disjoint. The model is the same candidate-scoring logistic regression as in the simulation, with gaze dwell and angle features, hand distance, closing velocity and heading, and a context prior from noun transitions fitted on train only.</p>
+
+<table class="n-table">
+<tr><th>Horizon</th><th>Context only</th><th>Gaze only</th><th>Hand only</th><th>Gaze+hand</th><th>Gaze+hand+context</th><th>Fused ECE</th></tr>
+<tr><td>−2.00 s</td><td>28.4%</td><td>25.2%</td><td>24.3%</td><td>24.6%</td><td><b>33.2%</b></td><td>0.023</td></tr>
+<tr><td>−1.50 s</td><td>28.4%</td><td>24.0%</td><td>18.8%</td><td>23.0%</td><td><b>32.9%</b></td><td>0.044</td></tr>
+<tr><td>−1.00 s</td><td>28.4%</td><td>23.3%</td><td>22.7%</td><td>24.0%</td><td><b>32.3%</b></td><td>0.036</td></tr>
+<tr><td>−0.56 s</td><td>28.4%</td><td>23.3%</td><td>23.3%</td><td>24.0%</td><td><b>33.2%</b></td><td>0.060</td></tr>
+<tr><td>−0.30 s</td><td>28.4%</td><td>24.6%</td><td>31.3%</td><td>26.2%</td><td><b>34.8%</b></td><td>0.073</td></tr>
+<tr><td>0.00 s</td><td>28.4%</td><td>26.2%</td><td>27.5%</td><td>26.5%</td><td><b>34.5%</b></td><td>0.061</td></tr>
+</table>
+
+<p>The headline is humbling. Fused accuracy sits at 32–35% across all six horizons, against 86.1% at −0.56 s in the simulation, and there is almost no horizon trend: the fused model is about as accurate two seconds before contact (33.2%) as at −0.3 s (34.8%). Gaze alone stays at 23–26%; hand alone only separates from the pack inside about 0.3 s (31.3% at −0.3 s). What does survive: fusion beats every single modality at every horizon, gaze dwell on the target rises toward contact (median dwell share 0 at −2 s, 0.18 at contact, versus 0 for the other candidates), abstention still trades coverage for accuracy monotonically (at −0.56 s, threshold 0.3 answers 63% of episodes at 41% accuracy, threshold 0.5 answers 16% at 59%, threshold 0.7 answers 2% at 86%), and calibration is decent (ECE 0.023–0.073). A second episode definition, the first approach/grab/touch on a noun different from the previous segment's (528 episodes, chance 21.6%), is closer to "next object switch" and reads stronger: context alone 46.0%, fused 52.2% from −2.0 to −0.56 s and 53.1% at −0.3 s, abstention at threshold 0.5 covering 45% at 71% accuracy.</p>
+
+<p>Why is the real task so much harder and flatter than the simulation? Three reasons, in likely order. First, the candidates are often parts of one machine or furniture piece (nightstand assembly is the largest task), so contact points cluster within roughly 10 cm of each other and a gaze ray cannot separate them; the median palm-to-target distance was 6–7 cm against 11–12 cm for other candidates. Second, HoloAssist has no object 3D positions, so I used a proxy: for each noun, the set of palm positions at that noun's other contact events in the same session, leave-one-out. That proxy smears each noun over everywhere it was ever touched, including while held or moved, and because it uses contacts from later in the session it is transductive within session. That is the biggest caveat in this run; a past-only variant is the obvious sensitivity check and I expect it to score lower, especially early in sessions. Third, "approach" segments frequently start with the hand already near or on the object, so the clean pre-contact evidence ramp the simulation assumes mostly is not there. Annotator-defined segment ends also blur the horizon axis by maybe half a second.</p>
+
+<p>So the structural claim survives contact with real data (fusion ahead, dwell rising, abstention priced in coverage), and the absolute numbers do not. I read that as the simulation having priced the mechanism correctly and the task difficulty wrong. Next steps, in order: the past-only proxy sensitivity and fingertip joints instead of palm only; Ego4D and Ego-Exo4D once the licence requests I submitted on December 15 are approved; and a small tabletop collection of my own, where object positions are known exactly and the proxy problem disappears.</p>
+
+<div class="n-callout warn"><b>What this note is and is not.</b> It is a first, small, reproducible study of evidence timing and abstention, with parameters anchored to Land et al. (1999) where the literature gives numbers and stated as choices where it does not. The HoloAssist run in §8 is a first real-data result, with the transductive contact-point proxy as its biggest caveat; it is not yet a benchmark-grade gaze or human–object-interaction result. The claim worth keeping is structural: modality value is a function of horizon, fusion beats either sensor across the crossover, and a calibrated abstention option converts early uncertainty into a coverage price instead of silent errors. Next steps are the past-only proxy sensitivity, Ego4D/Ego-Exo4D after licence approval, and a tabletop collection with known object positions.</div>
+
+<p><em>Published December 15, 2026; updated December 16, 2026 with §8 (HoloAssist real-data run: <a href="/assets/research/gaze-hand-intent-evidence/holoassist_run_real.py">holoassist_run_real.py</a> / <a href="/assets/research/gaze-hand-intent-evidence/holoassist_results.json">holoassist_results.json</a> / <a href="/assets/research/gaze-hand-intent-evidence/holoassist_report.md">holoassist_report.md</a>, 963 approach episodes, 110 sessions, group-disjoint split; Ego4D and Ego-Exo4D licence requests submitted December 15, approval pending). Simulation code and results: <a href="/assets/research/gaze-hand-intent-evidence/simulate_intent.py">simulate_intent.py</a> / <a href="/assets/research/gaze-hand-intent-evidence/results.json">results.json</a> (seed 20261215, n = 6,000 episodes, 3,000/3,000 split).</em></p>
 </div>
 
 <div class="lang-zh" lang="zh-CN">
 <h1>目光先到，手来定案</h1>
 
-<p><em>2026 年 12 月 15 日 · 双语研究笔记 · 第一次做这个方向，只有仿真</em></p>
+<p><em>2026 年 12 月 15 日发布，12 月 16 日更新 · 双语研究笔记 · 仿真加 HoloAssist 第一次真实数据实跑</em></p>
 
 <p><b>主旨：</b>做短期意图预测：这个人接下来会碰哪个物体：目光和手部运动不是同一信号的两种看法。它们到达的时间不同，失败的方式也不同。目光早，但含糊；手晚，但一锤定音；场景/任务上下文比两者都早，在有脚本的场景里悄悄干了大半的活。所以一个有用的系统需要三样东西：一个知道“现在几点”的融合规则、一个校准过的后验概率、以及一个明确的弃权选项：证据还没攒够时就不猜。这篇笔记用我今天能拿到的最便宜也最诚实的方法验证这个说法：一个时间参数取自眼-手协调文献的仿真，在接触前六个时间点上给 gaze-only、hand-only、context-only 和融合基线打分，再给出弃权的覆盖率-准确率曲线。<b>我此前没有 gaze 或人-物交互方面的结果。</b>相邻的工作是腕部相机 + IMU 的手部轨迹跟踪（<a href="/posts/2026/12/wrist-20mm-mobile-rig/">移动 rig 上平均误差 11.515 mm</a>）和路侧感知的可见性/可观测性分析（PACO：场景可见性 37% → 61% → 82%）。这篇笔记是桥：手这一侧我能测，目光这一侧是新的，而弃权问题本质上是换了一套传感器的可观测性问题。</p>
 
@@ -109,7 +129,7 @@ toc: false
 <tr><td><a href="https://epic-kitchens.github.io/">EPIC-KITCHENS</a>（<a href="https://arxiv.org/abs/1804.02748">Damen et al. 2018</a>）</td><td>无（头戴 GoPro）</td><td>自动手-物标注</td><td>动作段、旁白</td><td>CC BY-NC 4.0，可直接下载</td></tr>
 </table>
 
-<p>两个同时具备 gaze + 手 + 动作标签的大数据集 Ego4D 和 Ego-Exo4D 都要签协议、等凭据邮件。HoloAssist 是宽松 licence、三样都有，但仅手部姿态一个模态就是很大的下载量；Aria Everyday Activities 有 gaze 没手。所以当天跑真实数据，要么等审批，要么拉几百 GB。与其造假，不如把参数写明的仿真跑完，并把真实数据协议写清楚（§6），等权限下来用同一条代码路径在 HoloAssist 或 Ego4D 上重跑。<b>下面每一个数字都来自仿真，没有一个是对人类行为的测量。</b></p>
+<p>两个同时具备 gaze + 手 + 动作标签的大数据集 Ego4D 和 Ego-Exo4D 都要签协议、等凭据邮件。HoloAssist 是宽松 licence、三样都有，但仅手部姿态一个模态就是很大的下载量；Aria Everyday Activities 有 gaze 没手。所以当天跑真实数据，要么等审批，要么拉几百 GB。与其造假，不如先把参数写明的仿真跑完，并把真实数据协议写清楚（§6）。<b>§4–§5 的每一个数字都来自仿真，不是对人类行为的测量。</b>第二天发现 HoloAssist 可以切片下载，所以 §8（12 月 16 日新增）用同一套协议在真实 HoloAssist 数据上实跑；Ego4D 和 Ego-Exo4D 的 licence 申请已于 12 月 15 日提交，等待批准。</p>
 
 <h2>4. 仿真设计</h2>
 
@@ -139,7 +159,27 @@ toc: false
 
 <p>用来检查状态的目光（水位、盖子盖好没有）看起来像意图，其实不是。手还在收尾、目光已到下一个物体（0.61 秒效应），会污染边界处的停留特征。明显的干扰物吸引注视，背后没有意图。双手打破单轨迹假设。眼动仪标定漂移让停留占比变成有偏特征、且偏差随 session 变：按 session 划分和偏移注入组就是为抓这个。还有，在一个厨房或一套任务上拟合的脚本先验，会把置信度泄漏到脚本不成立的场景；那时分布内选的弃权阈值会在危险方向上出错。</p>
 
-<div class="n-callout warn"><b>这篇笔记是什么、不是什么。</b>它是一次小而可复现的证据时序与弃权研究：文献给数字的地方参数锚定 Land et al. (1999)，不给的地方写明是选择。它不是 gaze 结果，不是人-物交互结果，也不是关于任何真实数据集的证据。值得保留的结论是结构性的：模态价值是预测时刻的函数，融合在交叉点两侧都胜过单传感器，而校准过的弃权选项把早期不确定性变成明码标价的覆盖率，而不是无声的错误。下一步是 §6 的 HoloAssist 实跑。</div>
+<h2>8. 第一次真实数据实跑：HoloAssist（2026 年 12 月 16 日补充）</h2>
 
-<p><em>发布于 2026 年 12 月 15 日。仿真代码与结果：<a href="/assets/research/gaze-hand-intent-evidence/simulate_intent.py">simulate_intent.py</a> / <a href="/assets/research/gaze-hand-intent-evidence/results.json">results.json</a>（种子 20261215，n = 6,000 个 episode，3,000/3,000 划分）。</em></p>
+<p>仿真发出的第二天，我把 §6 的协议在 <a href="https://holoassist.github.io/">HoloAssist</a>（<a href="https://arxiv.org/abs/2309.17024">Wang et al. 2023</a>；<a href="https://cdla.dev/permissive-2-0/">CDLA-Permissive-2.0</a>）上跑了一遍。它有 HoloLens 2 的 gaze 射线、3D 手部姿态和带 verb+noun 的细粒度动作段。一个 episode 定义为一个细粒度 approach 段：接触时刻取段的结束，目标是它的 noun，候选是同一 session 里至少出现三次细粒度动作的 noun（候选中位数 5，平均随机准确率 17.0%）。这样得到 963 个可用 episode、110 个 session，按参与者代理分组互不重叠地划成 650 训练 / 313 测试。模型和仿真里一样是候选打分逻辑回归，特征包括 gaze 停留与角度、手到候选的距离、接近速度和朝向，以及只在训练集上拟合的 noun 转移上下文先验。</p>
+
+<table class="n-table">
+<tr><th>时刻</th><th>仅上下文</th><th>仅目光</th><th>仅手</th><th>目光+手</th><th>目光+手+上下文</th><th>融合 ECE</th></tr>
+<tr><td>−2.00 秒</td><td>28.4%</td><td>25.2%</td><td>24.3%</td><td>24.6%</td><td><b>33.2%</b></td><td>0.023</td></tr>
+<tr><td>−1.50 秒</td><td>28.4%</td><td>24.0%</td><td>18.8%</td><td>23.0%</td><td><b>32.9%</b></td><td>0.044</td></tr>
+<tr><td>−1.00 秒</td><td>28.4%</td><td>23.3%</td><td>22.7%</td><td>24.0%</td><td><b>32.3%</b></td><td>0.036</td></tr>
+<tr><td>−0.56 秒</td><td>28.4%</td><td>23.3%</td><td>23.3%</td><td>24.0%</td><td><b>33.2%</b></td><td>0.060</td></tr>
+<tr><td>−0.30 秒</td><td>28.4%</td><td>24.6%</td><td>31.3%</td><td>26.2%</td><td><b>34.8%</b></td><td>0.073</td></tr>
+<tr><td>0.00 秒</td><td>28.4%</td><td>26.2%</td><td>27.5%</td><td>26.5%</td><td><b>34.5%</b></td><td>0.061</td></tr>
+</table>
+
+<p>结果先说难听的：融合准确率在六个时刻都只有 32–35%，而仿真里 −0.56 秒是 86.1%；而且几乎没有时间趋势：接触前两秒（33.2%）和 −0.3 秒（34.8%）差不多。仅 gaze 停在 23–26%；仅手要到约 0.3 秒以内才和大部队拉开（−0.3 秒 31.3%）。活下来的部分是：融合在每个时刻都赢任一单模态；目标上的 gaze 停留向接触时刻上升（停留占比中位数从 −2 秒的 0 升到接触时的 0.18，其他候选是 0）；弃权仍然单调地以覆盖率换准确率（−0.56 秒时阈值 0.3 回答 63% 的 episode、准确率 41%，阈值 0.5 回答 16%、59%，阈值 0.7 回答 2%、86%）；校准尚可（ECE 0.023–0.073）。第二种 episode 定义更接近“切换到下一个物体”：第一次 approach/grab/touch 一个与上一段不同的 noun（528 个 episode，随机 21.6%）。这个定义下数字强一些：仅上下文 46.0%，融合从 −2.0 到 −0.56 秒 52.2%、−0.3 秒 53.1%，阈值 0.5 的弃权覆盖 45%、准确率 71%。</p>
+
+<p>真实任务为什么比仿真难这么多、又这么平？三个原因，按可能性排序。第一，候选经常是同一台机器或同一件家具的部件（最大的任务是组装床头柜），接触点彼此挤在约 10 cm 内，一条 gaze 射线分不开它们；手掌到目标的距离中位数是 6–7 cm，到其他候选是 11–12 cm。第二，HoloAssist 没有物体 3D 位置，我只能用代理：每个 noun 在同一 session 其他接触事件处的手掌位置集合，留一法。这个代理把每个 noun 摊到它被碰过的每一个地方，包括被拿着移动的时候；而且它用了 session 后段的接触，所以在 session 内是 transductive 的。这是这次实跑最大的保留；只用过去接触的变体是显然该补的敏感性检查，我预计它分数更低，尤其在 session 早期。第三，approach 段开始时手经常已经贴近甚至碰着物体，仿真假设的那种干净的接触前证据爬升基本不存在。标注者定义的段结束时刻还会把时间轴糊掉大约半秒。</p>
+
+<p>所以结构性结论在真实数据上活下来了（融合领先、停留上升、弃权以覆盖率标价），绝对数字没有。我的读法是：仿真把机制定价对了，把任务难度定错了。下一步按顺序：只用过去接触的代理敏感性检查、指尖关节替代仅手掌；等 12 月 15 日提交的 Ego4D 和 Ego-Exo4D licence 申请批准后跑那两个数据集；再加一个我自己的桌面小采集，物体位置精确已知，代理问题直接消失。</p>
+
+<div class="n-callout warn"><b>这篇笔记是什么、不是什么。</b>它是一次小而可复现的证据时序与弃权研究：文献给数字的地方参数锚定 Land et al. (1999)，不给的地方写明是选择。§8 的 HoloAssist 实跑是第一个真实数据结果，最大的保留是 transductive 的接触点代理；它还不是 benchmark 级别的 gaze 或人-物交互结果。值得保留的结论是结构性的：模态价值是预测时刻的函数，融合在交叉点两侧都胜过单传感器，而校准过的弃权选项把早期不确定性变成明码标价的覆盖率，而不是无声的错误。下一步是只用过去接触的代理敏感性检查、licence 批准后的 Ego4D/Ego-Exo4D，以及物体位置已知的桌面采集。</div>
+
+<p><em>发布于 2026 年 12 月 15 日；2026 年 12 月 16 日更新，新增 §8（HoloAssist 真实数据实跑：<a href="/assets/research/gaze-hand-intent-evidence/holoassist_run_real.py">holoassist_run_real.py</a> / <a href="/assets/research/gaze-hand-intent-evidence/holoassist_results.json">holoassist_results.json</a> / <a href="/assets/research/gaze-hand-intent-evidence/holoassist_report.md">holoassist_report.md</a>，963 个 approach episode、110 个 session、分组互不重叠划分；Ego4D 与 Ego-Exo4D licence 申请已于 12 月 15 日提交，等待批准）。仿真代码与结果：<a href="/assets/research/gaze-hand-intent-evidence/simulate_intent.py">simulate_intent.py</a> / <a href="/assets/research/gaze-hand-intent-evidence/results.json">results.json</a>（种子 20261215，n = 6,000 个 episode，3,000/3,000 划分）。</em></p>
 </div>
