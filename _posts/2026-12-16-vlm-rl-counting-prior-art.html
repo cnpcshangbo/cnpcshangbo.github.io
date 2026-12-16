@@ -2,7 +2,7 @@
 title: "Has Anyone Taught a VLM to Count Vehicles with RL? Prior Art and What to Steal"
 date: 2026-12-16
 permalink: /posts/2026/12/vlm-rl-counting-prior-art/
-excerpt: "As of December 16, 2026, nobody seems to have trained a vision-language model with verifiable-reward RL specifically to count vehicles and reported exact accuracy or MAE. The nearest work is crowd counting, referring-expression counting, a small pointing-CoT study, and UAV aerial VQA. Those neighbours still tell us a lot: binary exact rewards are too sparse, shaped rewards fix sparsity but steer bias, pointing enumeration is the strongest auditable structure but comes from SFT data rather than RL emergence, and entropy collapse is structural to GRPO."
+excerpt: "As of December 16, 2026, nobody seems to have trained a vision-language model with verifiable-reward RL specifically to count vehicles and reported exact accuracy or MAE. We ran the experiment ourselves: seeded pointing enumeration is genuine on synthetic scenes (97.5% exact, point F1 0.998) but collapses on real VisDrone aerial images (point F1 0.066), reward alone produced no points at all, exact-only reward fixed bias overshoot, and adaptive entropy bonus did not fix entropy collapse."
 tags:
   - vision-language models
   - reinforcement learning
@@ -20,7 +20,7 @@ toc: false
 <h1>Has Anyone Taught a VLM to Count Vehicles with RL? Prior Art and What to Steal</h1>
 <p><em>December 16, 2026 · Bilingual research note · VLM RL counting series, note 1</em></p>
 
-<p>We searched for prior work using reinforcement learning to teach vision-language models to count vehicles. As of December 16, 2026, that specific literature is essentially empty: no paper trains a VLM with verifiable-reward RL (GRPO/R1-style) on vehicle counting and reports exact accuracy or MAE. The nearest neighbours are crowd counting (CrowdVLM-R1), referring-expression counting (REC-RL), a small pointing-CoT counting study, and UAV aerial VQA where counting is one of eight subtasks. The transferable consensus from those neighbours is clear, though. Binary exact rewards are too sparse. Shaped rewards fix sparsity but steer bias. Pointing enumeration is the strongest auditable structure, but it comes from SFT data rather than RL emergence, and entropy collapse is structural to GRPO, with dynamic sampling the best-evidenced fix. Our round-1 run (Qwen2.5-VL-3B LoRA GRPO on synthetic top-down traffic scenes, exact accuracy 11.0% to 63.5%, no reasoning emergence, entropy 0.33 to 0.037, bias overshoot, no extrapolation to 17–24 vehicles) sits where this literature predicts. It doesn't surprise us.</p>
+<p>We searched for prior work using reinforcement learning to teach vision-language models to count vehicles. As of December 16, 2026, that specific literature is essentially empty: no paper trains a VLM with verifiable-reward RL (GRPO/R1-style) on vehicle counting and reports exact accuracy or MAE. The nearest neighbours are crowd counting (CrowdVLM-R1), referring-expression counting (REC-RL), a small pointing-CoT counting study, and UAV aerial VQA where counting is one of eight subtasks. The transferable consensus from those neighbours is clear, though. Binary exact rewards are too sparse. Shaped rewards fix sparsity but steer bias. Pointing enumeration is the strongest auditable structure, but it comes from SFT data rather than RL emergence, and entropy collapse is structural to GRPO, with dynamic sampling the best-evidenced fix. Our round-1 run (Qwen2.5-VL-3B LoRA GRPO on synthetic top-down traffic scenes, exact accuracy 11.0% to 63.5%, no reasoning emergence, entropy 0.33 to 0.037, bias overshoot, no extrapolation to 17–24 vehicles) sits where this literature predicts. It doesn't surprise us. Update, later on December 16: round 2 and a VisDrone transfer test are done and reported in section 8. Seeded pointing enumeration is genuine in range (97.5% exact, point F1 0.998) but its grounding collapses on real aerial images (point F1 0.066), and reward alone produced no points at all.</p>
 
 <h2>1. Prior art: vehicle-specific RL is a blank, general counting RL has four comparable papers</h2>
 
@@ -73,7 +73,7 @@ toc: false
 <tr><td>Dynamic sampling (DAPO: oversample and filter out prompts that are all-correct or all-wrong)</td><td>One of DAPO's four techniques, with the largest ablation contribution; VL-Rethinker's selective replay independently validates the same family of idea (<a href="https://arxiv.org/abs/2503.14476">arXiv:2503.14476</a>)</td><td>Highest. It targets the 58% zero-variance groups directly, changes only the sampling layer and not the loss, and our synthetic data is cheap to generate</td></tr>
 <tr><td>Clip-higher (asymmetric clip, ε_high = 0.28)</td><td>Supported by the DAPO ablation</td><td>High. One line of configuration, and it stacks with dynamic sampling</td></tr>
 <tr><td>Dr. GRPO: drop std and length normalization</td><td>Removes difficulty and length bias (<a href="https://arxiv.org/abs/2503.20783">arXiv:2503.20783</a>)</td><td>The pointing arm's length grows with the count, so length bias would systematically punish large-count trajectories. We should use it</td></tr>
-<tr><td>Entropy bonus / adaptive entropy</td><td>Cui et al.: a coefficient of 0.01 explodes, 0.005 preserves entropy but doesn't beat the baseline</td><td>The most fragile option. Round 2's entropy arm is testing it; if it fails, we shelve it instead of hill-climbing the coefficient</td></tr>
+<tr><td>Entropy bonus / adaptive entropy</td><td>Cui et al.: a coefficient of 0.01 explodes, 0.005 preserves entropy but doesn't beat the baseline</td><td>The most fragile option. Round 2 tested it and it failed (final entropy 0.040, 65% zero-variance groups); we shelve it instead of hill-climbing the coefficient</td></tr>
 <tr><td>β_KL constraint</td><td>Both DAPO and Dr. GRPO remove the KL term</td><td>Our β = 0.01 is ten times R1-Zero's. Round 3 should test β = 0</td></tr>
 </tbody>
 </table>
@@ -93,20 +93,28 @@ toc: false
 <h2>7. What round 3 should steal, in order</h2>
 
 <ol>
-<li>Dynamic sampling + clip-higher + β_KL = 0 against zero-variance groups and entropy collapse, replacing the entropy-bonus route.</li>
-<li>A CARPK + VisDrone crop transfer test. Measure the gap before deciding how much to invest; this decides the narrative level of the whole program.</li>
-<li>Priming-style extrapolation (mostly 4–16, with 2–5% of 17–32 mixed in) and a Gaussian reward in place of hand-made piecewise shaping.</li>
-<li>A pass@k and coverage audit to separate sharpening from genuine learning.</li>
-<li>Dr. GRPO's removal of std normalization, plus token-level loss, for the pointing arm.</li>
+<li>Real-image SFT or GRPO with VisDrone annotations as the verifier. The transfer test (section 8) showed synthetic skill barely moves to real aerial images, so this now comes before more synthetic repair work. A detector or geometry hybrid, where enumeration comes from a model built for it and the VLM arbitrates semantics, is the parallel candidate.</li>
+<li>Dynamic sampling + clip-higher + β_KL = 0 against zero-variance groups and entropy collapse. Round 2's adaptive entropy bonus failed, so that route is shelved.</li>
+<li>Exact-only reward as the default; it fixed bias overshoot at no accuracy cost. Gaussian reward only if a larger-count task makes exact answers sparse again.</li>
+<li>External point-count aggregation, or consistency training, for the aggregation bottleneck: the model enumerates points it cannot count past the training range.</li>
+<li>Priming-style extrapolation (mostly 4–16, with 2–5% of 17–32 mixed in), plus a pass@k and coverage audit to separate sharpening from genuine learning.</li>
 </ol>
 
 <p>What not to copy: entropy-bonus coefficient tuning, a six-component everything reward, big-model R1 hyperparameters (G = 16, 32k length), CountBench scores as a headline, and pushing synthetic accuracy to 90% before talking about transfer. The sharpening framework predicts that the higher synthetic accuracy goes, the narrower coverage gets, so transfer work should start while we're in the 63–75% range.</p>
 
-<h2>8. Round 1 results and the round-2 design</h2>
+<h2>8. Our results: rounds 1–2 and the VisDrone transfer test</h2>
 
-<p>Round 1 is done, and its numbers are the ones quoted throughout this note. On held-out synthetic scenes with 4–16 vehicles, exact accuracy went from 11.0% to 63.5% and MAE from 1.49 to 0.39. Entropy fell from 0.33 to 0.037. The errors skewed upward, 55 cases of +1 against 14 of −1, and out-of-distribution scenes with 17–24 vehicles got worse rather than better, exact accuracy 6% → 2%. One limitation hangs over all of it: the scenes are synthetic. Nothing in round 1 says what happens on real aerial imagery.</p>
+<p>Round 1 is the run quoted throughout this note. On held-out synthetic scenes with 4–16 vehicles, exact accuracy went from 11.0% to 63.5% and MAE from 1.49 to 0.39. Entropy fell from 0.33 to 0.037, errors skewed upward (55 cases of +1 against 14 of -1), and 17–24 vehicle scenes got worse, exact accuracy 6% to 2%. No reasoning emerged; completions stayed bare answers.</p>
 
-<p>Round 2 was pre-registered and is running as of December 16, 2026. The main arm seeds pointing enumeration with SFT first and then applies GRPO, which is the order the literature in section 2 points to. Around it sit an entropy-fix arm, an exact-only reward arm, a no-seed emergence probe, and an expanded-range arm, all evaluated on a fresh held-out set that none of the arms trained on. We fixed the criteria before running anything: point-to-count consistency of at least 90%, point F1 of at least 0.80, and out-of-distribution exact accuracy of at least 20% before we call any of it genuine reasoning rather than format mimicry. There are no round-2 results yet, and this note doesn't invent any; the numbers will land in a later note in this series.</p>
+<p>Round 2 was pre-registered before training, with a fresh held-out set (n=200), an OOD set at 17–24 vehicles (n=100), and criteria fixed in advance. Seven arms ran on December 16, 2026. Seeding pointing enumeration with oracle SFT (1,200 examples, ground-truth centres) reached 96.5% exact accuracy in range, point F1 0.998, and 99% point-to-answer consistency. That enumeration is genuine, not format mimicry. But at 17–24 vehicles the same model scored 0% exact while its points stayed good (F1 0.977) and consistency collapsed to 3%. It pointed at the cars and then reported the wrong number. Adding GRPO after SFT took in-range accuracy to 97.5% and OOD exact to 12%, with OOD point F1 0.983 and consistency 17%. Counting the emitted points externally would give 67% OOD exact. The bottleneck is aggregation: past the training range, the model cannot reliably report how many points it just listed.</p>
+
+<p>Against the pre-registered bars, plainly: genuine reasoning NOT MET as written (consistency and F1 pass, OOD exact 12% misses the 20% bar); RL adding value over seeding MET, through the OOD gain of 12 points rather than the 1-point in-range gain; emergence from reward alone NOT MET, decisively. That last arm matters. GRPO with a pointing reward but no SFT seed never produced points at all (point format 0%); early long completions were extinguished because a bare exact answer earns most of the reward at far lower risk, and direct accuracy still reached 67.5%. Oracle seeding is not emergence, and round 2 confirms the literature on that point.</p>
+
+<p>The two repair arms split. Adaptive entropy bonus did NOT fix entropy collapse: the coefficient rose to its 0.05 cap and final entropy was still 0.040, with 65% zero-variance groups, worse than round 1's 58%. Endpoint accuracy was higher (70.0% against 63.5% on the round-1 held-out split), but with a single seed that is suggestive, not settled. Exact-only reward DID fix bias overshoot: the +1/-1 error gap fell from 41 to 5 on the fresh held-out set, at no accuracy cost (68.5% against 63.5% on the round-1 split). Partial-credit shaping was the overshoot channel, and at this scale it is not needed. Widening the training range to 4–24 vehicles gave 35% exact at 17–24, below the 40% bar, and only 6% at 25–32. The frontier moved; it did not disappear.</p>
+
+<p>Then the transfer test, which is the sobering part. On VisDrone2019-DET-val, a frozen stratified sample of 200 real aerial images (vehicle = car, van, truck, bus), the base model scored 11.5% exact with MAE 9.39 and bias -3.40. The round-1 GRPO adapter also scored 11.5%, MAE 8.51, bias -1.61. Synthetic training mostly corrected undercounting; it did not transfer counting skill. In the 1–16 band that matches the synthetic range, exact accuracy was 15.8% for base, 19.2% for the round-1 adapter, and 16.7% for a generic YOLO11n detector. Across all 200 images YOLO11n had the best MAE, 6.62, even though it does not count vans and the ground truth does. The pointing model collapsed on real images: exact 4.0%, point F1 0.066 against 0.998 on synthetic scenes, with hallucinated point grids on background and occasional answers of 340–460 vehicles. The enumeration format transferred. The grounding did not.</p>
+
+<p>Limits, stated once: synthetic training scenes, a single seed per arm, oracle SFT traces, and VisDrone annotation noise that caps exact accuracy below 100%, which is why MAE and bias are the fairer transfer read. What round 2 changes is the round-3 order. Real-image SFT or GRPO with VisDrone annotations as the verifier now comes before more synthetic repair work, alongside dynamic sampling instead of entropy bonus, exact-only reward as the default, external point-count aggregation or consistency training for the aggregation bottleneck, and a detector or geometry hybrid where enumeration comes from a model built for it.</p>
 
 <h2>References</h2>
 
@@ -138,7 +146,7 @@ toc: false
 <h1>用 RL 教 VLM 数车，之前有人做过吗？先行工作与可借鉴之处</h1>
 <p><em>2026 年 12 月 16 日 · 双语研究笔记 · VLM RL 数车系列，第 1 篇</em></p>
 
-<p>我们检索了用强化学习教视觉语言模型数车辆的先行工作。截至 2026 年 12 月 16 日，这块文献基本是空的：没有论文用 verifiable-reward RL（GRPO/R1 式）训练 VLM 做车辆计数并报告 exact accuracy 或 MAE。最接近的邻居是人群计数（CrowdVLM-R1）、指代表达计数（REC-RL）、一篇小的 pointing-CoT 计数研究，以及把计数放进八个子任务之一的 UAV 航拍 VQA。不过这些邻居能迁移过来的共识很清楚。Binary exact reward 太稀疏。Shaped reward 能解决稀疏，但会把 bias 往一个方向推。Pointing enumeration 是证据最强的可审计结构，但它来自 SFT 数据，不靠 RL 涌现。Entropy collapse 是 GRPO 的结构性现象，dynamic sampling 是目前证据最好的修法。我们的 Round 1（Qwen2.5-VL-3B LoRA GRPO，synthetic top-down 交通场景，exact accuracy 11.0% 到 63.5%，没有 reasoning 涌现，entropy 0.33 到 0.037，bias overshoot，17–24 辆外推失败）正好落在这批文献预测的位置上，不出所料。</p>
+<p>我们检索了用强化学习教视觉语言模型数车辆的先行工作。截至 2026 年 12 月 16 日，这块文献基本是空的：没有论文用 verifiable-reward RL（GRPO/R1 式）训练 VLM 做车辆计数并报告 exact accuracy 或 MAE。最接近的邻居是人群计数（CrowdVLM-R1）、指代表达计数（REC-RL）、一篇小的 pointing-CoT 计数研究，以及把计数放进八个子任务之一的 UAV 航拍 VQA。不过这些邻居能迁移过来的共识很清楚。Binary exact reward 太稀疏。Shaped reward 能解决稀疏，但会把 bias 往一个方向推。Pointing enumeration 是证据最强的可审计结构，但它来自 SFT 数据，不靠 RL 涌现。Entropy collapse 是 GRPO 的结构性现象，dynamic sampling 是目前证据最好的修法。我们的 Round 1（Qwen2.5-VL-3B LoRA GRPO，synthetic top-down 交通场景，exact accuracy 11.0% 到 63.5%，没有 reasoning 涌现，entropy 0.33 到 0.037，bias overshoot，17–24 辆外推失败）正好落在这批文献预测的位置上，不出所料。12 月 16 日晚更新：Round 2 和 VisDrone 迁移测试已跑完，结果在第 8 节。播种的 pointing enumeration 在分布内是真的（exact 97.5%，point F1 0.998），但在真实航拍图上接地崩掉（point F1 0.066）；只有 reward、没有播种时，一个 point 都没产生。</p>
 
 <h2>1. 先行工作：数车专用 RL 是空白，通用 counting RL 有四篇可比</h2>
 
@@ -191,7 +199,7 @@ toc: false
 <tr><td>Dynamic sampling（DAPO：过采样滤掉全对/全错 prompt）</td><td>DAPO 四技术之一，ablation 贡献最大；VL-Rethinker 的 selective replay 独立验证同族思路（<a href="https://arxiv.org/abs/2503.14476">arXiv:2503.14476</a>）</td><td>最高。直接对症 58% zero-variance，采样层改动不动 loss，synthetic 数据生成便宜</td></tr>
 <tr><td>Clip-higher（ε_high = 0.28 非对称 clip）</td><td>DAPO ablation 支持</td><td>高，配置一行，可与 dynamic sampling 叠加</td></tr>
 <tr><td>Dr. GRPO 去 std/length normalization</td><td>去 difficulty/length bias（<a href="https://arxiv.org/abs/2503.20783">arXiv:2503.20783</a>）</td><td>Pointing 臂长度随 count 变，length bias 会系统性惩罚大 count 轨迹，应上</td></tr>
-<tr><td>Entropy bonus / adaptive entropy</td><td>Cui et al.：系数 0.01 即爆炸，0.005 保住 entropy 但不赢 baseline</td><td>最脆弱。Round 2 的 entropy 臂正在测，失败就封存，不要在系数上 hill-climb</td></tr>
+<tr><td>Entropy bonus / adaptive entropy</td><td>Cui et al.：系数 0.01 即爆炸，0.005 保住 entropy 但不赢 baseline</td><td>最脆弱。Round 2 测过了，失败（末期 entropy 0.040，zero-variance groups 65%），封存，不要在系数上 hill-climb</td></tr>
 <tr><td>β_KL 约束</td><td>DAPO 与 Dr. GRPO 都去掉 KL</td><td>我们 β = 0.01 是 R1-Zero 的 10 倍，Round 3 应测 β = 0</td></tr>
 </tbody>
 </table>
@@ -211,20 +219,28 @@ toc: false
 <h2>7. Round 3 偷什么（排序）</h2>
 
 <ol>
-<li>Dynamic sampling + clip-higher + β_KL = 0 治 zero-variance/entropy，替换 entropy bonus 路线。</li>
-<li>CARPK + VisDrone crop transfer test，先测 gap 再决定投入，决定整个 program 的叙事等级。</li>
-<li>Priming 式外推（主体 4–16 掺 2–5% 的 17–32）+ Gaussian reward 替手工分段 shaping。</li>
-<li>Pass@k/coverage 审计，区分 sharpening 与真学习。</li>
-<li>Dr. GRPO 去 std + token-level loss 给 pointing 臂。</li>
+<li>用 VisDrone 标注当 verifier 做真实图 SFT 或 GRPO。迁移测试（第 8 节）显示 synthetic 能力几乎没迁移到真实航拍图，所以这件事现在排在继续修 synthetic 问题之前。并行候选是 detector 或几何混合路线：枚举交给为此而生的模型，VLM 做语义仲裁。</li>
+<li>Dynamic sampling + clip-higher + β_KL = 0 治 zero-variance/entropy。Round 2 的自适应 entropy bonus 已失败，这条路线封存。</li>
+<li>Exact-only reward 作默认；它修好了 bias overshoot 且没有精度代价。只有当更大 count 任务让 exact 重新变稀疏时，才考虑 Gaussian reward。</li>
+<li>外部数点汇总，或 consistency 训练，对付汇总瓶颈：模型列得出超出训练范围的 points，却数不清它们。</li>
+<li>Priming 式外推（主体 4–16 掺 2–5% 的 17–32），加 pass@k/coverage 审计区分 sharpening 与真学习。</li>
 </ol>
 
 <p>不要抄：entropy bonus 调参、六分量全家桶 reward、大模型 R1 超参（G = 16、32k 长度）、用 CountBench 分数作 headline、在 synthetic 上刷到 90% 再谈 transfer。Sharpening 框架预言 synthetic 越高 coverage 越窄，transfer 应在 63–75% 区间就介入。</p>
 
-<h2>8. Round 1 结果与 Round 2 设计</h2>
+<h2>8. 我们的结果：Round 1–2 与 VisDrone 迁移测试</h2>
 
-<p>Round 1 已跑完，数字就是本文通篇引用的那组。Held-out synthetic 场景、4–16 辆时，exact accuracy 从 11.0% 到 63.5%，MAE 从 1.49 到 0.39。Entropy 从 0.33 降到 0.037。错误明显偏上，+1 有 55 次、−1 只有 14 次。OOD 的 17–24 辆场景不升反降，exact 从 6% 到 2%。还有一个压在所有结论上的限制：场景是 synthetic 的。Round 1 对真实航拍图像会发生什么，一句都没说。</p>
+<p>Round 1 就是本文通篇引用的那次运行。Held-out synthetic 场景、4–16 辆时，exact accuracy 从 11.0% 到 63.5%，MAE 从 1.49 到 0.39。Entropy 从 0.33 降到 0.037，错误明显偏上（+1 有 55 次，-1 只有 14 次），17–24 辆场景不升反降，exact 从 6% 到 2%。没有 reasoning 涌现，completion 始终是裸答案。</p>
 
-<p>Round 2 已预注册，截至 2026 年 12 月 16 日正在跑。主臂先用 SFT 播种 pointing enumeration，再上 GRPO，顺序与第 2 节文献指的方向一致。旁边还有 entropy-fix 臂、exact-only reward 臂、无播种 emergence 探针和 expanded-range 臂，全部在各臂都没训过的新 held-out 集上评估。判据在跑之前就定死了：point 与 count 的一致性至少 90%，point F1 至少 0.80，OOD exact 至少 20%，三条都过才谈得上真 reasoning，否则按 format mimicry 读。Round 2 还没有结果，本文也不编；数字出来后写进本系列后面的笔记。</p>
+<p>Round 2 在训练前预注册：新的 held-out 集（n=200）、17–24 辆的 OOD 集（n=100），判据事先定死。七个 arm 在 2026 年 12 月 16 日跑完。用 oracle SFT 播种 pointing enumeration（1,200 个样本，真值中心）后，分布内 exact accuracy 96.5%，point F1 0.998，point 与 answer 一致性 99%。这个枚举是真的，不是 format mimicry。但到 17–24 辆，同一个模型 exact 只有 0%，points 却仍然很好（F1 0.977），一致性崩到 3%。它把车指对了，然后报了一个错的数字。SFT 后再加 GRPO，分布内到 97.5%，OOD exact 到 12%，OOD point F1 0.983，一致性 17%。如果在外部直接数它列出的 points，OOD exact 是 67%。瓶颈在汇总这一步：超出训练范围后，模型数不清自己刚列了多少个点。</p>
+
+<p>对预注册判据直说：真 reasoning 按原文判据未达成（一致性和 F1 过关，OOD exact 12% 没到 20% 的线）；RL 在播种之上有增量，达成，靠的是 OOD 的 12 个百分点，不是分布内的 1 个百分点；reward 单独涌现未达成，而且很干脆。最后一臂值得单独说。没有 SFT 播种、只有 pointing reward 的 GRPO 从头到尾没产生过 points（point format 0%）；早期采样出的长 completion 被淘汰了，因为裸的 exact answer 能拿到大部分 reward，风险却低得多，直接计数精度照样到 67.5%。Oracle 播种不等于涌现，Round 2 在这一点上和文献一致。</p>
+
+<p>两个修复臂一成一败。自适应 entropy bonus 没有修好 entropy collapse：系数涨到 0.05 上限，末期 entropy 还是 0.040，zero-variance groups 占 65%，比 Round 1 的 58% 还差。终点精度倒是更高（Round 1 held-out 上 70.0% 对 63.5%），但单 seed 只能算提示，不能算定论。Exact-only reward 修好了 bias overshoot：新 held-out 上 +1/-1 错误差从 41 缩到 5，精度没有代价（Round 1 split 上 68.5% 对 63.5%）。Partial-credit shaping 确实是过冲的通道，这个规模下也用不着它。把训练范围扩到 4–24 辆，17–24 exact 35%，没到 40% 的线，25–32 只有 6%。前沿平移了，没有消失。</p>
+
+<p>然后是迁移测试，这部分最清醒。VisDrone2019-DET-val 上冻结的分层样本 200 张真实航拍图（vehicle = car、van、truck、bus），base 模型 exact 11.5%，MAE 9.39，bias -3.40。Round 1 GRPO adapter 同样 11.5%，MAE 8.51，bias -1.61。Synthetic 训练主要修正了少报，没有把计数能力迁移过去。在与 synthetic 范围对应的 1–16 辆区间，exact 分别是 base 15.8%、Round 1 adapter 19.2%、通用 YOLO11n detector 16.7%。全 200 张上 YOLO11n 的 MAE 最好，6.62，尽管它不数 van 而真值含 van。Pointing 模型在真实图上崩了：exact 4.0%，point F1 0.066（synthetic 上是 0.998），会在背景上幻觉出点阵，偶尔报出 340–460 辆。枚举格式迁移了，接地没有。</p>
+
+<p>限制一次说清：训练场景是 synthetic 的，每个 arm 单 seed，SFT 轨迹是 oracle 的，VisDrone 标注噪声也让 exact accuracy 的上限低于 100%，所以迁移更该看 MAE 和 bias。Round 2 改变的是 Round 3 的顺序。用 VisDrone 标注当 verifier 做真实图 SFT 或 GRPO，现在排在继续修 synthetic 问题之前；同时 dynamic sampling 替掉 entropy bonus，exact-only reward 作默认，外部数点汇总或 consistency 训练对付汇总瓶颈，枚举交给 detector 或几何方法的混合路线也值得认真做。</p>
 
 <h2>参考文献</h2>
 
