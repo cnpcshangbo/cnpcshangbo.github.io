@@ -301,6 +301,10 @@ a {
 /* Elevated Main Article / Archive Surface */
 #main:not(.sc-main) > .page,
 #main:not(.sc-main) > .archive {
+  /* .page__inner-wrap floats (susy full()), so without a block formatting
+     context the card height collapses to its padding and the title spills
+     below the white surface. flow-root contains the float. */
+  display: flow-root;
   background: $ms-surface;
   border: 1px solid $ms-border;
   border-radius: 20px;
@@ -320,6 +324,10 @@ a {
   line-height: 1.18;
   color: $ms-ink;
   margin-bottom: 0.85rem;
+
+  @media (max-width: 768px) {
+    font-size: 1.6rem;
+  }
 }
 
 .page__content,
