@@ -1,0 +1,83 @@
+---
+permalink: /benchmarks/rubrics/v2-proposal/
+title: "Rubrics v2 Proposal"
+excerpt: "Proposed v2 scoring rules for the robot data quality benchmarks: ranked/provisional tiers, label-accuracy sampling, capture-configuration disclosure, per-track ranking. Open for comment until 2027-01-08; v1 remains in force."
+author_profile: true
+---
+<style>
+h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280;font-size:.92rem}
+.callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+.warn{background:#fffbeb;border-left:4px solid #d97706;padding:12px 16px;margin:18px 0}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.score{font-size:1.6rem;font-weight:700}
+.small{font-size:.9rem;color:#4b5563}
+</style>
+<p class="meta"><a href="/benchmarks/">Benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics v1</a> · v2 proposal</p>
+<div class="warn"><strong>Status: proposal, not adopted.</strong> Published 2026-12-21. Comment period runs until <strong>2027-01-08</strong> (at least one week, per the v1 revision policy). <a href="/benchmarks/rubrics/">Rubrics v1</a> remains the scoring version; every score currently on this site is a v1 score and stays readable as one. Nothing on this page changes any published score.</div>
+<div class="callout">Disclosure: the author is in a job discussion with StarPilot, and this proposal would make a StarPilot dataset the only Ranked entry while another StarPilot entry falls under the new floor. A substantive reply to a December 16, 2026 follow-up is still awaited. The author may also be in advisor or collaboration discussions with other companies listed here. Scores rest only on public, reproducible measurements, and unfavorable findings are published either way.</div>
+<p>v1 was published today. Scoring the first ten entries under it turned up three defects in the rubric itself. In each, a dataset scores higher by publishing less. It is easier to fix them at ten entries than at fifty. The sensor checks in A/B, the core-dimension gate, and append-only history stay; the changes are to how totals and tiers work, and to label checks.</p>
+<h2>The three defects</h2>
+<ol>
+<li><strong>The transparency penalty.</strong> Under v1, a curated showcase can outrank delivery-form data. HA-Ego-500 is auditability L2 (sensor layer not measurable) yet sits in the ranking at 47.0 with 100% coverage; Aktoria's teleop showcase (L3) scores 58.0, above StarPilot's mobile UMI samples (L4, 55.5), even though the mobile entry is not worse on five of six dimensions. Publishing raw sensor streams exposes defects that stay hidden in curated previews, so a more open dataset can score lower.</li>
+<li><strong>Hiding a weak dimension raises the total.</strong> The v1 total divides by the weight of scored dimensions only. Recomputing Aktoria teleop with D, E and F hidden gives 68.5 instead of 58.0. A publisher who withholds the schema and calibration files plus claim evidence would gain 10.5 points.</li>
+<li><strong>Dimension C measures label quantity, not label truth.</strong> Coverage and consistency are checked; semantic accuracy usually is not sampled. A dataset with 100% coverage of hallucinated labels can score well on C.</li>
+</ol>
+<h2>Proposed changes</h2>
+<h3>1. Ranked and Provisional tiers</h3>
+<p>Entries split by auditability. <strong>Ranked</strong> (L4–L5, delivery-form data an outsider can re-run) get a total and a rank. <strong>Provisional</strong> (L2–L3) keep their sub-scores and a provisional total, shown without a rank and visually separated, because their sensor layer cannot be fully measured. Partial and unrated entries keep their status. “Coverage” is renamed <strong>scored-weight coverage</strong> everywhere, so 100% coverage at L2 is not misread as full verification. The path from Provisional to Ranked is publishing delivery-form samples; the shadow leaderboard below shows exactly who would move.</p>
+<h3>2. Three kinds of missing</h3>
+<ul>
+<li><strong>Structurally not applicable</strong> (the modality does not exist in this capture type): excluded from weighting, with the reason stated.</li>
+<li><strong>Not measurable from public material</strong>: the entry is partial or provisional; no point total is presented as comparable. Partial entries report a score interval (missing dimensions at their plausible extremes), not a point estimate.</li>
+<li><strong>Measured absent</strong> (claimed layer not in the package): scored, down to 0. For disclosure dimensions (E, F), non-disclosure is itself a measurement result and earns a low score rather than N/A.</li>
+</ul>
+<h3>3. Dimension C splits into coverage and accuracy</h3>
+<p><strong>C1, coverage and consistency</strong> (5%): the current C checks. <strong>C2, sampled semantic accuracy</strong> (15%): a random sample of at least 50 label segments judged against the underlying data, reported with a Wilson confidence interval and, where two judges are used, inter-judge agreement. If C2 has not been measured, the combined C contribution is capped at the equivalent of 2.5/5 of the C weight; the cap affects the score, not the tier. Where a dataset has too few label segments to draw the sample, C2 counts as unmeasured and the cap applies. Anchors move from adjectives to numbers where possible (teleports per thousand frames, p95 cross-stream offset in milliseconds).</p>
+<h3>4. Dimension E becomes capture configuration, calibration, and modality disclosure</h3>
+<p>E grows from 10% to 15% (weight taken from D, the cheapest defect class to fix after the fact) and explicitly covers: sensor models, resolution and native frame rate, codec and bit depth, intrinsics/extrinsics with reprojection error, action semantics (absolute vs. delta, coordinate frame, units, gripper encoding), and known latency offsets. Scoring is against the dataset's own claimed profile, so claiming less does not dodge the check. Two things stay <em>unscored</em>: descriptive modality badges (RGB, hardware depth, estimated depth, sim ground-truth depth, tactile, action space, control rate) shown as tags, and license/privacy/consent badges (pass / fail / unknown), which are never averaged into a quality score. Sensor count is not scored.</p>
+<h3>5. Rename the total and report score intervals</h3>
+<ul>
+<li>The total becomes the <strong>Data Integrity Score</strong>. It measures whether the published data is what it claims to be, not whether training on it works; no evidence yet links 58 vs. 47 to downstream policy quality, and the name should not imply otherwise. Diversity and downstream utility, if reported, are an unscored profile.</li>
+<li><strong>Non-compensatory floor:</strong> if A, B, or a measured C2 is below 2, the total is capped at 40. An unmeasured C2 triggers the C cap above instead of the floor.</li>
+<li>Every dimension will state a minimum sample size, with cluster-aware confidence intervals on defect rates and interval totals. Two entries are ranked against each other only when their score intervals do not overlap. Weight sensitivity is published with the scores (under equal weights, 58.0 vs. 55.5 becomes 53.3 vs. 55.0).</li>
+</ul>
+<h3>6. Separate tracks</h3>
+<p>Teleoperation data, ego data, simulation data and mobile/handheld data fail in different ways, and simulation gets perfect clocks and intrinsics for free. V2 defines per-track anchors (real-teleop, real-robot, real-eval, real-ego, sim, mobile) and never ranks across tracks. Entries whose capture method is undisclosed sit in real-robot until the method is published; autonomous-policy evaluation data sits in real-eval, not real-teleop.</p>
+<h3>7. Anti-gaming and provenance</h3>
+<p>Showcase caps stay. Smoothing and resampling can erase teleports, so v2 adds over-processing checks (constant dt, duplicated upsampled frames) that count against B rather than for it. Every score binds to a dataset version or manifest hash and the sampled episode IDs. Auditability is counted once (in the tier), not again inside anchors, caps and E/F.</p>
+<h2>Dimension mapping, v1 to v2</h2>
+<div class="tbl"><table><tr><th>v1</th><th>Weight</th><th>v2</th><th>Weight</th><th>Change</th></tr>
+<tr><td>A. Physical plausibility</td><td>25%</td><td>A. Physical plausibility</td><td>25%</td><td>Numeric anchors; runtime integrity of published streams (depth invalid-pixel rate, registration error, per-stream missingness) lands here and in D.</td></tr>
+<tr><td>B. Timestamps &amp; sync</td><td>20%</td><td>B. Timestamps &amp; sync</td><td>20%</td><td>Over-processing checks added.</td></tr>
+<tr><td>C. Annotation completeness</td><td>20%</td><td>C1. Coverage &amp; consistency + C2. Sampled semantic accuracy</td><td>5% + 15%</td><td>Capped at 2.5 until C2 is measured.</td></tr>
+<tr><td>D. Schema consistency</td><td>15%</td><td>D. Schema consistency</td><td>10%</td><td>Weight moved to E; D defects are the cheapest to fix post hoc.</td></tr>
+<tr><td>E. Calibration &amp; metadata</td><td>10%</td><td>E. Capture configuration, calibration &amp; modality disclosure</td><td>15%</td><td>Sensor/codec/action-semantics disclosure against the claimed profile.</td></tr>
+<tr><td>F. Claim reproducibility</td><td>10%</td><td>F. Claim reproducibility</td><td>10%</td><td>Non-disclosure scored, not N/A.</td></tr>
+</table></div>
+<p>Everything else from v1 carries over: dataset-level scoring, the core-dimension gate, L0–L5 levels, showcase caps, append-only history, and conflict-of-interest disclosures. One cadence note: v1 and a v2 adopted in January would be two major versions within a quarter of each other, which the v1 revision policy says to avoid. This proposal asks for that exception explicitly, on the grounds that the defects are cheapest to fix at ten entries; if adopted, v2 takes effect no earlier than 2027-01-09 and the quarterly limit applies from there.</p>
+<h2>Shadow leaderboard (what v2 tiers would do to the current ten)</h2>
+<p class="small">Tier placement only. V1 totals are shown for orientation; no v2 total exists until entries are re-audited under v2 (including C2 sampling). V1 and v2 totals will not be mathematically converted into each other.</p>
+<div class="tbl"><table><tr><th>Entry</th><th>Track</th><th>Level</th><th>v1 total</th><th>v2 tier</th><th>What changes</th></tr>
+<tr><td><a href="/benchmarks/datasets/starpilot-mobile-umi/">StarPilot · mobile UMI samples</a></td><td>mobile</td><td>L4</td><td>55.5</td><td><strong>Ranked</strong></td><td>Only entry at L4 or above, so the only one that would carry a rank; it is also the only mobile-track entry, so that rank compares it with nothing yet. It has no outcome labels and only three public episodes, so C2 sampling may be impossible and the C cap may apply.</td></tr>
+<tr><td><a href="/benchmarks/datasets/aktoria-teleop-sample/">Aktoria · teleop sample</a></td><td>real-teleop</td><td>L3</td><td>58.0</td><td>Provisional</td><td>Loses its rank until delivery-form samples are public; C capped until C2 label-accuracy sampling.</td></tr>
+<tr><td><a href="/benchmarks/datasets/human-archive-ha-ego-500/">Human Archive · HA-Ego-500</a></td><td>real-ego</td><td>L2</td><td>47.0</td><td>Provisional</td><td>Largest change: out of the ranking, ego track, until the sensor layer is measurable.</td></tr>
+<tr><td><a href="/benchmarks/datasets/starpilot-fixed-cell-gripper/">StarPilot · fixed-cell gripper datasets</a></td><td>real-robot</td><td>L3</td><td>30.0</td><td>Provisional + floor</td><td>Capture method undisclosed, hence real-robot rather than real-teleop. A and B below 2 trigger the floor flag; at 30.0 the 40 cap has no effect on the value.</td></tr>
+<tr><td><a href="/benchmarks/datasets/aktoria-ego-sample/">Aktoria · ego sample</a></td><td>real-ego</td><td>L3</td><td>partial</td><td>Partial</td><td>Unchanged status; interval instead of point values where dimensions are missing.</td></tr>
+<tr><td><a href="/benchmarks/datasets/qualia-curated-real/">Qualia · curated real set</a></td><td>real-teleop</td><td>L3</td><td>partial</td><td>Partial</td><td>Unchanged status; A becomes measurable in principle now that the state stream is acknowledged, pending actual measurement.</td></tr>
+<tr><td><a href="/benchmarks/datasets/qualia-sim/">Qualia · sim set</a></td><td>sim</td><td>L3</td><td>partial</td><td>Partial</td><td>Unchanged status; sim track anchors apply.</td></tr>
+<tr><td><a href="/benchmarks/datasets/starpilot-egosample/">StarPilot · egosample</a></td><td>real-ego</td><td>L3</td><td>partial</td><td>Partial</td><td>Unchanged status.</td></tr>
+<tr><td><a href="/benchmarks/datasets/fern-robot-simulation-data/">Fern · robot simulation data</a></td><td>sim</td><td>L1</td><td>unrated</td><td>Unrated</td><td>Unchanged.</td></tr>
+<tr><td><a href="/benchmarks/datasets/reflection-rm1-evaluation-data/">Reflection Robotics · RM-1 evaluation data</a></td><td>real-eval</td><td>L1</td><td>unrated</td><td>Unrated</td><td>Unchanged.</td></tr>
+</table></div>
+<h2>Migration</h2>
+<ul>
+<li>All ten entries are re-scored under v2 if adopted; the four currently ranked entries need full v2 re-audits. Where v1 recorded only half-point sub-scores without defect counts or sampled episode IDs, re-audit means re-measurement.</li>
+<li>V1 records are frozen and labeled “v1, not comparable with v2”. This dimension-mapping table stays published. Both versions are shown side by side for one quarter; v1 totals are never converted into v2 totals by formula.</li>
+<li>Every rank or tier change gets a one-line reason on the entry page. Companies whose tier changes see the path back (publish delivery-form data) in the shadow leaderboard above, during the comment period, not after adoption.</li>
+<li>Each entry will also publish a machine-readable JSON-LD record (Croissant schema) with capture process, consent, license and version identifier, plus known caveats, kept separate from the measured score. The field list follows Datasheets for Datasets and FAIR practice.</li>
+</ul>
+<h2>How to comment</h2>
+<p>Comments are open until <strong>2027-01-08</strong>. Email <a href="mailto:bshang@umd.edu">bshang@umd.edu</a> or open an issue on the <a href="https://github.com/cnpcshangbo/cnpcshangbo.github.io">site repository</a>. Counter-evidence that can be reproduced carries the most weight, as with score disputes. When the comment period closes, I will post the decision and rationale in the <a href="/benchmarks/rubrics/">rubrics changelog</a>. If v2 goes forward, all ten entries will be re-scored as outlined above, effective no earlier than 2027-01-09.</p>
+<p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics v1</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

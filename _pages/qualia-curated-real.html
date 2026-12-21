@@ -19,10 +19,13 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <p class="meta"><a href="/benchmarks/">Benchmarks</a> · Qualia · dataset entry (we score datasets, not companies)</p>
 <p>Partial score; no total (core dimension A unmeasurable) · auditability L3 · rubrics v1 · scored 2026-12-21</p>
 <div class="callout">Disclosure: the author may be in job, advisor, or collaboration discussions with companies whose datasets appear here. Scores rest only on public, reproducible measurements; if a discussion status changes, it is noted on the entry page. Unfavorable findings are published either way.</div>
+<h2>Capture configuration (public form)</h2>
+<p class="small">Descriptive, not scored. “Unknown” means the public material does not say; it is not a guess. Depth describes the published form, which may differ from what the rig captured.</p>
+<div class="tbl"><table><tr><th>Item</th><th>Public form</th></tr><tr><td>Rig / cameras</td><td>Third-party teleoperation data converted to a common format (SO-101 and DK1 sources in the sample).</td></tr><tr><td>Depth (public form)</td><td>Unknown; no depth key in the sampled public data.</td></tr><tr><td>IMU</td><td>Unknown; none observed in the sampled public data.</td></tr><tr><td>Pose / state source</td><td>Encoder state, 6 dimensions in the sampled episodes, with units not declared.</td></tr><tr><td>Sync</td><td>Ideal 30 Hz conversion grid, not raw sensor timestamps.</td></tr><tr><td>Labels</td><td>Instruction text; outcome-label coverage 0.0.</td></tr></table></div>
 <h2>Sub-scores and evidence</h2>
 <div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
-<tr><td>A. Physical plausibility (25%)</td><td>N/A</td><td>Converted third-party data has no trajectory physics layer to measure.</td></tr>
-<tr><td>B. Timestamps & sync (20%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Timestamps are an ideal grid (30/50 Hz, zero jitter), not raw sensor timestamps.</td></tr>
+<tr><td>A. Physical plausibility (25%)</td><td>N/A</td><td>Not measured in this audit. Correction: the converted data does carry a trajectory layer (6-dimension encoder state in the sampled episodes, units undeclared); the earlier wording on this page said it had none. A stays N/A until that state stream is actually measured, so the partial status is unchanged.</td></tr>
+<tr><td>B. Timestamps & sync (20%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Timestamps are an ideal 30 Hz grid (zero jitter), not raw sensor timestamps. Correction: this page previously wrote 30/50 Hz; 50 Hz is the sim set.</td></tr>
 <tr><td>C. Annotation completeness (20%)</td><td><span class="bar"><i style="width:20%"></i></span>1.0</td><td>Outcome-label coverage is 0.0 across the catalog: the public data contains no success/failure labels at all, so the core judging capability can’t be evidenced here.</td></tr>
 <tr><td>D. Schema consistency (15%)</td><td><span class="bar"><i style="width:80%"></i></span>4.0</td><td>Catalog, provenance, and unknown fields are honestly labeled; data-governance discipline is evident.</td></tr>
 <tr><td>E. Calibration & metadata (10%)</td><td><span class="bar"><i style="width:70%"></i></span>3.5</td><td>Documentation and metadata are comparatively complete.</td></tr>
@@ -40,5 +43,6 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <h2>Company response</h2><p>None yet. Responses are appended here verbatim with a date; original measurements are not rewritten. Corrections supported by reproducible counter-evidence are applied and marked as corrections.</p>
 <h2>Score history</h2>
 <div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
-<tr><td>Partial score; no total (core dimension A unmeasurable)</td><td>Initial entry from the five-company audit.</td></tr></table></div>
+<tr><td>Partial score; no total (core dimension A unmeasurable)</td><td>Initial entry from the five-company audit.</td></tr><tr><td>2026-12-21</td><td>v1</td><td>Correction</td><td>2026-12-21 correction: the data does carry a 6-dimension encoder state stream (units undeclared); A remains N/A until it is measured. Timestamp grid corrected to 30 Hz. Score unchanged.</td></tr>
+</table></div>
 <p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

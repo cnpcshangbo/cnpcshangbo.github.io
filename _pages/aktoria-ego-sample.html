@@ -19,6 +19,9 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <p class="meta"><a href="/benchmarks/">Benchmarks</a> · Aktoria Robotics · dataset entry (we score datasets, not companies)</p>
 <p>Partial score; no total (core dimension C unmeasured) · auditability L3 · rubrics v1 · scored 2026-12-21</p>
 <div class="callout">Disclosure: the author may be in job, advisor, or collaboration discussions with companies whose datasets appear here. Scores rest only on public, reproducible measurements; if a discussion status changes, it is noted on the entry page. Unfavorable findings are published either way.</div>
+<h2>Capture configuration (public form)</h2>
+<p class="small">Descriptive, not scored. “Unknown” means the public material does not say; it is not a guess. Depth describes the published form, which may differ from what the rig captured.</p>
+<div class="tbl"><table><tr><th>Item</th><th>Public form</th></tr><tr><td>Rig / cameras</td><td>Head-mounted stereo; three rig variants are mixed in the public sample set.</td></tr><tr><td>Depth (public form)</td><td>Stereo depth is derived in their pipeline but not published; no depth stream in the public form.</td></tr><tr><td>IMU</td><td>Measured ≈300.5 Hz on 3 checked episodes (300/500 Hz variants claimed); IMU missing in 3 of 25 sampled episodes.</td></tr><tr><td>Pose / state source</td><td>SLAM odometry and hand tracking (company-described); only statistics are public, not per-frame tracks.</td></tr><tr><td>Sync</td><td>Hardware sync is claimed; delivery-form files are not publicly downloadable, so it cannot be verified end to end.</td></tr><tr><td>Labels</td><td>Stage, scene text, and QC flags.</td></tr></table></div>
 <h2>Sub-scores and evidence</h2>
 <div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
 <tr><td>A. Physical plausibility (25%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Episode eg-53 shows a 194-frame right-hand tracking gap with wrist-speed p99 2.95 m/s, shaped like a tracking-loss jump-back; the episode remains in the showcase set (the company QC flag says warn, which is itself transparent).</td></tr>
@@ -39,5 +42,6 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <h2>Company response</h2><p>None yet. Responses are appended here verbatim with a date; original measurements are not rewritten. Corrections supported by reproducible counter-evidence are applied and marked as corrections.</p>
 <h2>Score history</h2>
 <div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
-<tr><td>Partial score; no total (core dimension C unmeasured)</td><td>Initial entry from the five-company audit.</td></tr></table></div>
+<tr><td>Partial score; no total (core dimension C unmeasured)</td><td>Initial entry from the five-company audit.</td></tr><tr><td>2026-12-21</td><td>v1</td><td>Correction</td><td>2026-12-21 correction: capture configuration now records that stereo depth is derived but not published and that three rig variants are mixed in the sample. Score unchanged.</td></tr>
+</table></div>
 <p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

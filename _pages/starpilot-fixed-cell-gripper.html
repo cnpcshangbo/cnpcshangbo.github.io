@@ -19,6 +19,9 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <p class="meta"><a href="/benchmarks/">Benchmarks</a> · StarPilot · dataset entry (we score datasets, not companies)</p>
 <p><span class="score">30.0</span> / 100 · coverage 100% · auditability L3 · rubrics v1 · scored 2026-12-21</p>
 <div class="callout">Disclosure: the author is in a job discussion with StarPilot. Detailed measurement results were shared with the company on 2026-12-11 and 2026-12-16; a substantive reply to the December 16 follow-up is still awaited. Scores rest only on public, reproducible measurements, and unfavorable findings are published either way.</div>
+<h2>Capture configuration (public form)</h2>
+<p class="small">Descriptive, not scored. “Unknown” means the public material does not say; it is not a guess. Depth describes the published form, which may differ from what the rig captured.</p>
+<div class="tbl"><table><tr><th>Item</th><th>Public form</th></tr><tr><td>Rig / cameras</td><td>Fixed dual-arm cells: two wrist RGB cameras, two wrist depth cameras, and two fixed base cameras per cell (four base cameras, eight streams total, in YAMGripper_Bathroom_VanityRestock).</td></tr><tr><td>Depth (public form)</td><td>JET pseudocolor only: 8-bit H.264 video with no published colormap range, intrinsics, or registration; measured per-pixel metric scatter 10–21%.</td></tr><tr><td>IMU</td><td>Public wrist IMU at 30 Hz where alive; all-zero for 56.5% of arm-frames.</td></tr><tr><td>Pose / state source</td><td>Not disclosed; no validity flag marks tracking-loss frames.</td></tr><tr><td>Sync</td><td>“Synchronized RGB-D” is claimed; no sync or clock-offset measurement is published.</td></tr><tr><td>Labels</td><td>Pose, state, and action streams; outcome labels unknown.</td></tr></table></div>
 <h2>Sub-scores and evidence</h2>
 <div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
 <tr><td>A. Physical plausibility (25%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>706 teleport frames (gripper speed above 3.0 m/s) in 425,288 arm-frames across the pose corpus; umiSample episode 7 (a fixed-cell dataset, despite the name) jumps at up to 43 m/s with z to −3.08 m in an episode human QA had passed.</td></tr>
@@ -33,10 +36,11 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <h2>Claims vs. measurement</h2>
 <div class="tbl"><table><tr><th>Company claim / public form</th><th>Evidence grade</th><th>Recomputation result</th></tr>
 <tr><td>Curated, human-inspected episodes with synchronized wrist RGB-D</td><td>Downloadable and recomputed</td><td>Depth streams are JET pseudocolor with 10–21% per-pixel metric scatter; controlled tests put a 1%-grade depth sensor at 6.1 mm gap error versus 25.2 mm at the measured scatter. Raw metric depth is not in the package.</td></tr></table></div>
-<h2>What is done well</h2><p>Six streams per episode, fixed scene cameras in every cell, and enough public volume (72 episodes) for defect rates to be measured rather than guessed.</p>
+<h2>What is done well</h2><p>Six streams per episode in most cells (eight in YAMGripper_Bathroom_VanityRestock, which adds two more base cameras), fixed scene cameras in every cell, and enough public volume (72 episodes) for defect rates to be measured rather than guessed.</p>
 <h2>Suggested improvement</h2><p>Export raw metric depth with calibration, publish wrist intrinsics and pose provenance, record native-rate IMU on both arms, and add a per-frame validity flag so tracking loss is marked instead of silently shipped.</p>
 <h2>Company response</h2><p>None yet on this entry. Responses are appended here verbatim with a date; original measurements are not rewritten.</p>
 <h2>Score history</h2>
 <div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
-<tr><td>2026-12-21</td><td>v1</td><td><span class="score">30.0</span> / 100 · coverage 100% · auditability L3 · rubrics v1 · scored 2026-12-21</td><td>Initial entry from the author’s public-data measurements, December 2026.</td></tr></table></div>
+<tr><td>2026-12-21</td><td>v1</td><td><span class="score">30.0</span> / 100 · coverage 100% · auditability L3 · rubrics v1 · scored 2026-12-21</td><td>Initial entry from the author’s public-data measurements, December 2026.</td></tr><tr><td>2026-12-21</td><td>v1</td><td>Correction</td><td>2026-12-21 correction: YAMGripper_Bathroom_VanityRestock has eight streams (four base cameras), not six. Score unchanged.</td></tr>
+</table></div>
 <p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

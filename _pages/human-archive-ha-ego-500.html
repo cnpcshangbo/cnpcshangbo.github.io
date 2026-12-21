@@ -19,9 +19,12 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <p class="meta"><a href="/benchmarks/">Benchmarks</a> · Human Archive · dataset entry (we score datasets, not companies)</p>
 <p><span class="score">47.0</span> / 100 · coverage 100% · auditability L2 · rubrics v1 · scored 2026-12-21</p>
 <div class="callout">Disclosure: the author may be in job, advisor, or collaboration discussions with companies whose datasets appear here. Scores rest only on public, reproducible measurements; if a discussion status changes, it is noted on the entry page. Unfavorable findings are published either way.</div>
+<h2>Capture configuration (public form)</h2>
+<p class="small">Descriptive, not scored. “Unknown” means the public material does not say; it is not a guess. Depth describes the published form, which may differ from what the rig captured.</p>
+<div class="tbl"><table><tr><th>Item</th><th>Public form</th></tr><tr><td>Rig / cameras</td><td>Head-mounted 6-camera rig; two hardware generations mixed.</td></tr><tr><td>Depth (public form)</td><td>None: a 51,789-file listing audit found zero depth files.</td></tr><tr><td>IMU</td><td>Rate unknown; IMU missing in 26.1% of episodes.</td></tr><tr><td>Pose / state source</td><td>Essentially absent from the package: hand trajectories in 3 of 3,780 episodes (0.08%).</td></tr><tr><td>Sync</td><td>Not disclosed; previews cannot prove raw synchronization.</td></tr><tr><td>Labels</td><td>Step text and hand–object annotations; human + LLM labeling claimed.</td></tr></table></div>
 <h2>Sub-scores and evidence</h2>
 <div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
-<tr><td>A. Physical plausibility (25%)</td><td><span class="bar"><i style="width:60%"></i></span>3.0</td><td>43 preview clips are frame-clean, but they are 320×180 transcoded previews (capped at 3), and hand trajectories cover only 0.08% of episodes, so the core sensor layer can’t be measured.</td></tr>
+<tr><td>A. Physical plausibility (25%)</td><td><span class="bar"><i style="width:60%"></i></span>3.0</td><td>43 preview clips are frame-clean, but they are transcoded previews (41 of 43 at 320×180; capped at 3), and hand trajectories cover only 0.08% of episodes, so the core sensor layer can’t be measured.</td></tr>
 <tr><td>B. Timestamps & sync (20%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Preview timestamps monotonic, 6 streams with zero frame-count spread in the checked scene; raw 60 fps synchronization is unprovable from previews, and IMU is missing in 26.1% of episodes.</td></tr>
 <tr><td>C. Annotation completeness (20%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Embedded annotation sample (149 steps): 100% coverage, no gaps or overlaps; but step density is ~3× the claimed rate, with field self-contradictions (e.g. bar step 7 describes the right hand holding a pitcher while right_hand says “paper cup”).</td></tr>
 <tr><td>D. Schema consistency (15%)</td><td><span class="bar"><i style="width:40%"></i></span>2.0</td><td>Label case/synonym mixing; environment count contradicts itself across the company’s own materials (60+ claimed vs. 42 in its chart vs. 44 directory labels).</td></tr>
@@ -39,5 +42,6 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <h2>Company response</h2><p>None yet. Responses are appended here verbatim with a date; original measurements are not rewritten. Corrections supported by reproducible counter-evidence are applied and marked as corrections.</p>
 <h2>Score history</h2>
 <div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
-<tr><td><span class="score">47.0</span> / 100</td><td>Initial entry from the five-company audit.</td></tr></table></div>
+<tr><td><span class="score">47.0</span> / 100</td><td>Initial entry from the five-company audit.</td></tr><tr><td>2026-12-21</td><td>v1</td><td>Correction</td><td>2026-12-21 correction: preview resolution is 41 of 43 clips at 320×180, not 43 of 43. Score unchanged.</td></tr>
+</table></div>
 <p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>
