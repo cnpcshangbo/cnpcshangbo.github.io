@@ -1,0 +1,43 @@
+---
+permalink: /benchmarks/datasets/fern-robot-simulation-data/
+title: "Fern · robot simulation data"
+excerpt: "Robot data quality benchmark entry: Fern · robot simulation data."
+author_profile: true
+---
+<style>
+h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280;font-size:.92rem}
+.callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+.warn{background:#fffbeb;border-left:4px solid #d97706;padding:12px 16px;margin:18px 0}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.score{font-size:1.6rem;font-weight:700}
+.bar{display:inline-block;width:34px;height:8px;background:#e5e7eb;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:8px;background:#2563eb}
+.small{font-size:.9rem;color:#4b5563}
+</style>
+<p class="meta"><a href="/benchmarks/">Benchmarks</a> · Fern (Ishiki Labs) · dataset entry (we score datasets, not companies)</p>
+<p>Unrated; no public data · auditability L1 · rubrics v1 · assessed 2026-12-21</p>
+<div class="callout">Disclosure: the author may be in job, advisor, or collaboration discussions with companies whose datasets appear here. Scores rest only on public, reproducible measurements; if a discussion status changes, it is noted on the entry page. Unfavorable findings are published either way.</div>
+<h2>Sub-scores and evidence</h2>
+<div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
+<tr><td>A. Physical plausibility (25%)</td><td>N/A</td><td>No downloadable robot data found (website, whitepaper, blog, Hugging Face, GitHub, arXiv checked 2026-12-21).</td></tr>
+<tr><td>B. Timestamps & sync (20%)</td><td>N/A</td><td>Not measurable.</td></tr>
+<tr><td>C. Annotation completeness (20%)</td><td>N/A</td><td>Not measurable.</td></tr>
+<tr><td>D. Schema consistency (15%)</td><td>N/A</td><td>Not measurable.</td></tr>
+<tr><td>E. Calibration & metadata (10%)</td><td>N/A</td><td>Not measurable.</td></tr>
+<tr><td>F. Claim reproducibility (10%)</td><td>N/A</td><td>See claim audit below.</td></tr>
+</table></div>
+<p class="small">Evidence: <a href="/posts/2026/12/robot-data-companies-public-audit/">five-company public-data audit</a>, §3.4 (sample sizes, methods, thresholds, worst cases). Checked 2026-12-21. Public samples are curated showcases; results describe the public form, an upper bound on production quality.</p>
+<h2>Worst case found</h2><p>No measurement possible: public material stops at the claim layer. Unrated doesn’t mean the data is bad.</p>
+<h2>Claims vs. measurement</h2>
+<div class="tbl"><table><tr><th>Company claim</th><th>Evidence grade</th><th>Recomputation result</th></tr>
+<tr><td>“Zero real-to-sim gap. We guarantee the sim matches your production environment exactly.” (whitepaper, 2026-09)</td><td>Absolute guarantee, contradicted by own blog</td><td>The blog concedes autoregressive error accumulation and no generalization. The strongest evidence (a real-robot A/B, 2,000 episodes) publishes only the real-side gain, so even “gains are equal” can’t be recomputed.</td></tr>
+</table></div>
+<h2>What is done well</h2><p>The same team’s audio line publishes checkpoints and reproduction scripts; the capability and habit of public reproduction exist. The July 2026 real-robot A/B reports sample size and effect sizes, a step beyond demo video.</p>
+<h2>Suggested improvement</h2><p>Publish per-episode sim vs. real success/failure pairs for the same policy and initial scenes (anonymized aggregates are fine), replacing “zero gap” with a recomputable error number. Even 3% beats zero for credibility.</p>
+<h2>Company response</h2><p>None yet. Responses are appended here verbatim with a date; original measurements are not rewritten. Corrections supported by reproducible counter-evidence are applied and marked as corrections.</p>
+<h2>Score history</h2>
+<div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
+<tr><td>Unrated; no public data</td><td>Initial entry from the five-company audit.</td></tr></table></div>
+<p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

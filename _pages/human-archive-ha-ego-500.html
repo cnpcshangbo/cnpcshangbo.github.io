@@ -1,0 +1,43 @@
+---
+permalink: /benchmarks/datasets/human-archive-ha-ego-500/
+title: "Human Archive · HA-Ego-500"
+excerpt: "Robot data quality benchmark entry: Human Archive · HA-Ego-500."
+author_profile: true
+---
+<style>
+h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280;font-size:.92rem}
+.callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+.warn{background:#fffbeb;border-left:4px solid #d97706;padding:12px 16px;margin:18px 0}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.score{font-size:1.6rem;font-weight:700}
+.bar{display:inline-block;width:34px;height:8px;background:#e5e7eb;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:8px;background:#2563eb}
+.small{font-size:.9rem;color:#4b5563}
+</style>
+<p class="meta"><a href="/benchmarks/">Benchmarks</a> · Human Archive · dataset entry (we score datasets, not companies)</p>
+<p><span class="score">47.0</span> / 100 · coverage 100% · auditability L2 · rubrics v1 · scored 2026-12-21</p>
+<div class="callout">Disclosure: the author may be in job, advisor, or collaboration discussions with companies whose datasets appear here. Scores rest only on public, reproducible measurements; if a discussion status changes, it is noted on the entry page. Unfavorable findings are published either way.</div>
+<h2>Sub-scores and evidence</h2>
+<div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
+<tr><td>A. Physical plausibility (25%)</td><td><span class="bar"><i style="width:60%"></i></span>3.0</td><td>43 preview clips are frame-clean, but they are 320×180 transcoded previews (capped at 3), and hand trajectories cover only 0.08% of episodes, so the core sensor layer can’t be measured.</td></tr>
+<tr><td>B. Timestamps & sync (20%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Preview timestamps monotonic, 6 streams with zero frame-count spread in the checked scene; raw 60 fps synchronization is unprovable from previews, and IMU is missing in 26.1% of episodes.</td></tr>
+<tr><td>C. Annotation completeness (20%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Embedded annotation sample (149 steps): 100% coverage, no gaps or overlaps; but step density is ~3× the claimed rate, with field self-contradictions (e.g. bar step 7 describes the right hand holding a pitcher while right_hand says “paper cup”).</td></tr>
+<tr><td>D. Schema consistency (15%)</td><td><span class="bar"><i style="width:40%"></i></span>2.0</td><td>Label case/synonym mixing; environment count contradicts itself across the company’s own materials (60+ claimed vs. 42 in its chart vs. 44 directory labels).</td></tr>
+<tr><td>E. Calibration & metadata (10%)</td><td><span class="bar"><i style="width:20%"></i></span>1.0</td><td>Full file-listing audit (3,780 named episodes): camera calibration missing in 81.3%, hand trajectories in 3 episodes, 494 unclassified episodes in the release repository. The claimed sensor layer is mostly not in the package.</td></tr>
+<tr><td>F. Claim reproducibility (10%)</td><td><span class="bar"><i style="width:40%"></i></span>2.0</td><td>500 hours is plausible in magnitude (video volume and environment chart agree) but the exact figure and 310k annotations can’t be recomputed; the dataset is gated.</td></tr>
+</table></div>
+<p class="small">Evidence: <a href="/posts/2026/12/robot-data-companies-public-audit/">five-company public-data audit</a>, §3.2 (sample sizes, methods, thresholds, worst cases). Checked 2026-12-21. Public samples are curated showcases; results describe the public form, an upper bound on production quality.</p>
+<h2>Worst case found</h2><p>Worst case: hand trajectories present in 3 of 3,780 episodes (0.08%) and camera calibration a MISSING placeholder in 81.3%; the release is, in practice, multi-view video plus text step labels.</p>
+<h2>Claims vs. measurement</h2>
+<div class="tbl"><table><tr><th>Company claim</th><th>Evidence grade</th><th>Recomputation result</th></tr>
+<tr><td>500 hours, 60+ work environments, 310k+ structured action annotations</td><td>Partly self-consistent, not reproducible</td><td>Environment-duration chart sums to 519.3 h; exact hours, annotation count, and environment count can’t be verified by a third party (gated repository, no public manifest).</td></tr>
+</table></div>
+<h2>What is done well</h2><p>There is a technical report (HAPTIC) that discloses unfavorable details, and the HARD-2 comparison discloses checkpoint selection. Preview clips pass frame-level checks (43/43 monotonic timestamps, no dropped frames or freezes).</p>
+<h2>Suggested improvement</h2><p>Publish an episode-level manifest: duration, step count, environment, and completeness of calibration / IMU / hand trajectories. One file makes 500 h / 310k / 60+ recomputable within an hour.</p>
+<h2>Company response</h2><p>None yet. Responses are appended here verbatim with a date; original measurements are not rewritten. Corrections supported by reproducible counter-evidence are applied and marked as corrections.</p>
+<h2>Score history</h2>
+<div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
+<tr><td><span class="score">47.0</span> / 100</td><td>Initial entry from the five-company audit.</td></tr></table></div>
+<p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

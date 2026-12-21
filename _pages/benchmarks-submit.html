@@ -1,0 +1,45 @@
+---
+permalink: /benchmarks/submit/
+title: "Submit a Dataset"
+excerpt: "How dataset owners self-assess against the public rubrics and apply for benchmark inclusion, with author re-run verification."
+author_profile: true
+---
+<style>
+h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280;font-size:.92rem}
+.callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+.warn{background:#fffbeb;border-left:4px solid #d97706;padding:12px 16px;margin:18px 0}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.score{font-size:1.6rem;font-weight:700}
+.bar{display:inline-block;width:34px;height:8px;background:#e5e7eb;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:8px;background:#2563eb}
+.small{font-size:.9rem;color:#4b5563}
+</style>
+<p class="meta"><a href="/benchmarks/">Benchmarks</a> · Submit</p>
+<p>Dataset owners (companies, labs) can self-assess against the <a href="/benchmarks/rubrics/">public rubrics</a> and apply for inclusion. Anyone can nominate a dataset; nomination is not scoring.</p>
+<div class="callout">Disclosure: the author may be in job, advisor, or collaboration discussions with companies whose datasets appear here. Scores rest only on public, reproducible measurements; if a discussion status changes, it is noted on the entry page. Unfavorable findings are published either way.</div>
+<h2>What to submit</h2>
+<ul>
+<li>Dataset identity and version, and how to access it for re-running (public link, or access granted for verification).</li>
+<li>Episode-level manifest and schema documentation.</li>
+<li>Your self-assessment: sub-score per dimension with the evidence behind each (sample size, method, worst cases).</li>
+<li>The list of public claims you want checked for reproducibility (hours, annotation counts, success rates).</li>
+</ul>
+<h2>How verification works</h2>
+<ul>
+<li>The author re-runs the same rubrics on the material. Inclusion requires the re-run to agree with the self-assessment within tolerance; the entry is then labeled “company-submitted, author re-run”.</li>
+<li>If the re-run disagrees, the re-run stands and the difference is noted on the entry.</li>
+<li>A self-chosen subset is capped as a showcase sample. Provide a full manifest plus random-sampling rights (author picks episodes) to break the cap.</li>
+<li>Unverified self-scores never appear in the ranking table.</li>
+<li>Free of charge. Re-runs are queued in submission order, target within four weeks. Inclusion isn’t promised: if the material can’t be measured, it is returned with a note on what is missing.</li>
+</ul>
+<h2>Ground rules</h2>
+<ul>
+<li>Submitting does not buy a score. Advisor or collaboration discussions do not affect scoring; unfavorable findings are published, with a company-response section on every entry.</li>
+<li>Disputes: send reproducible counter-evidence (raw data, logs, definitions). If the original measurement was wrong, it is corrected and marked, with the original record retained.</li>
+<li>Publishing more material triggers re-scoring; the improvement trajectory stays visible on the entry page. The benchmark rewards becoming transparent.</li>
+</ul>
+<h2>Contact</h2>
+<p>Email <a href="mailto:cnpcshangbo@gmail.com">cnpcshangbo@gmail.com</a> with subject “Benchmark submission: &lt;dataset name&gt;”.</p>
+<p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a></p>

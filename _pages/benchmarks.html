@@ -1,0 +1,49 @@
+---
+permalink: /benchmarks/
+title: "Robot Data Quality Benchmarks"
+excerpt: "Reproducible quality scores for robot training datasets, against published rubrics. Datasets, not companies."
+author_profile: true
+---
+<style>
+h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280;font-size:.92rem}
+.callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+.warn{background:#fffbeb;border-left:4px solid #d97706;padding:12px 16px;margin:18px 0}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.score{font-size:1.6rem;font-weight:700}
+.bar{display:inline-block;width:34px;height:8px;background:#e5e7eb;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:8px;background:#2563eb}
+.small{font-size:.9rem;color:#4b5563}
+</style>
+<p>Public, reproducible measurements of robot training dataset quality, scored against <a href="/benchmarks/rubrics/">published rubrics</a>. We score <strong>datasets, not companies</strong>: two datasets from the same company can score very differently, and there is no company total and no company ranking.</p>
+<div class="callout">Disclosure: the author may be in job, advisor, or collaboration discussions with companies whose datasets appear here. Scores rest only on public, reproducible measurements; if a discussion status changes, it is noted on the entry page. Unfavorable findings are published either way.</div>
+<p class="meta">Rubrics version: <strong>v1</strong> (2026-12-21) · Entries: 7 (2 scored, 3 partial, 2 unrated) · Last updated: 2026-12-21 · Seed scores come from the <a href="/posts/2026/12/robot-data-companies-public-audit/">five-company public-data audit</a>.</p>
+<h2>Scored datasets</h2>
+<p>Total score is 0–100, always shown with coverage (share of rubric weight actually measured) and auditability level (L0–L5, how deep public material lets an outsider verify). A dataset with any core dimension (A, B, or C) unmeasurable gets no total and does not enter this table.</p>
+<div class="tbl"><table>
+<tr><th>#</th><th>Dataset</th><th>Total</th><th>Coverage</th><th>Level</th><th>A Physical</th><th>B Time</th><th>C Annot.</th><th>D Schema</th><th>E Calib.</th><th>F Claims</th></tr>
+<tr><td>1</td><td><a href="/benchmarks/datasets/aktoria-teleop-sample/">Aktoria · teleop sample</a></td><td><strong>58.0</strong></td><td>100%</td><td>L3</td><td><span class="bar"><i style="width:90%"></i></span>4.5</td><td><span class="bar"><i style="width:60%"></i></span>3.0</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td><span class="bar"><i style="width:40%"></i></span>2.0</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td></tr>
+<tr><td>2</td><td><a href="/benchmarks/datasets/human-archive-ha-ego-500/">Human Archive · HA-Ego-500</a></td><td><strong>47.0</strong></td><td>100%</td><td>L2</td><td><span class="bar"><i style="width:60%"></i></span>3.0</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td><span class="bar"><i style="width:40%"></i></span>2.0</td><td><span class="bar"><i style="width:20%"></i></span>1.0</td><td><span class="bar"><i style="width:40%"></i></span>2.0</td></tr>
+</table></div>
+<h2>Partial scores (core dimension unmeasurable, no total)</h2>
+<div class="tbl"><table>
+<tr><th>Dataset</th><th>Level</th><th>Measured dimensions</th><th>Missing</th><th>Note</th></tr>
+<tr><td><a href="/benchmarks/datasets/aktoria-ego-sample/">Aktoria · ego sample</a></td><td>L3</td><td>A 2.5 · B 3.5</td><td>C, D, E</td><td>Small sample (IMU checked on 3 episodes); a 194-frame right-hand tracking gap looks like a tracking-loss jump-back.</td></tr>
+<tr><td><a href="/benchmarks/datasets/qualia-curated-real/">Qualia · curated real set</a></td><td>L3</td><td>B 1.5 · C 1.0 · D 4.0 · E 3.5 · F 2.5</td><td>A</td><td>Third-party data converted to a common format; outcome-label coverage is 0.0, so it cannot evidence the company’s core judging capability.</td></tr>
+<tr><td><a href="/benchmarks/datasets/qualia-sim/">Qualia · sim set</a></td><td>L3</td><td>C 1.0</td><td>A, B, D, E</td><td>500 single-scene simulation episodes; outcome-label coverage 0.0.</td></tr>
+</table></div>
+<h2>Unrated (no public data)</h2>
+<p><strong>Unrated means public material is insufficient to measure. It doesn’t mean the data is bad.</strong> These entries carry an auditability level, a one-line claim-audit result, and exactly what publication would make them scorable.</p>
+<div class="tbl"><table>
+<tr><th>Dataset / object</th><th>Level</th><th>Claim audit, in one line</th><th>Publish this to become scorable</th></tr>
+<tr><td><a href="/benchmarks/datasets/fern-robot-simulation-data/">Fern · robot simulation data</a></td><td>L1</td><td>“Zero real-to-sim gap” is an absolute guarantee that contradicts the company’s own blog; public evidence supports at most one unnamed customer’s gain direction.</td><td>Per-episode sim vs. real success/failure pairs for the same policy and initial scenes.</td></tr>
+<tr><td><a href="/benchmarks/datasets/reflection-rm1-evaluation-data/">Reflection Robotics · RM-1 evaluation data</a></td><td>L1</td><td>99.77% and its CI lower bound recompute exactly and the method is conservative, but the 99% line is crossed only at step level (assembly level 98.91%), excluding retry-recovered first failures.</td><td>Per-run logs for the 92 assemblies (first attempt / retry / final per step, with timestamps) and post-training data volume.</td></tr>
+</table></div>
+<h2>How to read this page</h2>
+<ul>
+<li>Scores describe the <strong>public form</strong> of a dataset. Public samples are usually curated showcases, so measured quality is an upper bound, not a production distribution. The rubrics cap showcase samples for exactly this reason.</li>
+<li>Every sub-score links to evidence: sample size, method, thresholds, worst-case episode. No evidence, no score; the dimension is marked N/A, never guessed.</li>
+<li>Company claims sit in a separate column from measurements. Dimension F scores the distance between the two.</li>
+</ul>
+<p><a href="/benchmarks/rubrics/">Rubrics v1 and changelog</a> · <a href="/benchmarks/submit/">Submit a dataset for scoring</a> · <a href="/research-notes/">Research notes</a></p>

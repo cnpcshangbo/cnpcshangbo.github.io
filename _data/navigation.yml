@@ -21,5 +21,8 @@ main:
   - title: "Research Notes"
     url: /research-notes/
 
+  - title: "Benchmarks"
+    url: /benchmarks/
+
   - title: "Academic CV"
     url: /cv/

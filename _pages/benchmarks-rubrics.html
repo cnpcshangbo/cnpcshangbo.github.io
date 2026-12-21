@@ -1,0 +1,79 @@
+---
+permalink: /benchmarks/rubrics/
+title: "Benchmark Rubrics v1"
+excerpt: "Scoring rules for the robot data quality benchmarks: six dimensions, anchors, caps, auditability levels, changelog."
+author_profile: true
+---
+<style>
+h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280;font-size:.92rem}
+.callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+.warn{background:#fffbeb;border-left:4px solid #d97706;padding:12px 16px;margin:18px 0}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.score{font-size:1.6rem;font-weight:700}
+.bar{display:inline-block;width:34px;height:8px;background:#e5e7eb;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:8px;background:#2563eb}
+.small{font-size:.9rem;color:#4b5563}
+</style>
+<p class="meta"><a href="/benchmarks/">Benchmarks</a> · Rubrics</p>
+<p>Current version: <strong>v1</strong>, published 2026-12-21. Scores always cite the rubrics version used. When the rubrics change, old scores stay readable under the old rules; new scores are appended, never overwritten.</p>
+<div class="callout">Disclosure: the author may be in job, advisor, or collaboration discussions with companies whose datasets appear here. Scores rest only on public, reproducible measurements; if a discussion status changes, it is noted on the entry page. Unfavorable findings are published either way.</div>
+<h2>Principles</h2>
+<ol>
+<li><strong>Datasets, not companies.</strong> An entry is one dataset (or sample set) from one company. No company totals, no company ranking.</li>
+<li><strong>Two numbers, never mixed.</strong> A quality score (0–100) and an auditability level (L0–L5). No public data means no quality score; unrated doesn’t mean bad.</li>
+<li><strong>Core-dimension gate.</strong> If physical plausibility, timestamps/sync, or annotation completeness can’t be measured, there is no total and no place in the ranking table. Documentation points must not mask an unmeasurable sensor layer.</li>
+<li><strong>Every point has evidence.</strong> Sample size, method, threshold, worst-case episode. No evidence means N/A, never a guess. Company claims are labeled as claims.</li>
+<li><strong>Conflicts disclosed.</strong> See the disclosure above and the status line on each entry.</li>
+</ol>
+<h2>Dimensions and weights</h2>
+<div class="tbl"><table><tr><th>Dimension</th><th>Weight</th><th>Question it answers</th></tr>
+<tr><td>A. Physical plausibility</td><td>25%</td><td>Did the sensor lie: teleports, velocity/acceleration jumps, freezes, tracking-loss jump-backs?</td></tr>
+<tr><td>B. Timestamps &amp; sync</td><td>20%</td><td>Can the clock be trusted: monotonicity, dropped frames, rate stability, multi-sensor alignment, raw clock preserved?</td></tr>
+<tr><td>C. Annotation completeness</td><td>20%</td><td>Are labels complete and consistent: coverage, gaps/overlaps, boundaries, self-contradictions, label-source disclosure?</td></tr>
+<tr><td>D. Schema consistency</td><td>15%</td><td>Same physical quantity, same unit/range/name? Is the schema documented?</td></tr>
+<tr><td>E. Calibration &amp; metadata</td><td>10%</td><td>Are the claimed sensor layers actually in the package? Is the manifest complete?</td></tr>
+<tr><td>F. Claim reproducibility</td><td>10%</td><td>Can a third party recompute the company’s public numbers for this dataset?</td></tr></table></div>
+<p>A+B (the sensor-lying layer) carry 45%. D/E problems were the most common in the seed audit but are cheap to fix and partly post-processable, so they weigh less than A–C. F measures the distance between claims and evidence, not the data itself.</p>
+<h2>Measurement methods</h2>
+<div class="tbl"><table><tr><th>Dim.</th><th>Method</th><th>Screening thresholds</th></tr>
+<tr><td>A</td><td>Differentiate pose/joint streams into velocity and acceleration distributions (p50/p90/p99/p99.9/max, worst frame); whole-channel freeze detection.</td><td>Joint speed &gt;3 rad/s or acceleration &gt;50 rad/s² is read case by case against the command stream; mid-task whole-channel freeze ≥1 s is an anomaly.</td></tr>
+<tr><td>B</td><td>Per-frame dt distribution, monotonicity, multi-stream alignment error and frame-count spread.</td><td>dt &gt;1.5× median is a dropped-frame suspect; non-monotonic timestamps are recorded directly; a resampled grid is recorded as “raw clock not auditable”, not as a pass.</td></tr>
+<tr><td>C</td><td>Coverage, gap/overlap statistics, boundaries within duration, field contradictions listed by episode and step; label source (human/model/mixed) disclosure.</td><td>Contradictions are listed reproducibly; if semantic accuracy is not sampled, that is stated.</td></tr>
+<tr><td>D</td><td>Scan every channel for unit, range, and naming variants against the schema documentation.</td><td>One physical quantity in ≥2 units or range conventions without documentation is a schema defect.</td></tr>
+<tr><td>E</td><td>Inventory the release package against the claimed sensor list; full listing audit preferred over sampling.</td><td>Missing rate per episode; MISSING placeholder files count as missing.</td></tr>
+<tr><td>F</td><td>List each claim with an evidence grade (reproducible / third-party verified / company self-test / statement only); recompute what can be recomputed.</td><td>“Reproducible” requires digit-level or within-tolerance agreement.</td></tr></table></div>
+<h2>0–5 anchors (all dimensions)</h2>
+<div class="tbl"><table><tr><th>Score</th><th>Meaning</th><th>Evidence shape</th></tr>
+<tr><td>5</td><td>Excellent</td><td>Representative sample (or full data) measured clean, raw layer auditable.</td></tr>
+<tr><td>4</td><td>Good</td><td>Measured essentially clean; isolated explained anomalies, or clean but curated showcase (capped at 4.5).</td></tr>
+<tr><td>3</td><td>Middling</td><td>Measurable and broadly usable, but systematic problems or a key layer unmeasurable (e.g. resampled grid only).</td></tr>
+<tr><td>2</td><td>Poor</td><td>Multiple systematic defects, or claimed layer clearly absent from the package.</td></tr>
+<tr><td>1</td><td>Bad</td><td>Core content largely missing/contradictory, or public material basically disconnected from claims.</td></tr>
+<tr><td>0</td><td>Unusable</td><td>Data corrupt/unparseable, or measurement shows widespread physical impossibility.</td></tr>
+<tr><td>N/A</td><td>Not measurable</td><td>Public material insufficient for this dimension. Strictly distinct from 0; excluded from weighting.</td></tr></table></div>
+<p>Half-point steps are allowed. Examples: A=5 needs zero teleports and zero mid-task freezes on a representative sample; B=1 includes ideal grids passed off as timestamps; C=1 includes core-label coverage near zero; D=1 is one quantity in multiple units/ranges undocumented; E=1 is a claimed sensor layer largely absent; F=1 is core numbers statement-only or contradicted by the company’s own material.</p>
+<h2>Total score, coverage, caps</h2>
+<ul>
+<li>Total (0–100) = Σ(weight × sub-score) ÷ (5 × Σ weights of scored dimensions) × 100.</li>
+<li>Any of A, B, C = N/A → no total, “partial score”, excluded from the ranking table.</li>
+<li>Every total is shown with coverage (scored weight share) and auditability level.</li>
+<li>Curated showcase samples cap A and B at 4.5; transcoded previews cap at 3. Summary numbers without per-item data cap the relevant dimension at 2 (F judged by recomputation).</li>
+<li>Self-submitted subsets are capped as showcases. A full manifest plus random-sampling rights (the author picks episodes) can break the cap; verifiability buys score ceiling.</li>
+</ul>
+<h2>Auditability levels L0–L5</h2>
+<div class="tbl"><table><tr><th>Level</th><th>Definition</th></tr>
+<tr><td>L0</td><td>No public material.</td></tr>
+<tr><td>L1</td><td>Claims and summary numbers only (claim audit possible, data not measurable).</td></tr>
+<tr><td>L2</td><td>Previews/clips/file listings visible; sensor layer not measurable.</td></tr>
+<tr><td>L3</td><td>Partly measurable: preview trajectories, converted sets, label segments downloadable; raw layer or delivery form withheld.</td></tr>
+<tr><td>L4</td><td>Delivery-form samples downloadable and re-runnable, with raw timestamps and schema documentation.</td></tr>
+<tr><td>L5</td><td>Full data or representative sampling plus episode-level manifest; core claims fully recomputable.</td></tr></table></div>
+<h2>No public data</h2>
+<p>Unrated entries show a level, a claim-audit summary, and what publication would make them scorable. When material appears, the entry enters normal scoring and its unrated period stays in its timeline.</p>
+<h2>Changelog</h2>
+<div class="tbl"><table><tr><th>Version</th><th>Date</th><th>Change</th></tr>
+<tr><td>v1</td><td>2026-12-21</td><td>Initial publication. Six dimensions (25/20/20/15/10/10), core-dimension gate, showcase caps, L0–L5 levels. Seed entries from the <a href="/posts/2026/12/robot-data-companies-public-audit/">five-company audit</a>.</td></tr></table></div>
+<p>Revision policy: wording clarifications are minor revisions; weight or anchor-meaning changes require a new major version, proposed here at least a week before adoption, with affected entries re-scored and old scores retained. Major versions at most quarterly.</p>
+<p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

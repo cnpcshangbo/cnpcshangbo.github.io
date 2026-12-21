@@ -1,0 +1,44 @@
+---
+permalink: /benchmarks/datasets/qualia-curated-real/
+title: "Qualia · curated real set"
+excerpt: "Robot data quality benchmark entry: Qualia · curated real set."
+author_profile: true
+---
+<style>
+h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280;font-size:.92rem}
+.callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+.warn{background:#fffbeb;border-left:4px solid #d97706;padding:12px 16px;margin:18px 0}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.score{font-size:1.6rem;font-weight:700}
+.bar{display:inline-block;width:34px;height:8px;background:#e5e7eb;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:8px;background:#2563eb}
+.small{font-size:.9rem;color:#4b5563}
+</style>
+<p class="meta"><a href="/benchmarks/">Benchmarks</a> · Qualia · dataset entry (we score datasets, not companies)</p>
+<p>Partial score; no total (core dimension A unmeasurable) · auditability L3 · rubrics v1 · scored 2026-12-21</p>
+<div class="callout">Disclosure: the author may be in job, advisor, or collaboration discussions with companies whose datasets appear here. Scores rest only on public, reproducible measurements; if a discussion status changes, it is noted on the entry page. Unfavorable findings are published either way.</div>
+<h2>Sub-scores and evidence</h2>
+<div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
+<tr><td>A. Physical plausibility (25%)</td><td>N/A</td><td>Converted third-party data has no trajectory physics layer to measure.</td></tr>
+<tr><td>B. Timestamps & sync (20%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Timestamps are an ideal grid (30/50 Hz, zero jitter), not raw sensor timestamps.</td></tr>
+<tr><td>C. Annotation completeness (20%)</td><td><span class="bar"><i style="width:20%"></i></span>1.0</td><td>Outcome-label coverage is 0.0 across the catalog: the public data contains no success/failure labels at all, so the core judging capability can’t be evidenced here.</td></tr>
+<tr><td>D. Schema consistency (15%)</td><td><span class="bar"><i style="width:80%"></i></span>4.0</td><td>Catalog, provenance, and unknown fields are honestly labeled; data-governance discipline is evident.</td></tr>
+<tr><td>E. Calibration & metadata (10%)</td><td><span class="bar"><i style="width:70%"></i></span>3.5</td><td>Documentation and metadata are comparatively complete.</td></tr>
+<tr><td>F. Claim reproducibility (10%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Benchmark lead claims are company-run with no per-item predictions; recomputed mean relative improvement is 14.3% vs. a claimed 15%, aggregation formula undisclosed.</td></tr>
+</table></div>
+<p class="small">Evidence: <a href="/posts/2026/12/robot-data-companies-public-audit/">five-company public-data audit</a>, §3.3 (sample sizes, methods, thresholds, worst cases). Checked 2026-12-21. Public samples are curated showcases; results describe the public form, an upper bound on production quality.</p>
+<h2>Worst case found</h2><p>Worst case: outcome_label_coverage = 0.0 in every catalog row; a judging product whose public data contains no judgments to check.</p>
+<h2>Claims vs. measurement</h2>
+<div class="tbl"><table><tr><th>Company claim</th><th>Evidence grade</th><th>Recomputation result</th></tr>
+<tr><td>“15% better, 3× cheaper” than NVIDIA Flora / GPT-6.3 Astra (company benchmark, 2026-12-13)</td><td>Company self-test, not reproducible</td><td>No per-item predictions, prompts, frame sampling, judge settings, or cost table. The Flora column does match the paper.</td></tr>
+<tr><td>“Only 5% of failed recordings missed, leading models miss 20–26%”</td><td>Company statement only</td><td>No denominator, failure definition, or ground-truth source; the weakest evidence attached to the most central claim.</td></tr>
+</table></div>
+<h2>What is done well</h2><p>Complete public documentation (CLI/SDK/API, collection guide, pricing); honest catalog/provenance labeling; a DeepMind Accelerator cohort listing that verifies on DeepMind’s own site.</p>
+<h2>Suggested improvement</h2><p>Publish a confusion matrix and per-item predictions for success/failure judging on a held-out set disjoint from public benchmarks, with annotator count and agreement. For a data-understanding company, that is the single most convincing artifact.</p>
+<h2>Company response</h2><p>None yet. Responses are appended here verbatim with a date; original measurements are not rewritten. Corrections supported by reproducible counter-evidence are applied and marked as corrections.</p>
+<h2>Score history</h2>
+<div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
+<tr><td>Partial score; no total (core dimension A unmeasurable)</td><td>Initial entry from the five-company audit.</td></tr></table></div>
+<p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

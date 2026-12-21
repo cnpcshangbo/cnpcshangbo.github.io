@@ -1,0 +1,43 @@
+---
+permalink: /benchmarks/datasets/aktoria-ego-sample/
+title: "Aktoria · ego sample"
+excerpt: "Robot data quality benchmark entry: Aktoria · ego sample."
+author_profile: true
+---
+<style>
+h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280;font-size:.92rem}
+.callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+.warn{background:#fffbeb;border-left:4px solid #d97706;padding:12px 16px;margin:18px 0}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.score{font-size:1.6rem;font-weight:700}
+.bar{display:inline-block;width:34px;height:8px;background:#e5e7eb;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:8px;background:#2563eb}
+.small{font-size:.9rem;color:#4b5563}
+</style>
+<p class="meta"><a href="/benchmarks/">Benchmarks</a> · Aktoria Robotics · dataset entry (we score datasets, not companies)</p>
+<p>Partial score; no total (core dimension C unmeasured) · auditability L3 · rubrics v1 · scored 2026-12-21</p>
+<div class="callout">Disclosure: the author may be in job, advisor, or collaboration discussions with companies whose datasets appear here. Scores rest only on public, reproducible measurements; if a discussion status changes, it is noted on the entry page. Unfavorable findings are published either way.</div>
+<h2>Sub-scores and evidence</h2>
+<div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
+<tr><td>A. Physical plausibility (25%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Episode eg-53 shows a 194-frame right-hand tracking gap with wrist-speed p99 2.95 m/s, shaped like a tracking-loss jump-back; the episode remains in the showcase set (the company QC flag says warn, which is itself transparent).</td></tr>
+<tr><td>B. Timestamps & sync (20%)</td><td><span class="bar"><i style="width:70%"></i></span>3.5</td><td>IMU measured at ≈300.5 Hz against a 300 Hz claim; agreement within measurement error. Checked on 3 episodes only.</td></tr>
+<tr><td>C. Annotation completeness (20%)</td><td>N/A</td><td>Insufficient public evidence.</td></tr>
+<tr><td>D. Schema consistency (15%)</td><td>N/A</td><td>Insufficient public evidence.</td></tr>
+<tr><td>E. Calibration & metadata (10%)</td><td>N/A</td><td>Insufficient public evidence.</td></tr>
+<tr><td>F. Claim reproducibility (10%)</td><td>N/A</td><td>Not scored for this entry; see the teleop sample entry for company-level claim audit.</td></tr>
+</table></div>
+<p class="small">Evidence: <a href="/posts/2026/12/robot-data-companies-public-audit/">five-company public-data audit</a>, §3.1 (sample sizes, methods, thresholds, worst cases). Checked 2026-12-21. Public samples are curated showcases; results describe the public form, an upper bound on production quality.</p>
+<h2>Worst case found</h2><p>Worst case: eg-53, 194-frame right-hand tracking gap, wrist-speed p99 2.95 m/s.</p>
+<h2>Claims vs. measurement</h2>
+<div class="tbl"><table><tr><th>Company claim</th><th>Evidence grade</th><th>Recomputation result</th></tr>
+<tr><td>Stereo 30 fps global shutter, IMU 300 Hz hardware-synced, MCAP+protobuf (sample-site spec)</td><td>Partly verified</td><td>IMU rate verified on 3 episodes; delivery-form files are not publicly downloadable, so sync claims can’t be checked end to end.</td></tr>
+</table></div>
+<h2>What is done well</h2><p>Raw ego IMU samples are downloadable and the headline rate claim checks out. Company QC flags are visible rather than hidden.</p>
+<h2>Suggested improvement</h2><p>Publish the ego delivery-form sample (MCAP with raw timestamps) and expand the public sample beyond a handful of episodes so annotation and schema dimensions become measurable.</p>
+<h2>Company response</h2><p>None yet. Responses are appended here verbatim with a date; original measurements are not rewritten. Corrections supported by reproducible counter-evidence are applied and marked as corrections.</p>
+<h2>Score history</h2>
+<div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
+<tr><td>Partial score; no total (core dimension C unmeasured)</td><td>Initial entry from the five-company audit.</td></tr></table></div>
+<p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>
