@@ -1,0 +1,95 @@
+---
+title: "What Five Robot-Data Companies Let You Verify / 五家机器人数据公司公开数据质量评估"
+date: 2026-12-21
+permalink: /posts/2026/12/robot-data-companies-public-audit/
+excerpt: "An audit of the public data and public claims of five seed-stage robot-data companies (Aktoria, Human Archive, Qualia, Fern, Reflection Robotics). None of the five core claims can be fully recomputed from public materials. Where measurement was possible the physics layer was mostly clean; the problems sit in schemas, denominators, and unpublished raw layers."
+tags:
+  - robot learning
+  - data quality
+  - embodied AI
+  - evaluation design
+toc: false
+---
+<style>
+h1{font-size:1.9rem;line-height:1.35} h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280} .callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+figure{margin:18px 0} figcaption{font-size:.88rem;color:#6b7280;margin-top:6px}
+.tbl-wrap{overflow-x:auto;margin:14px 0} table{border-collapse:collapse;width:100%;min-width:680px;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+</style>
+<h1>五家机器人数据公司公开数据质量评估</h1>
+<p class="meta">2026 年 12 月 21 日 · 研究笔记</p>
+<p>日期：2026-12-21。作者：Bo Shang（研究笔记）。对象：Aktoria Robotics、Human Archive、Qualia、Fern（Ishiki Labs）、Reflection Robotics，五家处于种子轮阶段、业务与机器人数据直接相关的公司。</p>
+<p><em>In English: an audit of what five seed-stage robot-data companies let outsiders verify. The short answer is less than their claims need, and the gap isn&#x27;t mostly in the sensors. It sits in schemas, denominators, and unpublished raw layers.</em></p>
+<div class="callout">本文只使用各公司公开、无需登录即可获得的数据与材料，未联系任何公司，未绕过任何访问控制。所有测量均注明样本量与方法；公司自述数字与本文实测严格分开标注。公开样本通常是公司精选的展示集，测得的结果应理解为其公开形态的质量上限，而非生产数据的分布估计。每家公司一节末尾留有「公司回应」占位，发布后如对方提供补充材料或更正，将以追加方式更新本文，原始测量不改写。</div>
+<h2>结论先行</h2>
+<p>第一，五家公司中，没有一家的核心宣称能被第三方用公开材料完整复算。 差别只在可审计的层级：Aktoria 公开了可测量的预览轨迹与标签；Human Archive 的数据集是人工审核的 gated 仓库，公开层只有样片与文件清单；Qualia 公开的是第三方数据的格式转换集，与其核心判定能力无关；Fern 与 Reflection 无任何可下载的机器人公开数据。</p>
+<p>第二，能测到的地方，物理层大多干净，问题集中在 schema 与口径层。 Aktoria 20 条 teleop 轨迹无瞬移、无丢帧，但夹爪通道在同一数据集内混用两种单位、至少四种量程约定；Human Archive 样片帧级无异常，但发布包中手部轨迹仅覆盖 3/3,780 个 episode（0.08%）、相机标定 81.3% 缺失。</p>
+<p>第三，最强的宣称往往证据最弱。 Fern 的「zero real-to-sim gap」是绝对化保证，公开证据最多支撑一次未具名客户的增益方向一致；Qualia「漏检失败录像仅 5%」没有分母与 ground truth；Reflection 的 99.77% 算术正确、置信区间方法保守，但靠步级计数跨过 99%，整机装配级为 98.91%（95% CI 下限 94.09%），且不计自检重试回收的首次失败。</p>
+<p>第四，透明度本身是可测量的。 是否公开原始时间戳、逐条预测、episode 级 manifest，决定了外部审计能走多远。本文图 1 给出五家的可审计层级；这不是公司质量评级，而是公开材料允许验证的深度。</p>
+<figure><img src="/assets/research/robot-data-companies-audit/fig1-public-data-availability.png" alt="图1 五家公司公开数据可得性" style="width:100%;height:auto"><figcaption>图 1：五家公司公开数据可审计层级（作者归类，非公司质量评级）。</figcaption></figure>
+<h2>1. 问题：为什么审计公开数据</h2>
+<p>机器人学习的质量上限由训练数据决定，而数据质量问题有一个特点：它在演示视频里不可见，在传感器原始层才可见：位姿瞬移、速度跳变、时间戳漂移、多传感器同步偏移、标注边界错位。这些问题不会让演示变难看，但会让 policy 学到不存在的物理。</p>
+<p>因此本文对每家公司问同一个问题：用它公开的材料，能验证到哪一步？ 核心检查不是演示者熟不熟练，而是传感器有没有说谎，以及公司的公开数字（成功率、小时数、误差宣称）能否复算。</p>
+<h2>2. 方法论</h2>
+<h3>2.1 质量门（检查项与阈值依据）</h3>
+<div class="tbl-wrap"><table><thead><tr><th>检查</th><th>方法</th><th>判读阈值</th></tr></thead><tbody><tr><td>时间戳单调性与丢帧</td><td>逐帧/逐采样检查 dt 分布</td><td>dt 超过中位数 1.5 倍记为丢帧嫌疑；非单调直接记录</td></tr><tr><td>位姿/关节轨迹物理合理性</td><td>差分得速度、加速度分布，报告 p50/p90/p99/p99.9/max 与最坏帧</td><td>机械臂关节速度 &gt;3 rad/s、加速度 &gt;50 rad/s² 逐案看上下文（命令是否同步），区分真实快速动作与跟踪跳回</td></tr><tr><td>冻结段</td><td>全通道逐值相同持续 ≥1 s</td><td>任务中途冻结记异常，任务前静止不记</td></tr><tr><td>多传感器同步</td><td>多路时间戳对齐误差、帧数/spread</td><td>公开层多为重采样网格时，明确记为「不可测」而非通过</td></tr><tr><td>标注完整性与一致性</td><td>覆盖率、间隙/重叠、边界是否在时长内、字段自相矛盾案例</td><td>覆盖率与矛盾案例逐条列出 episode 与步号</td></tr><tr><td>宣称审计</td><td>逐条列宣称、证据等级（可复算/第三方核实/公司自测/仅自述）、验证边界</td><td>能复算的数字（置信区间、百分比）实际复算</td></tr></tbody></table></div>
+<p>阈值说明：速度/加速度阈值是筛查线而非物理定律。超过阈值的帧逐案结合命令轨迹与上下文判读，本文所有「异常」均给出 episode 与时间戳，读者可复核。</p>
+<h3>2.2 抽样方式</h3>
+<ul><li>Aktoria：teleop 公开样本全量（20/20 条、48,796 个采样点、500 个标签段）；ego IMU 分层抽 3 条。下载约 12 MB。</li><li>Human Archive：官网全部公开样片（43 个 mp4）+ 发布页内嵌标注 149 步；另用 Hugging Face 公开 API 拉全量文件清单（51,789 个文件）做结构审计，这部分是全量而非抽样。下载约 14.9 MB。gated 数据未申请、未绕过。</li><li>Qualia：Hugging Face 两组织全量列表核查；实跑样本为两集 catalog + real/sim 各 1 集 parquet。</li><li>Fern、Reflection：官网、白皮书/博客、Hugging Face、GitHub、arXiv 逐一检索确认无公开数据后，转宣称审计；Reflection 的置信区间用三种方法（Clopper–Pearson、Wilson、Jeffreys）逐一复算并做独立性敏感性分析。</li></ul>
+<p>代码与原始结果保存在作者工作区（<code>data-audit/</code> 目录），方法可复现。</p>
+<h3>2.3 局限</h3>
+<ol><li>公开样本是精选展示集，结果是质量上限展示，不能外推到生产分布；反之，展示集里出现的问题（如 schema 混杂）值得认真对待，因为它通常只会比生产数据更整齐。</li><li>公开层普遍经过重采样与转码，原始传感器时钟、丢帧、同步偏移在多家公司处结构性不可测。本文将其记为审计结论的一部分，而非默认通过。</li><li>标签语义正确率未做逐帧人工核对（信号/结构层审计）；涉及语义矛盾的案例均给出具体步号供复核。</li><li>所有查阅日期为 2026-12-21；公司材料更新后结论可能变化，更新将以追加方式记录。</li></ol>
+<h2>3. 五家结果</h2>
+<h3>3.1 Aktoria Robotics：轨迹干净，公开层止于预览，schema 是真问题</h3>
+<p><strong>公司与宣称。</strong> 旧金山总部、印度 Noida 运营的 teleoperation 数据工厂，2026 年成立，Seed 600 万美元 Accel 领投（2026-12-15 宣布，多家媒体一致报道）。公司宣称每月 10,000+「可用小时」（过质量检查才计数）、成立不到六个月已盈利、周六位数合同收入、已有领先机器人公司客户（未具名）。</p>
+<p><strong>做得好的地方。</strong> 五家中公开层最可测：样本站五类样本、88 条 episode 的 manifest 与标签段全部公开；teleop 轨迹与 ego IMU 原始样本可直接下载测量。标签文本具体到夹爪开合秒数；有一个 failure 诚实标注为 not_recovered（玻璃杯倒放未扶正），这种标注习惯是加分项。IMU 实测频率与宣称吻合（约 300.5 Hz vs 宣称 300 Hz）。</p>
+<p><strong>实测结果（teleop 20 条全量）。</strong> 时间戳 20/20 严格单调、零丢帧，但已是 15–20 Hz 均匀重采样网格，原始时钟不可审计。关节速度 p99=1.22、max=5.62 rad/s（bt-12，t=67.25 s，命令同步，属真实快速动作）；加速度 max=42.8 rad/s²，&gt;50 为 0；≥1 s 冻结仅 1 段且在任务开始前。命令-实测系统性滞后恰 2 个采样（100/133 ms，20/20 一致），是真实滞后还是时间戳错位，公开数据无法区分。</p>
+<p><strong>发现的问题（可复现测量）。</strong></p>
+<ul><li>宣称的 LeRobot v3/MCAP 原始数据并不公开下载：88 条 episode 的 download 字段全部为空，公开的是降采样预览 MP4（实测 640px、2 倍速）与重采样轨迹 JSON。交付形态不可核。</li><li>夹爪通道 schema 不统一：20 条中 3 条单位为 %、17 条为 rad；标 rad 的量程至少四种约定（1.3–6.5 / −0.97–4.31 / −4.95–−0.02 / 近乎不动），manifest 无说明。同一物理量混单位与量程会直接影响 action 归一化。</li><li>全部标签为 model-generated（manifest 明示），但页面列表层未披露；subtask 段 outcome 空白 46/445（10.3%，多为 IDLE/OTHER）；29 个 failure 对 26 个 recovery。模型标签的正确率无公开指标。</li><li>公司自报 QC 中 eg-53 右手跟踪间隙 194 帧、wrist speed p99 2.95 m/s，形态上更像丢跟踪跳回；该 episode 仍在展示集中（公司 QC 已标 warn，这一点本身是透明的）。</li></ul>
+<p><strong>宣称审计。</strong> 10,000+ 可用小时/月、盈利、周六位数收入、领先客户，全部为公司自述，公开样本总量约 1.3 小时（五类合计 4,714 s），无法支撑或反驳规模宣称。量级 sanity check：10,000 小时/月约等于全天候 13.9 台机器人同时产出，不荒谬，但依赖同样未经验证的台数与「可用」定义。</p>
+<p><strong>改进建议方向。</strong> 公开一条真实交付形态的 MCAP/LeRobot 样本（含原始时间戳），并发布「可用小时」的质量门定义与过检率。这是把规模宣称变成可验证事实成本最低的一步。</p>
+<p><strong>公司回应：暂无（发布后如有回应，追加于此）</strong></p>
+<h3>3.2 Human Archive：样片干净，但手部轨迹与标定层基本没放出来</h3>
+<p><strong>公司与宣称。</strong> 可穿戴多传感器 rig 采集 egocentric 数据，Seed 820 万美元，Wing VC 与 NVP Capital 共同领投。开放数据集 HA-Ego-500 宣称 500 小时、60+ 工作环境、31 万+ 结构化动作标注。</p>
+<p><strong>做得好的地方。</strong> 有技术报告（HAPTIC）且披露了不利细节（双目 vs 单目输入不对等、下游成功率差 p=0.14）；HARD-2 对比披露了 checkpoint 选择等细节；发布页环境时长图自加总 519.3 小时、≥4 小时的正好 23 个，与宣称自洽。样片帧级检查全部干净（43/43 pts 严格单调、零丢帧/冻结、bar 场景 6 路同为 900 帧零 spread）。但样片是 320×180@30fps 转码预览，证明不了原始 60fps 传感器同步。</p>
+<p><strong>发现的问题（可复现测量）。</strong></p>
+<ul><li>HA-Ego-500 是 gated 仓库（人工审核 + 不重新分发承诺），官网发布页无下载链接；未登录请求标注与 manifest 均返回 401。核心宣称因此无法第三方复算。</li><li>发布包结构全量审计（HF 清单，3,780 个具名 episode）：手部轨迹仅 3 条（0.08%），相机标定 81.3% 为 MISSING.txt，IMU 缺 26.1%，另有 494 个未归类 episode 混在发布仓库。发布物实质是多路视频 + 文本步标注，宣称的传感器层（手部位姿、标定）基本不在包里。</li></ul>
+<figure><img src="/assets/research/robot-data-companies-audit/fig2-ha-ego500-missing.png" alt="图2 HA-Ego-500 发布包缺失率" style="width:100%;height:auto"><figcaption>图 2：HA-Ego-500 发布包结构缺失率（HF 清单全量，3,780 个具名 episode）。metadata.json 缺失 0.4%、右目相机缺失 0.3%，正文未展开。</figcaption></figure>
+<ul><li>环境数口径矛盾：宣称 60+，自家环境图列 42 个，HF 目录解析出 44 个环境标签；task–env 组合解析 432 vs 宣称 390。未见口径说明。</li><li>内嵌标注样本（149 步）覆盖率 100%、无间隙重叠，但步时长中位 1.9 s（宣称约 4 s）、密度 1,666 步/小时 vs 宣称口径 597 步/小时，差近 3 倍；且有字段自相矛盾案例（bar 第 7 步描述右手拿 pitcher，right_hand 字段为 &quot;paper cup&quot;；warehouse 第 1 步双手 empty 却描述右手放箱子）与标签大小写/同义混用。</li></ul>
+<p><strong>宣称审计。</strong> 500 小时量级可信（视频体积与环境图自洽）但精确值不可复算；31 万标注因文件 gated 无法计数；HAPTIC 精度与 HARD-2 真机数字均为公司自跑（HARD-2 每模型 50 trial（25 seen + 25 new），seen 集领先 1 个 trial（14/25 vs 13/25），无置信区间，且用的不是 Ego500 本身）。</p>
+<p><strong>改进建议方向。</strong> 公开 episode 级 manifest（时长、步数、环境、标定/IMU/手部轨迹齐全度）。一份文件即可让 500h/310k/60+ 三个数字在一小时内可复算。</p>
+<p><strong>公司回应：暂无（发布后如有回应，追加于此）</strong></p>
+<h3>3.3 Qualia：数据工程规范，但公开数据证明不了核心能力</h3>
+<p><strong>公司与宣称。</strong> 哥本哈根，2025 年成立，做机器人数据理解层：读 teleop/手持夹爪/rollout 录像，输出任务、步骤、成败、失败原因与失败秒数。累计融资 900 万美元 Partech 领投（2026-11-30 披露）。</p>
+<p><strong>做得好的地方。</strong> 文档体系完整公开（CLI/SDK/API、采集指南、定价）；公开数据集的 catalog、provenance、unknown 字段如实标注，数据治理意识明显；基准表中 NVIDIA Flora 一列与论文数字对得上；Google DeepMind Accelerator cohort 入选可在 DeepMind 官网核实。</p>
+<p><strong>发现的问题（可复现测量）。</strong></p>
+<ul><li>公开数据与核心能力无关：Hugging Face 上 curated 的 real 集（234 集）是第三方公开数据的格式转换、sim 集（500 集）是单场景仿真；两集 catalog 共 7 行，outcome_label_coverage 全部为 0.0，公开数据里没有任何成败标签，无法验证判定能力。样本时间戳为理想栅格（30/50 Hz 零抖动），非原始传感器时间戳。</li><li>基准领先宣称（官网 2026-12-13 自测：5 任务领先 Flora 与 GPT-6.3 Astra，「15% better、3× cheaper」）为公司自测，未公开逐条预测、具体 judge 模型与 prompt、帧采样与成本表，不可复算；本文按逐任务相对 GPT-6.3 Astra 的相对改善复算均值 14.3%，与 15% 接近但聚合公式未披露。WGO 基准仅 100 集且 3 项任务同源。</li><li>「漏检失败录像仅 5%，领先模型漏 20–26%」是产品核心能力的唯一直接数字，却无分母、失败定义与 ground truth 来源，证据最弱。</li><li>定位一年内由 VLA 训练/部署云转向数据理解层，但文档与定价仍在卖训练云与 GPU，是双线而非干净转向；「100+ 组织排队」是旧产品 waitlist 的投资方自述。</li></ul>
+<p><strong>改进建议方向。</strong> 在与公开基准不重叠的留出集上公开成败/失败原因判定的混淆矩阵与逐条预测，并说明 ground truth 标注者人数与一致性。这是数据理解层公司最有说服力的一份材料。</p>
+<p><strong>公司回应：暂无（发布后如有回应，追加于此）</strong></p>
+<h3>3.4 Fern：无公开数据，「zero gap」是保证而非测量</h3>
+<p><strong>公司与宣称。</strong> YC Winter 2026，法人 Ishiki Labs，创始人均 Meta 背景。用少量真实 teleop episode 构建仿真 eval/RL 环境。Whitepaper（2026-09）原文：&quot;Zero real-to-sim gap. We guarantee the sim matches your production environment exactly.&quot;</p>
+<p><strong>做得好的地方。</strong> 同一团队在音频线把 checkpoint、校准数据、复现脚本全部公开，说明团队具备公开复现材料的能力与习惯；2026-07 的真机 A/B 给出了样本量（2,000 episode）、效应量（+30%/robot-hour、成功率 +7pp）与 p 值，比纯演示视频前进了一步。</p>
+<p><strong>发现的问题。</strong></p>
+<ul><li>机器人方向无任何可下载公开数据、误差分布或复现材料（官网、白皮书、博客、Hugging Face、GitHub、arXiv 均已核查）。</li><li>「zero/exactly」与公司自家博客矛盾：博客承认 world model 自回归误差累积、不能泛化、换物体/光照需重采重训。YC 页口径是「very small」，三处材料强度不一致，且 real-to-sim（重建误差）与 sim-to-real（性能落差）两个不同的量被交替使用、从未分别定义。</li><li>最强证据（真机 A/B）只公布了真机一侧的增益，sim 侧增益幅度未公布，连「增益相等」这个最弱版本的等式都无法复算。回路证据为 1 条约 65 步 rollout 的 4 个关节曲线图，无相关系数、RMSE 或时延对齐说明。</li><li>「3 条 teleop episode 建仿真」与更早「每任务 6 小时 teleop」口径并存未调和；90 万+ rollouts 无定义与时段，两处来源口径不一致；点名客户 CloudChef 无客户侧公开确认。</li></ul>
+<p><strong>改进建议方向。</strong> 公布同一 policy、同一批初始场景在 sim 与真机上的逐 episode 成功/失败配对表（脱敏聚合即可），把「zero gap」换成一个可复算的误差数字。哪怕是 3%，也比 zero 更可信。</p>
+<p><strong>公司回应：暂无（发布后如有回应，追加于此）</strong></p>
+<h3>3.5 Reflection Robotics：算术正确，口径决定结论</h3>
+<p><strong>公司与宣称。</strong> Seattle，2025 年创办，创始人前 NVIDIA 机器人操作研究。RM-1 精密制造基础模型：数万小时数据预训练（博客原文为 data，TechCrunch 称真实视频），一次人类示范 + &lt;30 分钟自主采集适配新任务。Seed 1,200 万美元 Cota 与 Fusion 共同领投。博客自测：盒装配 51/51、主板装配 40/41，步级 881/883=99.77%，95% CI 下限 99.18%。</p>
+<p><strong>做得好的地方。</strong> 博客诚实标注了不利口径：zero-shot 只是示范片段、可靠性数字来自逐任务后训练模型；置信区间用了最保守的 Clopper–Pearson 方法，本文复算 6 行全部逐位吻合；失败计数与分母都给了原始数字，让外部复算成为可能，五家中在数字披露上最规范。</p>
+<p>发现的问题（复算结果）。</p>
+<ul><li>「99%+」靠步级口径成立：整机装配级 91/92=98.91%，CI 下限 94.09%；单任务下限盒 93.02%、主板 87.14%；博客压力测试中 RAM 插入 100/100 的下限也只有 96.38%。</li><li>步级独立性不成立：883 步嵌套在 92 次装配内。敏感性分析显示步间相关 ρ 只要 0.05–0.10，CI 下限即跌破 99%（98.99%/98.80%）。对「新任务也能 99%」的宣称，抽样单位是任务，而任务 n=2、实验室 n=1。</li></ul>
+<figure><img src="/assets/research/robot-data-companies-audit/fig3-reflection-ci-sensitivity.png" alt="图3 Reflection 步级 CI 下限对独立性假设的敏感性" style="width:100%;height:auto"><figcaption>图 3：Reflection RM-1 步级 95% CI 下限对步间相关 ρ 的敏感性（设计效应 DEFF = 1 + (m−1)ρ，m = 883/92）。</figcaption></figure>
+<ul><li>Reflection Loop 回收的首次失败不计数：博客称无 Loop 主板运行会「多 4 次失败」，即至少 4 次首次失败被重试回收。99.77% 是重试后最终率而非首次通过率；计入这 4 次则至多为 99.32%（下限 98.53%）。主板分母 322 的构成博客有脚注说明（40 次完成装配 × 8 步 + 2 次失败尝试）；失败装配中如果有已成功的步，未计入分母。</li><li>无任何公开数据、论文或原始日志，传感器/时间戳/标注质量无法审计；数万小时预训练数据的来源构成未披露（报道只称视频，自采、采购还是公开集未说明）；制造商合作未具名且按博客自述尚未上产线；「&lt;0.5mm」是任务容差而非测得的放置误差。</li></ul>
+<p><strong>改进建议方向。</strong> 公开 92 次装配的逐次日志（每步首次尝试/重试/最终结果 + 时间戳）与每个后训练模型实际使用的数据分钟数和人工干预次数。一份材料同时回答分母、有效样本量与「1 示范 + &lt;30 分钟」对应的实际数据分钟数与人工干预边界。</p>
+<p><strong>公司回应：暂无（发布后如有回应，追加于此）</strong></p>
+<h2>4. 横向对比</h2>
+<div class="tbl-wrap"><table><thead><tr><th>维度</th><th>Aktoria</th><th>Human Archive</th><th>Qualia</th><th>Fern</th><th>Reflection</th></tr></thead><tbody><tr><td>公开数据可得性</td><td>预览轨迹/标签/IMU 可测；交付形态不公开</td><td>gated 仓库 + 样片 + 清单</td><td>第三方转换集；核心输出无样本</td><td>无</td><td>无</td></tr><tr><td>实测质量指标</td><td>轨迹干净（无瞬移/丢帧）；夹爪 schema 混杂；标签全模型生成</td><td>样片干净；手部轨迹覆盖 0.08%、标定缺 81.3%；标注密度与宣称差 ~3×</td><td>outcome 覆盖率 0；时间戳为理想栅格</td><td>不可测</td><td>不可测（仅计数复算）</td></tr><tr><td>核心宣称证据等级</td><td>规模/盈利：仅自述</td><td>500h 量级可信、精确值不可复算；60+ 口径矛盾</td><td>基准：自测不可复算；漏检 5%：仅自述</td><td>zero gap：绝对化保证，与自家博客矛盾</td><td>算术可复算且方法保守；外推口径有问题</td></tr><tr><td>透明度（作者归类）</td><td>中高：样本可测，原始层保留</td><td>中：清单可查，数据 gated</td><td>中：文档全，核心证据缺</td><td>低（机器人线）</td><td>中：计数披露规范，原始日志缺</td></tr><tr><td>最值得追问的问题</td><td>「可用小时」质量门与过检率？</td><td>能否公开 episode 级 manifest？</td><td>判定 ground truth 与混淆矩阵？</td><td>zero gap 在哪个可复算指标上成立？</td><td>能否公开 92 次逐次日志与后训练量？</td></tr></tbody></table></div>
+<p>一个共同模式值得注意：五家公司公开的材料都恰好停在可证伪层之前：重采样后的轨迹而非原始时钟、样片而非数据集、汇总表而非逐条预测、增益方向而非配对表、汇总计数而非逐次日志。这未必是刻意回避（客户保密、数据资产保护都是正当理由），但结果相同：外部审计能验证的，远少于宣称所需要的。</p>
+<h2>5. 对行业的含义</h2>
+<p>其一，数据公司的质量门应该像财务口径一样可披露。 「可用小时」「model-ready」「zero gap」这类词目前没有共同定义。过检率、拒收标准、标签来源（人工/模型/混合）与一致性指标，是买家真正需要的三行字，披露成本远低于公开数据本身。</p>
+<p>其二，schema 层问题比传感器层问题更常见、也更便宜地可修。 本次实测中轨迹物理层大多干净，真正会污染训练分布的是单位混杂、量程约定不一、标签大小写混用、字段自相矛盾，这些用一页 schema 文档 + 发布前自动校验就能解决。</p>
+<p>其三，可靠性数字要报首次通过率与重试分布。 步级成功率、重试后最终率、整机首次通过率是三个不同的量，对产线成本的含义完全不同。报哪个口径，应该和数字一起报。</p>
+<p>其四，公开一小份可复算材料，胜过十页宣称。 一条交付形态样本、一份 episode 级 manifest、一张逐条预测表、一份逐次日志，每家公司都存在这样一份低成本、高说服力的材料。谁先公开，谁先把「相信我们」变成「自己验」。</p>
+<h2>附：材料与来源</h2>
+<ul><li>Aktoria：<a href="https://samples.aktoria.com/teleop/">samples.aktoria.com/teleop/</a>、<a href="https://samples.aktoria.com/ego/">samples.aktoria.com/ego/</a>、<a href="https://aktoria.com/terms.html">aktoria.com/terms.html</a>；融资与宣称见 EIN Presswire 公司稿（2026-12-15）、YourStory（2026-12-16）。</li><li>Human Archive：<a href="https://ego500.humanarchive.ai">ego500.humanarchive.ai</a>、<a href="https://huggingface.co/datasets/humanarchive/ego500">huggingface.co/datasets/humanarchive/ego500</a>、<a href="https://humanarchive.ai/haptic.html">humanarchive.ai/haptic.html</a>、<a href="https://humanarchive.ai/hard2.html">humanarchive.ai/hard2.html</a>；融资见 <a href="https://wing.vc/content/human-archive-the-common-crawl-for-embodied-intelligence">wing.vc/content/human-archive-the-common-crawl-for-embodied-intelligence</a>、<a href="https://nvpcap.com/blog/human-archive-physical-ai-training-data/">nvpcap.com/blog/human-archive-physical-ai-training-data/</a>（NVP 自述与 Wing VC 共同领投）。</li><li>Qualia：<a href="https://qualia.dev">qualia.dev</a>、<a href="https://docs.qualia.dev">docs.qualia.dev</a>、<a href="https://huggingface.co/qualia-robotics">huggingface.co/qualia-robotics</a>、<a href="https://huggingface.co/qualiadev">huggingface.co/qualiadev</a>、<a href="https://partechpartners.com/companies/qualia">partechpartners.com/companies/qualia</a>、<a href="https://deepmind.google/accelerators/robotics/">deepmind.google/accelerators/robotics/</a>、NVIDIA Flora 项目页。</li><li>Fern：<a href="https://fern.bot/whitepaper">fern.bot/whitepaper</a>、<a href="https://fern.bot/blog/world-models-vs-physics-simulation">fern.bot/blog/world-models-vs-physics-simulation</a>、<a href="https://fern.bot/case-studies/closing-the-loop">fern.bot/case-studies/closing-the-loop</a>（2026-06）、<a href="https://fern.bot/case-studies/rl-in-the-world-model">fern.bot/case-studies/rl-in-the-world-model</a>（2026-07）、<a href="https://ycombinator.com/companies/fern-bot">ycombinator.com/companies/fern-bot</a>、<a href="https://huggingface.co/ishiki-labs">huggingface.co/ishiki-labs</a>。</li><li>Reflection：<a href="https://reflectionrobotics.co/blog/rm-1">reflectionrobotics.co/blog/rm-1</a>、<a href="https://reflectionrobotics.co">reflectionrobotics.co</a>、TechCrunch（2026-12-09，<a href="https://techcrunch.com/2026/12/09/reflection-robotics-new-model-aims-to-one-shot-electronics-manufacturing/">techcrunch.com/2026/12/09/reflection-robotics-new-model-aims-to-one-shot-electronics-manufacturing/</a>）、GeekWire（2026-12）。</li><li>全部查阅日期 2026-12-21。审计代码与原始结果保存在作者工作区，可应要求提供复现细节。</li></ul>
+<p><em>本文为公开材料评估，不构成投资建议。公司如对测量结果有异议或补充材料，欢迎联系，回应将追加于对应小节。</em></p>
