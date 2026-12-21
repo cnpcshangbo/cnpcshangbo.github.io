@@ -1,0 +1,42 @@
+---
+permalink: /benchmarks/datasets/starpilot-mobile-umi/
+title: "StarPilot · mobile UMI samples"
+excerpt: "Robot data quality benchmark entry: StarPilot · mobile UMI samples."
+author_profile: true
+---
+<style>
+h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280;font-size:.92rem}
+.callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+.warn{background:#fffbeb;border-left:4px solid #d97706;padding:12px 16px;margin:18px 0}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.score{font-size:1.6rem;font-weight:700}
+.bar{display:inline-block;width:34px;height:8px;background:#e5e7eb;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:8px;background:#2563eb}
+.small{font-size:.9rem;color:#4b5563}
+</style>
+<p class="meta"><a href="/benchmarks/">Benchmarks</a> · StarPilot · dataset entry (we score datasets, not companies)</p>
+<p><span class="score">55.5</span> / 100 · coverage 100% · auditability L4 · rubrics v1 · scored 2026-12-21</p>
+<div class="callout">Disclosure: the author is in a job discussion with StarPilot. Detailed measurement results were shared with the company on 2026-12-11 and 2026-12-16; a substantive reply to the December 16 follow-up is still awaited. Scores rest only on public, reproducible measurements, and unfavorable findings are published either way.</div>
+<h2>Sub-scores and evidence</h2>
+<div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
+<tr><td>A. Physical plausibility (25%)</td><td><span class="bar"><i style="width:60%"></i></span>3.0</td><td>Three public episodes support a pre-registered 9.658 mm mean wrist error over twelve 5 s holdout windows on the calibrated take, all under 20 mm; but the earlier public take fails frozen transfer (25.6 mm, and 48.3 mm for the later configuration), so calibration quality, not tracking, bounds the labels.</td></tr>
+<tr><td>B. Timestamps & sync (20%)</td><td><span class="bar"><i style="width:60%"></i></span>3.0</td><td>Per-frame exposure start/end logs are published, a rare strength; auto-exposure still swings the exposure midpoint by 5.1–6.2 ms inside single 5 s windows, and the IMU clock sits about +4.3 ms off.</td></tr>
+<tr><td>C. Annotation completeness (20%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Pose labels carry a validity flag and cube-marker anchors, but there are no task or outcome labels in the public form, and only three episodes are public.</td></tr>
+<tr><td>D. Schema consistency (15%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Two public forms coexist (640×400 blurred AV1 and 1920×1200 H.264); wrist camera labels swap between the October 6 and October 9 takes.</td></tr>
+<tr><td>E. Calibration & metadata (10%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>The samples repo is the only StarPilot repo with calibration files and recording logs; wrist extrinsics are still missing and one fisheye intrinsics fit is broken.</td></tr>
+<tr><td>F. Claim reproducibility (10%)</td><td><span class="bar"><i style="width:60%"></i></span>3.0</td><td>The three public episodes recompute end to end; larger mobile archives were taken down on 2026-12-01, so scale claims cannot be checked from public material.</td></tr>
+</table></div>
+<p class="small">Evidence: <a href="/posts/2026/12/wrist-20mm-mobile-rig/">wrist-tracking research note</a> and its public reproduction package; measurements December 2026. Scores describe the public form.</p>
+<h2>Worst case found</h2><p>Frozen transfer to the earlier public take: 25.6 mm mean error, with the later configuration at 48.3 mm before rig-level calibration transfer brings it to about 20.9 mm. Single-episode hand-eye calibration on short, low-excitation takes is the failure mode.</p>
+<h2>Claims vs. measurement</h2>
+<div class="tbl"><table><tr><th>Company claim / public form</th><th>Evidence grade</th><th>Recomputation result</th></tr>
+<tr><td>Public mobile UMI samples (3 episodes, calibration and logs)</td><td>Downloadable and recomputed</td><td>9.658 mm pre-registered holdout result reproduces on the calibrated take; cross-episode transfer does not hold 20 mm, and rig-level calibration transfer still lands at about 20.9 mm.</td></tr></table></div>
+<h2>What is done well</h2><p>Raw recordings with exposure logs, cube-marker geometry, and a high-resolution unblurred form. This is the most auditable StarPilot dataset family we measured, and the only one where millimeter-level label error could be stated at all.</p>
+<h2>Suggested improvement</h2><p>Publish wrist camera-to-gripper and camera-to-IMU extrinsics, fix the broken fisheye fit, keep camera labels stable across takes, and release a handful more episodes so calibration transfer can be measured rather than inferred.</p>
+<h2>Company response</h2><p>None yet on this entry. Responses are appended here verbatim with a date; original measurements are not rewritten.</p>
+<h2>Score history</h2>
+<div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
+<tr><td>2026-12-21</td><td>v1</td><td><span class="score">55.5</span> / 100 · coverage 100% · auditability L4 · rubrics v1 · scored 2026-12-21</td><td>Initial entry from the author’s public-data measurements, December 2026.</td></tr></table></div>
+<p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

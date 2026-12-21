@@ -1,0 +1,42 @@
+---
+permalink: /benchmarks/datasets/starpilot-fixed-cell-gripper/
+title: "StarPilot · fixed-cell gripper datasets"
+excerpt: "Robot data quality benchmark entry: StarPilot · fixed-cell gripper datasets."
+author_profile: true
+---
+<style>
+h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280;font-size:.92rem}
+.callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+.warn{background:#fffbeb;border-left:4px solid #d97706;padding:12px 16px;margin:18px 0}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.score{font-size:1.6rem;font-weight:700}
+.bar{display:inline-block;width:34px;height:8px;background:#e5e7eb;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:8px;background:#2563eb}
+.small{font-size:.9rem;color:#4b5563}
+</style>
+<p class="meta"><a href="/benchmarks/">Benchmarks</a> · StarPilot · dataset entry (we score datasets, not companies)</p>
+<p><span class="score">30.0</span> / 100 · coverage 100% · auditability L3 · rubrics v1 · scored 2026-12-21</p>
+<div class="callout">Disclosure: the author is in a job discussion with StarPilot. Detailed measurement results were shared with the company on 2026-12-11 and 2026-12-16; a substantive reply to the December 16 follow-up is still awaited. Scores rest only on public, reproducible measurements, and unfavorable findings are published either way.</div>
+<h2>Sub-scores and evidence</h2>
+<div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
+<tr><td>A. Physical plausibility (25%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>706 teleport frames (gripper speed above 3.0 m/s) in 425,288 arm-frames across the pose corpus; umiSample episode 7 (a fixed-cell dataset, despite the name) jumps at up to 43 m/s with z to −3.08 m in an episode human QA had passed.</td></tr>
+<tr><td>B. Timestamps & sync (20%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Wrist IMU columns are all-zero for 56.5% of arm-frames in a fixed per-cell pattern, at 30 Hz where alive; no published sync or clock-offset measurement.</td></tr>
+<tr><td>C. Annotation completeness (20%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Pose and action streams are present, but pose provenance is undocumented and no validity flag marks tracking-loss frames such as episode 7.</td></tr>
+<tr><td>D. Schema consistency (15%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Twenty datasets share a family format, yet depth is 8-bit JET pseudocolor video with no published colormap range, and stream naming varies by cohort.</td></tr>
+<tr><td>E. Calibration & metadata (10%)</td><td><span class="bar"><i style="width:20%"></i></span>1.0</td><td>No calibration file exists in any gripper dataset: no wrist intrinsics, no depth registration, no tracker-to-camera extrinsics.</td></tr>
+<tr><td>F. Claim reproducibility (10%)</td><td><span class="bar"><i style="width:40%"></i></span>2.0</td><td>The public files are measurable and the defect counts above recompute; how poses were obtained cannot be recomputed from public material.</td></tr>
+</table></div>
+<p class="small">Evidence: <a href="/posts/2026/12/jet-depth-bottleneck/">pseudocolor-depth research note</a>; full-corpus quality gate and depth measurements, December 2026. One entry for the family: the twenty datasets share rig, format, and failure modes, so splitting them would duplicate the same scores.</p>
+<h2>Worst case found</h2><p>umiSample episode 7: about 5 s of tracking loss, pose jumping at up to 43 m/s, in an episode their human QA had passed. The wrist IMU, which did not see the jump, is what exposes it.</p>
+<h2>Claims vs. measurement</h2>
+<div class="tbl"><table><tr><th>Company claim / public form</th><th>Evidence grade</th><th>Recomputation result</th></tr>
+<tr><td>Curated, human-inspected episodes with synchronized wrist RGB-D</td><td>Downloadable and recomputed</td><td>Depth streams are JET pseudocolor with 10–21% per-pixel metric scatter; controlled tests put a 1%-grade depth sensor at 6.1 mm gap error versus 25.2 mm at the measured scatter. Raw metric depth is not in the package.</td></tr></table></div>
+<h2>What is done well</h2><p>Six streams per episode, fixed scene cameras in every cell, and enough public volume (72 episodes) for defect rates to be measured rather than guessed.</p>
+<h2>Suggested improvement</h2><p>Export raw metric depth with calibration, publish wrist intrinsics and pose provenance, record native-rate IMU on both arms, and add a per-frame validity flag so tracking loss is marked instead of silently shipped.</p>
+<h2>Company response</h2><p>None yet on this entry. Responses are appended here verbatim with a date; original measurements are not rewritten.</p>
+<h2>Score history</h2>
+<div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
+<tr><td>2026-12-21</td><td>v1</td><td><span class="score">30.0</span> / 100 · coverage 100% · auditability L3 · rubrics v1 · scored 2026-12-21</td><td>Initial entry from the author’s public-data measurements, December 2026.</td></tr></table></div>
+<p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

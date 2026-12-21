@@ -1,0 +1,42 @@
+---
+permalink: /benchmarks/datasets/starpilot-egosample/
+title: "StarPilot · egosample"
+excerpt: "Robot data quality benchmark entry: StarPilot · egosample."
+author_profile: true
+---
+<style>
+h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280;font-size:.92rem}
+.callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+.warn{background:#fffbeb;border-left:4px solid #d97706;padding:12px 16px;margin:18px 0}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.score{font-size:1.6rem;font-weight:700}
+.bar{display:inline-block;width:34px;height:8px;background:#e5e7eb;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:8px;background:#2563eb}
+.small{font-size:.9rem;color:#4b5563}
+</style>
+<p class="meta"><a href="/benchmarks/">Benchmarks</a> · StarPilot · dataset entry (we score datasets, not companies)</p>
+<p>Partial score (core dimension A unmeasurable, no total) · coverage 75% · auditability L3 · rubrics v1 · scored 2026-12-21</p>
+<div class="callout">Disclosure: the author is in a job discussion with StarPilot. Detailed measurement results were shared with the company on 2026-12-11 and 2026-12-16; a substantive reply to the December 16 follow-up is still awaited. Scores rest only on public, reproducible measurements, and unfavorable findings are published either way.</div>
+<h2>Sub-scores and evidence</h2>
+<div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
+<tr><td>A. Physical plausibility (25%)</td><td>N/A</td><td>No poses, hand tracks, or actions are published, so there is no trajectory whose physical plausibility can be measured. Our own stereo VO tracked 81.7% of frames, but that measures our pipeline, not their labels.</td></tr>
+<tr><td>B. Timestamps & sync (20%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>221 of 222 segments pass sync checks; one segment has a frozen frame clock for its last 13 s, and dropped-frame gaps run a median 15 per segment (max 4,491).</td></tr>
+<tr><td>C. Annotation completeness (20%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Segment-level metadata only; 65 of 222 segments are thin-label (under 15 fields), with no hand, pose, or action annotation.</td></tr>
+<tr><td>D. Schema consistency (15%)</td><td><span class="bar"><i style="width:40%"></i></span>2.0</td><td>A uniform five-file segment layout (stereo video, IMU, frame log, labels) across all 222 segments; the README counts use units that do not reconcile with the files (see F).</td></tr>
+<tr><td>E. Calibration & metadata (10%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>No camera calibration is published; focal length had to be estimated per segment (432–1334 px) and the stereo baseline assumed, leaving metric scale uncalibrated.</td></tr>
+<tr><td>F. Claim reproducibility (10%)</td><td><span class="bar"><i style="width:40%"></i></span>2.0</td><td>The README states 375 episodes across 107 clips and 38.4 hours; the published files are 222 segments, 101 runs, 37.7 hours. Episodes/clips and segments/runs are not defined as the same units, so the counts cannot be reconciled from public material; even the hours differ (38.4 vs. 37.7).</td></tr>
+</table></div>
+<p class="small">Evidence: full-corpus audit of the <a href="https://huggingface.co/datasets/starpilot-ai/egosample">public egosample repo</a> (222 segments, 687 GB), December 2026. Partial score under the core-dimension rule: A is unmeasurable, so no total and no ranking.</p>
+<h2>Worst case found</h2><p>starcap65_0719-2027/seg_01: frame clock frozen for the last 13 s. The larger limit is structural: without calibration or hand/pose labels, the dataset cannot yet evidence label quality at all.</p>
+<h2>Claims vs. measurement</h2>
+<div class="tbl"><table><tr><th>Company claim / public form</th><th>Evidence grade</th><th>Recomputation result</th></tr>
+<tr><td>375 episodes, 107 clips, 38.4 hours (README)</td><td>Downloadable and recomputed</td><td>Published files: 222 segments, 101 runs, 37.7 hours.</td></tr></table></div>
+<h2>What is done well</h2><p>Complete public mirror, uniform segment layout, stereo video with IMU at roughly ten samples per frame, and 221/222 segments passing sync checks.</p>
+<h2>Suggested improvement</h2><p>Publish camera calibration and baseline and reconcile the README counts with the published files; adding hand tracks or pose labels is what would make dimension A measurable and the entry scorable in full.</p>
+<h2>Company response</h2><p>None yet on this entry. Responses are appended here verbatim with a date; original measurements are not rewritten.</p>
+<h2>Score history</h2>
+<div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
+<tr><td>2026-12-21</td><td>v1</td><td>Partial score (core dimension A unmeasurable, no total) · coverage 75% · auditability L3 · rubrics v1 · scored 2026-12-21</td><td>Initial entry from the author’s public-data measurements, December 2026.</td></tr></table></div>
+<p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>
