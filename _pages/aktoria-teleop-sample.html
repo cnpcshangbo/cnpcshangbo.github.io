@@ -17,7 +17,7 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 .small{font-size:.9rem;color:#4b5563}
 </style>
 <p class="meta"><a href="/benchmarks/">Benchmarks</a> · Aktoria Robotics · dataset entry (we score datasets, not companies)</p>
-<p><span class="score">58.0</span> / 100 · coverage 100% · auditability L3 · rubrics v1 · scored 2026-12-21</p>
+<p>Provisional (L3, real-teleop track) · Data Integrity Score interval <strong>[51.0, 58.5]</strong> · scored-weight coverage 85% (C2 unmeasured) · rubrics v2 · re-scored 2026-12-21 · v1 total 58.0 frozen below</p>
 <div class="callout">Disclosure: the author may be in job, advisor, or collaboration discussions with companies whose datasets appear here. Scores rest only on public, reproducible measurements; if a discussion status changes, it is noted on the entry page. Unfavorable findings are published either way.</div>
 <h2>Capture configuration (public form)</h2>
 <p class="small">Descriptive, not scored. “Unknown” means the public material does not say; it is not a guess. Depth describes the published form, which may differ from what the rig captured.</p>
@@ -26,9 +26,10 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
 <tr><td>A. Physical plausibility (25%)</td><td><span class="bar"><i style="width:90%"></i></span>4.5</td><td>20/20 trajectories, no teleports or dropped frames; acceleration max 42.8 rad/s²; the only ≥1 s freeze is before task start. Curated showcase, so capped at 4.5.</td></tr>
 <tr><td>B. Timestamps & sync (20%)</td><td><span class="bar"><i style="width:60%"></i></span>3.0</td><td>Timestamps strictly monotonic, zero dropped frames; but already a 15–20 Hz resampled grid; the raw clock can’t be audited. Measurement lags command by exactly 2 samples in 20/20 episodes; real actuator lag vs. timestamp offset is indistinguishable in public data.</td></tr>
-<tr><td>C. Annotation completeness (20%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>500 label segments are specific, but all are model-generated (disclosed in the manifest, not on the listing page); outcome blank in 10.3%. No public label-accuracy metric.</td></tr>
-<tr><td>D. Schema consistency (15%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Gripper channel mixes units: 3 of 20 episodes in %, 17 in rad, and the rad range follows at least four conventions with no manifest note. Same physical quantity, multiple units and ranges; this directly corrupts action normalization.</td></tr>
-<tr><td>E. Calibration & metadata (10%)</td><td><span class="bar"><i style="width:40%"></i></span>2.0</td><td>An 88-episode manifest is public, but every download field is empty; the claimed LeRobot v3 / MCAP delivery form is not publicly downloadable.</td></tr>
+<tr><td>C1. Label coverage &amp; consistency (5%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>500 label segments are specific, but all are model-generated (disclosed in the manifest, not on the listing page); outcome blank in 10.3%. No public label-accuracy metric.</td></tr>
+<tr><td>C2. Sampled semantic accuracy (15%)</td><td>Unmeasured</td><td>No sampled label-accuracy audit (n≥50) exists for this entry; combined C is capped at 2.5/5 equivalent, so the total is an interval (lower bound at C2 = 0, upper at the cap), not a point score.</td></tr>
+<tr><td>D. Schema consistency (10%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Gripper channel mixes units: 3 of 20 episodes in %, 17 in rad, and the rad range follows at least four conventions with no manifest note. Same physical quantity, multiple units and ranges; this directly corrupts action normalization.</td></tr>
+<tr><td>E. Capture configuration, calibration &amp; modality disclosure (15%)</td><td><span class="bar"><i style="width:40%"></i></span>2.0</td><td>An 88-episode manifest is public, but every download field is empty; the claimed LeRobot v3 / MCAP delivery form is not publicly downloadable.</td></tr>
 <tr><td>F. Claim reproducibility (10%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>The sample is measurable, but scale claims (10,000+ usable hours/month, profitability) are company statements only; the public sample totals about 1.3 hours.</td></tr>
 </table></div>
 <p class="small">Evidence: <a href="/posts/2026/12/robot-data-companies-public-audit/">five-company public-data audit</a>, §3.1 (sample sizes, methods, thresholds, worst cases). Checked 2026-12-21. Public samples are curated showcases; results describe the public form, an upper bound on production quality.</p>
@@ -43,5 +44,5 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <h2>Score history</h2>
 <div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
 <tr><td><span class="score">58.0</span> / 100</td><td>Initial entry from the five-company audit.</td></tr><tr><td>2026-12-21</td><td>v1</td><td>Correction</td><td>2026-12-21 correction: lag direction reversed in the B text (measurement lags command, not the reverse), and the ego IMU rate check moved to the ego entry where it belongs. Score unchanged.</td></tr>
-</table></div>
+<tr><td>2026-12-21</td><td>v2</td><td>Provisional (L3, real-teleop track) · Data Integrity Score interval <strong>[51.0, 58.5]</strong> · scored-weight coverage 85% (C2 unmeasured) · rubrics v2 · re-scored 2026-12-21 · v1 total 58.0 frozen below</td><td>v2 adopted early by author decision 2026-12-21; Provisional, loses rank until delivery-form data is public; C2 unmeasured so interval only. V1 record above is frozen and not comparable with v2.</td></tr></table></div>
 <p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

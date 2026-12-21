@@ -17,7 +17,7 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 .small{font-size:.9rem;color:#4b5563}
 </style>
 <p class="meta"><a href="/benchmarks/">Benchmarks</a> · Qualia · dataset entry (we score datasets, not companies)</p>
-<p>Partial score; no total (core dimension A unmeasurable) · auditability L3 · rubrics v1 · scored 2026-12-21</p>
+<p>Partial + floor flag (L3, real-teleop track; A unmeasured, B below 2 so interval capped at 40) · interval <strong>[27.5, 40.0]</strong> · scored-weight coverage 60% · rubrics v2 · re-scored 2026-12-21</p>
 <div class="callout">Disclosure: the author may be in job, advisor, or collaboration discussions with companies whose datasets appear here. Scores rest only on public, reproducible measurements; if a discussion status changes, it is noted on the entry page. Unfavorable findings are published either way.</div>
 <h2>Capture configuration (public form)</h2>
 <p class="small">Descriptive, not scored. “Unknown” means the public material does not say; it is not a guess. Depth describes the published form, which may differ from what the rig captured.</p>
@@ -26,9 +26,10 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
 <tr><td>A. Physical plausibility (25%)</td><td>N/A</td><td>Not measured in this audit. Correction: the converted data does carry a trajectory layer (6-dimension encoder state in the sampled episodes, units undeclared); the earlier wording on this page said it had none. A stays N/A until that state stream is actually measured, so the partial status is unchanged.</td></tr>
 <tr><td>B. Timestamps & sync (20%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Timestamps are an ideal 30 Hz grid (zero jitter), not raw sensor timestamps. Correction: this page previously wrote 30/50 Hz; 50 Hz is the sim set.</td></tr>
-<tr><td>C. Annotation completeness (20%)</td><td><span class="bar"><i style="width:20%"></i></span>1.0</td><td>Outcome-label coverage is 0.0 across the catalog: the public data contains no success/failure labels at all, so the core judging capability can’t be evidenced here.</td></tr>
-<tr><td>D. Schema consistency (15%)</td><td><span class="bar"><i style="width:80%"></i></span>4.0</td><td>Catalog, provenance, and unknown fields are honestly labeled; data-governance discipline is evident.</td></tr>
-<tr><td>E. Calibration & metadata (10%)</td><td><span class="bar"><i style="width:70%"></i></span>3.5</td><td>Documentation and metadata are comparatively complete.</td></tr>
+<tr><td>C1. Label coverage &amp; consistency (5%)</td><td><span class="bar"><i style="width:20%"></i></span>1.0</td><td>Outcome-label coverage is 0.0 across the catalog: the public data contains no success/failure labels at all, so the core judging capability can’t be evidenced here.</td></tr>
+<tr><td>C2. Sampled semantic accuracy (15%)</td><td>Unmeasured</td><td>No sampled label-accuracy audit (n≥50) exists for this entry; combined C is capped at 2.5/5 equivalent, so the total is an interval (lower bound at C2 = 0, upper at the cap), not a point score.</td></tr>
+<tr><td>D. Schema consistency (10%)</td><td><span class="bar"><i style="width:80%"></i></span>4.0</td><td>Catalog, provenance, and unknown fields are honestly labeled; data-governance discipline is evident.</td></tr>
+<tr><td>E. Capture configuration, calibration &amp; modality disclosure (15%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Under v2 E (capture configuration and modality disclosure): documentation and metadata are comparatively complete, but the capture configuration is third-party and not their own, and action semantics (units, frame) are undeclared in the sampled state stream. (v1 E was 3.5.)</td></tr>
 <tr><td>F. Claim reproducibility (10%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Benchmark lead claims are company-run with no per-item predictions; recomputed mean relative improvement is 14.3% vs. a claimed 15%, aggregation formula undisclosed.</td></tr>
 </table></div>
 <p class="small">Evidence: <a href="/posts/2026/12/robot-data-companies-public-audit/">five-company public-data audit</a>, §3.3 (sample sizes, methods, thresholds, worst cases). Checked 2026-12-21. Public samples are curated showcases; results describe the public form, an upper bound on production quality.</p>
@@ -44,5 +45,5 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <h2>Score history</h2>
 <div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
 <tr><td>Partial score; no total (core dimension A unmeasurable)</td><td>Initial entry from the five-company audit.</td></tr><tr><td>2026-12-21</td><td>v1</td><td>Correction</td><td>2026-12-21 correction: the data does carry a 6-dimension encoder state stream (units undeclared); A remains N/A until it is measured. Timestamp grid corrected to 30 Hz. Score unchanged.</td></tr>
-</table></div>
+<tr><td>2026-12-21</td><td>v2</td><td>Partial + floor flag (L3, real-teleop track; A unmeasured, B below 2 so interval capped at 40) · interval <strong>[27.5, 40.0]</strong> · scored-weight coverage 60% · rubrics v2 · re-scored 2026-12-21</td><td>v2 adopted early by author decision 2026-12-21; partial status unchanged; B below 2 triggers the 40 floor cap on the interval. V1 record above is frozen and not comparable with v2.</td></tr></table></div>
 <p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

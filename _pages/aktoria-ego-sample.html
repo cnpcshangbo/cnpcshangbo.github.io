@@ -17,7 +17,7 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 .small{font-size:.9rem;color:#4b5563}
 </style>
 <p class="meta"><a href="/benchmarks/">Benchmarks</a> · Aktoria Robotics · dataset entry (we score datasets, not companies)</p>
-<p>Partial score; no total (core dimension C unmeasured) · auditability L3 · rubrics v1 · scored 2026-12-21</p>
+<p>Partial (L3, real-ego track; core dimension C unmeasured) · interval <strong>[31.0, 61.0]</strong> · scored-weight coverage 60% · rubrics v2 · re-scored 2026-12-21</p>
 <div class="callout">Disclosure: the author may be in job, advisor, or collaboration discussions with companies whose datasets appear here. Scores rest only on public, reproducible measurements; if a discussion status changes, it is noted on the entry page. Unfavorable findings are published either way.</div>
 <h2>Capture configuration (public form)</h2>
 <p class="small">Descriptive, not scored. “Unknown” means the public material does not say; it is not a guess. Depth describes the published form, which may differ from what the rig captured.</p>
@@ -26,9 +26,10 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
 <tr><td>A. Physical plausibility (25%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Episode eg-53 shows a 194-frame right-hand tracking gap with wrist-speed p99 2.95 m/s, shaped like a tracking-loss jump-back; the episode remains in the showcase set (the company QC flag says warn, which is itself transparent).</td></tr>
 <tr><td>B. Timestamps & sync (20%)</td><td><span class="bar"><i style="width:70%"></i></span>3.5</td><td>IMU measured at ≈300.5 Hz against a 300 Hz claim; agreement within measurement error. Checked on 3 episodes only.</td></tr>
-<tr><td>C. Annotation completeness (20%)</td><td>N/A</td><td>Insufficient public evidence.</td></tr>
-<tr><td>D. Schema consistency (15%)</td><td>N/A</td><td>Insufficient public evidence.</td></tr>
-<tr><td>E. Calibration & metadata (10%)</td><td>N/A</td><td>Insufficient public evidence.</td></tr>
+<tr><td>C1. Label coverage &amp; consistency (5%)</td><td>N/A</td><td>Insufficient public evidence.</td></tr>
+<tr><td>C2. Sampled semantic accuracy (15%)</td><td>Unmeasured</td><td>No sampled label-accuracy audit (n≥50) exists for this entry; combined C is capped at 2.5/5 equivalent in interval calculations.</td></tr>
+<tr><td>D. Schema consistency (10%)</td><td>N/A</td><td>Insufficient public evidence.</td></tr>
+<tr><td>E. Capture configuration, calibration &amp; modality disclosure (15%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Under v2 E (capture configuration and modality disclosure): stereo depth is derived in their pipeline but not published, hardware sync is claimed but not verifiable from public material, and three rig variants are mixed in the sample. Non-disclosure is scored here rather than left N/A. (v1 E was N/A.)</td></tr>
 <tr><td>F. Claim reproducibility (10%)</td><td>N/A</td><td>Not scored for this entry; see the teleop sample entry for company-level claim audit.</td></tr>
 </table></div>
 <p class="small">Evidence: <a href="/posts/2026/12/robot-data-companies-public-audit/">five-company public-data audit</a>, §3.1 (sample sizes, methods, thresholds, worst cases). Checked 2026-12-21. Public samples are curated showcases; results describe the public form, an upper bound on production quality.</p>
@@ -43,5 +44,5 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <h2>Score history</h2>
 <div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
 <tr><td>Partial score; no total (core dimension C unmeasured)</td><td>Initial entry from the five-company audit.</td></tr><tr><td>2026-12-21</td><td>v1</td><td>Correction</td><td>2026-12-21 correction: capture configuration now records that stereo depth is derived but not published and that three rig variants are mixed in the sample. Score unchanged.</td></tr>
-</table></div>
+<tr><td>2026-12-21</td><td>v2</td><td>Partial (L3, real-ego track; core dimension C unmeasured) · interval <strong>[31.0, 61.0]</strong> · scored-weight coverage 60% · rubrics v2 · re-scored 2026-12-21</td><td>v2 adopted early by author decision 2026-12-21; partial status unchanged, interval instead of point values; E now scored under disclosure rule. V1 record above is frozen and not comparable with v2.</td></tr></table></div>
 <p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

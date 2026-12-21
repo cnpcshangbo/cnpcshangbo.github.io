@@ -1,7 +1,7 @@
 ---
 permalink: /benchmarks/rubrics/v2-proposal/
 title: "Rubrics v2 Proposal"
-excerpt: "Proposed v2 scoring rules for the robot data quality benchmarks: ranked/provisional tiers, label-accuracy sampling, capture-configuration disclosure, per-track ranking. Open for comment until 2027-01-08; v1 remains in force."
+excerpt: "Rubrics v2 proposal and adoption record: adopted 2026-12-21 by author decision, closing the comment period early."
 author_profile: true
 ---
 <style>
@@ -14,8 +14,8 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 .score{font-size:1.6rem;font-weight:700}
 .small{font-size:.9rem;color:#4b5563}
 </style>
-<p class="meta"><a href="/benchmarks/">Benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics v1</a> · v2 proposal</p>
-<div class="warn"><strong>Status: proposal, not adopted.</strong> Published 2026-12-21. Comment period runs until <strong>2027-01-08</strong> (at least one week, per the v1 revision policy). <a href="/benchmarks/rubrics/">Rubrics v1</a> remains the scoring version; every score currently on this site is a v1 score and stays readable as one. Nothing on this page changes any published score.</div>
+<p class="meta"><a href="/benchmarks/">Benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics v2</a> · v2 proposal and adoption record</p>
+<div class="warn"><strong>Status: adopted 2026-12-21.</strong> This page was published as a proposal with a comment period to 2027-01-08. The author adopted v2 the same day, closing the comment period early by author decision instead of waiting it out. The proposal text below is kept as the record of what was adopted and why; the operative rules are on the <a href="/benchmarks/rubrics/">rubrics page</a>, and the decision is in its changelog. Comments and reproducible counter-evidence are still welcome as disputes or v2.1 clarifications.</div>
 <div class="callout">Disclosure: the author is in a job discussion with StarPilot, and this proposal would make a StarPilot dataset the only Ranked entry while another StarPilot entry falls under the new floor. A substantive reply to a December 16, 2026 follow-up is still awaited. The author may also be in advisor or collaboration discussions with other companies listed here. Scores rest only on public, reproducible measurements, and unfavorable findings are published either way.</div>
 <p>v1 was published today. Scoring the first ten entries under it turned up three defects in the rubric itself. In each, a dataset scores higher by publishing less. It is easier to fix them at ten entries than at fifty. The sensor checks in A/B, the core-dimension gate, and append-only history stay; the changes are to how totals and tiers work, and to label checks.</p>
 <h2>The three defects</h2>
@@ -78,6 +78,6 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <li>Every rank or tier change gets a one-line reason on the entry page. Companies whose tier changes see the path back (publish delivery-form data) in the shadow leaderboard above, during the comment period, not after adoption.</li>
 <li>Each entry will also publish a machine-readable JSON-LD record (Croissant schema) with capture process, consent, license and version identifier, plus known caveats, kept separate from the measured score. The field list follows Datasheets for Datasets and FAIR practice.</li>
 </ul>
-<h2>How to comment</h2>
-<p>Comments are open until <strong>2027-01-08</strong>. Email <a href="mailto:bshang@umd.edu">bshang@umd.edu</a> or open an issue on the <a href="https://github.com/cnpcshangbo/cnpcshangbo.github.io">site repository</a>. Counter-evidence that can be reproduced carries the most weight, as with score disputes. When the comment period closes, I will post the decision and rationale in the <a href="/benchmarks/rubrics/">rubrics changelog</a>. If v2 goes forward, all ten entries will be re-scored as outlined above, effective no earlier than 2027-01-09.</p>
-<p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics v1</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>
+<h2>How to comment (period closed early)</h2>
+<p>The comment period was scheduled to run until <strong>2027-01-08</strong> and was closed early by the adoption decision above. Email <a href="mailto:bshang@umd.edu">bshang@umd.edu</a> or open an issue on the <a href="https://github.com/cnpcshangbo/cnpcshangbo.github.io">site repository</a>. Counter-evidence that can be reproduced carries the most weight, as with score disputes. The decision and rationale are posted in the <a href="/benchmarks/rubrics/">rubrics changelog</a>; all ten entries were re-scored under v2 on 2026-12-21.</p>
+<p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics v2</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

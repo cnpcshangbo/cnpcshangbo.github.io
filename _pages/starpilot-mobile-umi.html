@@ -17,7 +17,7 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 .small{font-size:.9rem;color:#4b5563}
 </style>
 <p class="meta"><a href="/benchmarks/">Benchmarks</a> · StarPilot · dataset entry (we score datasets, not companies)</p>
-<p><span class="score">55.5</span> / 100 · coverage 100% · auditability L4 · rubrics v1 · scored 2026-12-21</p>
+<p>Ranked (L4, mobile track; sole entry in track, C2 pending) · Data Integrity Score interval <strong>[48.0, 55.5]</strong> · scored-weight coverage 85% (C2 unmeasured) · rubrics v2 · re-scored 2026-12-21 · v1 total 55.5 frozen below</p>
 <div class="callout">Disclosure: the author is in a job discussion with StarPilot. Detailed measurement results were shared with the company on 2026-12-11 and 2026-12-16; a substantive reply to the December 16 follow-up is still awaited. Scores rest only on public, reproducible measurements, and unfavorable findings are published either way.</div>
 <h2>Capture configuration (public form)</h2>
 <p class="small">Descriptive, not scored. “Unknown” means the public material does not say; it is not a guess. Depth describes the published form, which may differ from what the rig captured.</p>
@@ -26,9 +26,10 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
 <tr><td>A. Physical plausibility (25%)</td><td><span class="bar"><i style="width:60%"></i></span>3.0</td><td>Three public episodes support a pre-registered 9.658 mm mean wrist error over twelve 5 s holdout windows on the calibrated take, all under 20 mm; but the earlier public take fails frozen transfer (25.6 mm, and 48.3 mm for the later configuration), so calibration quality, not tracking, bounds the labels.</td></tr>
 <tr><td>B. Timestamps & sync (20%)</td><td><span class="bar"><i style="width:60%"></i></span>3.0</td><td>Per-frame exposure start/end logs are published, a rare strength; auto-exposure still swings the exposure midpoint by 5.1–6.2 ms inside single 5 s windows, and the IMU clock sits about +4.3 ms off.</td></tr>
-<tr><td>C. Annotation completeness (20%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Pose labels carry a validity flag and cube-marker anchors, but there are no outcome labels in the public form, and only three episodes are public.</td></tr>
-<tr><td>D. Schema consistency (15%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Two public forms coexist (640×400 blurred AV1 and 1920×1200 H.264); wrist camera labels swap between the October 6 and October 9 takes.</td></tr>
-<tr><td>E. Calibration & metadata (10%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>The samples repo is the only StarPilot repo with calibration files and recording logs; wrist extrinsics are still missing and one fisheye intrinsics fit is broken.</td></tr>
+<tr><td>C1. Label coverage &amp; consistency (5%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Pose labels carry a validity flag and cube-marker anchors, but there are no outcome labels in the public form, and only three episodes are public.</td></tr>
+<tr><td>C2. Sampled semantic accuracy (15%)</td><td>Unmeasured</td><td>No sampled label-accuracy audit (n≥50) exists for this entry; combined C is capped at 2.5/5 equivalent, so the total is an interval (lower bound at C2 = 0, upper at the cap), not a point score.</td></tr>
+<tr><td>D. Schema consistency (10%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Two public forms coexist (640×400 blurred AV1 and 1920×1200 H.264); wrist camera labels swap between the October 6 and October 9 takes.</td></tr>
+<tr><td>E. Capture configuration, calibration &amp; modality disclosure (15%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>The samples repo is the only StarPilot repo with calibration files and recording logs; wrist extrinsics are still missing and one fisheye intrinsics fit is broken.</td></tr>
 <tr><td>F. Claim reproducibility (10%)</td><td><span class="bar"><i style="width:60%"></i></span>3.0</td><td>The three public episodes recompute end to end; larger mobile archives were taken down on 2026-12-01, so scale claims cannot be checked from public material.</td></tr>
 </table></div>
 <p class="small">Evidence: <a href="/posts/2026/12/wrist-20mm-mobile-rig/">wrist-tracking research note</a> and its public reproduction package; measurements December 2026. Scores describe the public form.</p>
@@ -42,5 +43,5 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <h2>Score history</h2>
 <div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
 <tr><td>2026-12-21</td><td>v1</td><td><span class="score">55.5</span> / 100 · coverage 100% · auditability L4 · rubrics v1 · scored 2026-12-21</td><td>Initial entry from the author’s public-data measurements, December 2026.</td></tr><tr><td>2026-12-21</td><td>v1</td><td>Correction</td><td>2026-12-21 correction: wording narrowed to “no outcome labels”. Score unchanged.</td></tr>
-</table></div>
+<tr><td>2026-12-21</td><td>v2</td><td>Ranked (L4, mobile track; sole entry in track, C2 pending) · Data Integrity Score interval <strong>[48.0, 55.5]</strong> · scored-weight coverage 85% (C2 unmeasured) · rubrics v2 · re-scored 2026-12-21 · v1 total 55.5 frozen below</td><td>v2 adopted early by author decision 2026-12-21; only Ranked entry (L4), sole mobile-track entry so the rank compares with nothing yet; C2 unmeasured so interval only. V1 record above is frozen and not comparable with v2.</td></tr></table></div>
 <p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

@@ -17,7 +17,7 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 .small{font-size:.9rem;color:#4b5563}
 </style>
 <p class="meta"><a href="/benchmarks/">Benchmarks</a> · Reflection Robotics · dataset entry (we score datasets, not companies)</p>
-<p>Unrated; no public data · auditability L1 · rubrics v1 · assessed 2026-12-21</p>
+<p>Unrated (L1, real-eval track; no public data) · rubrics v2 · assessed 2026-12-21</p>
 <div class="callout">Disclosure: the author may be in job, advisor, or collaboration discussions with companies whose datasets appear here. Scores rest only on public, reproducible measurements; if a discussion status changes, it is noted on the entry page. Unfavorable findings are published either way.</div>
 <h2>Capture configuration (public form)</h2>
 <p class="small">Descriptive, not scored. “Unknown” means the public material does not say; it is not a guess. Depth describes the published form, which may differ from what the rig captured.</p>
@@ -26,9 +26,10 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
 <tr><td>A. Physical plausibility (25%)</td><td>N/A</td><td>No public data or raw logs; sensor quality can’t be audited.</td></tr>
 <tr><td>B. Timestamps & sync (20%)</td><td>N/A</td><td>Not measurable.</td></tr>
-<tr><td>C. Annotation completeness (20%)</td><td>N/A</td><td>Not measurable.</td></tr>
-<tr><td>D. Schema consistency (15%)</td><td>N/A</td><td>Not measurable.</td></tr>
-<tr><td>E. Calibration & metadata (10%)</td><td>N/A</td><td>Not measurable.</td></tr>
+<tr><td>C1. Label coverage &amp; consistency (5%)</td><td>N/A</td><td>Not measurable.</td></tr>
+<tr><td>C2. Sampled semantic accuracy (15%)</td><td>Unmeasured</td><td>No sampled label-accuracy audit (n≥50) exists for this entry; combined C is capped at 2.5/5 equivalent in interval calculations.</td></tr>
+<tr><td>D. Schema consistency (10%)</td><td>N/A</td><td>Not measurable.</td></tr>
+<tr><td>E. Capture configuration, calibration &amp; modality disclosure (15%)</td><td>N/A</td><td>Not measurable.</td></tr>
 <tr><td>F. Claim reproducibility (10%)</td><td>N/A</td><td>See claim audit below.</td></tr>
 </table></div>
 <p class="small">Evidence: <a href="/posts/2026/12/robot-data-companies-public-audit/">five-company public-data audit</a>, §3.5 (sample sizes, methods, thresholds, worst cases). Checked 2026-12-21. Public samples are curated showcases; results describe the public form, an upper bound on production quality.</p>
@@ -42,5 +43,5 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <h2>Company response</h2><p>None yet. Responses are appended here verbatim with a date; original measurements are not rewritten. Corrections supported by reproducible counter-evidence are applied and marked as corrections.</p>
 <h2>Score history</h2>
 <div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
-<tr><td>Unrated; no public data</td><td>Initial entry from the five-company audit.</td></tr></table></div>
+<tr><td>Unrated; no public data</td><td>Initial entry from the five-company audit.</td></tr><tr><td>2026-12-21</td><td>v2</td><td>Unrated (L1, real-eval track; no public data) · rubrics v2 · assessed 2026-12-21</td><td>v2 adopted early by author decision 2026-12-21; unrated status unchanged. V1 record above is frozen and not comparable with v2.</td></tr></table></div>
 <p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>

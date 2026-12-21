@@ -17,7 +17,7 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 .small{font-size:.9rem;color:#4b5563}
 </style>
 <p class="meta"><a href="/benchmarks/">Benchmarks</a> · StarPilot · dataset entry (we score datasets, not companies)</p>
-<p><span class="score">30.0</span> / 100 · coverage 100% · auditability L3 · rubrics v1 · scored 2026-12-21</p>
+<p>Provisional + floor flag (L3, real-robot track; A and B below 2, total capped at 40) · Data Integrity Score interval <strong>[25.0, 33.5]</strong> · scored-weight coverage 85% (C2 unmeasured) · rubrics v2 · re-scored 2026-12-21 · v1 total 30.0 frozen below</p>
 <div class="callout">Disclosure: the author is in a job discussion with StarPilot. Detailed measurement results were shared with the company on 2026-12-11 and 2026-12-16; a substantive reply to the December 16 follow-up is still awaited. Scores rest only on public, reproducible measurements, and unfavorable findings are published either way.</div>
 <h2>Capture configuration (public form)</h2>
 <p class="small">Descriptive, not scored. “Unknown” means the public material does not say; it is not a guess. Depth describes the published form, which may differ from what the rig captured.</p>
@@ -26,9 +26,10 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
 <tr><td>A. Physical plausibility (25%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>706 teleport frames (gripper speed above 3.0 m/s) in 425,288 arm-frames across the pose corpus; umiSample episode 7 (a fixed-cell dataset, despite the name) jumps at up to 43 m/s with z to −3.08 m in an episode human QA had passed.</td></tr>
 <tr><td>B. Timestamps & sync (20%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Wrist IMU columns are all-zero for 56.5% of arm-frames in a fixed per-cell pattern, at 30 Hz where alive; no published sync or clock-offset measurement.</td></tr>
-<tr><td>C. Annotation completeness (20%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Pose and action streams are present, but pose provenance is undocumented and no validity flag marks tracking-loss frames such as episode 7.</td></tr>
-<tr><td>D. Schema consistency (15%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Twenty datasets share a family format, yet depth is 8-bit JET pseudocolor video with no published colormap range, and stream naming varies by cohort.</td></tr>
-<tr><td>E. Calibration & metadata (10%)</td><td><span class="bar"><i style="width:20%"></i></span>1.0</td><td>No calibration file exists in any gripper dataset: no wrist intrinsics, no depth registration, no tracker-to-camera extrinsics.</td></tr>
+<tr><td>C1. Label coverage &amp; consistency (5%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Pose and action streams are present, but pose provenance is undocumented and no validity flag marks tracking-loss frames such as episode 7.</td></tr>
+<tr><td>C2. Sampled semantic accuracy (15%)</td><td>Unmeasured</td><td>No sampled label-accuracy audit (n≥50) exists for this entry; combined C is capped at 2.5/5 equivalent, so the total is an interval (lower bound at C2 = 0, upper at the cap), not a point score.</td></tr>
+<tr><td>D. Schema consistency (10%)</td><td><span class="bar"><i style="width:30%"></i></span>1.5</td><td>Twenty datasets share a family format, yet depth is 8-bit JET pseudocolor video with no published colormap range, and stream naming varies by cohort.</td></tr>
+<tr><td>E. Capture configuration, calibration &amp; modality disclosure (15%)</td><td><span class="bar"><i style="width:20%"></i></span>1.0</td><td>No calibration file exists in any gripper dataset: no wrist intrinsics, no depth registration, no tracker-to-camera extrinsics.</td></tr>
 <tr><td>F. Claim reproducibility (10%)</td><td><span class="bar"><i style="width:40%"></i></span>2.0</td><td>The public files are measurable and the defect counts above recompute; how poses were obtained cannot be recomputed from public material.</td></tr>
 </table></div>
 <p class="small">Evidence: <a href="/posts/2026/12/jet-depth-bottleneck/">pseudocolor-depth research note</a>; full-corpus quality gate and depth measurements, December 2026. One entry for the family: the twenty datasets share rig, format, and failure modes, so splitting them would duplicate the same scores.</p>
@@ -42,5 +43,5 @@ table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:
 <h2>Score history</h2>
 <div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
 <tr><td>2026-12-21</td><td>v1</td><td><span class="score">30.0</span> / 100 · coverage 100% · auditability L3 · rubrics v1 · scored 2026-12-21</td><td>Initial entry from the author’s public-data measurements, December 2026.</td></tr><tr><td>2026-12-21</td><td>v1</td><td>Correction</td><td>2026-12-21 correction: YAMGripper_Bathroom_VanityRestock has eight streams (four base cameras), not six. Score unchanged.</td></tr>
-</table></div>
+<tr><td>2026-12-21</td><td>v2</td><td>Provisional + floor flag (L3, real-robot track; A and B below 2, total capped at 40) · Data Integrity Score interval <strong>[25.0, 33.5]</strong> · scored-weight coverage 85% (C2 unmeasured) · rubrics v2 · re-scored 2026-12-21 · v1 total 30.0 frozen below</td><td>v2 adopted early by author decision 2026-12-21; Provisional with non-compensatory floor flag (A, B below 2; 40 cap not binding on the interval); C2 unmeasured so interval only. V1 record above is frozen and not comparable with v2.</td></tr></table></div>
 <p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>
