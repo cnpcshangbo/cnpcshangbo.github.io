@@ -15,6 +15,10 @@ toc: false
 .r2-syllabus th,.r2-syllabus td{border:1px solid #d0d7de;padding:8px 10px;text-align:left;vertical-align:top;}
 .r2-syllabus th{background:#f6f8fa;}
 .r2-syllabus .nav a{display:inline-block;margin:0 10px 10px 0;}
+.r2-syllabus .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.r2-syllabus .table-wrap table{min-width:520px;}
+.r2-syllabus h2{margin:26px 0 8px;font-size:1.25em;}
+.r2-syllabus h3{margin:20px 0 6px;font-size:1.08em;}
 @media (max-width:520px){.r2-syllabus table{font-size:.88em;}.r2-syllabus th,.r2-syllabus td{padding:6px;}}
 </style>
 
@@ -54,6 +58,88 @@ toc: false
 
 <p>
   The interactive demos linked above are December 2026 practice simulations, built while learning ROS 2 and preparing this course.
-  Detailed session plans, assignments, and hardware notes will be added here once finalized.
+  Detailed session plans and assignments will be added here once finalized.
+</p>
+
+<h2>Hardware shopping lists (draft designs)</h2>
+
+<p>
+  Two optional 3D-printed robots pair with the course: a wheeled car for the wheeled-robot sessions
+  (/cmd_vel, odometry) and a quadruped for the quadruped sessions (trot gait). Both run ROS 2 Jazzy
+  on a Raspberry Pi, so the same /cmd_vel interface carries from simulation to hardware.
+  <strong>Honest status: these are December 2026 design drafts. Nothing has been printed, purchased,
+  or tested yet.</strong> Prices below are December 2026 US retail order-of-magnitude estimates (USD),
+  not live quotes; check price and stock before buying. Whether hardware is a teacher demonstration,
+  an optional student build, or a class kit is still to be decided, so <strong>do not buy parts yet</strong>.
+</p>
+
+<h3>Wheeled car (ROS 2 differential drive) — about $150–240 per car</h3>
+
+<p>
+  Intended use: teacher demonstration or optional student build during the wheeled-robot sessions.
+  The car is cheap enough that one per student is plausible if the course goes that route.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Part</th><th>Spec</th><th>Qty</th><th>Price (USD)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Computer</td><td>Raspberry Pi 5 4GB (or Pi 4 4GB)</td><td>1</td><td>55–75</td></tr>
+    <tr><td>Storage</td><td>microSD 32GB, A2 class</td><td>1</td><td>8–15</td></tr>
+    <tr><td>Motors</td><td>N20 metal-gear motors with Hall encoders, 6V, 100:1–150:1</td><td>2</td><td>10–22 each</td></tr>
+    <tr><td>Motor driver</td><td>TB6612FNG dual driver breakout</td><td>1</td><td>5–10</td></tr>
+    <tr><td>Wheels</td><td>65 mm rubber wheels, 3 mm D-shaft hub</td><td>2</td><td>3–6 each</td></tr>
+    <tr><td>Caster</td><td>Ball caster, flange-to-ball drop about 18.5 mm (measure on arrival)</td><td>1</td><td>3–8</td></tr>
+    <tr><td>Battery</td><td>2S 18650 pack 7.4V with protection board + charger</td><td>1 set</td><td>20–35</td></tr>
+    <tr><td>Power</td><td>DC-DC buck converter 5V/5A (Pi 5) or 5V/3A (Pi 4)</td><td>1</td><td>8–15</td></tr>
+    <tr><td>Printed parts</td><td>PLA about 120–180 g (chassis, shims, motor straps)</td><td>1 set</td><td>3–6 filament</td></tr>
+    <tr><td>Hardware &amp; wiring</td><td>M2.5/M3 screws and standoffs, 18–20 AWG power wire, fuse, switch, capacitor, heatsink, ties</td><td>1 batch</td><td>12–22</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  Total order of magnitude: <strong>about $150–240 per car</strong> (Pi 5 with name-brand motors at the top,
+  Pi 4 with clone motors at the bottom), excluding printer and tools. Clone motor and caster dimensions
+  vary, so measure the parts in hand before finalizing the print.
+</p>
+
+<h3>Quadruped robot dog (ROS 2 trot gait) — about $200–310 (8 DOF) / $240–370 (12 DOF)</h3>
+
+<p>
+  Intended use: teacher demonstration or advanced-group build during the quadruped sessions.
+  The 8-DOF version (no hip abduction servos, cannot sidestep) is the suggested student configuration;
+  the 12-DOF version adds hip servos for lateral motion and is the teacher/advanced build.
+  <strong>First build: print and test one leg before printing the whole robot.</strong>
+  Knee torque margins are estimated, not measured, so walking is plausible but unproven.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Part</th><th>Spec</th><th>Qty</th><th>Price (USD)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Servos</td><td>MG996R-class metal-gear servos (clone torque ratings vary; buy about 20% spares)</td><td>12 (8 DOF: 8)</td><td>6–12 each</td></tr>
+    <tr><td>Computer</td><td>Raspberry Pi 5 4GB (or Pi 4 4GB)</td><td>1</td><td>55–65</td></tr>
+    <tr><td>Storage</td><td>microSD 32GB+, A2 class</td><td>1</td><td>10–14</td></tr>
+    <tr><td>Servo driver</td><td>PCA9685 16-channel PWM board (I2C)</td><td>1</td><td>6–12</td></tr>
+    <tr><td>Battery</td><td>2S LiPo 2200 mAh 25C+ or 2S 18650 pack with protection board</td><td>1</td><td>15–25</td></tr>
+    <tr><td>Servo power</td><td>6V UBEC/BEC, 15A continuous or more, with power distribution</td><td>1</td><td>12–22</td></tr>
+    <tr><td>Computer power</td><td>5V 3A BEC, separate from servo power, common ground</td><td>1</td><td>8–15</td></tr>
+    <tr><td>Fasteners</td><td>M3/M2 screws, nuts, standoffs, servo horn screws</td><td>1 set</td><td>15–25</td></tr>
+    <tr><td>Printed parts</td><td>PETG 1 kg (printed parts about 410 g; one spool covers about two robots)</td><td>1</td><td>18–25</td></tr>
+    <tr><td>Wiring &amp; safety</td><td>Silicone wire, XT60/JST connectors, 15A fuse, low-voltage alarm, switch, ties</td><td>1 set</td><td>15–25</td></tr>
+    <tr><td>Charger</td><td>2S balance charger (skip if already owned)</td><td>0–1</td><td>15–30</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  Total order of magnitude, excluding charger, tools, and printer:
+  <strong>about $240–370 for 12 DOF, about $200–310 for 8 DOF</strong> (Pi 5, MG996R-class servos).
+  Estimated runtime is 10–20 minutes per charge, unmeasured.
 </p>
 </div>
