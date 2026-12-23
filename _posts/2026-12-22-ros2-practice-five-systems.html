@@ -24,7 +24,7 @@ video{width:100%;max-width:860px;display:block;margin:12px 0;background:#000}
 <h2>Why</h2>
 <p>A robotics company asked about my ROS/ROS 2 and physical-robot experience. The honest answer: ROS 1 on real hardware in my 2013 master's thesis and again on the BIRDS flying robot, ROS 2 newer. So I built five small ROS 2 systems in public and measured them, the same way I evaluate perception: define the measurement first.</p>
 
-<h2>Experience line (real, dated)</h2>
+<h2>Experience line (real)</h2>
 <ul>
 <li><strong>2013, M.Eng. thesis, Northeastern University (China):</strong> "SLAM Research Based on ROS and Indoor Quadrotor" — Hector SLAM + ROS navigation stack integration and tuning on an indoor quadrotor. Package integration, not SLAM algorithm research.</li>
 <li><strong>Missouri S&amp;T BIRDS:</strong> bridge-inspection flying robot — UAV guidance, clamping robot, ROS/NVIDIA Jetson integration, vision-based non-GPS flight near structures. U.S. Patent 12,296,994 B2 (co-inventor).</li>
@@ -41,24 +41,24 @@ video{width:100%;max-width:860px;display:block;margin:12px 0;background:#000}
 <video controls preload="metadata" src="/assets/research/ros2-practice/kinova_arm_demo.mp4"></video>
 
 <h3>2. Depth-camera obstacle detection</h3>
-<p>Simulated RGB-D input, labeled everywhere. RANSAC ground plane, obstacle clustering, <code>PointCloud2</code> + detections topics. 5/5 obstacles per frame; estimated ground-plane height 1.199–1.200 m against 1.200 m simulation truth.</p>
+<p>Simulated RGB-D input, labeled everywhere. RANSAC ground plane, obstacle clustering, <code>PointCloud2</code> + detections topics. 5/5 obstacles in each of 60 frames at 5 Hz; estimated ground-plane height 1.199–1.200 m against 1.200 m simulation truth, under an idealized noise model.</p>
 <video controls preload="metadata" src="/assets/research/ros2-practice/depth_camera_demo.mp4"></video>
 
 <h3>3. Quadruped on /cmd_vel</h3>
-<p>Unitree Go2 model from MuJoCo Menagerie, in MuJoCo simulation — no physical robot. Trot gait, classical control, no RL. Forward segment averaged 0.42 vs 0.40 m/s commanded (steady window; stride gain hand-calibrated). Separate gait-frequency sweep runs at 1.8/2.2/2.8 Hz gave velocity RMSE 0.101/0.058/0.041 m/s. Open-loop, flat ground.</p>
+<p>Unitree Go2 model from MuJoCo Menagerie, in MuJoCo simulation — no physical robot. Trot gait, classical control, no RL. Forward segment averaged 0.42 vs 0.40 m/s commanded (2.2 Hz gait, steady window t=6–8 s; stride gain hand-calibrated; /odom is simulation ground truth, not an estimator). Separate gait-frequency sweep runs at 1.8/2.2/2.8 Hz gave velocity RMSE 0.101/0.058/0.041 m/s. Open-loop, flat ground.</p>
 <video controls preload="metadata" src="/assets/research/ros2-practice/quadruped_demo.mp4"></video>
 
 <h3>4. LiDAR + camera collection node</h3>
-<p>The ROS 2 version of the AIMOB collection pattern: <code>/points</code> + <code>/camera/image_raw</code> at 10 Hz, ApproximateTimeSynchronizer, rosbag2 recording (460 messages, 115/115 pairs matched). Synthetic scene. Not deployed on any lab machine, and no lab recordings were used; deployment would need lab approval. QoS lesson recorded: best-effort image QoS recorded only 16/115 frames in the bag, reliable QoS recorded 115/115.</p>
+<p>The ROS 2 version of the AIMOB collection pattern, three nodes: <code>/points</code> + <code>/camera/image_raw</code> at 10 Hz, ApproximateTimeSynchronizer pairing (115/115 pairs in the sync log), rosbag2 recording (460 messages). Synthetic scene. Not deployed on any lab machine, and no lab recordings were used; deployment would need lab approval. QoS lesson recorded: best-effort image QoS recorded only 16/115 frames in the bag, reliable QoS recorded 115/115.</p>
 <video controls preload="metadata" src="/assets/research/ros2-practice/aimob_collection_demo.mp4"></video>
 
 <h3>5. Camera-stream bridge</h3>
-<p>Three simulated sources, modelled on the scene types of CERRA's three cameras, published as ROS 2 image topics at 10 Hz. No real camera frames were used; local prototype only, production untouched. The detector is a practice-level background-subtraction node, not a neural network, and low-contrast targets can be missed. A production sidecar design is documented but not implemented.</p>
+<p>Three simulated sources, modelled on the scene types of CERRA's three cameras, published as ROS 2 image topics at 10 Hz (9 topics, verified 16 s run, 160 frames per camera). No real camera frames were used; local prototype only, production untouched. The detector is a practice-level background-subtraction node, not a neural network, and low-contrast targets can be missed. A production sidecar design is documented but not implemented.</p>
 <video controls preload="metadata" src="/assets/research/ros2-practice/cerra_cameras_ros2_demo.mp4"></video>
 
 <p>Code for all five systems, with READMEs and exact run commands: <a href="https://github.com/cnpcshangbo/ros2-practice">github.com/cnpcshangbo/ros2-practice</a>.</p>
 
-<p>These demos double as teaching material: the robotics course I teach at Merit Point Academy next semester (starting January 9, 2027) includes ROS 2, so building them in public is also course preparation.</p>
+<p>These demos double as teaching material: the robotics course I will teach at Merit Point Academy next semester (starting January 9, 2027) includes ROS 2, so building them in public is also course preparation.</p>
 
 <h2>What this does and does not claim</h2>
 <p><strong>Does:</strong> current, verifiable ROS 2 building — nodes, topics, QoS, time sync, rosbag2, Docker deployment, and honest measurement of each.</p>
