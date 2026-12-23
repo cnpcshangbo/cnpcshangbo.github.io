@@ -39,24 +39,29 @@ video{width:100%;max-width:860px;display:block;margin:12px 0;background:#000}
 <h3>1. Robot arm with IK control</h3>
 <p>Simplified Gen3-inspired 7DOF model — not the official Kinova model, and unrelated to the Vaughn arm. Kinematics only: no physics, no gripper, no physical arm. Trajectory publisher at 20 Hz, damped-least-squares IK controller, <code>joint_states</code>/<code>ee_pose</code> topics. 447 targets, max IK solver residual 0.100 mm. Position IK only.</p>
 <video controls preload="metadata" src="/assets/research/ros2-practice/kinova_arm_demo.mp4"></video>
+<p>Code: <a href="https://github.com/cnpcshangbo/ros2-kinova-arm-ik">github.com/cnpcshangbo/ros2-kinova-arm-ik</a></p>
 
 <h3>2. Depth-camera obstacle detection</h3>
 <p>Simulated RGB-D input, labeled everywhere. RANSAC ground plane, obstacle clustering, <code>PointCloud2</code> + detections topics. 5/5 obstacles in each of 60 frames at 5 Hz; estimated ground-plane height 1.199–1.200 m against 1.200 m simulation truth, under an idealized noise model.</p>
 <video controls preload="metadata" src="/assets/research/ros2-practice/depth_camera_demo.mp4"></video>
+<p>Code: <a href="https://github.com/cnpcshangbo/ros2-depth-camera-obstacles">github.com/cnpcshangbo/ros2-depth-camera-obstacles</a></p>
 
 <h3>3. Quadruped on /cmd_vel</h3>
 <p>Unitree Go2 model from MuJoCo Menagerie, in MuJoCo simulation — no physical robot. Trot gait, classical control, no RL. Forward segment averaged 0.42 vs 0.40 m/s commanded (2.2 Hz gait, steady window t=6–8 s; stride gain hand-calibrated; /odom is simulation ground truth, not an estimator). Separate gait-frequency sweep runs at 1.8/2.2/2.8 Hz gave velocity RMSE 0.101/0.058/0.041 m/s. Open-loop, flat ground.</p>
 <video controls preload="metadata" src="/assets/research/ros2-practice/quadruped_demo.mp4"></video>
+<p>Code: <a href="https://github.com/cnpcshangbo/ros2-quadruped-cmd-vel">github.com/cnpcshangbo/ros2-quadruped-cmd-vel</a></p>
 
 <h3>4. LiDAR + camera collection node</h3>
 <p>The ROS 2 version of the AIMOB collection pattern, three nodes: <code>/points</code> + <code>/camera/image_raw</code> at 10 Hz, ApproximateTimeSynchronizer pairing (115/115 pairs in the sync log), rosbag2 recording (460 messages). Synthetic scene. Not deployed on any lab machine, and no lab recordings were used; deployment would need lab approval. QoS lesson recorded: best-effort image QoS recorded only 16/115 frames in the bag, reliable QoS recorded 115/115.</p>
 <video controls preload="metadata" src="/assets/research/ros2-practice/aimob_collection_demo.mp4"></video>
+<p>Code: <a href="https://github.com/cnpcshangbo/ros2-lidar-camera-collection">github.com/cnpcshangbo/ros2-lidar-camera-collection</a></p>
 
 <h3>5. Camera-stream bridge</h3>
 <p>Three simulated sources, modelled on the scene types of CERRA's three cameras, published as ROS 2 image topics at 10 Hz (9 topics, verified 16 s run, 160 frames per camera). No real camera frames were used; local prototype only, production untouched. The detector is a practice-level background-subtraction node, not a neural network, and low-contrast targets can be missed. A production sidecar design is documented but not implemented.</p>
 <video controls preload="metadata" src="/assets/research/ros2-practice/cerra_cameras_ros2_demo.mp4"></video>
+<p>Code: <a href="https://github.com/cnpcshangbo/ros2-camera-stream-bridge">github.com/cnpcshangbo/ros2-camera-stream-bridge</a></p>
 
-<p>Code for all five systems, with READMEs and exact run commands: <a href="https://github.com/cnpcshangbo/ros2-practice">github.com/cnpcshangbo/ros2-practice</a>.</p>
+<p>Each system has its own repo above, with README and run commands; the index of all five: <a href="https://github.com/cnpcshangbo/ros2-practice">github.com/cnpcshangbo/ros2-practice</a>.</p>
 
 <p>These demos double as teaching material: the robotics course I will teach at Merit Point Academy next semester (starting January 9, 2027) includes ROS 2, so building them in public is also course preparation.</p>
 
