@@ -1,0 +1,59 @@
+---
+layout: single
+title: "Spring robotics course syllabus (draft)"
+permalink: /ros2-interactive/syllabus/
+excerpt: "Draft syllabus for a 15-session spring robotics course built around ROS 2, starting January 9, 2027. Structure only, pending final approval."
+toc: false
+---
+
+<div class="r2-syllabus">
+<style>
+.r2-syllabus{max-width:760px;margin:0 auto;line-height:1.55;}
+.r2-syllabus *{box-sizing:border-box;}
+.r2-syllabus .draft-banner{border:1px solid #b58900;background:#fff8e1;color:#4d3a00;border-radius:8px;padding:12px 16px;margin:0 0 18px;}
+.r2-syllabus table{width:100%;border-collapse:collapse;margin:14px 0 22px;font-size:.95em;}
+.r2-syllabus th,.r2-syllabus td{border:1px solid #d0d7de;padding:8px 10px;text-align:left;vertical-align:top;}
+.r2-syllabus th{background:#f6f8fa;}
+.r2-syllabus .nav a{display:inline-block;margin:0 10px 10px 0;}
+@media (max-width:520px){.r2-syllabus table{font-size:.88em;}.r2-syllabus th,.r2-syllabus td{padding:6px;}}
+</style>
+
+<p class="nav">
+  <a href="/ros2-interactive/"><strong>Syllabus</strong></a>
+  <a href="/ros2-interactive/#demo-ik">Interactive: arm IK</a>
+  <a href="/ros2-interactive/#demo-quadruped">Interactive: quadruped /cmd_vel</a>
+  <a href="/ros2-interactive/#demo-qos">Interactive: node graph &amp; QoS</a>
+</p>
+
+<div class="draft-banner" role="note">
+  <strong>Draft.</strong> Structure only, pending final approval. Session themes may change before the course starts.
+</div>
+
+<p>
+  A 15-session online robotics course (Zoom), starting <strong>January 9, 2027</strong>, built around a ROS 2 mainline:
+  nodes and topics first, then a wheeled robot, a quadruped, a robot arm, depth cameras, and finally
+  multi-sensor data collection and QoS. Several themes pair with a hands-on simulation demo students can run
+  in the browser before touching any hardware.
+</p>
+
+<table>
+  <thead>
+    <tr><th>Sessions</th><th>Theme</th><th>Hands-on anchor</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1–2</td><td>ROS 2 basics: nodes, topics, messages, launch, rviz</td><td>Node graph interactive</td></tr>
+    <tr><td>3–4</td><td>Wheeled robot: /cmd_vel, odometry, coordinate frames (REP-103)</td><td>Velocity command sandbox (planned)</td></tr>
+    <tr><td>5–6</td><td>Quadruped locomotion: trot gait, open-loop vs closed-loop</td><td>Quadruped /cmd_vel interactive</td></tr>
+    <tr><td>7–8</td><td>Robot arm: forward/inverse kinematics, damped least-squares IK</td><td>Arm IK interactive</td></tr>
+    <tr><td>9–10</td><td>Depth cameras: point clouds, ground plane, obstacle detection</td><td>Depth-camera demo (planned)</td></tr>
+    <tr><td>11–12</td><td>LiDAR + camera collection: time synchronization, rosbag2</td><td>Collection node demo (planned)</td></tr>
+    <tr><td>13</td><td>QoS and failure modes: reliable vs best-effort, debugging recordings</td><td>QoS replay interactive</td></tr>
+    <tr><td>14–15</td><td>Capstone: design, simulate, and present a small robot system</td><td>Student projects</td></tr>
+  </tbody>
+</table>
+
+<p>
+  The interactive demos linked above are December 2026 practice simulations, built while learning ROS 2 and preparing this course.
+  Detailed session plans, assignments, and hardware notes will be added here once finalized.
+</p>
+</div>

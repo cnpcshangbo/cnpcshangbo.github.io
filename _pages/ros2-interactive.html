@@ -1,0 +1,2008 @@
+---
+layout: single
+title: "ROS 2, hands on: three interactive demos"
+permalink: /ros2-interactive/
+excerpt: "Drag an IK target, drive a quadruped with /cmd_vel, and see why QoS settings decide whether your rosbag records anything. December 2026 practice demos."
+toc: false
+---
+<style>
+.r2-app{
+  --r2-bg:#f8fafc;
+  --r2-card:#ffffff;
+  --r2-border:#dbe3ee;
+  --r2-ink:#0f172a;
+  --r2-muted:#475569;
+  --r2-blue:#1d4ed8;
+  --r2-blue-soft:#eff6ff;
+  --r2-teal:#0f766e;
+  --r2-teal-soft:#f0fdfa;
+  --r2-amber:#b45309;
+  --r2-amber-soft:#fffbeb;
+  --r2-amber-border:#fcd34d;
+  --r2-red:#b91c1c;
+  --r2-red-soft:#fef2f2;
+  --r2-green:#15803d;
+  --r2-green-soft:#f0fdf4;
+  --r2-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+  --r2-sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-family:var(--r2-sans);
+  color:var(--r2-ink);
+  line-height:1.55;
+  max-width:980px;
+  margin:0 auto;
+  padding:8px 0 32px;
+  overflow-x:clip;
+}
+.r2-app *,.r2-app *::before,.r2-app *::after{box-sizing:border-box;}
+.r2-banner{
+  background:var(--r2-amber-soft);
+  border:1px solid var(--r2-amber-border);
+  border-left:4px solid var(--r2-amber);
+  border-radius:8px;
+  padding:12px 16px;
+  margin:0 0 18px;
+  font-size:0.95rem;
+  color:#78350f;
+}
+.r2-banner strong{color:#451a03;}
+.r2-intro{
+  margin:0 0 16px;
+  color:var(--r2-muted);
+  font-size:1rem;
+}
+.r2-nav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:0 0 24px;
+}
+.r2-nav a{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 12px;
+  border-radius:999px;
+  border:1px solid var(--r2-border);
+  background:var(--r2-card);
+  color:var(--r2-ink);
+  text-decoration:none;
+  font-size:0.88rem;
+  font-weight:600;
+}
+.r2-nav a:hover,.r2-nav a:focus-visible{
+  border-color:var(--r2-blue);
+  color:var(--r2-blue);
+  outline:none;
+}
+.r2-nav a:focus-visible,.r2-btn:focus-visible,.r2-canvas-wrap:focus-visible,.r2-quiz-opt:focus-visible,.r2-node-btn:focus-visible,.r2-seg-btn:focus-visible,.r2-svg-node:focus-visible{
+  outline:3px solid var(--r2-blue);
+  outline-offset:2px;
+}
+.r2-section{
+  background:var(--r2-card);
+  border:1px solid var(--r2-border);
+  border-radius:12px;
+  padding:20px;
+  margin:0 0 26px;
+  box-shadow:0 1px 2px rgba(15,23,42,0.04);
+}
+.r2-sec-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px 16px;
+  margin:0 0 8px;
+}
+.r2-kicker{
+  font-family:var(--r2-mono);
+  font-size:0.78rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.06em;
+  color:var(--r2-blue);
+  margin:0 0 4px;
+}
+.r2-section h2{
+  margin:0;
+  font-size:1.38rem;
+  line-height:1.25;
+  color:var(--r2-ink);
+  border:none;
+  padding:0;
+}
+.r2-lead{
+  margin:0 0 14px;
+  color:var(--r2-muted);
+  font-size:0.95rem;
+}
+.r2-bench{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:0 0 16px;
+  padding:10px 12px;
+  background:var(--r2-bg);
+  border:1px solid var(--r2-border);
+  border-radius:8px;
+  font-size:0.84rem;
+  color:var(--r2-ink);
+}
+.r2-bench-label{
+  font-family:var(--r2-mono);
+  font-weight:700;
+  color:var(--r2-teal);
+  margin-right:4px;
+}
+.r2-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+  gap:16px;
+  align-items:start;
+}
+.r2-grid > *{min-width:0;}
+.r2-canvas-wrap{
+  position:relative;
+  background:#ffffff;
+  border:1px solid var(--r2-border);
+  border-radius:10px;
+  overflow:hidden;
+}
+.r2-canvas{
+  display:block;
+  width:100%;
+  height:auto;
+}
+#ik-canvas{
+  touch-action:none;
+  cursor:crosshair;
+}
+.r2-canvas-hint{
+  padding:7px 10px;
+  background:var(--r2-bg);
+  border-top:1px solid var(--r2-border);
+  font-size:0.8rem;
+  color:var(--r2-muted);
+}
+.r2-panel{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-width:0;
+}
+.r2-card-sub{
+  background:var(--r2-bg);
+  border:1px solid var(--r2-border);
+  border-radius:9px;
+  padding:12px;
+  min-width:0;
+}
+.r2-card-sub h3{
+  margin:0 0 8px;
+  font-size:0.84rem;
+  text-transform:uppercase;
+  letter-spacing:0.05em;
+  color:var(--r2-muted);
+  font-family:var(--r2-mono);
+}
+.r2-metrics{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+.r2-metric{
+  background:#ffffff;
+  border:1px solid var(--r2-border);
+  border-radius:7px;
+  padding:8px 10px;
+  min-width:0;
+}
+.r2-metric-k{
+  display:block;
+  font-size:0.74rem;
+  color:var(--r2-muted);
+  margin-bottom:2px;
+}
+.r2-metric-v{
+  display:block;
+  font-family:var(--r2-mono);
+  font-size:0.95rem;
+  font-weight:700;
+  color:var(--r2-ink);
+  word-break:break-word;
+}
+.r2-badge{
+  display:inline-block;
+  font-family:var(--r2-mono);
+  font-size:0.78rem;
+  font-weight:700;
+  padding:3px 8px;
+  border-radius:999px;
+}
+.r2-badge-ok{background:var(--r2-green-soft);color:var(--r2-green);border:1px solid #bbf7d0;}
+.r2-badge-warn{background:var(--r2-amber-soft);color:var(--r2-amber);border:1px solid #fde68a;}
+.r2-badge-err{background:var(--r2-red-soft);color:var(--r2-red);border:1px solid #fecaca;}
+.r2-badge-info{background:var(--r2-blue-soft);color:var(--r2-blue);border:1px solid #bfdbfe;}
+.r2-btn-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.r2-btn{
+  appearance:none;
+  border:1px solid var(--r2-border);
+  background:#ffffff;
+  color:var(--r2-ink);
+  border-radius:7px;
+  padding:7px 11px;
+  font-family:var(--r2-sans);
+  font-size:0.84rem;
+  font-weight:600;
+  cursor:pointer;
+  line-height:1.2;
+}
+.r2-btn:hover{border-color:var(--r2-blue);color:var(--r2-blue);}
+.r2-btn-primary{
+  background:var(--r2-blue);
+  border-color:var(--r2-blue);
+  color:#ffffff;
+}
+.r2-btn-primary:hover{background:#1e40af;border-color:#1e40af;color:#ffffff;}
+.r2-btn-stop{
+  background:var(--r2-red);
+  border-color:var(--r2-red);
+  color:#ffffff;
+  font-weight:700;
+  letter-spacing:0.03em;
+}
+.r2-btn-stop:hover{background:#991b1b;border-color:#991b1b;color:#ffffff;}
+.r2-control{
+  margin-bottom:10px;
+}
+.r2-control:last-child{margin-bottom:0;}
+.r2-control-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:8px;
+  margin-bottom:4px;
+  font-size:0.86rem;
+}
+.r2-control label{
+  font-weight:600;
+  color:var(--r2-ink);
+  font-family:var(--r2-mono);
+}
+.r2-control output{
+  font-family:var(--r2-mono);
+  font-weight:700;
+  color:var(--r2-blue);
+}
+.r2-range{
+  width:100%;
+  accent-color:var(--r2-blue);
+  cursor:pointer;
+  margin:2px 0;
+}
+.r2-stream{
+  background:#0f172a;
+  color:#e2e8f0;
+  border-radius:8px;
+  padding:10px;
+  font-family:var(--r2-mono);
+  font-size:0.74rem;
+  line-height:1.45;
+  height:140px;
+  overflow-y:auto;
+  overflow-x:auto;
+  white-space:pre;
+  margin:0;
+}
+.r2-stream-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:6px;
+}
+.r2-dot{
+  display:inline-block;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#16a34a;
+  margin-right:6px;
+}
+.r2-note{
+  font-size:0.85rem;
+  color:var(--r2-muted);
+  margin:8px 0 0;
+}
+.r2-sweep-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:0.82rem;
+  margin-top:8px;
+  font-family:var(--r2-mono);
+}
+.r2-sweep-table th,.r2-sweep-table td{
+  border:1px solid var(--r2-border);
+  padding:5px 8px;
+  text-align:left;
+  background:#ffffff;
+}
+.r2-sweep-table th{
+  background:var(--r2-bg);
+  color:var(--r2-muted);
+  font-weight:700;
+}
+.r2-svg-wrap{
+  background:#ffffff;
+  border:1px solid var(--r2-border);
+  border-radius:10px;
+  padding:8px;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.r2-svg{
+  display:block;
+  width:100%;
+  min-width:600px;
+  height:auto;
+}
+.r2-svg-node{cursor:pointer;}
+.r2-seg{
+  display:inline-flex;
+  border:1px solid var(--r2-border);
+  border-radius:8px;
+  overflow:hidden;
+  background:#ffffff;
+}
+.r2-seg-btn{
+  appearance:none;
+  border:none;
+  background:transparent;
+  color:var(--r2-muted);
+  padding:7px 12px;
+  font-size:0.84rem;
+  font-weight:600;
+  cursor:pointer;
+}
+.r2-seg-btn[aria-pressed="true"]{
+  background:var(--r2-blue);
+  color:#ffffff;
+}
+.r2-progress-track{
+  width:100%;
+  height:10px;
+  background:#e2e8f0;
+  border-radius:999px;
+  overflow:hidden;
+  margin:8px 0 6px;
+}
+.r2-progress-fill{
+  height:100%;
+  width:0%;
+  background:var(--r2-blue);
+}
+.r2-progress-fill-err{background:var(--r2-red);}
+.r2-progress-fill-ok{background:var(--r2-green);}
+.r2-oneline{
+  background:var(--r2-blue-soft);
+  border-left:3px solid var(--r2-blue);
+  border-radius:6px;
+  padding:9px 12px;
+  font-size:0.88rem;
+  color:var(--r2-ink);
+  margin:12px 0 0;
+}
+.r2-node-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:10px 0 0;
+}
+.r2-node-btn{
+  appearance:none;
+  border:1px solid var(--r2-border);
+  background:#ffffff;
+  color:var(--r2-ink);
+  border-radius:6px;
+  padding:5px 9px;
+  font-family:var(--r2-mono);
+  font-size:0.78rem;
+  font-weight:600;
+  cursor:pointer;
+}
+.r2-node-btn[aria-pressed="true"]{
+  background:var(--r2-teal-soft);
+  border-color:var(--r2-teal);
+  color:var(--r2-teal);
+}
+.r2-node-detail{
+  font-size:0.86rem;
+  line-height:1.5;
+}
+.r2-node-detail code{
+  font-family:var(--r2-mono);
+  font-size:0.82rem;
+  background:#ffffff;
+  border:1px solid var(--r2-border);
+  border-radius:4px;
+  padding:1px 5px;
+}
+.r2-quiz{
+  margin-top:16px;
+  padding-top:14px;
+  border-top:1px dashed var(--r2-border);
+}
+.r2-quiz-q{
+  font-weight:700;
+  font-size:0.93rem;
+  margin:0 0 8px;
+  color:var(--r2-ink);
+}
+.r2-quiz-opts{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+.r2-quiz-opt{
+  appearance:none;
+  text-align:left;
+  border:1px solid var(--r2-border);
+  background:var(--r2-bg);
+  color:var(--r2-ink);
+  border-radius:8px;
+  padding:9px 11px;
+  font-family:var(--r2-sans);
+  font-size:0.84rem;
+  line-height:1.35;
+  cursor:pointer;
+}
+.r2-quiz-opt:hover{border-color:var(--r2-blue);background:#ffffff;}
+.r2-quiz-opt[data-state="correct"]{
+  background:var(--r2-green-soft);
+  border-color:#22c55e;
+  color:#14532d;
+  font-weight:600;
+}
+.r2-quiz-opt[data-state="wrong"]{
+  background:var(--r2-red-soft);
+  border-color:#ef4444;
+  color:#7f1d1d;
+}
+.r2-quiz-fb{
+  margin:8px 0 0;
+  font-size:0.86rem;
+  min-height:1.3em;
+  color:var(--r2-muted);
+}
+.r2-quiz-fb[data-state="correct"]{color:var(--r2-green);font-weight:600;}
+.r2-quiz-fb[data-state="wrong"]{color:var(--r2-red);}
+.r2-footer{
+  margin-top:8px;
+  padding:16px 20px;
+  background:var(--r2-bg);
+  border:1px solid var(--r2-border);
+  border-radius:10px;
+  font-size:0.9rem;
+  color:var(--r2-muted);
+}
+.r2-footer p{margin:0 0 8px;}
+.r2-footer p:last-child{margin:0;}
+.r2-footer a{color:var(--r2-blue);font-weight:600;}
+@media (max-width:760px){
+  .r2-section{padding:14px;}
+  .r2-grid{grid-template-columns:minmax(0,1fr);}
+  .r2-quiz-opts{grid-template-columns:minmax(0,1fr);}
+  .r2-stream{font-size:0.7rem;height:132px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .r2-app *{scroll-behavior:auto !important;transition:none !important;animation:none !important;}
+}
+</style>
+
+<div id="ros2-interactive-app" class="r2-app">
+  <div class="r2-banner" role="note">
+    <strong>Scope &amp; honesty note:</strong> December 2026 practice demos, simulation only. Built while learning ROS 2 after years of ROS 1 on real hardware. <strong>Browser re-creation:</strong> no ROS 2 or MuJoCo is running in this page; the numbers come from the real December 2026 ROS 2 Jazzy demos.
+  </div>
+
+  <p class="r2-intro">
+    Three self-contained browser sandboxes built from real ROS 2 Jazzy practice demos: damped least-squares inverse kinematics, a <code>/cmd_vel</code> quadruped trot controller, and a multi-sensor <code>rosbag2</code> QoS failure replay.
+  </p>
+
+  <nav class="r2-nav" aria-label="Demo sections">
+    <a href="/ros2-interactive/syllabus/">Syllabus (spring robotics course, draft)</a>
+    <a href="#demo-ik">1. Damped Least-Squares IK</a>
+    <a href="#demo-quadruped">2. Quadruped /cmd_vel</a>
+    <a href="#demo-qos">3. Node Graph &amp; QoS</a>
+  </nav>
+
+  <!-- DEMO 1: IK ARM -->
+  <section id="demo-ik" class="r2-section" aria-labelledby="heading-ik">
+    <p class="r2-kicker">Demo 1 &middot; Inverse Kinematics</p>
+    <div class="r2-sec-head">
+      <h2 id="heading-ik">Damped least-squares IK (simplified 2D 3-link planar arm)</h2>
+      <span id="ik-status" class="r2-badge r2-badge-ok" aria-live="polite">Converged (&lt; 0.100 mm)</span>
+    </div>
+    <p class="r2-lead">
+      Drag the target crosshair (or focus the canvas and use arrow keys). Each animation frame runs live damped least-squares (Levenberg-Marquardt) IK iterations on this simplified 2D 3-link planar arm (link lengths 220, 180, 110 mm; max reach 510 mm).
+    </p>
+    <div class="r2-bench">
+      <span class="r2-bench-label">ROS 2 Jazzy demo:</span>
+      <span>447 targets tracked at 20 Hz &middot; max IK residual <strong>0.100 mm</strong> &middot; damped least-squares IK &middot; simplified Gen3-inspired 7-DOF model (not official).</span>
+    </div>
+
+    <div class="r2-grid">
+      <div id="ik-canvas-wrap" class="r2-canvas-wrap" tabindex="0" role="application" aria-label="Interactive 2D 3-link planar arm inverse kinematics canvas. Use arrow keys to move the target point; hold Shift for fine 5 mm steps.">
+        <canvas id="ik-canvas" class="r2-canvas" width="540" height="360"></canvas>
+        <div class="r2-canvas-hint">
+          Pointer: drag target crosshair. Keyboard (focus canvas): Arrow keys move 20 mm, Shift + Arrow moves 5 mm. Dashed ring = 510 mm max reach.
+        </div>
+      </div>
+
+      <div class="r2-panel">
+        <div class="r2-card-sub">
+          <h3>Solver Readout</h3>
+          <div class="r2-metrics">
+            <div class="r2-metric">
+              <span class="r2-metric-k">End-effector error</span>
+              <span id="ik-err" class="r2-metric-v">0.000 mm</span>
+            </div>
+            <div class="r2-metric">
+              <span class="r2-metric-k">DLS iterations</span>
+              <span id="ik-iters" class="r2-metric-v">0</span>
+            </div>
+            <div class="r2-metric">
+              <span class="r2-metric-k">Joint angles (deg)</span>
+              <span id="ik-angles" class="r2-metric-v">0.0, 0.0, 0.0</span>
+            </div>
+            <div class="r2-metric">
+              <span class="r2-metric-k">Target (x, y) mm</span>
+              <span id="ik-target" class="r2-metric-v">240, 260</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="r2-card-sub">
+          <h3>Preset Targets</h3>
+          <div class="r2-btn-row">
+            <button type="button" class="r2-btn" data-ik-preset="pick">Pick front</button>
+            <button type="button" class="r2-btn" data-ik-preset="high">High reach</button>
+            <button type="button" class="r2-btn" data-ik-preset="folded">Near base</button>
+            <button type="button" class="r2-btn" data-ik-preset="left">Left sweep</button>
+            <button type="button" class="r2-btn" data-ik-preset="unreachable">Out of reach</button>
+          </div>
+          <p class="r2-note">
+            Try <strong>Out of reach</strong>: regular Jacobian pseudoinverse blows up near full extension, while damped least-squares keeps joint velocities bounded and points smoothly toward the target.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="r2-quiz" data-quiz="ik">
+      <p class="r2-quiz-q">Quick check &mdash; Target out of reach: what should the controller do?</p>
+      <div class="r2-quiz-opts" role="group" aria-label="IK quick check options">
+        <button type="button" class="r2-quiz-opt" data-correct="false" data-fb="Not safe: an undamped pseudoinverse drives huge joint velocities near singular full extension, causing violent jitter.">Keep pushing joint velocities higher until error hits zero</button>
+        <button type="button" class="r2-quiz-opt" data-correct="true" data-fb="Correct! Damped least-squares (adding lambda squared to J*J^T) keeps steps bounded and points smoothly at the target, while reporting the remaining residual or rejecting out-of-workspace goals.">Use damped least-squares to stay bounded toward the target (or clamp/reject) and report residual error</button>
+        <button type="button" class="r2-quiz-opt" data-correct="false" data-fb="Not safe: jumping straight back to zero angles creates an uncommanded swing through the workspace.">Immediately snap all joint angles back to zero</button>
+      </div>
+      <p class="r2-quiz-fb" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- DEMO 2: QUADRUPED /cmd_vel -->
+  <section id="demo-quadruped" class="r2-section" aria-labelledby="heading-quad">
+    <p class="r2-kicker">Demo 2 &middot; Locomotion Command Interface</p>
+    <div class="r2-sec-head">
+      <h2 id="heading-quad">Quadruped <code>/cmd_vel</code> trot controller</h2>
+      <span id="quad-status" class="r2-badge r2-badge-info" aria-live="polite">Standing</span>
+    </div>
+    <p class="r2-lead">
+      Set forward velocity (<code>linear.x</code>) and yaw rate (<code>angular.z</code>) to drive a simulated <code>geometry_msgs/Twist</code> message stream at 10 Hz. Diagonal leg pairs (FL+RR and FR+RL) alternate in a trot gait while the body path is traced on a 1 m grid.
+    </p>
+    <div class="r2-bench">
+      <span class="r2-bench-label">ROS 2 Jazzy demo:</span>
+      <span>Unitree Go2 model in MuJoCo &middot; <code>/cmd_vel</code> trot gait &middot; commanded vx <strong>0.40 m/s</strong>, actual <strong>0.42 m/s</strong> &middot; open-loop, flat ground.</span>
+    </div>
+
+    <div class="r2-grid">
+      <div class="r2-canvas-wrap">
+        <canvas id="quad-canvas" class="r2-canvas" width="540" height="360" aria-label="Top-down quadruped motion arena showing robot heading, trot legs, body axes, and trail path"></canvas>
+        <div class="r2-canvas-hint">
+          Top-down ROS frame (REP-103): red arrow = +X forward, green arrow = +Y left, +Z points out of the page. Grid spacing = 1.0 m.
+        </div>
+      </div>
+
+      <div class="r2-panel">
+        <div class="r2-card-sub">
+          <h3>Twist Command (<code>/cmd_vel</code>)</h3>
+          <div class="r2-control">
+            <div class="r2-control-top">
+              <label for="quad-vx">linear.x (m/s)</label>
+              <output id="quad-vx-val" for="quad-vx">0.00 m/s</output>
+            </div>
+            <input id="quad-vx" class="r2-range" type="range" min="-0.6" max="0.6" step="0.02" value="0">
+          </div>
+          <div class="r2-control">
+            <div class="r2-control-top">
+              <label for="quad-wz">angular.z (rad/s)</label>
+              <output id="quad-wz-val" for="quad-wz">0.00 rad/s</output>
+            </div>
+            <input id="quad-wz" class="r2-range" type="range" min="-1" max="1" step="0.05" value="0">
+          </div>
+          <div class="r2-btn-row" style="margin-top:10px;">
+            <button type="button" id="quad-stop" class="r2-btn r2-btn-stop">STOP (0, 0)</button>
+            <button type="button" id="quad-preset-demo" class="r2-btn">Demo 0.40 m/s</button>
+            <button type="button" id="quad-preset-arc" class="r2-btn">Left arc</button>
+            <button type="button" id="quad-reset" class="r2-btn">Reset trail</button>
+          </div>
+        </div>
+
+        <div class="r2-card-sub">
+          <h3>Odometry &amp; Open-Loop Note</h3>
+          <div class="r2-metrics">
+            <div class="r2-metric">
+              <span class="r2-metric-k">Cmd / modeled actual vx (from the one measured pair 0.40 &rarr; 0.42 m/s)</span>
+              <span id="quad-vx-pair" class="r2-metric-v">0.00 / 0.00 m/s</span>
+            </div>
+            <div class="r2-metric">
+              <span class="r2-metric-k">Distance traveled</span>
+              <span id="quad-dist" class="r2-metric-v">0.00 m</span>
+            </div>
+            <div class="r2-metric">
+              <span class="r2-metric-k">Heading (yaw)</span>
+              <span id="quad-heading" class="r2-metric-v">0.0&deg; (0.00 rad)</span>
+            </div>
+            <div class="r2-metric">
+              <span class="r2-metric-k">Trot phase freq</span>
+              <span id="quad-freq" class="r2-metric-v">2.2 Hz</span>
+            </div>
+          </div>
+          <p class="r2-note">
+            Modeled actual (from the one measured pair 0.40 &rarr; 0.42 m/s): open-loop trot without velocity feedback lets commanded vs actual speed differ (commanded <strong>0.40 m/s</strong> vs actual <strong>0.42 m/s</strong> in the real MuJoCo demo on flat ground).
+          </p>
+          <table class="r2-sweep-table" aria-label="Real demo gait frequency sweep results">
+            <thead>
+              <tr>
+                <th>Gait sweep freq</th>
+                <th>1.8 Hz</th>
+                <th>2.2 Hz</th>
+                <th>2.8 Hz</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>vx RMSE (m/s)</td>
+                <td>0.101</td>
+                <td>0.058</td>
+                <td>0.041</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="r2-card-sub">
+          <div class="r2-stream-head">
+            <h3 style="margin:0;"><span id="quad-pub-dot" class="r2-dot" aria-hidden="true"></span>Simulated <code>geometry_msgs/Twist</code> message stream @ 10 Hz</h3>
+            <span id="quad-seq" class="r2-badge r2-badge-info">seq #0</span>
+          </div>
+          <pre id="quad-stream" class="r2-stream" aria-live="off"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="r2-quiz" data-quiz="quad">
+      <p class="r2-quiz-q">Quick check &mdash; <code>angular.z</code> positive turns which way?</p>
+      <div class="r2-quiz-opts" role="group" aria-label="Quadruped angular.z quick check options">
+        <button type="button" class="r2-quiz-opt" data-correct="true" data-fb="Correct! ROS follows the right-hand rule (REP-103): +X forward, +Y left, +Z up. Curl fingers around +Z and the robot turns counter-clockwise (left).">Counter-clockwise (left)</button>
+        <button type="button" class="r2-quiz-opt" data-correct="false" data-fb="Opposite direction: clockwise (right) is negative angular.z under ROS REP-103 (+Z points up).">Clockwise (right)</button>
+        <button type="button" class="r2-quiz-opt" data-correct="false" data-fb="Pitch is angular.y; angular.z rotates around the vertical up axis (+Z), which is yaw.">Nose pitches upward</button>
+      </div>
+      <p class="r2-quiz-fb" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- DEMO 3: NODE GRAPH + QoS -->
+  <section id="demo-qos" class="r2-section" aria-labelledby="heading-qos">
+    <p class="r2-kicker">Demo 3 &middot; Middleware &amp; Data Collection</p>
+    <div class="r2-sec-head">
+      <h2 id="heading-qos">Node graph, QoS reliability &amp; <code>rosbag2</code> recording</h2>
+      <span id="qos-status" class="r2-badge r2-badge-warn" aria-live="polite">Best-Effort selected</span>
+    </div>
+    <p class="r2-lead">
+      Click any ROS 2 node to inspect its topics. Toggle the image topic QoS between <strong>Best-Effort</strong> and <strong>Reliable</strong>, then run <strong>Record 115 frames</strong> to replay the data-collection bug.
+    </p>
+    <div class="r2-bench">
+      <span class="r2-bench-label">ROS 2 Jazzy demo:</span>
+      <span><code>/points</code> + <code>/camera/image_raw</code> at 10 Hz &middot; <code>ApproximateTimeSynchronizer</code> + <code>rosbag2</code> &middot; real bug: best-effort image QoS recorded only <strong>16/115</strong> frames; reliable recorded <strong>115/115</strong>.</span>
+    </div>
+
+    <div class="r2-grid">
+      <div>
+        <div class="r2-svg-wrap">
+          <svg id="qos-svg" class="r2-svg" viewBox="0 0 680 310" role="img" aria-label="ROS 2 node graph connecting lidar_driver and camera_driver to sync_node and rosbag2_recorder">
+            <defs>
+              <marker id="r2-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"></path>
+              </marker>
+              <marker id="r2-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"></path>
+              </marker>
+              <marker id="r2-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"></path>
+              </marker>
+              <marker id="r2-arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"></path>
+              </marker>
+            </defs>
+
+            <!-- Topic edges -->
+            <path id="edge-lidar-sync" d="M 174 78 C 216 78, 224 136, 260 142" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#r2-arr)"></path>
+            <path id="edge-cam-sync" d="M 174 232 C 216 232, 224 174, 260 168" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#r2-arr)"></path>
+            <path id="edge-lidar-bag" d="M 174 62 C 292 18, 430 18, 514 126" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#r2-arr-blue)"></path>
+            <path id="edge-cam-bag" d="M 174 248 C 292 292, 430 292, 514 184" fill="none" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#r2-arr-red)"></path>
+            <path id="edge-sync-bag" d="M 418 154 L 500 154" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#r2-arr)"></path>
+
+            <!-- Topic labels -->
+            <text x="342" y="28" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" fill="#1d4ed8" font-weight="700">/points (10 Hz)</text>
+            <text id="svg-qos-edge-label" x="342" y="298" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" fill="#b91c1c" font-weight="700">/camera/image_raw (10 Hz &middot; BEST-EFFORT)</text>
+            <text x="460" y="144" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#475569">synced</text>
+
+            <!-- Animated packets layer -->
+            <g id="qos-packets" aria-hidden="true"></g>
+
+            <!-- Clickable ROS 2 nodes -->
+            <g class="r2-svg-node" data-node="lidar_driver" tabindex="0" role="button" aria-label="Inspect lidar_driver node">
+              <rect x="12" y="40" width="162" height="62" rx="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"></rect>
+              <text x="93" y="66" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13.5" font-weight="700" fill="#0f172a">lidar_driver</text>
+              <text x="93" y="87" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#475569">pub: /points</text>
+            </g>
+
+            <g class="r2-svg-node" data-node="camera_driver" tabindex="0" role="button" aria-label="Inspect camera_driver node">
+              <rect x="12" y="206" width="162" height="62" rx="9" fill="#fffbeb" stroke="#b45309" stroke-width="2"></rect>
+              <text x="93" y="232" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13.5" font-weight="700" fill="#0f172a">camera_driver</text>
+              <text x="93" y="253" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="#475569">pub: /camera/image_raw</text>
+            </g>
+
+            <g class="r2-svg-node" data-node="sync_node" tabindex="0" role="button" aria-label="Inspect sync_node">
+              <rect x="264" y="120" width="154" height="68" rx="9" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"></rect>
+              <text x="341" y="145" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13.5" font-weight="700" fill="#0f172a">sync_node</text>
+              <text x="341" y="164" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#475569">ApproximateTime</text>
+              <text x="341" y="179" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#475569">Synchronizer</text>
+            </g>
+
+            <g class="r2-svg-node" data-node="rosbag2_recorder" tabindex="0" role="button" aria-label="Inspect rosbag2_recorder node">
+              <rect x="506" y="120" width="164" height="68" rx="9" fill="#f8fafc" stroke="#334155" stroke-width="2"></rect>
+              <text x="588" y="148" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13.5" font-weight="700" fill="#0f172a">rosbag2_recorder</text>
+              <text id="svg-bag-counter" x="588" y="171" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700" fill="#0f766e">bag: 0 / 115</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="r2-node-tabs" role="group" aria-label="Select ROS 2 node to inspect">
+          <button type="button" class="r2-node-btn" data-node-tab="lidar_driver" aria-pressed="false">lidar_driver</button>
+          <button type="button" class="r2-node-btn" data-node-tab="camera_driver" aria-pressed="true">camera_driver</button>
+          <button type="button" class="r2-node-btn" data-node-tab="sync_node" aria-pressed="false">sync_node</button>
+          <button type="button" class="r2-node-btn" data-node-tab="rosbag2_recorder" aria-pressed="false">rosbag2_recorder</button>
+        </div>
+
+        <p class="r2-oneline">
+          <strong>Why best-effort loses frames (likely cause):</strong> With no retransmission, large uncompressed image frames likely overflow UDP/socket or DDS buffer queues when a slower disk recorder cannot keep up with incoming bursts.
+        </p>
+      </div>
+
+      <div class="r2-panel">
+        <div class="r2-card-sub">
+          <h3>QoS &amp; Recording Controls</h3>
+          <div style="margin-bottom:10px;">
+            <span style="display:block;font-size:0.8rem;color:var(--r2-muted);margin-bottom:5px;font-weight:600;">Image topic QoS Reliability</span>
+            <div class="r2-seg" role="group" aria-label="Image topic QoS setting">
+              <button type="button" id="qos-best-effort" class="r2-seg-btn" aria-pressed="true">Best-Effort</button>
+              <button type="button" id="qos-reliable" class="r2-seg-btn" aria-pressed="false">Reliable</button>
+            </div>
+          </div>
+
+          <div class="r2-btn-row">
+            <button type="button" id="qos-run" class="r2-btn r2-btn-primary">Record 115 frames</button>
+            <button type="button" id="qos-reset" class="r2-btn">Reset counter</button>
+          </div>
+
+          <div class="r2-progress-track" aria-hidden="true">
+            <div id="qos-bar" class="r2-progress-fill r2-progress-fill-err"></div>
+          </div>
+
+          <div class="r2-metrics" style="margin-top:8px;">
+            <div class="r2-metric">
+              <span class="r2-metric-k">Published frames</span>
+              <span id="qos-sent" class="r2-metric-v">0 / 115</span>
+            </div>
+            <div class="r2-metric">
+              <span class="r2-metric-k">Recorded in bag</span>
+              <span id="qos-rec" class="r2-metric-v">0 / 115</span>
+            </div>
+            <div class="r2-metric">
+              <span class="r2-metric-k">Dropped images</span>
+              <span id="qos-drop" class="r2-metric-v">0</span>
+            </div>
+            <div class="r2-metric">
+              <span class="r2-metric-k">Capture rate</span>
+              <span id="qos-pct" class="r2-metric-v">0%</span>
+            </div>
+          </div>
+          <p class="r2-note" style="margin-top:8px;">
+            Replay: illustrative pattern, sped up (real run: 115 frames at 10 Hz = 11.5 s).
+          </p>
+          <p id="qos-run-note" class="r2-note" aria-live="polite">
+            Click <strong>Record 115 frames</strong> to replay the real bug (Best-Effort) or verify full capture (Reliable).
+          </p>
+        </div>
+
+        <div class="r2-card-sub">
+          <h3>Selected Node Inspector</h3>
+          <div id="qos-node-detail" class="r2-node-detail"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="r2-quiz" data-quiz="qos">
+      <p class="r2-quiz-q">Quick check &mdash; Which QoS reliability policy should you use when recording large camera frames with <code>rosbag2</code> for offline datasets?</p>
+      <div class="r2-quiz-opts" role="group" aria-label="QoS quick check options">
+        <button type="button" class="r2-quiz-opt" data-correct="false" data-fb="Best-effort favors freshest telemetry for live displays, not lossless logging: when recorder writes lag behind large image bursts, best-effort queues likely drop most frames (16/115 in the real bug).">Best-Effort, so the recorder drops anything that takes time to write</button>
+        <button type="button" class="r2-quiz-opt" data-correct="true" data-fb="Correct! Reliable QoS (matched on publisher and recorder) enables retransmission and buffering so large image frames are much less likely to be dropped, within configured history depth and resource limits (115/115 recorded in this run).">Reliable (matched on publisher &amp; recorder), enabling retransmission and buffering within history depth and resource limits</button>
+        <button type="button" class="r2-quiz-opt" data-correct="false" data-fb="In ROS 2 DDS, QoS is enforced per topic and incompatible policies (e.g., best-effort publisher with reliable subscriber) will not even connect.">QoS does not affect rosbag2; DDS always guarantees 100% delivery</button>
+      </div>
+      <p class="r2-quiz-fb" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <footer class="r2-footer">
+    <p>
+      <strong>Background &amp; notes:</strong> Read the companion write-up in the <a href="/posts/2026/12/ros2-practice/">December 2026 ROS 2 practice research note</a>.
+    </p>
+    <p>
+      These interactive simulation demos also support a spring robotics course, giving students a direct feel for IK damping, ROS coordinate frames, and middleware QoS before touching lab hardware.
+    </p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var reducedMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var prefersReducedMotion = !!reducedMotionQuery.matches;
+
+  /* =========================================================
+     THROTTLED ARIA-LIVE HELPER (AT MOST 1 UPDATE / SECOND)
+     ========================================================= */
+  var liveRegionState = [];
+  function getLiveEntry(el){
+    var i;
+    for (i = 0; i < liveRegionState.length; i += 1) {
+      if (liveRegionState[i].el === el) { return liveRegionState[i]; }
+    }
+    var entry = {
+      el: el,
+      lastWrite: 0,
+      lastText: el ? el.textContent : "",
+      lastClass: el ? el.className : "",
+      pendingText: null,
+      pendingClass: null,
+      timer: null
+    };
+    liveRegionState.push(entry);
+    return entry;
+  }
+
+  function updateLiveRegion(el, text, className){
+    if (!el) { return; }
+    var entry = getLiveEntry(el);
+    var nextClass = (typeof className === "string") ? className : entry.lastClass;
+    if (text === entry.lastText && nextClass === entry.lastClass && entry.pendingText === null) {
+      return;
+    }
+    var now = Date.now();
+    var elapsed = now - entry.lastWrite;
+    if (elapsed >= 1000) {
+      if (entry.timer !== null) {
+        window.clearTimeout(entry.timer);
+        entry.timer = null;
+      }
+      entry.pendingText = null;
+      entry.pendingClass = null;
+      if (text !== entry.lastText) {
+        el.textContent = text;
+        entry.lastText = text;
+      }
+      if (nextClass !== entry.lastClass) {
+        el.className = nextClass;
+        entry.lastClass = nextClass;
+      }
+      entry.lastWrite = now;
+    } else {
+      entry.pendingText = text;
+      entry.pendingClass = nextClass;
+      if (entry.timer === null) {
+        entry.timer = window.setTimeout(function(){
+          entry.timer = null;
+          if (entry.pendingText === null) { return; }
+          var t = entry.pendingText;
+          var c = entry.pendingClass;
+          entry.pendingText = null;
+          entry.pendingClass = null;
+          if (t !== entry.lastText) {
+            el.textContent = t;
+            entry.lastText = t;
+          }
+          if (c !== entry.lastClass) {
+            el.className = c;
+            entry.lastClass = c;
+          }
+          entry.lastWrite = Date.now();
+        }, 1000 - elapsed);
+      }
+    }
+  }
+
+  /* =========================================================
+     SHARED QUIZZES
+     ========================================================= */
+  var quizRoots = document.querySelectorAll(".r2-quiz");
+  Array.prototype.forEach.call(quizRoots, function(root){
+    var opts = root.querySelectorAll(".r2-quiz-opt");
+    var fb = root.querySelector(".r2-quiz-fb");
+    Array.prototype.forEach.call(opts, function(btn){
+      btn.addEventListener("click", function(){
+        Array.prototype.forEach.call(opts, function(other){
+          other.removeAttribute("data-state");
+          other.setAttribute("aria-pressed", "false");
+        });
+        var ok = btn.getAttribute("data-correct") === "true";
+        btn.setAttribute("data-state", ok ? "correct" : "wrong");
+        btn.setAttribute("aria-pressed", "true");
+        fb.textContent = btn.getAttribute("data-fb") || "";
+        fb.setAttribute("data-state", ok ? "correct" : "wrong");
+      });
+    });
+  });
+
+  /* =========================================================
+     DEMO 1: 2D 3-LINK PLANAR DAMPED LEAST-SQUARES IK
+     ========================================================= */
+  var ikCanvas = document.getElementById("ik-canvas");
+  var ikWrap = document.getElementById("ik-canvas-wrap");
+  var ikCtx = ikCanvas.getContext("2d");
+  var ikErrEl = document.getElementById("ik-err");
+  var ikItersEl = document.getElementById("ik-iters");
+  var ikAnglesEl = document.getElementById("ik-angles");
+  var ikTargetEl = document.getElementById("ik-target");
+  var ikStatusEl = document.getElementById("ik-status");
+
+  var L = [220, 180, 110];
+  var MAX_REACH = L[0] + L[1] + L[2];
+  var IK_LAMBDA = 35;
+  var IK_MAX_STEP = 0.24;
+  var ikState = {
+    q: [1.05, -0.75, -0.45],
+    tx: 250,
+    ty: 240,
+    iters: 0,
+    converged: false,
+    dragging: false,
+    dirty: true
+  };
+
+  var IK_W = 540;
+  var IK_H = 360;
+  var IK_ORIGIN_X = 270;
+  var IK_ORIGIN_Y = 312;
+  var IK_SCALE = 0.48;
+
+  function ikWorldToCanvas(wx, wy){
+    return { x: IK_ORIGIN_X + wx * IK_SCALE, y: IK_ORIGIN_Y - wy * IK_SCALE };
+  }
+
+  function ikCanvasToWorld(cx, cy){
+    return { x: (cx - IK_ORIGIN_X) / IK_SCALE, y: (IK_ORIGIN_Y - cy) / IK_SCALE };
+  }
+
+  function ikForwardKinematics(q){
+    var a1 = q[0];
+    var a2 = a1 + q[1];
+    var a3 = a2 + q[2];
+    var p0 = { x: 0, y: 0 };
+    var p1 = { x: L[0] * Math.cos(a1), y: L[0] * Math.sin(a1) };
+    var p2 = { x: p1.x + L[1] * Math.cos(a2), y: p1.y + L[1] * Math.sin(a2) };
+    var p3 = { x: p2.x + L[2] * Math.cos(a3), y: p2.y + L[2] * Math.sin(a3) };
+    return [p0, p1, p2, p3];
+  }
+
+  function normalizeAngle(rad){
+    var a = rad;
+    while (a > Math.PI) { a -= 2 * Math.PI; }
+    while (a < -Math.PI) { a += 2 * Math.PI; }
+    return a;
+  }
+
+  function ikStepDLS(){
+    var pts = ikForwardKinematics(ikState.q);
+    var ee = pts[3];
+    var ex = ikState.tx - ee.x;
+    var ey = ikState.ty - ee.y;
+    var err = Math.hypot(ex, ey);
+    if (err < 0.04) {
+      ikState.converged = true;
+      return { pts: pts, err: err, dqNorm: 0 };
+    }
+    var j00 = -(ee.y - pts[0].y);
+    var j10 = (ee.x - pts[0].x);
+    var j01 = -(ee.y - pts[1].y);
+    var j11 = (ee.x - pts[1].x);
+    var j02 = -(ee.y - pts[2].y);
+    var j12 = (ee.x - pts[2].x);
+
+    var lam2 = IK_LAMBDA * IK_LAMBDA;
+    var a00 = j00 * j00 + j01 * j01 + j02 * j02 + lam2;
+    var a01 = j00 * j10 + j01 * j11 + j02 * j12;
+    var a11 = j10 * j10 + j11 * j11 + j12 * j12 + lam2;
+    var det = a00 * a11 - a01 * a01;
+    if (det < 1e-9) {
+      ikState.converged = true;
+      return { pts: pts, err: err, dqNorm: 0 };
+    }
+    var u0 = (a11 * ex - a01 * ey) / det;
+    var u1 = (-a01 * ex + a00 * ey) / det;
+
+    var dq = [
+      j00 * u0 + j10 * u1,
+      j01 * u0 + j11 * u1,
+      j02 * u0 + j12 * u1
+    ];
+    var dqNorm = 0;
+    var i;
+    for (i = 0; i < 3; i += 1) {
+      if (dq[i] > IK_MAX_STEP) { dq[i] = IK_MAX_STEP; }
+      if (dq[i] < -IK_MAX_STEP) { dq[i] = -IK_MAX_STEP; }
+      ikState.q[i] = normalizeAngle(ikState.q[i] + dq[i]);
+      dqNorm += dq[i] * dq[i];
+    }
+    dqNorm = Math.sqrt(dqNorm);
+    ikState.iters += 1;
+    var nextPts = ikForwardKinematics(ikState.q);
+    var nextErr = Math.hypot(ikState.tx - nextPts[3].x, ikState.ty - nextPts[3].y);
+    if (nextErr < 0.04 || dqNorm < 1e-4 || ikState.iters >= 240) {
+      ikState.converged = true;
+    }
+    return { pts: nextPts, err: nextErr, dqNorm: dqNorm };
+  }
+
+  function setIkTarget(wx, wy){
+    var clampedX = Math.max(-540, Math.min(540, wx));
+    var clampedY = Math.max(-60, Math.min(620, wy));
+    ikState.tx = clampedX;
+    ikState.ty = clampedY;
+    ikState.iters = 0;
+    ikState.converged = false;
+    ikState.dirty = true;
+    if (prefersReducedMotion) {
+      var k;
+      for (k = 0; k < 240 && !ikState.converged; k += 1) {
+        ikStepDLS();
+      }
+      ikState.dirty = false;
+      renderIk();
+    }
+  }
+
+  function renderIk(){
+    var pts = ikForwardKinematics(ikState.q);
+    var ee = pts[3];
+    var err = Math.hypot(ikState.tx - ee.x, ikState.ty - ee.y);
+    var targetDist = Math.hypot(ikState.tx, ikState.ty);
+    var outOfReach = targetDist > MAX_REACH + 0.5;
+
+    ikCtx.clearRect(0, 0, IK_W, IK_H);
+    ikCtx.fillStyle = "#ffffff";
+    ikCtx.fillRect(0, 0, IK_W, IK_H);
+
+    /* Subtle grid */
+    ikCtx.strokeStyle = "#eef2f7";
+    ikCtx.lineWidth = 1;
+    var gx, gy, p;
+    for (gx = -500; gx <= 500; gx += 100) {
+      p = ikWorldToCanvas(gx, 0);
+      ikCtx.beginPath();
+      ikCtx.moveTo(p.x, 0);
+      ikCtx.lineTo(p.x, IK_H);
+      ikCtx.stroke();
+    }
+    for (gy = 0; gy <= 600; gy += 100) {
+      p = ikWorldToCanvas(0, gy);
+      ikCtx.beginPath();
+      ikCtx.moveTo(0, p.y);
+      ikCtx.lineTo(IK_W, p.y);
+      ikCtx.stroke();
+    }
+
+    /* Ground line */
+    ikCtx.strokeStyle = "#cbd5e1";
+    ikCtx.lineWidth = 1.5;
+    ikCtx.beginPath();
+    ikCtx.moveTo(0, IK_ORIGIN_Y);
+    ikCtx.lineTo(IK_W, IK_ORIGIN_Y);
+    ikCtx.stroke();
+
+    /* Workspace reach circle */
+    ikCtx.save();
+    ikCtx.strokeStyle = outOfReach ? "#f59e0b" : "#94a3b8";
+    ikCtx.lineWidth = 1.5;
+    ikCtx.setLineDash([6, 5]);
+    ikCtx.beginPath();
+    ikCtx.arc(IK_ORIGIN_X, IK_ORIGIN_Y, MAX_REACH * IK_SCALE, Math.PI * 1.08, -0.08, false);
+    ikCtx.stroke();
+    ikCtx.restore();
+
+    /* Base pedestal */
+    ikCtx.fillStyle = "#334155";
+    ikCtx.beginPath();
+    ikCtx.roundRect ? ikCtx.roundRect(IK_ORIGIN_X - 24, IK_ORIGIN_Y - 6, 48, 16, 4) : ikCtx.rect(IK_ORIGIN_X - 24, IK_ORIGIN_Y - 6, 48, 16);
+    ikCtx.fill();
+
+    /* Residual error line if > 1 mm */
+    var cTarget = ikWorldToCanvas(ikState.tx, ikState.ty);
+    var cEE = ikWorldToCanvas(ee.x, ee.y);
+    if (err > 1.0) {
+      ikCtx.save();
+      ikCtx.strokeStyle = outOfReach ? "#d97706" : "#ef4444";
+      ikCtx.lineWidth = 1.5;
+      ikCtx.setLineDash([4, 4]);
+      ikCtx.beginPath();
+      ikCtx.moveTo(cEE.x, cEE.y);
+      ikCtx.lineTo(cTarget.x, cTarget.y);
+      ikCtx.stroke();
+      ikCtx.restore();
+    }
+
+    /* Links */
+    var linkColors = ["#1e3a8a", "#2563eb", "#0f766e"];
+    var linkWidths = [11, 9, 7];
+    var cPts = pts.map(function(pt){ return ikWorldToCanvas(pt.x, pt.y); });
+    var i;
+    for (i = 0; i < 3; i += 1) {
+      ikCtx.strokeStyle = linkColors[i];
+      ikCtx.lineWidth = linkWidths[i];
+      ikCtx.lineCap = "round";
+      ikCtx.beginPath();
+      ikCtx.moveTo(cPts[i].x, cPts[i].y);
+      ikCtx.lineTo(cPts[i + 1].x, cPts[i + 1].y);
+      ikCtx.stroke();
+    }
+
+    /* Joints */
+    for (i = 0; i < 3; i += 1) {
+      ikCtx.fillStyle = "#ffffff";
+      ikCtx.strokeStyle = "#0f172a";
+      ikCtx.lineWidth = 2.2;
+      ikCtx.beginPath();
+      ikCtx.arc(cPts[i].x, cPts[i].y, i === 0 ? 7 : 5.5, 0, Math.PI * 2);
+      ikCtx.fill();
+      ikCtx.stroke();
+    }
+
+    /* End-effector dot */
+    ikCtx.fillStyle = "#0f766e";
+    ikCtx.strokeStyle = "#ffffff";
+    ikCtx.lineWidth = 2;
+    ikCtx.beginPath();
+    ikCtx.arc(cEE.x, cEE.y, 5.5, 0, Math.PI * 2);
+    ikCtx.fill();
+    ikCtx.stroke();
+
+    /* Target crosshair */
+    ikCtx.strokeStyle = outOfReach ? "#b45309" : "#dc2626";
+    ikCtx.lineWidth = 2;
+    ikCtx.beginPath();
+    ikCtx.arc(cTarget.x, cTarget.y, 10, 0, Math.PI * 2);
+    ikCtx.stroke();
+    ikCtx.beginPath();
+    ikCtx.moveTo(cTarget.x - 14, cTarget.y);
+    ikCtx.lineTo(cTarget.x + 14, cTarget.y);
+    ikCtx.moveTo(cTarget.x, cTarget.y - 14);
+    ikCtx.lineTo(cTarget.x, cTarget.y + 14);
+    ikCtx.stroke();
+
+    /* Reach label */
+    ikCtx.fillStyle = "#64748b";
+    ikCtx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ikCtx.fillText("R_max = 510 mm", 12, 20);
+
+    /* Update readouts */
+    ikErrEl.textContent = err.toFixed(3) + " mm";
+    ikItersEl.textContent = String(ikState.iters);
+    var d0 = (ikState.q[0] * 180 / Math.PI).toFixed(1);
+    var d1 = (ikState.q[1] * 180 / Math.PI).toFixed(1);
+    var d2 = (ikState.q[2] * 180 / Math.PI).toFixed(1);
+    ikAnglesEl.textContent = d0 + "\u00b0, " + d1 + "\u00b0, " + d2 + "\u00b0";
+    ikTargetEl.textContent = Math.round(ikState.tx) + ", " + Math.round(ikState.ty);
+
+    if (outOfReach) {
+      updateLiveRegion(ikStatusEl, "Out of reach (DLS damped)", "r2-badge r2-badge-warn");
+    } else if (err < 0.1) {
+      updateLiveRegion(ikStatusEl, "Converged (< 0.100 mm)", "r2-badge r2-badge-ok");
+    } else if (ikState.converged) {
+      updateLiveRegion(ikStatusEl, "Best-effort (damped near limit)", "r2-badge r2-badge-warn");
+    } else {
+      updateLiveRegion(ikStatusEl, "Solving DLS...", "r2-badge r2-badge-info");
+    }
+  }
+
+  function pointerToIkWorld(ev){
+    var rect = ikCanvas.getBoundingClientRect();
+    var cx = (ev.clientX - rect.left) * (IK_W / rect.width);
+    var cy = (ev.clientY - rect.top) * (IK_H / rect.height);
+    return ikCanvasToWorld(cx, cy);
+  }
+
+  ikCanvas.addEventListener("pointerdown", function(ev){
+    ikState.dragging = true;
+    if (ikCanvas.setPointerCapture) { ikCanvas.setPointerCapture(ev.pointerId); }
+    var w = pointerToIkWorld(ev);
+    setIkTarget(w.x, w.y);
+  });
+  ikCanvas.addEventListener("pointermove", function(ev){
+    if (!ikState.dragging) { return; }
+    var w = pointerToIkWorld(ev);
+    setIkTarget(w.x, w.y);
+  });
+  ikCanvas.addEventListener("pointerup", function(ev){
+    ikState.dragging = false;
+    if (ikCanvas.releasePointerCapture && ikCanvas.hasPointerCapture && ikCanvas.hasPointerCapture(ev.pointerId)) {
+      ikCanvas.releasePointerCapture(ev.pointerId);
+    }
+  });
+  ikCanvas.addEventListener("pointercancel", function(){ ikState.dragging = false; });
+
+  ikWrap.addEventListener("keydown", function(ev){
+    var step = ev.shiftKey ? 5 : 20;
+    var dx = 0;
+    var dy = 0;
+    if (ev.key === "ArrowLeft") { dx = -step; }
+    else if (ev.key === "ArrowRight") { dx = step; }
+    else if (ev.key === "ArrowUp") { dy = step; }
+    else if (ev.key === "ArrowDown") { dy = -step; }
+    else { return; }
+    ev.preventDefault();
+    setIkTarget(ikState.tx + dx, ikState.ty + dy);
+  });
+
+  var ikPresets = {
+    pick: { x: 260, y: 120 },
+    high: { x: 110, y: 450 },
+    folded: { x: 95, y: 145 },
+    left: { x: -290, y: 240 },
+    unreachable: { x: 460, y: 410 }
+  };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ik-preset]"), function(btn){
+    btn.addEventListener("click", function(){
+      var key = btn.getAttribute("data-ik-preset");
+      var pt = ikPresets[key];
+      if (pt) { setIkTarget(pt.x, pt.y); }
+    });
+  });
+
+  /* =========================================================
+     DEMO 2: QUADRUPED /cmd_vel TROT CONTROLLER
+     ========================================================= */
+  var quadCanvas = document.getElementById("quad-canvas");
+  var quadCtx = quadCanvas.getContext("2d");
+  var quadVxSlider = document.getElementById("quad-vx");
+  var quadWzSlider = document.getElementById("quad-wz");
+  var quadVxVal = document.getElementById("quad-vx-val");
+  var quadWzVal = document.getElementById("quad-wz-val");
+  var quadVxPair = document.getElementById("quad-vx-pair");
+  var quadDistEl = document.getElementById("quad-dist");
+  var quadHeadingEl = document.getElementById("quad-heading");
+  var quadStatusEl = document.getElementById("quad-status");
+  var quadStreamEl = document.getElementById("quad-stream");
+  var quadSeqEl = document.getElementById("quad-seq");
+  var quadPubDot = document.getElementById("quad-pub-dot");
+
+  var QW = 540;
+  var QH = 360;
+  var PX_PER_M = 68;
+  var TROT_FREQ_HZ = 2.2;
+
+  var quad = {
+    cmdVx: 0,
+    cmdWz: 0,
+    x: 0,
+    y: 0,
+    yaw: 0,
+    dist: 0,
+    phase: 0,
+    camX: 0,
+    camY: 0,
+    trail: [{ x: 0, y: 0 }],
+    pubAccum: 0,
+    seq: 0,
+    logLines: []
+  };
+
+  function signedFmt(v, digits){
+    var s = v.toFixed(digits);
+    return (v >= 0 ? " " : "") + s;
+  }
+
+  function actualVxFor(cmdVx){
+    if (Math.abs(cmdVx) < 0.001) { return 0; }
+    /* Matches real open-loop demo: commanded 0.40 m/s -> actual 0.42 m/s */
+    return cmdVx * 1.05;
+  }
+
+  function syncQuadUI(){
+    var act = actualVxFor(quad.cmdVx);
+    quadVxVal.textContent = quad.cmdVx.toFixed(2) + " m/s";
+    quadWzVal.textContent = quad.cmdWz.toFixed(2) + " rad/s";
+    quadVxPair.textContent = quad.cmdVx.toFixed(2) + " / " + act.toFixed(2) + " m/s";
+    quadDistEl.textContent = quad.dist.toFixed(2) + " m";
+    var yawNorm = normalizeAngle(quad.yaw);
+    var deg = yawNorm * 180 / Math.PI;
+    quadHeadingEl.textContent = deg.toFixed(1) + "\u00b0 (" + yawNorm.toFixed(2) + " rad)";
+
+    var moving = Math.abs(quad.cmdVx) > 0.005 || Math.abs(quad.cmdWz) > 0.005;
+    if (!moving) {
+      updateLiveRegion(quadStatusEl, "Standing", "r2-badge r2-badge-info");
+    } else if (quad.cmdWz > 0.02) {
+      updateLiveRegion(quadStatusEl, prefersReducedMotion ? "Stepped (turning CCW / left)" : "Trotting (turning CCW / left)", "r2-badge r2-badge-ok");
+    } else if (quad.cmdWz < -0.02) {
+      updateLiveRegion(quadStatusEl, prefersReducedMotion ? "Stepped (turning CW / right)" : "Trotting (turning CW / right)", "r2-badge r2-badge-ok");
+    } else {
+      updateLiveRegion(quadStatusEl, prefersReducedMotion ? "Stepped straight" : "Trotting straight", "r2-badge r2-badge-ok");
+    }
+  }
+
+  function pushTwistMessage(){
+    quad.seq += 1;
+    var seqStr = String(quad.seq);
+    while (seqStr.length < 4) { seqStr = "0" + seqStr; }
+    var line = "[#" + seqStr + "] linear: {x:" + signedFmt(quad.cmdVx, 2) + ", y: 0.00, z: 0.00}  angular: {x: 0.00, y: 0.00, z:" + signedFmt(quad.cmdWz, 2) + "}";
+    quad.logLines.push(line);
+    if (quad.logLines.length > 10) { quad.logLines.shift(); }
+    quadStreamEl.textContent = quad.logLines.join("\n");
+    quadStreamEl.scrollTop = quadStreamEl.scrollHeight;
+    quadSeqEl.textContent = "seq #" + quad.seq;
+    if (!prefersReducedMotion) {
+      quadPubDot.style.opacity = (quad.seq % 2 === 0) ? "1" : "0.45";
+    } else {
+      quadPubDot.style.opacity = "1";
+    }
+  }
+
+  function stepQuadDiscrete(stepDt){
+    var actVx = actualVxFor(quad.cmdVx);
+    var wz = quad.cmdWz;
+    var moving = Math.abs(actVx) > 0.001 || Math.abs(wz) > 0.001;
+    if (moving && stepDt > 0) {
+      quad.yaw += wz * stepDt;
+      var dx = actVx * Math.cos(quad.yaw) * stepDt;
+      var dy = actVx * Math.sin(quad.yaw) * stepDt;
+      quad.x += dx;
+      quad.y += dy;
+      quad.dist += Math.hypot(dx, dy);
+      var last = quad.trail[quad.trail.length - 1];
+      if (!last || Math.hypot(quad.x - last.x, quad.y - last.y) > 0.02) {
+        quad.trail.push({ x: quad.x, y: quad.y });
+        if (quad.trail.length > 420) { quad.trail.shift(); }
+      }
+      quad.camX = quad.x;
+      quad.camY = quad.y;
+    }
+    pushTwistMessage();
+    syncQuadUI();
+    renderQuad();
+  }
+
+  function setQuadCmd(vx, wz){
+    quad.cmdVx = vx;
+    quad.cmdWz = wz;
+    quadVxSlider.value = String(vx);
+    quadWzSlider.value = String(wz);
+    if (prefersReducedMotion) {
+      stepQuadDiscrete(0.5);
+    } else {
+      syncQuadUI();
+    }
+  }
+
+  quadVxSlider.addEventListener("input", function(){
+    quad.cmdVx = parseFloat(quadVxSlider.value) || 0;
+    if (prefersReducedMotion) {
+      stepQuadDiscrete(0.25);
+    } else {
+      syncQuadUI();
+    }
+  });
+  quadWzSlider.addEventListener("input", function(){
+    quad.cmdWz = parseFloat(quadWzSlider.value) || 0;
+    if (prefersReducedMotion) {
+      stepQuadDiscrete(0.25);
+    } else {
+      syncQuadUI();
+    }
+  });
+  document.getElementById("quad-stop").addEventListener("click", function(){ setQuadCmd(0, 0); });
+  document.getElementById("quad-preset-demo").addEventListener("click", function(){ setQuadCmd(0.4, 0); });
+  document.getElementById("quad-preset-arc").addEventListener("click", function(){ setQuadCmd(0.36, 0.55); });
+  document.getElementById("quad-reset").addEventListener("click", function(){
+    quad.x = 0;
+    quad.y = 0;
+    quad.yaw = 0;
+    quad.dist = 0;
+    quad.camX = 0;
+    quad.camY = 0;
+    quad.trail = [{ x: 0, y: 0 }];
+    syncQuadUI();
+    renderQuad();
+  });
+
+  function updateQuad(dt){
+    if (prefersReducedMotion) { return; }
+    var actVx = actualVxFor(quad.cmdVx);
+    var wz = quad.cmdWz;
+    var moving = Math.abs(actVx) > 0.001 || Math.abs(wz) > 0.001;
+    if (moving) {
+      quad.yaw += wz * dt;
+      var dx = actVx * Math.cos(quad.yaw) * dt;
+      var dy = actVx * Math.sin(quad.yaw) * dt;
+      quad.x += dx;
+      quad.y += dy;
+      quad.dist += Math.hypot(dx, dy);
+      quad.phase += 2 * Math.PI * TROT_FREQ_HZ * dt;
+      var last = quad.trail[quad.trail.length - 1];
+      if (!last || Math.hypot(quad.x - last.x, quad.y - last.y) > 0.04) {
+        quad.trail.push({ x: quad.x, y: quad.y });
+        if (quad.trail.length > 420) { quad.trail.shift(); }
+      }
+      /* Smoothly pan camera when robot moves far from center */
+      quad.camX += (quad.x - quad.camX) * Math.min(1, dt * 3.0);
+      quad.camY += (quad.y - quad.camY) * Math.min(1, dt * 3.0);
+      syncQuadUI();
+    }
+
+    /* 10 Hz /cmd_vel simulated message stream */
+    quad.pubAccum += dt;
+    if (quad.pubAccum >= 0.1) {
+      quad.pubAccum -= 0.1;
+      if (quad.pubAccum > 0.2) { quad.pubAccum = 0; }
+      pushTwistMessage();
+    }
+  }
+
+  function worldToQuadScreen(wx, wy){
+    return {
+      x: QW * 0.5 - (wy - quad.camY) * PX_PER_M,
+      y: QH * 0.5 - (wx - quad.camX) * PX_PER_M
+    };
+  }
+
+  function renderQuad(){
+    quadCtx.clearRect(0, 0, QW, QH);
+    quadCtx.fillStyle = "#f8fafc";
+    quadCtx.fillRect(0, 0, QW, QH);
+
+    /* 1 m world grid */
+    var minWx = Math.floor(quad.camX - (QH * 0.5) / PX_PER_M) - 1;
+    var maxWx = Math.ceil(quad.camX + (QH * 0.5) / PX_PER_M) + 1;
+    var minWy = Math.floor(quad.camY - (QW * 0.5) / PX_PER_M) - 1;
+    var maxWy = Math.ceil(quad.camY + (QW * 0.5) / PX_PER_M) + 1;
+
+    quadCtx.strokeStyle = "#e2e8f0";
+    quadCtx.lineWidth = 1;
+    var g, sp;
+    for (g = minWx; g <= maxWx; g += 1) {
+      sp = worldToQuadScreen(g, quad.camY);
+      quadCtx.beginPath();
+      quadCtx.moveTo(0, sp.y);
+      quadCtx.lineTo(QW, sp.y);
+      quadCtx.stroke();
+    }
+    for (g = minWy; g <= maxWy; g += 1) {
+      sp = worldToQuadScreen(quad.camX, g);
+      quadCtx.beginPath();
+      quadCtx.moveTo(sp.x, 0);
+      quadCtx.lineTo(sp.x, QH);
+      quadCtx.stroke();
+    }
+
+    /* World origin marker (0, 0) */
+    var orig = worldToQuadScreen(0, 0);
+    if (orig.x > -20 && orig.x < QW + 20 && orig.y > -20 && orig.y < QH + 20) {
+      quadCtx.strokeStyle = "#94a3b8";
+      quadCtx.lineWidth = 1.5;
+      quadCtx.beginPath();
+      quadCtx.moveTo(orig.x - 8, orig.y);
+      quadCtx.lineTo(orig.x + 8, orig.y);
+      quadCtx.moveTo(orig.x, orig.y - 8);
+      quadCtx.lineTo(orig.x, orig.y + 8);
+      quadCtx.stroke();
+      quadCtx.fillStyle = "#64748b";
+      quadCtx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      quadCtx.fillText("(0,0)", orig.x + 6, orig.y - 5);
+    }
+
+    /* Trail path */
+    if (quad.trail.length > 1) {
+      quadCtx.strokeStyle = "#2563eb";
+      quadCtx.lineWidth = 2.6;
+      quadCtx.lineJoin = "round";
+      quadCtx.lineCap = "round";
+      quadCtx.beginPath();
+      var t0 = worldToQuadScreen(quad.trail[0].x, quad.trail[0].y);
+      quadCtx.moveTo(t0.x, t0.y);
+      var k;
+      for (k = 1; k < quad.trail.length; k += 1) {
+        var tk = worldToQuadScreen(quad.trail[k].x, quad.trail[k].y);
+        quadCtx.lineTo(tk.x, tk.y);
+      }
+      quadCtx.stroke();
+    }
+
+    /* Quadruped glyph in top-down view */
+    var pos = worldToQuadScreen(quad.x, quad.y);
+    var moving = Math.abs(quad.cmdVx) > 0.005 || Math.abs(quad.cmdWz) > 0.005;
+    var amp = moving ? (4 + 7 * Math.min(1, Math.abs(quad.cmdVx) / 0.6 + Math.abs(quad.cmdWz) * 0.5)) : 0;
+    var swingA = Math.sin(quad.phase) * amp;
+    var swingB = -swingA;
+    var liftA = moving && Math.cos(quad.phase) > 0;
+    var liftB = moving && Math.cos(quad.phase) <= 0;
+
+    quadCtx.save();
+    quadCtx.translate(pos.x, pos.y);
+    quadCtx.rotate(-quad.yaw);
+
+    /* Four legs: FL+RR in phase A, FR+RL in phase B */
+    var legs = [
+      { lx: -17, ly: -19 + swingA, lift: liftA },
+      { lx:  17, ly: -19 + swingB, lift: liftB },
+      { lx: -17, ly:  19 + swingB, lift: liftB },
+      { lx:  17, ly:  19 + swingA, lift: liftA }
+    ];
+    var li;
+    for (li = 0; li < legs.length; li += 1) {
+      var lg = legs[li];
+      quadCtx.fillStyle = lg.lift ? "#0ea5e9" : "#334155";
+      quadCtx.strokeStyle = "#ffffff";
+      quadCtx.lineWidth = 1.5;
+      quadCtx.beginPath();
+      quadCtx.ellipse(lg.lx, lg.ly, lg.lift ? 6.5 : 5, lg.lift ? 9 : 7.5, 0, 0, Math.PI * 2);
+      quadCtx.fill();
+      quadCtx.stroke();
+    }
+
+    /* Body chassis */
+    quadCtx.fillStyle = "#1e293b";
+    quadCtx.strokeStyle = "#0f172a";
+    quadCtx.lineWidth = 2;
+    quadCtx.beginPath();
+    quadCtx.roundRect ? quadCtx.roundRect(-13, -24, 26, 48, 8) : quadCtx.rect(-13, -24, 26, 48);
+    quadCtx.fill();
+    quadCtx.stroke();
+
+    /* Head / front lidar visor */
+    quadCtx.fillStyle = "#38bdf8";
+    quadCtx.beginPath();
+    quadCtx.roundRect ? quadCtx.roundRect(-9, -22, 18, 9, 4) : quadCtx.rect(-9, -22, 18, 9);
+    quadCtx.fill();
+
+    /* Body frame axes: +X forward (red), +Y left (green) */
+    quadCtx.strokeStyle = "#dc2626";
+    quadCtx.lineWidth = 2;
+    quadCtx.beginPath();
+    quadCtx.moveTo(0, 0);
+    quadCtx.lineTo(0, -34);
+    quadCtx.stroke();
+    quadCtx.fillStyle = "#dc2626";
+    quadCtx.beginPath();
+    quadCtx.moveTo(0, -39);
+    quadCtx.lineTo(-4, -31);
+    quadCtx.lineTo(4, -31);
+    quadCtx.closePath();
+    quadCtx.fill();
+
+    quadCtx.strokeStyle = "#16a34a";
+    quadCtx.lineWidth = 2;
+    quadCtx.beginPath();
+    quadCtx.moveTo(0, 0);
+    quadCtx.lineTo(-26, 0);
+    quadCtx.stroke();
+    quadCtx.fillStyle = "#16a34a";
+    quadCtx.beginPath();
+    quadCtx.moveTo(-31, 0);
+    quadCtx.lineTo(-23, -4);
+    quadCtx.lineTo(-23, 4);
+    quadCtx.closePath();
+    quadCtx.fill();
+
+    quadCtx.restore();
+
+    /* Scale bar & axis badge */
+    quadCtx.fillStyle = "#0f172a";
+    quadCtx.fillRect(14, QH - 20, PX_PER_M, 3);
+    quadCtx.fillStyle = "#475569";
+    quadCtx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    quadCtx.fillText("1.0 m", 14, QH - 26);
+    quadCtx.fillText("pose: (" + quad.x.toFixed(1) + ", " + quad.y.toFixed(1) + ") m", 12, 20);
+  }
+
+  /* =========================================================
+     DEMO 3: NODE GRAPH + QoS + ROSBAG2 RECORDING
+     ========================================================= */
+  var qosPacketsLayer = document.getElementById("qos-packets");
+  var qosBestBtn = document.getElementById("qos-best-effort");
+  var qosRelBtn = document.getElementById("qos-reliable");
+  var qosRunBtn = document.getElementById("qos-run");
+  var qosResetBtn = document.getElementById("qos-reset");
+  var qosStatusEl = document.getElementById("qos-status");
+  var qosSentEl = document.getElementById("qos-sent");
+  var qosRecEl = document.getElementById("qos-rec");
+  var qosDropEl = document.getElementById("qos-drop");
+  var qosPctEl = document.getElementById("qos-pct");
+  var qosBarEl = document.getElementById("qos-bar");
+  var qosRunNoteEl = document.getElementById("qos-run-note");
+  var qosDetailEl = document.getElementById("qos-node-detail");
+  var svgBagCounter = document.getElementById("svg-bag-counter");
+  var svgEdgeCamBag = document.getElementById("edge-cam-bag");
+  var svgQosEdgeLabel = document.getElementById("svg-qos-edge-label");
+
+  var TOTAL_FRAMES = 115;
+  /* Illustrative pattern of 16 surviving frames out of 115 (real run: 115 frames at 10 Hz = 11.5 s) */
+  var SURVIVING_SET = {
+    1: true, 2: true, 3: true, 12: true, 19: true, 28: true, 35: true, 42: true,
+    50: true, 59: true, 68: true, 75: true, 84: true, 93: true, 102: true, 111: true
+  };
+
+  var NODE_INFO = {
+    lidar_driver: {
+      title: "lidar_driver",
+      pubs: ["/points (sensor_msgs/PointCloud2, 10 Hz)"],
+      subs: ["none"],
+      notes: "Publishes moderate-size LiDAR scans at 10 Hz. Feeds both ApproximateTimeSynchronizer and rosbag2."
+    },
+    camera_driver: {
+      title: "camera_driver",
+      pubs: ["/camera/image_raw (sensor_msgs/Image, 10 Hz)"],
+      subs: ["none"],
+      notes: "Publishes large uncompressed image frames at 10 Hz. Under Best-Effort QoS, packets are sent with no retransmission."
+    },
+    sync_node: {
+      title: "sync_node",
+      pubs: ["/synced_summary (paired timestamps, 10 Hz)"],
+      subs: ["/points (10 Hz)", "/camera/image_raw (10 Hz)"],
+      notes: "Runs ROS 2 message_filters ApproximateTimeSynchronizer to match LiDAR scans and camera frames by header stamp."
+    },
+    rosbag2_recorder: {
+      title: "rosbag2_recorder",
+      pubs: ["none (writes bag storage to disk)"],
+      subs: ["/points (10 Hz)", "/camera/image_raw (10 Hz)", "/synced_summary"],
+      notes: "Likely cause of loss: disk serialization lags behind raw image bursts, overflowing best-effort buffers. With Best-Effort QoS it recorded only 16/115 frames; with Reliable QoS it recorded 115/115."
+    }
+  };
+
+  var qosState = {
+    mode: "best-effort",
+    selectedNode: "camera_driver",
+    recording: false,
+    sent: 0,
+    recorded: 0,
+    dropped: 0,
+    emitAccum: 0,
+    ambientAccum: 0,
+    packets: []
+  };
+
+  var SVG_NS = qosPacketsLayer.namespaceURI;
+  var edgeEls = {
+    lidarSync: document.getElementById("edge-lidar-sync"),
+    camSync: document.getElementById("edge-cam-sync"),
+    lidarBag: document.getElementById("edge-lidar-bag"),
+    camBag: document.getElementById("edge-cam-bag"),
+    syncBag: document.getElementById("edge-sync-bag")
+  };
+
+  function selectQosNode(name){
+    qosState.selectedNode = name;
+    var info = NODE_INFO[name];
+    if (!info) { return; }
+    qosDetailEl.innerHTML =
+      "<div><strong>Node:</strong> <code>" + info.title + "</code></div>" +
+      "<div><strong>Publishes:</strong> " + info.pubs.map(function(t){ return "<code>" + t + "</code>"; }).join(", ") + "</div>" +
+      "<div><strong>Subscribes:</strong> " + info.subs.map(function(t){ return "<code>" + t + "</code>"; }).join(", ") + "</div>" +
+      "<div style=\"margin-top:5px;color:#475569;\">" + info.notes + "</div>";
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-node-tab]"), function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-node-tab") === name ? "true" : "false");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".r2-svg-node"), function(g){
+      var rect = g.querySelector("rect");
+      if (!rect) { return; }
+      var isSel = g.getAttribute("data-node") === name;
+      rect.setAttribute("stroke-width", isSel ? "3.5" : "2");
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".r2-svg-node"), function(g){
+    var nodeName = g.getAttribute("data-node");
+    g.addEventListener("click", function(){ selectQosNode(nodeName); });
+    g.addEventListener("keydown", function(ev){
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        selectQosNode(nodeName);
+      }
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-node-tab]"), function(b){
+    b.addEventListener("click", function(){ selectQosNode(b.getAttribute("data-node-tab")); });
+  });
+
+  function clearQosPackets(){
+    var i;
+    for (i = 0; i < qosState.packets.length; i += 1) {
+      if (qosState.packets[i].el && qosState.packets[i].el.parentNode) {
+        qosState.packets[i].el.parentNode.removeChild(qosState.packets[i].el);
+      }
+    }
+    qosState.packets = [];
+  }
+
+  function updateQosReadout(){
+    qosSentEl.textContent = qosState.sent + " / " + TOTAL_FRAMES;
+    qosRecEl.textContent = qosState.recorded + " / " + TOTAL_FRAMES;
+    qosDropEl.textContent = String(qosState.dropped);
+    var pct = qosState.sent > 0 ? Math.round((qosState.recorded / qosState.sent) * 100) : 0;
+    qosPctEl.textContent = pct + "%";
+    svgBagCounter.textContent = "bag: " + qosState.recorded + " / " + TOTAL_FRAMES;
+
+    var fillPct = Math.round((qosState.recorded / TOTAL_FRAMES) * 100);
+    qosBarEl.style.width = fillPct + "%";
+    qosBarEl.className = "r2-progress-fill " + (qosState.mode === "reliable" ? "r2-progress-fill-ok" : "r2-progress-fill-err");
+
+    if (qosState.recording) {
+      updateLiveRegion(qosStatusEl, "Recording (" + qosState.mode + ")...", "r2-badge r2-badge-info");
+    } else if (qosState.sent === TOTAL_FRAMES) {
+      if (qosState.mode === "best-effort") {
+        updateLiveRegion(qosStatusEl, "Replayed bug: 16/115 recorded", "r2-badge r2-badge-err");
+        updateLiveRegion(qosRunNoteEl, "Illustrative pattern, sped up (real run: 115 frames at 10 Hz = 11.5 s): Best-Effort QoS recorded only 16/115 image frames (99 dropped). Switch to Reliable and run again.");
+      } else {
+        updateLiveRegion(qosStatusEl, "Complete: 115/115 recorded", "r2-badge r2-badge-ok");
+        updateLiveRegion(qosRunNoteEl, "Reliable QoS delivered all 115/115 image frames to rosbag2 with 0 drops in this run (subject to history depth and resource limits).");
+      }
+    } else {
+      updateLiveRegion(
+        qosStatusEl,
+        qosState.mode === "reliable" ? "Reliable selected" : "Best-Effort selected",
+        qosState.mode === "reliable" ? "r2-badge r2-badge-ok" : "r2-badge r2-badge-warn"
+      );
+      updateLiveRegion(qosRunNoteEl, "Click Record 115 frames to replay the real bug (Best-Effort) or verify full capture (Reliable).");
+    }
+  }
+
+  function setQosMode(mode){
+    qosState.mode = mode;
+    qosState.recording = false;
+    qosState.sent = 0;
+    qosState.recorded = 0;
+    qosState.dropped = 0;
+    clearQosPackets();
+
+    var isRel = mode === "reliable";
+    qosBestBtn.setAttribute("aria-pressed", isRel ? "false" : "true");
+    qosRelBtn.setAttribute("aria-pressed", isRel ? "true" : "false");
+    svgEdgeCamBag.setAttribute("stroke", isRel ? "#15803d" : "#b91c1c");
+    svgEdgeCamBag.setAttribute("marker-end", isRel ? "url(#r2-arr-green)" : "url(#r2-arr-red)");
+    svgQosEdgeLabel.setAttribute("fill", isRel ? "#15803d" : "#b91c1c");
+    svgQosEdgeLabel.textContent = isRel ? "/camera/image_raw (10 Hz \u00b7 RELIABLE)" : "/camera/image_raw (10 Hz \u00b7 BEST-EFFORT)";
+    updateQosReadout();
+  }
+
+  qosBestBtn.addEventListener("click", function(){ setQosMode("best-effort"); });
+  qosRelBtn.addEventListener("click", function(){ setQosMode("reliable"); });
+  qosResetBtn.addEventListener("click", function(){ setQosMode(qosState.mode); });
+
+  function spawnPacket(edgeKey, color, radius, willDrop){
+    if (qosState.packets.length > 42) { return; }
+    var pathEl = edgeEls[edgeKey];
+    if (!pathEl) { return; }
+    var el = document.createElementNS(SVG_NS, "circle");
+    el.setAttribute("r", String(radius));
+    el.setAttribute("fill", color);
+    el.setAttribute("stroke", "#ffffff");
+    el.setAttribute("stroke-width", "1.2");
+    qosPacketsLayer.appendChild(el);
+    qosState.packets.push({
+      path: pathEl,
+      totalLen: pathEl.getTotalLength(),
+      t: 0,
+      speed: willDrop ? 1.55 : 1.25,
+      willDrop: !!willDrop,
+      dropAt: 0.62,
+      fade: 0,
+      el: el
+    });
+  }
+
+  qosRunBtn.addEventListener("click", function(){
+    qosState.sent = 0;
+    qosState.recorded = 0;
+    qosState.dropped = 0;
+    qosState.emitAccum = 0;
+    clearQosPackets();
+
+    if (prefersReducedMotion) {
+      qosState.sent = TOTAL_FRAMES;
+      if (qosState.mode === "reliable") {
+        qosState.recorded = TOTAL_FRAMES;
+        qosState.dropped = 0;
+      } else {
+        qosState.recorded = 16;
+        qosState.dropped = TOTAL_FRAMES - 16;
+      }
+      qosState.recording = false;
+      updateQosReadout();
+      return;
+    }
+
+    qosState.recording = true;
+    updateQosReadout();
+  });
+
+  function updateQos(dt){
+    if (qosState.recording) {
+      qosState.emitAccum += dt;
+      var frameInterval = 0.032;
+      while (qosState.emitAccum >= frameInterval && qosState.sent < TOTAL_FRAMES) {
+        qosState.emitAccum -= frameInterval;
+        qosState.sent += 1;
+        var survived = qosState.mode === "reliable" || !!SURVIVING_SET[qosState.sent];
+        if (survived) {
+          qosState.recorded += 1;
+        } else {
+          qosState.dropped += 1;
+        }
+        /* Spawn visual packets on key frames so the SVG stays legible */
+        if (qosState.sent % 3 === 1 || survived) {
+          spawnPacket("camBag", survived ? "#15803d" : "#dc2626", 6, !survived);
+        }
+        if (qosState.sent % 5 === 1) {
+          spawnPacket("lidarBag", "#1d4ed8", 4, false);
+          spawnPacket("lidarSync", "#1d4ed8", 3.5, false);
+          spawnPacket("camSync", "#b45309", 4.5, false);
+          spawnPacket("syncBag", "#0f766e", 4, false);
+        }
+      }
+      if (qosState.sent >= TOTAL_FRAMES) {
+        qosState.recording = false;
+      }
+      updateQosReadout();
+    } else if (!prefersReducedMotion) {
+      qosState.ambientAccum += dt;
+      if (qosState.ambientAccum >= 0.65) {
+        qosState.ambientAccum = 0;
+        spawnPacket("lidarSync", "#1d4ed8", 3.5, false);
+        spawnPacket("camSync", "#b45309", 4.5, false);
+        spawnPacket("lidarBag", "#1d4ed8", 3.5, false);
+        spawnPacket("syncBag", "#0f766e", 3.5, false);
+        spawnPacket("camBag", qosState.mode === "reliable" ? "#15803d" : "#dc2626", 5.5, qosState.mode !== "reliable");
+      }
+    }
+
+    var i;
+    for (i = qosState.packets.length - 1; i >= 0; i -= 1) {
+      var pk = qosState.packets[i];
+      if (pk.willDrop && pk.t >= pk.dropAt) {
+        pk.fade += dt * 3.8;
+        var ptDrop = pk.path.getPointAtLength(pk.dropAt * pk.totalLen);
+        pk.el.setAttribute("cx", ptDrop.x.toFixed(1));
+        pk.el.setAttribute("cy", (ptDrop.y + pk.fade * 14).toFixed(1));
+        pk.el.setAttribute("opacity", Math.max(0, 1 - pk.fade).toFixed(2));
+        if (pk.fade >= 1) {
+          if (pk.el.parentNode) { pk.el.parentNode.removeChild(pk.el); }
+          qosState.packets.splice(i, 1);
+        }
+      } else {
+        pk.t += dt * pk.speed;
+        if (pk.t >= 1) {
+          if (pk.el.parentNode) { pk.el.parentNode.removeChild(pk.el); }
+          qosState.packets.splice(i, 1);
+        } else {
+          var pt = pk.path.getPointAtLength(pk.t * pk.totalLen);
+          pk.el.setAttribute("cx", pt.x.toFixed(1));
+          pk.el.setAttribute("cy", pt.y.toFixed(1));
+        }
+      }
+    }
+  }
+
+  /* =========================================================
+     MASTER ANIMATION LOOP (PAUSES WHEN TAB HIDDEN)
+     ========================================================= */
+  var rafId = null;
+  var lastTs = 0;
+
+  function tick(ts){
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+    if (!lastTs) { lastTs = ts; }
+    var dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+    lastTs = ts;
+
+    /* Demo 1: live DLS iterations */
+    if (!ikState.converged || ikState.dirty) {
+      var steps = prefersReducedMotion ? 240 : 4;
+      var s;
+      for (s = 0; s < steps && !ikState.converged; s += 1) {
+        ikStepDLS();
+      }
+      ikState.dirty = false;
+      renderIk();
+    }
+
+    /* Demo 2: quadruped kinematics & 10 Hz /cmd_vel simulated stream */
+    if (!prefersReducedMotion) {
+      updateQuad(dt);
+      renderQuad();
+    }
+
+    /* Demo 3: QoS node graph packets & recording replay */
+    updateQos(dt);
+
+    rafId = window.requestAnimationFrame(tick);
+  }
+
+  function startLoop(){
+    if (rafId !== null || document.hidden) { return; }
+    lastTs = 0;
+    rafId = window.requestAnimationFrame(tick);
+  }
+
+  if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
+    reducedMotionQuery.addEventListener("change", function(e){
+      prefersReducedMotion = !!e.matches;
+      if (prefersReducedMotion) {
+        clearQosPackets();
+      }
+      syncQuadUI();
+      renderQuad();
+    });
+  }
+
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden) {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    } else {
+      startLoop();
+    }
+  });
+
+  /* Initial setup */
+  setIkTarget(250, 240);
+  var initK;
+  for (initK = 0; initK < 240 && !ikState.converged; initK += 1) {
+    ikStepDLS();
+  }
+  ikState.dirty = false;
+  renderIk();
+  syncQuadUI();
+  pushTwistMessage();
+  renderQuad();
+  selectQosNode("camera_driver");
+  setQosMode("best-effort");
+  startLoop();
+})();
+</script>
