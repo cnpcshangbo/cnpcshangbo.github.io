@@ -492,6 +492,19 @@ toc: false
 .r2-footer p{margin:0 0 8px;}
 .r2-footer p:last-child{margin:0;}
 .r2-footer a{color:var(--r2-blue);font-weight:600;}
+
+.r2-car-viewer{margin:0 0 18px;}
+#car-canvas{box-sizing:border-box;width:100%;height:auto;display:block;border:1px solid var(--r2-border);border-radius:10px;background:#f8fafc;touch-action:pan-y;cursor:grab;}
+#car-canvas:focus-visible{outline:3px solid var(--r2-blue);outline-offset:2px;}
+.r2-car-status{margin:8px 0 0;font-size:0.86rem;color:var(--r2-muted);}
+.r2-car-controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0 0;font-size:0.88rem;}
+.r2-car-controls input[type="range"]{vertical-align:middle;}
+.r2-car-legend{margin:8px 0 0;font-size:0.84rem;color:var(--r2-muted);}
+.r2-table-wrap{overflow-x:auto;margin:0 0 16px;}
+.r2-table{border-collapse:collapse;width:100%;font-size:0.88rem;}
+.r2-table th,.r2-table td{border:1px solid var(--r2-border);padding:7px 9px;text-align:left;vertical-align:top;}
+.r2-table thead th{background:var(--r2-bg);}
+#car-hardware h3{margin:18px 0 8px;font-size:1.05rem;}
 @media (max-width:760px){
   .r2-section{padding:14px;}
   .r2-grid{grid-template-columns:minmax(0,1fr);}
@@ -517,6 +530,7 @@ toc: false
     <a href="#demo-ik">1. Damped Least-Squares IK</a>
     <a href="#demo-quadruped">2. Quadruped /cmd_vel</a>
     <a href="#demo-qos">3. Node Graph &amp; QoS</a>
+    <a href="#car-hardware">4. 3D-printed car (design draft)</a>
   </nav>
 
   <!-- DEMO 1: IK ARM -->
@@ -855,6 +869,112 @@ toc: false
       </div>
       <p class="r2-quiz-fb" aria-live="polite"></p>
     </div>
+  </section>
+
+  <!-- CAR HARDWARE: A1 MINI SPLIT CHASSIS -->
+  <section id="car-hardware" class="r2-section" aria-labelledby="heading-car">
+    <p class="r2-kicker">Hardware design draft</p>
+    <div class="r2-sec-head">
+      <h2 id="heading-car">3D-printed ROS 2 car, A1 mini edition (two-half split chassis)</h2>
+      <span class="r2-badge r2-badge-warn">Design draft &mdash; not printed, not tested</span>
+    </div>
+    <p class="r2-lead">
+      The differential-drive teaching car from the course syllabus, redesigned so every printed part fits a
+      Bambu Lab A1 mini (180&nbsp;mm bed, each part &le;175&nbsp;mm). The original one-piece chassis is
+      190&times;150&nbsp;mm; instead of shortening it (which would crowd the battery tray, Pi and caster into
+      each other), this edition splits the plate at x=8&nbsp;mm, under the Pi, and joins the halves underneath
+      with three lengthened longitudinal splice plates, each clamped across the seam by two M3 bolts
+      per half in zigzag rows: six bolts in each half, clamping three plates that cross the seam. Axle, motor saddle, Pi hole and battery tray coordinates are unchanged, but the
+      seam is not the only change: cable slots moved, the caster hole pattern widened, unused Pi Zero plate
+      holes and corner holes were removed, and the buck/switch/clip mounts are new. Seam stiffness is
+      <strong>unmeasured</strong>.
+    </p>
+    <div class="r2-banner" role="note">
+      <strong>Honesty note:</strong> design draft, <strong>not printed, not assembled, not tested &mdash;
+      do not buy parts yet.</strong> What is verified is geometry only: every printed STL is watertight,
+      a single connected body, binary format, fits the bed, and has script-checked bed-contact
+      area in its documented print orientation; a boolean interference check over the
+      assembly (printed parts, simplified non-printed &ldquo;ghost&rdquo; solids, fastener solids with
+      hex nuts modelled across corners, vertical insertion paths for the switch and caster screws,
+      zip-tie loop paths, a motor-strap vertical insertion sweep, plus caster-shim and Pi&nbsp;4/5
+      board-outline scenarios; overlaps reported above a 0.1&nbsp;mm&sup3; threshold) found no unexpected
+      overlaps; the logs are published as
+      <a href="/assets/research/ros2-practice/car-ros2/verify.txt">verify.txt</a> (watertight / single-body /
+      binary / bed-contact) and
+      <a href="/assets/research/ros2-practice/car-ros2/interference_log.txt">interference_log.txt</a> (interference).
+      That check cannot prove the car assembles: print tolerances, seam stiffness, real part sizes and
+      GPIO behaviour are all unmeasured. Non-printed part sizes (N20 motors, 65&nbsp;mm wheels, ball
+      caster, 2S battery, TB6612, buck module, switch) are <strong>assumptions</strong> listed in the
+      README; measure the real parts before printing a final set. The modelled N20 motor is a
+      placeholder (44&nbsp;mm inboard length): at least one common encoder N20 (Pololu drawing:
+      32.5&nbsp;mm maximum total, 13.6&nbsp;mm wide encoder, 9&ndash;10&nbsp;mm shaft protrusion) does not fit
+      this saddle and strap, so redesign around the chosen, measured motor before printing.
+    </div>
+
+    <div class="r2-car-viewer">
+      <canvas id="car-canvas" width="920" height="560" tabindex="0" role="img" aria-label="Interactive 3D assembly viewer of the split-chassis car. Drag to rotate, pinch or Ctrl-scroll to zoom, arrow keys rotate and plus/minus keys zoom when focused."><img src="/assets/research/ros2-practice/car-ros2/assembly_render.png" alt="Rendered assembly of the split-chassis car" style="max-width:100%;height:auto"></canvas>
+      <p id="car-viewer-status" class="r2-car-status" aria-live="polite">Loading assembly parts&hellip;</p>
+      <div class="r2-car-controls">
+        <label>Explode <input id="car-explode" type="range" min="0" max="100" value="0"></label>
+        <label><input id="car-ghost" type="checkbox" checked> Show non-printed parts (gray)</label>
+        <label><input id="car-spin" type="checkbox"> Auto-rotate</label>
+        <button type="button" id="car-tilt-up" class="r2-btn">Tilt up</button>
+        <button type="button" id="car-tilt-down" class="r2-btn">Tilt down</button>
+        <button type="button" id="car-reset" class="r2-btn">Reset view</button>
+      </div>
+      <p class="r2-car-legend">Blue = printed parts &middot; orange = splice plates under the seam &middot;
+        gold = motor straps / Pi Zero adapter / cable clips &middot; gray = non-printed parts at assumed sizes.
+        Drag to rotate, pinch or Ctrl-scroll to zoom (page scroll is not trapped).</p>
+      <img id="car-fallback" loading="lazy" src="/assets/research/ros2-practice/car-ros2/assembly_render.png" alt="Rendered assembly of the split-chassis car" style="max-width:100%;height:auto;display:none">
+      <noscript><img src="/assets/research/ros2-practice/car-ros2/assembly_render.png" alt="Rendered assembly of the split-chassis car" style="max-width:100%;height:auto"></noscript>
+    </div>
+
+    <h3>Key dimensions</h3>
+    <div class="r2-table-wrap">
+      <table class="r2-table">
+        <tbody>
+          <tr><th>Assembled plate</th><td>190 &times; 150 &times; 4 mm (rear half 102.9 mm + front half 86.9 mm, 0.2 mm seam gap)</td></tr>
+          <tr><th>Drive</th><td>N20 encoder motors, placeholder size (shaft must protrude &ge;12 mm past the gearbox: 5 mm gap + 5 mm hub engagement + 2 mm margin), 65 mm wheels, track 160 mm, axle x=&minus;30 mm, shaft height 18 mm; ground clearance 14.5 mm at the bare plate, 11.5 mm under the splice plates, 8.5 mm at the splice screw tips, 7.0 mm at the rear buck screw tip (lowest point)</td></tr>
+          <tr><th>Compute</th><td>Raspberry Pi Zero 2 W on a printed adapter over the Pi 4/5 standoffs (holes 58&times;23 on 58&times;49). Pi 4/5 hole pattern is provided and board-outline clearance checked, but ports/cables are not; direct mounting spans the seam and would feed seam bending into the PCB, so it is not recommended until seam stiffness is measured</td></tr>
+          <tr><th>Power</th><td>2S 18650 pack (assumed 37&times;70&times;19 mm, protected pack with BMS) in rear tray, printed retainer bridge, switch/fuse mount on front deck; 3 A time-delay fuse in the battery positive lead as a starting rating, ideally close to the pack rather than at the nose (see README battery safety)</td></tr>
+          <tr><th>Filament</th><td>About 129 g PLA for the full printed set (rough estimate from solid volume; slice for real numbers)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Print list (A1 mini, PLA unless noted)</h3>
+    <div class="r2-table-wrap">
+      <table class="r2-table">
+        <thead><tr><th>Part</th><th>Qty</th><th>Bounding box (mm)</th><th>Orientation / support</th><th>STL</th></tr></thead>
+        <tbody>
+          <tr><td>chassis_rear</td><td>1</td><td>102.9&times;150&times;32</td><td>Bottom down, no support</td><td><a href="/assets/research/ros2-practice/car-ros2/stl/chassis_rear.stl">chassis_rear.stl</a></td></tr>
+          <tr><td>chassis_front</td><td>1</td><td>86.9&times;150&times;12</td><td>Bottom down, no support</td><td><a href="/assets/research/ros2-practice/car-ros2/stl/chassis_front.stl">chassis_front.stl</a></td></tr>
+          <tr><td>splice_side_left / right</td><td>1+1</td><td>68&times;31&times;3</td><td>Flat, no support (PETG preferred); zip-tie channel notch at rear edge, two bolts per half</td><td><a href="/assets/research/ros2-practice/car-ros2/stl/splice_side_left.stl">splice_side_left.stl</a> / <a href="/assets/research/ros2-practice/car-ros2/stl/splice_side_right.stl">splice_side_right.stl</a></td></tr>
+          <tr><td>splice_center</td><td>1</td><td>68&times;18&times;3</td><td>Flat, no support (PETG preferred); two bolts per half</td><td><a href="/assets/research/ros2-practice/car-ros2/stl/splice_center.stl">splice_center.stl</a></td></tr>
+          <tr><td>pi_zero_adapter</td><td>1</td><td>75&times;56&times;5.5</td><td>Flat, bosses up, no support; Pi Zero shifted +6 mm forward so its nuts clear the caster screw heads</td><td><a href="/assets/research/ros2-practice/car-ros2/stl/pi_zero_adapter.stl">pi_zero_adapter.stl</a></td></tr>
+          <tr><td>buck_mount</td><td>1</td><td>68&times;36&times;7.5</td><td>Plate face down, rails/end stops up, no support and no bridges; module rests on the flat tray plate, screws and zip slots outside its footprint</td><td><a href="/assets/research/ros2-practice/car-ros2/stl/buck_mount.stl">buck_mount.stl</a></td></tr>
+          <tr><td>battery_retainer</td><td>1</td><td>16&times;100&times;23</td><td>On its side, bridge profile flat (rotate 90&deg; about Y); held by one long zip tie looping under the deck between the foot slots</td><td><a href="/assets/research/ros2-practice/car-ros2/stl/battery_retainer.stl">battery_retainer.stl</a></td></tr>
+          <tr><td>switch_fuse_mount</td><td>1</td><td>23.5&times;53&times;30.5</td><td>Full-length foot rails/base down, side panel up, support under the base bridge recommended (brim recommended; ear tabs boss-supported at their screws); rocker body inboard of panel, fuse barrel in tunnel with zip tie, four screws insert vertically from above; drive the mount screws before inserting the switch (seated heads clear the body by 2.0 mm, driver path grazes its corner)</td><td><a href="/assets/research/ros2-practice/car-ros2/stl/switch_fuse_mount.stl">switch_fuse_mount.stl</a></td></tr>
+          <tr><td>motor_strap_left / right</td><td>1+1</td><td>60&times;28.5&times;16.5</td><td>Flip: flush top face down (bar, arms and squared cap top coplanar), ribs and open-bottom U cap up (mirrored pair); cap drops over the motor can from above and only surrounds it (0.4 mm radial gap, bar clamps the gearbox) &mdash; not a positive axial stop, zip-tie tension holds it</td><td><a href="/assets/research/ros2-practice/car-ros2/stl/motor_strap_left.stl">motor_strap_left.stl</a> / <a href="/assets/research/ros2-practice/car-ros2/stl/motor_strap_right.stl">motor_strap_right.stl</a></td></tr>
+          <tr><td>caster_shim</td><td>0&ndash;1</td><td>40&times;40&times;3</td><td>Flat; fit only if caster drop exceeds 18.5 mm (a shorter drop cannot be shimmed &mdash; choose another caster)</td><td><a href="/assets/research/ros2-practice/car-ros2/stl/caster_shim.stl">caster_shim.stl</a></td></tr>
+          <tr><td>cable_clip</td><td>3</td><td>28&times;16&times;10</td><td>Flat, arch up, 7 mm bridge; offset screw tab; rear cables turn inboard at x&asymp;&minus;54 and pass over the strap bar with the cable underside above about z=29 (straight forward at y=&plusmn;61 hits the motor saddle at x=&minus;47)</td><td><a href="/assets/research/ros2-practice/car-ros2/stl/cable_clip.stl">cable_clip.stl</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Parametric source: <a href="/assets/research/ros2-practice/car-ros2/chassis_a1mini.scad">chassis_a1mini.scad</a>
+      (OpenSCAD, one <code>part=</code> selector for every printed and ghost part) &middot;
+      <a href="/assets/research/ros2-practice/car-ros2/README.md">README (English)</a> with assembly order,
+      fastener list, assumed-size table and the unmeasured-tolerance list &middot;
+      scripts: <a href="/assets/research/ros2-practice/car-ros2/export_stl.sh">export_stl.sh</a>,
+      <a href="/assets/research/ros2-practice/car-ros2/verify_a1mini.py">verify_a1mini.py</a>,
+      <a href="/assets/research/ros2-practice/car-ros2/check_interference.py">check_interference.py</a>,
+      logs: <a href="/assets/research/ros2-practice/car-ros2/verify.txt">verify.txt</a>,
+      <a href="/assets/research/ros2-practice/car-ros2/interference_log.txt">interference_log.txt</a> &middot;
+      static render: <a href="/assets/research/ros2-practice/car-ros2/assembly_render.png">assembly_render.png</a>.
+      Suggested settings (unmeasured): 0.2 mm layers, 3 walls, 25% infill; splice plates and straps
+      4 walls, 40% infill.
+    </p>
   </section>
 
   <footer class="r2-footer">
@@ -2004,5 +2124,281 @@ toc: false
   selectQosNode("camera_driver");
   setQosMode("best-effort");
   startLoop();
+})();
+</script>
+<script>
+(function() {
+  "use strict";
+  /* Self-contained STL assembly viewer: no external libraries.
+     Painter's-algorithm canvas renderer over the same STL files
+     offered for download. If fetching fails, the tables and the
+     static render link below still carry the information. */
+  var BASE = "/assets/research/ros2-practice/car-ros2/";
+  var PARTS = [
+    { f: "stl/chassis_rear.stl", c: [59, 130, 196], e: [-38, 0, 0], g: 0 },
+    { f: "stl/chassis_front.stl", c: [90, 150, 214], e: [38, 0, 0], g: 0 },
+    { f: "stl/splice_side_left.stl", c: [224, 123, 36], e: [0, 26, -34], g: 0 },
+    { f: "stl/splice_side_right.stl", c: [224, 123, 36], e: [0, -26, -34], g: 0 },
+    { f: "stl/splice_center.stl", c: [224, 123, 36], e: [0, 0, -44], g: 0 },
+    { f: "stl/cable_clip.stl", c: [217, 165, 20], e: [-14, 22, 20], g: 0, t: [-79, 61, 4] },
+    { f: "stl/cable_clip.stl", c: [217, 165, 20], e: [-14, -22, 20], g: 0, t: [-79, -61, 4] },
+    { f: "stl/cable_clip.stl", c: [217, 165, 20], e: [16, 22, 20], g: 0, t: [54, 62, 4] },
+    { f: "stl/pi_zero_adapter.stl", c: [217, 165, 20], e: [0, 0, 30], g: 0 },
+    { f: "stl/buck_mount.stl", c: [59, 130, 196], e: [0, -30, 18], g: 0 },
+    { f: "stl/battery_retainer.stl", c: [59, 130, 196], e: [-16, 0, 34], g: 0 },
+    { f: "stl/switch_fuse_mount.stl", c: [59, 130, 196], e: [26, -22, 18], g: 0 },
+    { f: "stl/motor_strap_left.stl", c: [217, 165, 20], e: [0, 20, 26], g: 0, t: [-30, 49, 23] },
+    { f: "stl/motor_strap_right.stl", c: [217, 165, 20], e: [0, -20, 26], g: 0, t: [-30, -49, 23] },
+    { f: "ghost/ghost_pi_zero.stl", c: [154, 163, 173], e: [0, 0, 52], g: 1 },
+    { f: "ghost/ghost_battery.stl", c: [154, 163, 173], e: [-16, 0, 16], g: 1 },
+    { f: "ghost/ghost_caster.stl", c: [154, 163, 173], e: [30, 0, -16], g: 1 },
+    { f: "ghost/ghost_tb6612.stl", c: [154, 163, 173], e: [0, 0, 26], g: 1 },
+    { f: "ghost/ghost_buck.stl", c: [154, 163, 173], e: [0, -30, 38], g: 1 },
+    { f: "ghost/ghost_switch.stl", c: [154, 163, 173], e: [26, -26, 30], g: 1 },
+    { f: "ghost/ghost_fuse.stl", c: [154, 163, 173], e: [26, -26, 44], g: 1 },
+    { f: "ghost/ghost_motor_left.stl", c: [154, 163, 173], e: [0, 34, 8], g: 1 },
+    { f: "ghost/ghost_motor_right.stl", c: [154, 163, 173], e: [0, -34, 8], g: 1 },
+    { f: "ghost/ghost_wheel_left.stl", c: [120, 130, 140], e: [0, 58, 8], g: 1 },
+    { f: "ghost/ghost_wheel_right.stl", c: [120, 130, 140], e: [0, -58, 8], g: 1 }
+  ];
+  var canvas = document.getElementById("car-canvas");
+  var status = document.getElementById("car-viewer-status");
+  var fallback = document.getElementById("car-fallback");
+  function showFallback(msg) {
+    if (canvas) { canvas.style.display = "none"; }
+    var controls = document.querySelector(".r2-car-controls");
+    if (controls) { controls.style.display = "none"; }
+    var legend = document.querySelector(".r2-car-legend");
+    if (legend) { legend.style.display = "none"; }
+    if (fallback) { fallback.style.display = "block"; }
+    if (status) { status.textContent = msg; }
+  }
+  if (!canvas || !canvas.getContext) {
+    showFallback("3D viewer unsupported in this browser; static render shown, print list below.");
+    return;
+  }
+  var ctx = canvas.getContext("2d");
+  var az = -0.9, el = 0.62, zoom = 1.0, explode = 0, showGhost = true, spin = false;
+  var loaded = [];
+
+  function parseBinarySTL(buf) {
+    var dv = new DataView(buf);
+    if (buf.byteLength < 84) { return null; }
+    var n = dv.getUint32(80, true);
+    if (84 + 50 * n !== buf.byteLength) { return null; }
+    var tris = new Float32Array(n * 9);
+    for (var i = 0; i < n; i++) {
+      var o = 84 + 50 * i + 12;
+      for (var k = 0; k < 9; k++) { tris[i * 9 + k] = dv.getFloat32(o + 4 * k, true); }
+    }
+    return tris;
+  }
+
+  var drawQueued = false;
+  function requestDraw() {
+    if (drawQueued) { return; }
+    drawQueued = true;
+    window.requestAnimationFrame(function() { drawQueued = false; draw(); });
+  }
+  function draw() {
+    var W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(0, 0, W, H);
+    if (!loaded.length) { return; }
+    var ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
+    var scale = Math.min(W, H) / 255 * zoom;
+    var cx = W / 2, cy = H / 2 + 10;
+    var items = [];
+    for (var p = 0; p < loaded.length; p++) {
+      var part = loaded[p];
+      if (part.g && !showGhost) { continue; }
+      var tris = part.tris, ex = part.e[0] * explode, ey = part.e[1] * explode, ez = part.e[2] * explode;
+      var tx = part.t ? part.t[0] : 0, ty = part.t ? part.t[1] : 0, tz = part.t ? part.t[2] : 0;
+      for (var i = 0; i < tris.length; i += 9) {
+        var pts = [], depth = 0;
+        for (var v = 0; v < 3; v++) {
+          var x = tris[i + v * 3] + tx + ex;
+          var y = tris[i + v * 3 + 1] + ty + ey;
+          var z = tris[i + v * 3 + 2] + tz + ez - 14;
+          var xr = x * ca - y * sa;
+          var yr = x * sa + y * ca;
+          var zr = z * ce + yr * se;
+          var dr = z * se - yr * ce;
+          pts.push([cx + xr * scale, cy - zr * scale]);
+          depth += dr;
+        }
+        var ax = tris[i + 3] - tris[i], ay = tris[i + 4] - tris[i + 1], azz = tris[i + 5] - tris[i + 2];
+        var bx = tris[i + 6] - tris[i], by = tris[i + 7] - tris[i + 1], bz = tris[i + 8] - tris[i + 2];
+        var nx = ay * bz - azz * by, ny = azz * bx - ax * bz, nz = ax * by - ay * bx;
+        var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+        var shade = 0.45 + 0.55 * Math.abs((nx * 0.4 + ny * 0.3 + nz * 0.85) / nl);
+        items.push({ pts: pts, d: depth / 3, c: part.c, s: shade, g: part.g });
+      }
+    }
+    items.sort(function(a, b) { return a.d - b.d; });
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      ctx.beginPath();
+      ctx.moveTo(it.pts[0][0], it.pts[0][1]);
+      ctx.lineTo(it.pts[1][0], it.pts[1][1]);
+      ctx.lineTo(it.pts[2][0], it.pts[2][1]);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(" + Math.round(it.c[0] * it.s) + "," + Math.round(it.c[1] * it.s) + "," +
+        Math.round(it.c[2] * it.s) + "," + (it.g ? 0.55 : 1) + ")";
+      ctx.fill();
+    }
+  }
+
+  function fitCanvas() {
+    var w = canvas.clientWidth || 920;
+    canvas.width = Math.round(w * (window.devicePixelRatio || 1));
+    canvas.height = Math.round(canvas.width * 0.61);
+    requestDraw();
+  }
+
+  var loadStarted = false;
+  function loadParts() {
+    if (loadStarted) { return; }
+    loadStarted = true;
+    var pending = PARTS.length, failed = 0;
+    var cache = {};
+    PARTS.forEach(function(spec) {
+      if (!cache[spec.f]) {
+        cache[spec.f] = fetch(BASE + spec.f).then(function(r) {
+          if (!r.ok) { throw new Error(r.status); }
+          return r.arrayBuffer();
+        }).then(function(buf) { return parseBinarySTL(buf); });
+      }
+      cache[spec.f].then(function(tris) {
+        if (tris) {
+          loaded.push({ tris: tris, c: spec.c, e: spec.e, g: spec.g, t: spec.t || null });
+        } else { failed++; }
+      }).catch(function() { failed++; }).then(function() {
+        pending--;
+        if (pending === 0) {
+          if (failed && !loaded.length) {
+            showFallback("3D parts failed to load; static render shown, print list below.");
+            return;
+          }
+          status.textContent = failed ?
+            "Some parts failed to load; see the static render and print list below." :
+            "Assembly loaded: " + loaded.length + " parts. Design draft, not printed or tested.";
+          fitCanvas();
+        }
+      });
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries) {
+      if (entries[0].isIntersecting) { loadParts(); io.disconnect(); }
+    }, { rootMargin: "240px" });
+    io.observe(canvas);
+  } else {
+    loadParts();
+  }
+
+  var pointers = {};
+  var lastX = 0, lastY = 0, pinchDist = 0;
+  function pointerCount() { return Object.keys(pointers).length; }
+  canvas.addEventListener("pointerdown", function(ev) {
+    if (ev.pointerType === "mouse" && ev.button !== 0) { return; }
+    pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    lastX = ev.clientX; lastY = ev.clientY;
+    pinchDist = 0;
+    canvas.setPointerCapture(ev.pointerId);
+  });
+  canvas.addEventListener("pointermove", function(ev) {
+    if (!pointers[ev.pointerId]) { return; }
+    pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    if (pointerCount() >= 2) {
+      var pts = Object.keys(pointers).map(function(k) { return pointers[k]; });
+      var dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (pinchDist > 0 && d > 0) {
+        zoom = Math.max(0.4, Math.min(3.5, zoom * d / pinchDist));
+        requestDraw();
+      }
+      pinchDist = d;
+      return;
+    }
+    if (ev.pointerType === "touch" && Math.abs(ev.clientY - lastY) > Math.abs(ev.clientX - lastX) * 2) {
+      lastX = ev.clientX; lastY = ev.clientY;
+      return;
+    }
+    az += (ev.clientX - lastX) * 0.01;
+    el += (ev.clientY - lastY) * 0.01;
+    el = Math.max(-1.4, Math.min(1.5, el));
+    lastX = ev.clientX; lastY = ev.clientY;
+    requestDraw();
+  });
+  function endPointer(ev) {
+    delete pointers[ev.pointerId];
+    pinchDist = 0;
+    var rest = Object.keys(pointers);
+    if (rest.length === 1) {
+      lastX = pointers[rest[0]].x; lastY = pointers[rest[0]].y;
+    }
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("wheel", function(ev) {
+    if (!ev.ctrlKey) { return; }
+    ev.preventDefault();
+    zoom = Math.max(0.4, Math.min(3.5, zoom * (ev.deltaY < 0 ? 1.1 : 0.9)));
+    requestDraw();
+  }, { passive: false });
+  canvas.addEventListener("keydown", function(ev) {
+    var step = ev.shiftKey ? 0.03 : 0.12;
+    if (ev.key === "ArrowLeft") { az -= step; }
+    else if (ev.key === "ArrowRight") { az += step; }
+    else if (ev.key === "ArrowUp") { el = Math.min(1.5, el + step); }
+    else if (ev.key === "ArrowDown") { el = Math.max(-1.4, el - step); }
+    else if (ev.key === "+" || ev.key === "=") { zoom = Math.min(3.5, zoom * 1.1); }
+    else if (ev.key === "-") { zoom = Math.max(0.4, zoom * 0.9); }
+    else { return; }
+    ev.preventDefault();
+    requestDraw();
+  });
+
+  document.getElementById("car-explode").addEventListener("input", function(ev) {
+    explode = ev.target.value / 100;
+    requestDraw();
+  });
+  document.getElementById("car-ghost").addEventListener("change", function(ev) {
+    showGhost = ev.target.checked;
+    requestDraw();
+  });
+  document.getElementById("car-tilt-up").addEventListener("click", function() {
+    el = Math.min(1.5, el + 0.18);
+    requestDraw();
+  });
+  document.getElementById("car-tilt-down").addEventListener("click", function() {
+    el = Math.max(-1.4, el - 0.18);
+    requestDraw();
+  });
+  document.getElementById("car-spin").addEventListener("change", function(ev) {
+    setSpin(ev.target.checked);
+  });
+  document.getElementById("car-reset").addEventListener("click", function() {
+    az = -0.9; el = 0.62; zoom = 1.0; explode = 0; setSpin(false);
+    document.getElementById("car-spin").checked = false;
+    document.getElementById("car-explode").value = 0;
+    requestDraw();
+  });
+  window.addEventListener("resize", fitCanvas);
+  var spinTimer = null;
+  function setSpin(on) {
+    spin = on;
+    if (on && spinTimer === null) {
+      spinTimer = setInterval(function() {
+        if (pointerCount() === 0 && !document.hidden) { az += 0.012; requestDraw(); }
+      }, 50);
+    } else if (!on && spinTimer !== null) {
+      clearInterval(spinTimer);
+      spinTimer = null;
+    }
+  }
+  fitCanvas();
 })();
 </script>
