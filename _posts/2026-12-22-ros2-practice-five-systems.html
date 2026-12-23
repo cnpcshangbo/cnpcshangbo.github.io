@@ -1,0 +1,65 @@
+---
+title: "ROS 2 Practice, in Public: Five Small Systems, Built and Measured"
+date: 2026-12-22
+permalink: /posts/2026/12/ros2-practice-five-systems/
+excerpt: "ROS 1 on real hardware since a 2013 master's thesis; ROS 2 newer. Five small ROS 2 Jazzy systems built in public in December 2026 and measured: a 7DOF arm with IK control, depth-camera obstacle detection, a quadruped on /cmd_vel, a LiDAR-plus-camera collection node with rosbag2, and a camera-stream bridge. Practice projects, labeled as such."
+tags:
+  - robotics
+  - ROS 2
+  - practice
+toc: false
+---
+<style>
+h1{font-size:1.9rem;line-height:1.35} h2{margin-top:2.2rem;font-size:1.35rem}
+a{color:#1d4ed8} .meta{color:#6b7280}
+.callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+video{width:100%;max-width:860px;display:block;margin:12px 0;background:#000}
+.small{font-size:.9rem;color:#4b5563}
+</style>
+<h1>ROS 2 Practice, in Public: Five Small Systems, Built and Measured</h1>
+<p class="meta">December 22, 2026 · Research note · Practice projects started 2026-12-22, labeled as such</p>
+
+<div class="callout"><strong>Honest framing first.</strong> All five systems below ran in Docker on 2026-12-22 with simulated or synthetic input. No physical robot, real sensor, or lab recording was used, and none of this is prior work experience. The experience line is real and dated; the gap between the two is exactly why this note exists. Built with AI coding-agent assistance; I reviewed the code and results.</div>
+
+<h2>Why</h2>
+<p>A robotics company asked about my ROS/ROS 2 and physical-robot experience. The honest answer: ROS 1 on real hardware in my 2013 master's thesis and again on the BIRDS flying robot, ROS 2 newer. So I built five small ROS 2 systems in public and measured them, the same way I evaluate perception: define the measurement first.</p>
+
+<h2>Experience line (real, dated)</h2>
+<ul>
+<li><strong>2013, M.Eng. thesis, Northeastern University (China):</strong> "SLAM Research Based on ROS and Indoor Quadrotor" — Hector SLAM + ROS navigation stack integration and tuning on an indoor quadrotor. Package integration, not SLAM algorithm research.</li>
+<li><strong>Missouri S&amp;T BIRDS:</strong> bridge-inspection flying robot — UAV guidance, clamping robot, ROS/NVIDIA Jetson integration, vision-based non-GPS flight near structures. U.S. Patent 12,296,994 B2 (co-inventor).</li>
+<li><strong>CCNY inspection robot:</strong> defect-detection CNNs/UNet, the iPad teleoperation interface, and data collection, with a small part in robot control (IEEE T-ASE 2025). Extended the UNet defect model from crack to spalling and stain. The robot platform itself was team work. and deployed it as a containerized AWS Lambda service.</li>
+<li><strong>Vaughn College MCE 355:</strong> Kinova arm course — DH parameters, forward/inverse kinematics, dynamics, and the interface students used to move the arm to a target pose.</li>
+<li><strong>CCNY AIMOB roadside sensing:</strong> Ouster OS-1-128 LiDAR + Axis camera collection work (not ROS-based).</li>
+<li><strong>CERRA (UMD):</strong> three low-rate snapshot camera collectors (0.5–1 Hz) feeding object detection, with line-crossing counts on two. Not ROS-based.</li>
+</ul>
+
+<h2>The five practice systems (all ROS 2 Jazzy, Docker, Dec 2026)</h2>
+
+<h3>1. Robot arm with IK control</h3>
+<p>Simplified Gen3-inspired 7DOF model — not the official Kinova model, and unrelated to the Vaughn arm. Kinematics only: no physics, no gripper, no physical arm. Trajectory publisher at 20 Hz, damped-least-squares IK controller, <code>joint_states</code>/<code>ee_pose</code> topics. 447 targets, max IK solver residual 0.100 mm. Position IK only.</p>
+<video controls preload="metadata" src="/assets/research/ros2-practice/kinova_arm_demo.mp4"></video>
+
+<h3>2. Depth-camera obstacle detection</h3>
+<p>Simulated RGB-D input, labeled everywhere. RANSAC ground plane, obstacle clustering, <code>PointCloud2</code> + detections topics. 5/5 obstacles per frame; estimated ground-plane height 1.199–1.200 m against 1.200 m simulation truth.</p>
+<video controls preload="metadata" src="/assets/research/ros2-practice/depth_camera_demo.mp4"></video>
+
+<h3>3. Quadruped on /cmd_vel</h3>
+<p>Unitree Go2 model from MuJoCo Menagerie, in MuJoCo simulation — no physical robot. Trot gait, classical control, no RL. Forward segment averaged 0.42 vs 0.40 m/s commanded (steady window; stride gain hand-calibrated). Separate gait-frequency sweep runs at 1.8/2.2/2.8 Hz gave velocity RMSE 0.101/0.058/0.041 m/s. Open-loop, flat ground.</p>
+<video controls preload="metadata" src="/assets/research/ros2-practice/quadruped_demo.mp4"></video>
+
+<h3>4. LiDAR + camera collection node</h3>
+<p>The ROS 2 version of the AIMOB collection pattern: <code>/points</code> + <code>/camera/image_raw</code> at 10 Hz, ApproximateTimeSynchronizer, rosbag2 recording (460 messages, 115/115 pairs matched). Synthetic scene. Not deployed on any lab machine, and no lab recordings were used; deployment would need lab approval. QoS lesson recorded: best-effort image QoS recorded only 16/115 frames in the bag, reliable QoS recorded 115/115.</p>
+<video controls preload="metadata" src="/assets/research/ros2-practice/aimob_collection_demo.mp4"></video>
+
+<h3>5. Camera-stream bridge</h3>
+<p>Three simulated sources, modelled on the scene types of CERRA's three cameras, published as ROS 2 image topics at 10 Hz. No real camera frames were used; local prototype only, production untouched. The detector is a practice-level background-subtraction node, not a neural network, and low-contrast targets can be missed. A production sidecar design is documented but not implemented.</p>
+<video controls preload="metadata" src="/assets/research/ros2-practice/cerra_cameras_ros2_demo.mp4"></video>
+
+<p>Code for all five systems, with READMEs and exact run commands: <a href="https://github.com/cnpcshangbo/ros2-practice">github.com/cnpcshangbo/ros2-practice</a>.</p>
+
+<p>These demos double as teaching material: the robotics course I teach at Merit Point Academy next semester (starting January 9, 2027) includes ROS 2, so building them in public is also course preparation.</p>
+
+<h2>What this does and does not claim</h2>
+<p><strong>Does:</strong> current, verifiable ROS 2 building — nodes, topics, QoS, time sync, rosbag2, Docker deployment, and honest measurement of each.</p>
+<p><strong>Does not:</strong> any ROS 2 production use, or ROS 2 on a physical robot. That gap is the reason for building in public instead of claiming it on a resume.</p>
