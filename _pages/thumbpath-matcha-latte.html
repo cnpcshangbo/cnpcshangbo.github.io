@@ -1,0 +1,58 @@
+---
+permalink: /benchmarks/datasets/thumbpath-matcha-latte/
+title: "Thumbpath · egocentric matcha latte sample"
+excerpt: "Robot data quality benchmark entry: Thumbpath egocentric matcha latte sample."
+author_profile: true
+---
+<style>
+h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280;font-size:.92rem}
+.callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+.warn{background:#fffbeb;border-left:4px solid #d97706;padding:12px 16px;margin:18px 0}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.score{font-size:1.6rem;font-weight:700}
+.bar{display:inline-block;width:34px;height:8px;background:#e5e7eb;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:8px;background:#2563eb}
+.small{font-size:.9rem;color:#4b5563}
+</style>
+<p class="meta"><a href="/benchmarks/">Benchmarks</a> · Thumbpath · dataset entry (we score datasets, not companies)</p>
+<p>Ranked (L4, real-ego track) · Data Integrity Score interval <strong>[55.0, 62.5]</strong> · scored-weight coverage 85% (C2 unmeasured) · rubrics v2 · scored 2026-12-24 · n = 1 session</p>
+<div class="callout">Disclosure: the author has no job, advisor, or collaboration discussion with Thumbpath. Scores rest only on public, reproducible measurements. The sample is shared under an evaluation-only license; this entry links to the source repository and does not redistribute the data.</div>
+<p>One first-person session of making a matcha latte, recorded 2026-12-18 with a head-mounted iPhone 12 Pro and published on Hugging Face as <a href="https://huggingface.co/datasets/Thumbpath/egocentric-matcha-latte-lerobot">Thumbpath/egocentric-matcha-latte-lerobot</a>. The repository was renamed from Graspline to Thumbpath on 2026-12-23, and version 2 (same day) rebuilt the 3D hand joints and contact events. This entry scores version 2, commit 2282f71. It is a single 153.4 s session with 3,139 captured frames, so the L4 level rates auditability depth, not representativeness.</p>
+<h2>Capture configuration (public form)</h2>
+<p class="small">Descriptive, not scored. Depth describes the published form.</p>
+<div class="tbl"><table><tr><th>Item</th><th>Public form</th></tr>
+<tr><td>Rig / cameras</td><td>Head-mounted iPhone 12 Pro (iPhone13,3), RGB 1920×1440 H.264, faces and personal text pixelated, no audio exported.</td></tr>
+<tr><td>Depth (public form)</td><td>LiDAR depth published raw: 256×192, 16-bit millimetres, with confidence maps, for all 3,139 captured frames. Verified raw metric depth, as in the fold clothes sample added the same day; no earlier entry here had it.</td></tr>
+<tr><td>IMU</td><td>Accelerometer and gyroscope at 100 Hz with ARKit host timestamps. Units are not stated; the acceleration magnitude sits near 1, so it reads as g, not m/s².</td></tr>
+<tr><td>Pose / state source</td><td>ARKit 6-DoF camera pose and per-frame intrinsics; 21 joints per hand from a 2D detector lifted with LiDAR depth and bone-length constraints; wrist rotations derived from joint positions, not measured.</td></tr>
+<tr><td>Sync</td><td>Real capture timestamps are preserved in frames.parquet, and the LeRobot rows carry a source_frame mapping. The video and LeRobot layers run on a resampled 30 fps grid.</td></tr>
+<tr><td>Labels</td><td>English narration transcript with word timings (Whisper medium.en), 6 keyword-segmented step labels with evidence quotes, heuristic contact events. Labels are machine-generated; labels_version is 0.</td></tr>
+</table></div>
+<h2>Sub-scores and evidence</h2>
+<div class="tbl"><table><tr><th>Dimension</th><th>Score / 5</th><th>Reading basis</th></tr>
+<tr><td>A. Physical plausibility (25%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Camera pose is clean (speed p99 0.51 m/s, max 0.74 m/s) and depth is complete with zero invalid pixels. The hand layer is not: joint step speed p99 is 1.13 m/s and max is 14.43 m/s, with 135 of 116,282 consecutive steps above 3 m/s, clustered in 26 frames. Worst case is frames 1982–1987, where right-hand finger joints sit about 1 m below the wrist and the wrist-to-farthest-joint distance reaches 1.34 m against a 0.12 m median. At least one hand has 3D joints in 94.5% of frames; both hands in only 84.1%.</td></tr>
+<tr><td>B. Timestamps &amp; sync (20%)</td><td><span class="bar"><i style="width:70%"></i></span>3.5</td><td>Capture timestamps are strictly monotonic and the thermal step is exact: 29.96 fps before frame 1679 (56.0 s, where qa.json logs a thermal voice prompt), 15.00 fps after. The LeRobot layer upsamples to a 30 fps grid, so 31.8% of its steps repeat the previous captured frame (50.0% after the thermal step) and a third of the actions are zero motion followed by a double step. The source_frame column plus the real timestamps make that upsampling fully reversible, which is why this scores above a resampled-grid-only dataset. IMU runs at 100.0 Hz, offset about +43/+52 ms at the ends.</td></tr>
+<tr><td>C1. Label coverage &amp; consistency (5%)</td><td><span class="bar"><i style="width:50%"></i></span>2.5</td><td>Step segments cover 2,191 of 3,139 captured frames (69.8%); the first 948 frames carry only the generic task name in the LeRobot layer. Provenance is disclosed well: auto:keyword source with evidence quotes; taxonomy and labels versions; narration ratio 0.362.</td></tr>
+<tr><td>C2. Sampled semantic accuracy (15%)</td><td>Unmeasured</td><td>Only 6 step segments exist, so the n ≥ 50 sampled audit cannot run. ASR errors reach the label evidence ("put it into the filler", "Store it by zigzag flow"), and the first segment, pour liquid, spans getting the matcha and filling it, then closing the box. Combined C stays capped and the total stays an interval.</td></tr>
+<tr><td>D. Schema consistency (10%)</td><td><span class="bar"><i style="width:70%"></i></span>3.5</td><td>Every state dimension is named, and state units and coordinate frames are documented, and the same episode ships as LeRobot v3.0 and v2.1 (with a GR00T modality file), EgoDex HDF5, Rerun, plus source parquet. Gaps: IMU units and frame are unstated, depth-camera intrinsics and registration to RGB aren't exported; a missing hand is zero-filled, invalid zero quaternion included (a hand_mask distinguishes it); and there's no per-joint measured-vs-reconstructed flag, only a confidence value.</td></tr>
+<tr><td>E. Capture configuration, calibration &amp; modality disclosure (15%)</td><td><span class="bar"><i style="width:80%"></i></span>4.0</td><td>The strongest disclosure measured here: a 24 KB data card covering clocks and coordinate frames; the bone-length reconstruction; contact-event parameters with their failure modes; redaction rules and review tiers; and known limitations, including that joint error in millimetres has not been measured against ground truth. Capture metadata is in the package, with QA thresholds and the QA timeline. What's missing: depth registration and latency offsets; reprojection error too.</td></tr>
+<tr><td>F. Claim reproducibility (10%)</td><td><span class="bar"><i style="width:70%"></i></span>3.5</td><td>Core numbers recompute exactly: 20.4679 saved fps, 153.36 s, 94.5% one-hand coverage, zero missing depth. The README's first paragraph overclaims: "every frame" with both hands and step labels is really 84.1% and 69.8%, and the headline 4,602 frames at 30 fps is the upsampled grid over 3,139 captured frames. The 95.2 quality score and the 85.6% hands-present figure do not recompute from the exported data.</td></tr>
+</table></div>
+<p class="small">Evidence: author's re-run over the public package on 2026-12-23 (README, DATA_CARD, qa/meta/segments/contacts/transcript, frames/hands/imu parquet, LeRobot data parquet, depth.tar; video not re-measured). Scores describe the public form.</p>
+<h2>Worst case found</h2><p>Frames 1982–1987 (76.3–76.6 s, walking to get hot water): the left hand is absent and the right hand's finger joints drop about 1 m below the wrist, with step speeds up to 14.4 m/s. The published QA verdict is review, but only because saved fps fell below the 27 fps threshold; its nine checks include no hand-joint plausibility test, so the teleport cluster passes capture QA. Capture QA and product QA are different gates, and this sample only runs the first.</p>
+<h2>Claims vs. measurement</h2>
+<div class="tbl"><table><tr><th>Company claim / public form</th><th>Evidence grade</th><th>Recomputation result</th></tr>
+<tr><td>QA verdict review: 20.5 fps average, 15 fps after a thermal alert, below the 27 fps threshold; other 8 checks pass</td><td>Downloadable and recomputed</td><td>Confirmed to the digit: 20.4679 fps, 29.96 fps before the thermal prompt at 56.0 s, 15.00 fps after. The checks that pass do not cover hand-joint plausibility.</td></tr>
+<tr><td>Every frame has aligned RGB, LiDAR depth, camera pose, IMU, 3D keypoints for both hands, narration, and step labels</td><td>Downloadable and recomputed</td><td>Depth and pose are complete; IMU too. Both hands: 84.1% of frames. Step labels: 69.8%. Published narration_ratio is 0.362.</td></tr>
+<tr><td>153 s, 4,602 frames at 30 fps</td><td>Downloadable and recomputed</td><td>153.4 s and 4,602 LeRobot rows, over 3,139 captured frames; 31.8% of rows repeat the previous captured frame. The data card states this; the README table does not.</td></tr>
+</table></div>
+<h2>What is done well</h2><p>Raw metric depth with confidence. Real capture timestamps with a source-frame mapping. A QA verdict that flags its own frame-rate failure instead of hiding it, with in-recording voice prompts logged on a timeline. And a data card that states its failure modes plainly. The sustained-rate lesson is also clear: a head-mounted phone held 30 fps for 56 s before thermal throttling halved it, so sustained fps, not headline fps, is the capture specification.</p>
+<h2>Suggested improvement</h2><p>Add a hand-joint plausibility gate (step speed, bone length, wrist-to-fingertip span) to QA and quarantine bad segments instead of exporting them with low confidence; publish a per-joint measured-vs-reconstructed flag; state IMU units, export depth registration, and fix the README's every-frame claim. Publish more sessions so label accuracy can be sampled.</p>
+<h2>Company response</h2><p>None yet on this entry. Responses are appended here verbatim with a date; original measurements are not rewritten.</p>
+<h2>Score history</h2>
+<div class="tbl"><table><tr><th>Date</th><th>Rubrics</th><th>Status</th><th>Change</th></tr>
+<tr><td>2026-12-24</td><td>v2</td><td>Ranked (L4, real-ego track) · Data Integrity Score interval <strong>[55.0, 62.5]</strong> · scored-weight coverage 85% (C2 unmeasured) · n = 1 session</td><td>Initial entry, scored on version 2 (commit 2282f71) after the 2026-12-23 Graspline-to-Thumbpath rename. First real-ego L4 entries (with fold clothes, same day) and first verified raw metric depth. C2 is structurally unmeasurable at 6 segments, so the interval stands until more sessions are public.</td></tr>
+</table></div>
+<p><a href="/benchmarks/">All benchmarks</a> · <a href="/benchmarks/rubrics/">Rubrics</a> · <a href="/benchmarks/submit/">Submit a dataset</a></p>
