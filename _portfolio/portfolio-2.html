@@ -3,7 +3,7 @@ layout: showcase
 title: "Bridge Inspection Robot Deployment System (BIRDS)"
 short_title: "BIRDS Hybrid Bridge Robot"
 scale_label: "Micro · Hybrid Aerial-Climbing Robot"
-tagline: "Patented drone + motorized girder-clamping robot with 1.3 s autonomous flange capture, Jetson RGB-D vision, and 6 experimental demos."
+tagline: "Patented drone + motorized girder-clamping robot with autonomous flange capture, Jetson RGB-D vision, and 6 experimental demos."
 order: 1
 permalink: /portfolio/portfolio-2/
 excerpt: "Drone + climbing-robot platform with multi-camera UAS payload, Jetson-based vision, PID/fractional-order clamping control, and an iOS control app. US patent 12,296,994."
@@ -18,7 +18,7 @@ collection: portfolio
       <p class="sc-hero__eyebrow">MICRO SCALE · U.S. PATENT 12,296,994 B2 · USDOT INSPIRE</p>
       <h1 class="sc-hero__title">BIRDS: Hybrid Flying &amp; <span class="sc-hero__accent">Girder-Clamping</span> Bridge Robot</h1>
       <p class="sc-hero__subtitle">
-        Conventional inspection drones drain batteries in minutes while fighting under-bridge wind gusts without GPS. BIRDS flies up to a steel I-girder, locks onto the bottom flange via onboard NVIDIA Jetson RGB-D vision, clamps in <strong>1.3 seconds</strong>, shuts off its rotors, and rolls smoothly along the bridge span.
+        Conventional inspection drones drain batteries in minutes while fighting under-bridge wind gusts without GPS. BIRDS flies up to a steel I-girder, locks onto the bottom flange via onboard NVIDIA Jetson RGB-D vision, clamps under encoder control, shuts off its rotors, and rolls smoothly along the bridge span.
       </p>
       <div class="sc-hero__badges">
         <span class="sc-hero__badge sc-hero__badge--amber">U.S. Patent 12,296,994 B2 (May 2025)</span>
@@ -46,9 +46,9 @@ collection: portfolio
 <div class="sc-kpi-bar">
   <div class="sc-container sc-kpi-grid">
     <div class="sc-kpi">
-      <span class="sc-kpi__val sc-kpi__val--amber">1.3 sec</span>
-      <span class="sc-kpi__label">Rapid Flange Clamping</span>
-      <span class="sc-kpi__sub">Fast urgent capture (8.5 s controlled release) with encoder limits</span>
+      <span class="sc-kpi__val sc-kpi__val--amber">Encoder</span>
+      <span class="sc-kpi__label">Controlled Flange Clamping</span>
+      <span class="sc-kpi__sub">Asymmetric clamping and release with encoder position limits</span>
     </div>
     <div class="sc-kpi">
       <span class="sc-kpi__val">0 W Flight</span>
@@ -178,7 +178,7 @@ collection: portfolio
         <div class="sc-video-card__body">
           <span class="sc-video-card__tag">06 · ACTUATION &amp; FORCE CONTROL</span>
           <h3 class="sc-video-card__title">Dual Clamping Arm Position-Limit &amp; PID Bench Test</h3>
-          <p class="sc-video-card__desc">Synchronized front/rear clamping arms with encoder feedback, current/position protection, and asymmetric 1.3 s close / 8.5 s release profile.</p>
+          <p class="sc-video-card__desc">Synchronized front/rear clamping arms with encoder feedback, current/position protection, and an asymmetric clamping and release profile.</p>
           <a href="https://www.youtube.com/watch?v=8Q9mWSVQQpg" target="_blank" rel="noopener" class="sc-video-card__ext">Watch on YouTube ↗</a>
         </div>
       </article>
@@ -201,7 +201,7 @@ collection: portfolio
         <div class="sc-console__tabs" role="tablist" aria-label="BIRDS mission operating states">
           <button type="button" class="sc-console__tab" data-birds-stage="1" role="tab" aria-selected="false">01 · Approach Flight</button>
           <button type="button" class="sc-console__tab" data-birds-stage="2" role="tab" aria-selected="false">02 · RGB-D Girder Lock</button>
-          <button type="button" class="sc-console__tab is-active" data-birds-stage="3" role="tab" aria-selected="true">03 · 1.3 s Rapid Clamp</button>
+          <button type="button" class="sc-console__tab is-active" data-birds-stage="3" role="tab" aria-selected="true">03 · Flange Clamp</button>
           <button type="button" class="sc-console__tab" data-birds-stage="4" role="tab" aria-selected="false">04 · Girder Traverse</button>
         </div>
       </div>
@@ -250,8 +250,8 @@ collection: portfolio
 
         <div class="sc-console__readout">
           <div>
-            <h3 style="color:#fff;font-size:1.1rem;margin:0 0 0.4rem;" data-birds-out="title">Stage 03 · 1.3-Second Autonomous Flange Clamping</h3>
-            <p style="color:#cbd5e1;font-size:0.86rem;line-height:1.55;margin:0 0 0.6rem;" data-birds-out="desc">Crossing the vertical distance threshold triggers rapid dual-arm closure in ~1.3 seconds with encoder position limits and PID/fractional-order force regulation against wind gust sway.</p>
+            <h3 style="color:#fff;font-size:1.1rem;margin:0 0 0.4rem;" data-birds-out="title">Stage 03 · Autonomous Flange Clamping</h3>
+            <p style="color:#cbd5e1;font-size:0.86rem;line-height:1.55;margin:0 0 0.6rem;" data-birds-out="desc">Crossing the vertical distance threshold triggers dual-arm closure with encoder position limits and PID/fractional-order force regulation.</p>
           </div>
           <div class="sc-console__stat">
             <span class="sc-console__stat-lbl">Flight Propulsion</span>
@@ -263,7 +263,7 @@ collection: portfolio
           </div>
           <div class="sc-console__stat">
             <span class="sc-console__stat-lbl">Clamping Actuators</span>
-            <span class="sc-console__stat-val" style="font-size:0.98rem;color:#fbbf24;" data-birds-out="clamps">LOCKED ON FLANGE (1.3 s)</span>
+            <span class="sc-console__stat-val" style="font-size:0.98rem;color:#fbbf24;" data-birds-out="clamps">LOCKED ON FLANGE</span>
           </div>
           <div class="sc-console__stat">
             <span class="sc-console__stat-lbl">Motorized Drive Rollers</span>
@@ -311,23 +311,23 @@ collection: portfolio
     <div class="sc-split sc-split--reverse sc-reveal">
       <div class="sc-split__text">
         <p class="sc-split__kicker">ASYMMETRIC ACTUATION &amp; 3D TRAJECTORY LOGS</p>
-        <h2 class="sc-split__title">1.3-Second Urgent Capture &amp; Verified 3D Perching Stability</h2>
+        <h2 class="sc-split__title">Asymmetric Clamping &amp; Motion-Capture Perching Record</h2>
         <div class="sc-split__body">
           <p>
-            When hovering centimeters beneath a bridge girder in turbulent crosswinds, slow mechanical grippers risk blade strikes or missed perches. We engineered an asymmetric PID/fractional-order actuator profile:
+            Hovering centimeters beneath a girder leaves little room for error, so the clamp uses an asymmetric PID/fractional-order actuator profile:
           </p>
           <ul>
-            <li><strong>1.3-Second Rapid Closure:</strong> High-speed inward stroke locks onto the I-girder flange immediately upon RGB-D standoff trigger while regulating grip force.</li>
-            <li><strong>8.5-Second Controlled Release:</strong> Smooth, damped opening stroke ensures predictable weight transfer back to the flight controller prior to departure.</li>
-            <li><strong>3D Motion-Capture Validation:</strong> Logged North-East-Down trajectories verify smooth vertical ascent, bounded lateral drift during clamping contact, and steady post-clamp perch.</li>
+            <li><strong>Closure:</strong> Inward stroke locks onto the I-girder flange upon RGB-D standoff trigger while regulating grip force.</li>
+            <li><strong>Controlled Release:</strong> An opening stroke hands weight back to the flight controller before departure.</li>
+            <li><strong>3D Motion-Capture Record:</strong> Logged North-East-Down trajectories show vertical ascent, bounded lateral drift during clamping contact, and steady post-clamp perch.</li>
           </ul>
         </div>
       </div>
       <div class="sc-split__media">
         <div class="sc-fig-pair">
           <figure class="sc-fig">
-            <img src="{{ base_path }}/assets/portfolio/img/birds_clamp_perf.png" alt="Encoder feedback plots showing 1.3 second closing and 8.5 second opening of BIRDS clamping arms" class="js-zoom-fig" loading="lazy" />
-            <figcaption>Encoder position profiles verifying rapid ~1.3 s flange capture vs. smooth ~8.5 s release.</figcaption>
+            <img src="{{ base_path }}/assets/portfolio/img/birds_clamp_perf.png" alt="Encoder feedback plots of BIRDS clamping-arm travel" class="js-zoom-fig" loading="lazy" />
+            <figcaption>Encoder position profiles of the asymmetric clamping and release strokes.</figcaption>
           </figure>
           <figure class="sc-fig">
             <img src="{{ base_path }}/assets/portfolio/img/birds_3d_position_log.png" alt="3D North-East-Down position log during BIRDS approaching, clamping, and traversing test" class="js-zoom-fig" loading="lazy" />

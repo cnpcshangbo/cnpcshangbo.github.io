@@ -734,8 +734,8 @@ title: "Research Presentation — Bo Shang"
       <button class="tool-btn" id="btn-grid" title="Slide Overview (G)">Grid (G)</button>
       <button class="tool-btn" id="btn-notes" title="Toggle Speaker Notes (N)">Notes (N)</button>
       <button class="tool-btn" id="btn-fs" title="Toggle Fullscreen (F)">Fullscreen</button>
-      <a class="dl-btn" href="/assets/slides/Bo_Shang_Research_Slides.pdf" download>Download PDF</a>
-      <a class="dl-btn secondary" href="/assets/slides/Bo_Shang_Research_Slides.pptx" download>PPTX</a>
+      <a class="dl-btn" href="/assets/slides/Bo_Shang_Research_Slides.pdf" download title="Predates the December 23, 2026 corrections; the web version is current">PDF (older)</a>
+      <a class="dl-btn secondary" href="/assets/slides/Bo_Shang_Research_Slides.pptx" download title="Predates the December 23, 2026 corrections; the web version is current">PPTX (older)</a>
     </div>
   </header>
 
@@ -836,7 +836,7 @@ title: "Research Presentation — Bo Shang"
           <div class="card soft">
             <h3>Seminar Roadmap</h3>
             <p><strong>Part I: Micro-Scale (~m)</strong> — Fractional-Order UAV Control, BIRDS Flying-Clamping Robot, &amp; CCNY Concrete Defect Analytics<br>
-            <strong>Part II: Meso-Scale (~100 m)</strong> — PACO Cooperative Observability (0.37 / 0.61 / 1.00) &amp; CVPRW '26 Safety Auditing<br>
+            <strong>Part II: Meso-Scale (~100 m)</strong> — PACO Modeled Visibility (0.37 / 0.61 / 1.00, one intersection) &amp; CVPRW '26 Safety Auditing<br>
             <strong>Part III &amp; IV: Macro (~km) &amp; City Scale</strong> — InfraLiDAR-Eval (61.9 h), IEEE OJ-ITS Freight, CERRA, LLM-SUMO &amp; Quantum VRP &nbsp;·&nbsp; <strong>Part V:</strong> 5-Year Agenda &amp; Teaching</p>
           </div>
         </div>
@@ -855,8 +855,8 @@ title: "Research Presentation — Bo Shang"
         </div>
         <div class="grid-3" style="flex: 0 0 auto;">
           <div class="card dark-card">
-            <div class="metric-big">0.933 s vs 0.546 s</div>
-            <p>Max stable vision sampling period: FOPD vs. IOPID (+71%)</p>
+            <div class="metric-big">Slow Vision</div>
+            <p>Computed sampling-period bounds, FOPD vs. IOPID, one plant model</p>
           </div>
           <div class="card dark-card">
             <div class="metric-big">U.S. Pat. 12,296,994</div>
@@ -864,7 +864,7 @@ title: "Research Presentation — Bo Shang"
           </div>
           <div class="card dark-card">
             <div class="metric-big">IEEE T-ASE / IROS '25</div>
-            <p>Concrete defect robot, AWS CNN &amp; 3D mesh localization</p>
+            <p>Concrete defect robot, cloud CNN &amp; 3D mesh localization</p>
           </div>
         </div>
       </section>
@@ -908,7 +908,7 @@ title: "Research Presentation — Bo Shang"
       </section>
 
       <!-- SLIDE 6 -->
-      <section class="slide" data-section="4" data-title="Sampling-Period Tolerance & Gain-Invariance" data-notes="Point to panel (a) at h = 0.58 s: the integer-order PID controller approaches instability with huge oscillations, whereas the fractional-order controller maintains stable settling because its maximum tolerable sampling period reaches 0.933 s.">
+      <section class="slide" data-section="4" data-title="Sampling-Period Tolerance & Gain-Invariance" data-notes="Point to panel (a) at h = 0.58 s: the integer-order PID controller approaches instability with huge oscillations, whereas the fractional-order controller settles, in this simulation. The computed bounds, 0.546 s and 0.933 s, come from a sufficient criterion on one plant model and are not measured limits.">
         <div class="s-header">
           <div class="s-eyebrow-row"><span class="s-eyebrow">Part I · Micro-Scale · Experimental Validation</span><span class="s-counter">06 / 28</span></div>
           <h2 class="s-title">Sampling-Period Tolerance &amp; Gain-Invariance Under Vision Latency</h2>
@@ -917,12 +917,12 @@ title: "Research Presentation — Bo Shang"
           <div class="grid-2">
             <div class="col-stack">
               <div class="card grow">
-                <h3>0.933 s vs. 0.546 s (+71%)</h3>
-                <p>Maximum stable sampling period achieved by FOPD vs. integer-order PID (ASME IDETC 2017), tolerating lower-rate onboard vision.</p>
+                <h3>Computed Sampling-Period Bounds</h3>
+                <p>0.933 s for FOPD and 0.546 s for integer-order PID, on one plant model (ASME IDETC 2017), from a sufficient criterion. <a href="/posts/2026/12/fopd-discretization-sampling-tolerance/">Not measured maxima</a>.</p>
               </div>
               <div class="card grow">
-                <h3>20% Flight Error Reduction</h3>
-                <p>Outdoor and indoor precision hovering experiments showed 20% lower tracking error and flatter ITAE growth across sampling periods.</p>
+                <h3>What the 2026 Audit Found</h3>
+                <p>The 2016 outdoor flights did not run the designed controller, so they cannot rank the two designs. <a href="/posts/2026/12/fopd-reproduction-audit/">Read the reproduction audit</a>.</p>
               </div>
               <div class="card amber grow">
                 <h3>Design Principle Carried Forward</h3>
@@ -979,17 +979,17 @@ title: "Research Presentation — Bo Shang"
       </section>
 
       <!-- SLIDE 8 -->
-      <section class="slide" data-section="4" data-title="BIRDS Non-GPS Girder Detection & Clamping" data-notes="Show the experimental progression: depth-camera girder centerline and vertical distance estimation on the left, triggering fast 1.3-second clamping, followed by motorized traversal along the girder on the right.">
+      <section class="slide" data-section="4" data-title="BIRDS Non-GPS Girder Detection & Clamping" data-notes="Show the experimental progression: depth-camera girder centerline and vertical distance estimation on the left, triggering autonomous clamping, followed by motorized traversal along the girder on the right.">
         <div class="s-header">
           <div class="s-eyebrow-row"><span class="s-eyebrow">Part I · Micro-Scale · BIRDS Perception &amp; Perching</span><span class="s-counter">08 / 28</span></div>
           <h2 class="s-title">Non-GPS Girder Detection, Asymmetric Clamping &amp; Flange Traversal</h2>
         </div>
         <div class="s-body">
           <div class="card">
-            <h3>Edge Guidance &amp; Perching Mechanics (ROS · NVIDIA Jetson · Raspberry Pi)</h3>
+            <h3>Edge Guidance &amp; Perching Mechanics (ROS · NVIDIA Jetson)</h3>
             <ul>
               <li><strong>RGB-D Girder Perception:</strong> Segments steel I-girder flange edges, centerline, heading, and vertical clearance onboard without GPS; paired with CFD ceiling-effect analysis (IWSHM '21).</li>
-              <li><strong>Safety-Asymmetric Clamping:</strong> Closes in 1.3 s upon reaching contact clearance threshold to secure attachment under wind sway, with 8.5 s controlled release and wheeled flange traversal.</li>
+              <li><strong>Asymmetric Clamping:</strong> Encoder-controlled clamping at the contact clearance threshold, controlled release, and wheeled flange traversal.</li>
             </ul>
           </div>
           <div class="grid-2 equal">
@@ -1022,7 +1022,7 @@ title: "Research Presentation — Bo Shang"
       </section>
 
       <!-- SLIDE 9 -->
-      <section class="slide" data-section="4" data-title="CCNY Concrete Defect Analytics & 3D Localization" data-notes="Emphasize clearly that this concrete-infrastructure inspection robot at CUNY is a separate project from BIRDS. Here I developed CNN-based defect analytics on AWS, WebODM 3D registration, and the iOS robot control interface, published in IEEE T-ASE 2025 and presented at IROS 2025.">
+      <section class="slide" data-section="4" data-title="CCNY Concrete Defect Analytics & 3D Localization" data-notes="Emphasize clearly that this concrete-infrastructure inspection robot at CUNY is a separate project from BIRDS. Here I developed CNN-based defect analytics with cloud inference, WebODM 3D registration, and the iOS robot control interface, published in IEEE T-ASE 2025 and presented at IROS 2025.">
         <div class="s-header">
           <div class="s-eyebrow-row"><span class="s-eyebrow">Part I · Micro-Scale · Concrete Defect Analytics (CCNY)</span><span class="s-counter">09 / 28</span></div>
           <h2 class="s-title">Robotic Inspection &amp; 3D Structural Defect Localization</h2>
@@ -1035,7 +1035,7 @@ title: "Research Presentation — Bo Shang"
                 <ul>
                   <li>Developed at CCNY Robotics Lab (with J. Feng &amp; Prof. J. Xiao)—distinct robot and codebase from BIRDS.</li>
                   <li>Built custom iOS operator app for climbing-robot control and live field inspection review.</li>
-                  <li>Streams imagery to AWS for pixel-level CNN segmentation of cracks, spalling, and stains.</li>
+                  <li>Streams imagery to the cloud for pixel-level CNN segmentation of cracks, spalling, and stains.</li>
                 </ul>
               </div>
               <div class="card soft grow">
@@ -1106,15 +1106,15 @@ title: "Research Presentation — Bo Shang"
         <div class="grid-3" style="flex: 0 0 auto;">
           <div class="card dark-card">
             <div class="metric-big">0.37 &rarr; 0.61 &rarr; 1.00</div>
-            <p>PACO scene observability: 120&deg; ADAS vs. 360&deg; AV vs. Roadside V2I</p>
+            <p>PACO modeled visibility at one intersection: 120&deg; ADAS, 360&deg; AV, roadside reference</p>
           </div>
           <div class="card dark-card">
             <div class="metric-big">40,793 Frames</div>
             <p>68 min of real multi-class NYC trajectories at 10 Hz</p>
           </div>
           <div class="card dark-card">
-            <div class="metric-big">n = 180 Near-Misses</div>
-            <p>Auditable zero-margin conflict mapping (CVPRW DriveX '26)</p>
+            <div class="metric-big">8,000 Frames</div>
+            <p>Human-reviewed 3D dataset, plus 180 auto-detected zero-margin cases (CVPRW DriveX '26)</p>
           </div>
         </div>
       </section>
@@ -1129,7 +1129,7 @@ title: "Research Presentation — Bo Shang"
           <div class="grid-2">
             <div class="col-stack">
               <div class="card grow">
-                <h3>24/7 Multimodal Intersection Deployment</h3>
+                <h3>Multimodal Intersection Deployment</h3>
                 <ul>
                   <li>Signalized NYC testbed (Convent Ave &amp; W 141st St) equipped with elevated 128-beam Ouster OS1-128 LiDAR, pan-tilt RGB camera, and edge GPU unit.</li>
                   <li>Captures unoccluded oblique 3D trajectories of vehicles, cyclists, and pedestrians unaffected by nighttime glare or shadows.</li>
@@ -1196,17 +1196,17 @@ title: "Research Presentation — Bo Shang"
       </section>
 
       <!-- SLIDE 14 -->
-      <section class="slide" data-section="11" data-title="PACO Finding — Occlusion Is the Binding Constraint" data-notes="Walk through the settled numbers carefully: 120-degree ADAS observes 0.37 of the scene (41% of conflict partners), 360-degree AV reaches 0.61 (97% of conflict partners), and elevated V2I achieves 1.00 (100%). Adding more onboard cameras/LiDARs cannot see through a box truck—infrastructure sensing is geometrically necessary.">
+      <section class="slide" data-section="11" data-title="PACO Finding — How Much Occlusion Hides" data-notes="These are modeled values from 68 minutes at one intersection, with the roadside view as the reference: 120-degree ADAS observes 0.37 of the scene (41% of conflict partners), 360-degree AV reaches 0.61 (97% of conflict partners), and elevated V2I achieves 1.00 (100%). Adding more onboard cameras/LiDARs cannot see through a box truck. Other intersections have not been tested.">
         <div class="s-header">
           <div class="s-eyebrow-row"><span class="s-eyebrow">Part II · Meso-Scale · Key Quantitative Finding</span><span class="s-counter">14 / 28</span></div>
-          <h2 class="s-title">The Observability Gap: Occlusion—Not FOV—Is the Binding Constraint</h2>
+          <h2 class="s-title">The Observability Gap: What Occlusion Hides at One Intersection</h2>
         </div>
         <div class="s-body">
           <div class="fig-panel">
             <img src="/assets/slides/img/paco_observability_chart.png" alt="PACO observability bar chart: 0.37 ADAS, 0.61 AV, 1.00 Roadside V2I, and occluded objects rising from 1.7 to 3.3 per frame">
           </div>
           <div class="card soft" style="padding: 10px 15px;">
-            <p><strong>Mathematical Necessity of Infrastructure Sensing:</strong> Expanding vehicle FOV from 120&deg; ADAS (<strong>0.37</strong>) to 360&deg; AV (<strong>0.61</strong>) still leaves 39% of the intersection scene unobservable—and occluded objects double from <strong>1.7 to 3.3 per frame</strong>. Only elevated V2I LiDAR closes the gap to <strong>1.00</strong>.</p>
+            <p><strong>What Onboard Sensing Misses at This Intersection:</strong> Expanding vehicle FOV from 120&deg; ADAS (<strong>0.37</strong>) to 360&deg; AV (<strong>0.61</strong>) still leaves 39% of the modeled scene unobserved—and occluded objects double from <strong>1.7 to 3.3 per frame</strong>. The elevated roadside view is the reference, <strong>1.00</strong>. Source: 68 minutes, 40,793 frames at 10 Hz.</p>
           </div>
         </div>
         <div class="s-footer">
@@ -1216,7 +1216,7 @@ title: "Research Presentation — Bo Shang"
       </section>
 
       <!-- SLIDE 15 -->
-      <section class="slide" data-section="11" data-title="CVPRW DriveX 2026 — Auditable Safety Auditing" data-notes="Present our CVPR 2026 DriveX Workshop paper: instead of waiting years for crash statistics, elevated LiDAR acts as an independent ground-truth safety auditor, mapping 180 zero-margin near-misses and separating true longitudinal collision risk from lateral pass-by intrusion.">
+      <section class="slide" data-section="11" data-title="CVPRW DriveX 2026 — Auditable Safety Auditing" data-notes="Present our CVPR 2026 DriveX Workshop paper: instead of waiting years for crash statistics, elevated LiDAR gives an 8,000-frame human-reviewed 3D dataset. The screen maps 180 automatically detected, selected zero-margin cases and helps separate true longitudinal collision risk from lateral pass-by intrusion.">
         <div class="s-header">
           <div class="s-eyebrow-row"><span class="s-eyebrow">Part II · Meso-Scale · CVPR Workshops (DriveX 2026)</span><span class="s-counter">15 / 28</span></div>
           <h2 class="s-title">Auditable Cooperative Safety Auditing at Urban Intersections</h2>
@@ -1226,13 +1226,13 @@ title: "Research Presentation — Bo Shang"
             <h3>From Raw Point Clouds to Auditable Near-Miss Evidence</h3>
             <ul>
               <li>Stabilizes fine-tuned CenterPoint 3D tracks with dynamics-aware Kalman smoothing and human-in-the-loop QA to audit cooperative V2X safety.</li>
-              <li>Isolates <strong>n = 180 zero-margin near-miss events</strong> at crosswalk/turn hotspots; distinguishes benign lateral proximity from sub-second longitudinal collision risk (TTC &approx; 1.08 s valley in heavy-truck vs. bicycle conflict).</li>
+              <li>Selects <strong>180 automatically detected zero-margin cases</strong> at crosswalk/turn hotspots; distinguishes benign lateral proximity from sub-second longitudinal collision risk (TTC &approx; 1.08 s valley in heavy-truck vs. bicycle conflict).</li>
             </ul>
           </div>
           <div class="grid-2 equal">
             <div class="fig-panel">
-              <img src="/assets/slides/img/cvprw_heatmap.png" alt="Spatial heatmap of 180 selected zero-margin near-miss conflicts at urban intersection">
-              <div class="fig-caption">Near-Miss Spatial Heatmap (n = 180 Zero-Margin Conflicts)</div>
+              <img src="/assets/slides/img/cvprw_heatmap.png" alt="Spatial heatmap of 180 automatically detected, selected zero-margin cases at one urban intersection">
+              <div class="fig-caption">Spatial Heatmap (n = 180 Auto-Detected Zero-Margin Cases)</div>
             </div>
             <div class="fig-panel">
               <img src="/assets/slides/img/cvprw_trajectory.png" alt="Heavy-truck vs bicycle trajectory interaction and spatial bounding boxes">
@@ -1247,20 +1247,20 @@ title: "Research Presentation — Bo Shang"
       </section>
 
       <!-- SLIDE 16 -->
-      <section class="slide dark" data-section="16" data-title="Part III — Macro-Scale (~ km)" data-notes="Move to Macro-scale (~km): continuous highway monitoring on I-95 with NYSDOT and city-wide urban freight characterization.">
+      <section class="slide dark" data-section="16" data-title="Part III — Macro-Scale (~ km)" data-notes="Move to Macro-scale (~km): highway monitoring on I-95 with NYSDOT and city-wide urban freight characterization.">
         <div class="s-eyebrow-row"><span class="s-eyebrow">Part III · Macro-Scale (~ km)</span><span class="s-counter">16 / 28</span></div>
         <div>
-          <h2 class="hero-title">Continuous Highway Sensing &amp; Scalable Urban Freight</h2>
+          <h2 class="hero-title">Highway Sensing &amp; Scalable Urban Freight</h2>
           <p class="hero-sub">Why moving-vehicle benchmarks fail on stationary elevated highway sensors—and how domain-specific LiDAR and Street View pipelines scale across corridors.</p>
         </div>
         <div class="grid-3" style="flex: 0 0 auto;">
           <div class="card dark-card">
             <div class="metric-big">90.1% vs. 72.9%</div>
-            <p>I-95 crossing recovery: fixed-sensor pipeline vs. ego detector</p>
+            <p>of 3,995 annotated I-95 vehicle crossings: fixed-sensor pipeline vs. pre-trained ego detector</p>
           </div>
           <div class="card dark-card">
             <div class="metric-big">61.9 Hours</div>
-            <p>InfraLiDAR-Eval continuous dataset across 743 raw sessions</p>
+            <p>InfraLiDAR-Eval: 743 raw sessions at NYC and NYSDOT I-95 sites</p>
           </div>
           <div class="card dark-card">
             <div class="metric-big">IEEE OJ-ITS 2026</div>
@@ -1270,7 +1270,7 @@ title: "Research Presentation — Bo Shang"
       </section>
 
       <!-- SLIDE 17 -->
-      <section class="slide" data-section="16" data-title="I-95 Field Deployment & Ego-Detector Domain Gap" data-notes="Left: our actual pole-mounted LiDAR, camera, PoE, edge processing unit, and cellular link on I-95 in the Bronx. Top right: pre-trained ego-centric detectors miss 27% of highway crossings (72.9% recall), whereas a geometry-based fixed-sensor pipeline recovers 90.1%.">
+      <section class="slide" data-section="16" data-title="I-95 Field Deployment & Ego-Detector Domain Gap" data-notes="Left: our actual pole-mounted LiDAR, camera, PoE, edge processing unit, and cellular link on I-95 in the Bronx. Top right: a pre-trained ego-vehicle detector recovered 72.9% of 3,995 annotated vehicle crossings, whereas a geometry-based fixed-sensor pipeline recovers 90.1%.">
         <div class="s-header">
           <div class="s-eyebrow-row"><span class="s-eyebrow">Part III · Macro-Scale · Highway Field Deployment</span><span class="s-counter">17 / 28</span></div>
           <h2 class="s-title">Why Ego-Centric Driving Benchmarks Do Not Transfer to Fixed Highway LiDAR</h2>
@@ -1289,7 +1289,7 @@ title: "Research Presentation — Bo Shang"
                 <h3>The Viewpoint Domain Gap (I-95 Permanent Count Station)</h3>
                 <ul>
                   <li>Ego-centric benchmarks (Waymo, nuScenes) assume ground-level horizontal scans.</li>
-                  <li>Under elevated oblique highway viewing, a pre-trained ego detector recovered only <strong>72.9%</strong> of annotated crossings vs. <strong>90.1%</strong> for our geometry-based roadside pipeline.</li>
+                  <li>Under elevated oblique highway viewing, a pre-trained ego detector recovered <strong>72.9%</strong> of 3,995 annotated vehicle crossings vs. <strong>90.1%</strong> for our geometry-based roadside pipeline.</li>
                 </ul>
               </div>
             </div>
@@ -1302,9 +1302,9 @@ title: "Research Presentation — Bo Shang"
       </section>
 
       <!-- SLIDE 18 -->
-      <section class="slide" data-section="16" data-title="InfraLiDAR-Eval: 61.9-Hour Pipeline & Failure Taxonomy" data-notes="Explain InfraLiDAR-Eval: across 61.9 hours (743 sessions), our diagnostic taxonomy isolates residual ground planes that inflate width and adjacent-lane fragments that inflate length, while the NYSDOT I-95 multi-modal identification and QA dashboard pairs dense multi-frame 3D point clouds with aligned/robust geometry, speed estimation, and camera-assisted holdout review (92.1% random holdout vs. 82.4% camera-assisted holdout).">
+      <section class="slide" data-section="16" data-title="InfraLiDAR-Eval: 61.9-Hour Pipeline & Failure Taxonomy" data-notes="Explain InfraLiDAR-Eval: across 61.9 hours (743 sessions), our diagnostic taxonomy isolates residual ground planes that inflate width and adjacent-lane fragments that inflate length, while the NYSDOT I-95 multi-modal identification and QA dashboard pairs dense multi-frame 3D point clouds with aligned/robust geometry, speed estimation, and camera-assisted holdout review. Camera-assisted hard cases score noticeably lower than random holdouts.">
         <div class="s-header">
-          <div class="s-eyebrow-row"><span class="s-eyebrow">Part III · Macro-Scale · Continuous Evaluation</span><span class="s-counter">18 / 28</span></div>
+          <div class="s-eyebrow-row"><span class="s-eyebrow">Part III · Macro-Scale · Field Evaluation</span><span class="s-counter">18 / 28</span></div>
           <h2 class="s-title">InfraLiDAR-Eval: 61.9-Hour Pipeline &amp; Roadside Failure Taxonomy</h2>
         </div>
         <div class="s-body">
@@ -1319,12 +1319,12 @@ title: "Research Presentation — Bo Shang"
             </div>
             <div class="fig-panel dark-fig">
               <img src="/assets/slides/img/infralidar_dashboard.png" alt="NYSDOT I-95 multi-modal traffic identification and human-in-the-loop QA dashboard showing dense registered truck 3D point cloud, geometry, speed, and FHWA class estimation" style="background: transparent;">
-              <div class="fig-caption">NYSDOT I-95 Identification &amp; QA Dashboard (92.1% Random vs. 82.4% Camera-Assisted Holdout)</div>
+              <div class="fig-caption">NYSDOT I-95 Identification &amp; QA Dashboard (Camera-Assisted Hard Cases Score Lower Than Random Holdouts)</div>
             </div>
           </div>
         </div>
         <div class="s-footer">
-          <span>InfraLiDAR-Eval continuous highway evaluation pipeline · Persistent elevated sensing requires dedicated diagnostics</span>
+          <span>InfraLiDAR-Eval roadside evaluation pipeline · Persistent elevated sensing requires dedicated diagnostics</span>
           <span>Bo Shang, Ph.D. · UMD M-TRAIL · <a href="mailto:bshang@umd.edu">bshang@umd.edu</a></span>
         </div>
       </section>
@@ -1356,7 +1356,7 @@ title: "Research Presentation — Bo Shang"
           </div>
           <div class="card">
             <h3>Macro-Scale Synthesis</h3>
-            <p>Combines high-frequency 24/7 corridor depth on highways (InfraLiDAR-Eval) with city-wide spatial breadth (Street View freight sensing) and low-annotation cross-site transfer (VLM point-cloud classification).</p>
+            <p>Combines roadside LiDAR depth (InfraLiDAR-Eval) with city-wide spatial breadth (Street View freight sensing) and low-annotation cross-site transfer (VLM point-cloud classification).</p>
           </div>
         </div>
         <div class="s-footer">
@@ -1634,7 +1634,7 @@ title: "Research Presentation — Bo Shang"
           </div>
           <div class="card dark-card">
             <h3>Meso &amp; Macro · Roads</h3>
-            <p>Elevated roadside LiDAR resolving the 0.61 onboard occlusion ceiling (PACO) &amp; 61.9-h continuous corridor analytics.</p>
+            <p>Elevated roadside LiDAR for scenes onboard sensors miss (PACO: 0.61 modeled at one intersection) &amp; analytics on 61.9 h of NYC and I-95 recordings.</p>
           </div>
           <div class="card dark-card">
             <h3>City &amp; Network · Decisions</h3>
@@ -1647,7 +1647,7 @@ title: "Research Presentation — Bo Shang"
           Email: <a href="mailto:bshang@umd.edu">bshang@umd.edu</a> &nbsp;·&nbsp;
           Academic CV: <a href="/cv/">/cv/</a> &nbsp;·&nbsp;
           Research Scientist Resume: <a href="/cv/research/">/cv/research/</a> &nbsp;·&nbsp;
-          Download: <a href="/assets/slides/Bo_Shang_Research_Slides.pdf" download>PDF</a> / <a href="/assets/slides/Bo_Shang_Research_Slides.pptx" download>PPTX</a></p>
+          Download: <a href="/assets/slides/Bo_Shang_Research_Slides.pdf" download>PDF</a> / <a href="/assets/slides/Bo_Shang_Research_Slides.pptx" download>PPTX</a> (before the December 23, 2026 corrections)</p>
         </div>
       </section>
 

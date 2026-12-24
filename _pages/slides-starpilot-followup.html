@@ -1,15 +1,15 @@
 ---
 layout: null
 permalink: /slides/starpilot-followup/
-title: "Starpilot follow-up — what I did with your data since the onsite | Bo Shang"
+title: "Re-checking my analysis of Starpilot's public data | Bo Shang"
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Starpilot follow-up: what I did with your data since the onsite | Bo Shang, Ph.D.</title>
-  <meta name="description" content="Follow-up to the Starpilot onsite of December 3, 2026: a re-check of my own results on Starpilot's public data, three corrections, the measured action definition, a scene-camera witness for pose failures, and the design of the wrist-only split. 12 slides. No new model was trained.">
+  <title>Re-checking my analysis of Starpilot's public data | Bo Shang, Ph.D.</title>
+  <meta name="description" content="A re-check of my own results on Starpilot's public data, three corrections, the measured action definition, a scene-camera witness for pose failures, and the design of the wrist-only split. 12 slides. No new model was trained.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -127,7 +127,7 @@ title: "Starpilot follow-up — what I did with your data since the onsite | Bo 
   <header class="topbar">
     <div class="topbar-left">
       <a href="/presentations/" class="bar-btn">&larr; Presentations</a>
-      <span class="deck-title">Starpilot follow-up <span>&middot; December 7, 2026 &middot; Bo Shang</span></span>
+      <span class="deck-title">Starpilot umiSample re-check <span>&middot; December 7, 2026 &middot; Bo Shang</span></span>
     </div>
     <button class="bar-btn" id="btn-full" type="button">Fullscreen</button>
   </header>
@@ -135,19 +135,19 @@ title: "Starpilot follow-up — what I did with your data since the onsite | Bo 
   <main class="stage-wrap" id="wrap">
     <div class="stage" id="stage">
 
-      <section class="slide" data-title="Follow-up">
-        <div class="kicker">Starpilot &middot; Follow-up to the December 3 onsite &middot; December 7, 2026</div>
-        <h2>What I did with your data since the onsite</h2>
-        <p class="sub">Bo Shang &middot; candidate, Founding Head of Data Engineering</p>
+      <section class="slide" data-title="Overview">
+        <div class="kicker">Starpilot public data &middot; December 7, 2026</div>
+        <h2>Re-checking my analysis of Starpilot&rsquo;s public data</h2>
+        <p class="sub">Bo Shang</p>
         <ol class="arc">
-          <li>I re-checked my own results and <b>corrected three things</b> I showed you</li>
-          <li>The model I showed has <b>not learned its own training set</b>: not overfitting, not fitted</li>
-          <li>Two of my onsite questions, <b>answered from the data</b></li>
+          <li>I re-checked my own results and <b>corrected three things</b> I had reported</li>
+          <li>The model I evaluated has <b>not learned its own training set</b>: not overfitting, not fitted</li>
+          <li>Two open questions, <b>answered from the data</b></li>
           <li>The scene cameras work as an <b>independent witness</b> for pose failures</li>
-          <li>The split you asked for: <b>designed and gated</b>, not yet run</li>
-          <li>Questions only you can answer</li>
+          <li>A wrist-camera split: <b>designed and gated</b>, not yet run</li>
+          <li>Questions only the data&rsquo;s publisher can answer</li>
         </ol>
-        <p class="foot">Everything here is analysis of your public data (umiSample, egosample) and evaluation of checkpoints that already existed. No new model was trained.</p>
+        <p class="foot">Everything here is analysis of public data (umiSample, egosample) and evaluation of checkpoints that already existed. No new model was trained.</p>
       </section>
 
       <section class="slide" data-title="In one slide">
@@ -160,14 +160,14 @@ title: "Starpilot follow-up — what I did with your data since the onsite | Bo 
           <div class="tile"><strong>1 frame</strong><span>The lag between an action label and the motion it describes. Actions are in the <b>gripper frame</b>.</span></div>
         </div>
         <p class="thesis">The quality gate has to cover the labels and the metrics as well as the poses. That includes my own metrics.</p>
-        <p class="foot">Sources: <a href="https://huggingface.co/datasets/starpilot-ai/umiSample" target="_blank" rel="noopener">starpilot-ai/umiSample</a> (31 episodes, 119,267 frames) &middot; SmolVLA checkpoints from the run shown on December 3 (1,500 and 5,000 steps).</p>
+        <p class="foot">Sources: <a href="https://huggingface.co/datasets/starpilot-ai/umiSample" target="_blank" rel="noopener">starpilot-ai/umiSample</a> (31 episodes, 119,267 frames) &middot; SmolVLA checkpoints from my earlier run (1,500 and 5,000 steps).</p>
       </section>
 
       <section class="slide" data-title="Corrections">
-        <div class="kicker">Corrections to my December 3 slides</div>
-        <h2>Three things I showed you that do not hold as stated</h2>
+        <div class="kicker">Corrections to my earlier results</div>
+        <h2>Three earlier results that do not hold as stated</h2>
         <table>
-          <thead><tr><th style="width:27%">Shown on December 3</th><th style="width:43%">What I found</th><th>Now</th></tr></thead>
+          <thead><tr><th style="width:27%">Reported earlier</th><th style="width:43%">What I found</th><th>Now</th></tr></thead>
           <tbody>
             <tr>
               <td>&ldquo;Episode 10 trajectory error improved to <b>94.8 mm</b>&rdquo;</td>
@@ -177,7 +177,7 @@ title: "Starpilot follow-up — what I did with your data since the onsite | Bo 
             <tr>
               <td>&ldquo;The accelerometer reads zero on <b>58%</b> of frames: a pipeline zero-fill&rdquo;</td>
               <td>It is 56.5% of arm-frames and never partial. Each wrist IMU is all-zero or alive for a <b>whole episode</b>, in a fixed pattern per cell.</td>
-              <td><span class="tag warn">Revised</span><br>Not per-frame filling. Sensor absent or not recorded: a question for you.</td>
+              <td><span class="tag warn">Revised</span><br>Not per-frame filling. Sensor absent or not recorded: a question for the publisher.</td>
             </tr>
             <tr>
               <td>&ldquo;The bottleneck is <b>data scale</b>, not the pipeline&rdquo;</td>
@@ -186,7 +186,7 @@ title: "Starpilot follow-up — what I did with your data since the onsite | Bo 
             </tr>
           </tbody>
         </table>
-        <p class="foot">Not yet re-checked: the second (&ldquo;full policy&rdquo;) run from the onsite appendix. It was trained on a different machine and still needs the corrected metric.</p>
+        <p class="foot">Not yet re-checked: the second (&ldquo;full policy&rdquo;) run from my earlier analysis. It was trained on a different machine and still needs the corrected metric.</p>
       </section>
 
       <section class="slide" data-title="Re-scored">
@@ -229,7 +229,7 @@ title: "Starpilot follow-up — what I did with your data since the onsite | Bo 
       </section>
 
       <section class="slide" data-title="Action definition">
-        <div class="kicker">My onsite question &ldquo;what frame is the action in?&rdquo;, answered from the data</div>
+        <div class="kicker">&ldquo;What frame is the action in?&rdquo;, answered from the data</div>
         <h2>What an action is in umiSample</h2>
         <div class="cols">
           <div>
@@ -268,8 +268,8 @@ title: "Starpilot follow-up — what I did with your data since the onsite | Bo 
           </table>
           <ul class="pts small">
             <li>Below 1.5 m/s the motion looks like a hand. Above it, accelerations of 5 to 14 g look like tracking glitches.</li>
-            <li>The 414 frames I only called &ldquo;fast&rdquo; onsite behave like the teleports. An <b>acceleration limit near 3 g</b> separates the two populations better than a speed threshold.</li>
-            <li>Still uncalibrated: there is no ground truth. It needs your QA labels.</li>
+            <li>The 414 frames I had only called &ldquo;fast&rdquo; behave like the teleports. An <b>acceleration limit near 3 g</b> separates the two populations better than a speed threshold.</li>
+            <li>Still uncalibrated: there is no ground truth. It needs QA labels.</li>
           </ul>
         </div>
       </section>
@@ -324,7 +324,7 @@ title: "Starpilot follow-up — what I did with your data since the onsite | Bo 
       </section>
 
       <section class="slide" data-title="The split">
-        <div class="kicker">The split you asked for</div>
+        <div class="kicker">A wrist-camera split</div>
         <h2>Wrist cameras in, scene cameras as the check: what the data allows</h2>
         <div class="cols wide-right">
           <ul class="pts small">
@@ -369,15 +369,15 @@ title: "Starpilot follow-up — what I did with your data since the onsite | Bo 
         <p class="thesis">A model that cannot fit its training set cannot tell you which camera matters.</p>
       </section>
 
-      <section class="slide" data-title="Questions for you">
-        <div class="kicker">What only you can answer</div>
+      <section class="slide" data-title="Open questions">
+        <div class="kicker">What only the publisher can answer</div>
         <h2>Five questions</h2>
         <div class="qs">
           <p><i>1.</i><b>What tracks the gripper pose in the cells?</b> In the scene views of Cells 01 and 02 each gripper carries a three-lobed tracker puck, and one sibling dataset is typed <span class="mono">pika_gripper</span>. If pose comes from base stations, the scene cameras are a fully independent check. This is my inference; it is not in the dataset cards.</p>
           <p><i>2.</i><b>Cell IMUs:</b> in Cells 02 to 05 one or both wrist IMUs read zero for whole episodes. Not installed, or not recorded?</p>
           <p><i>3.</i><b>egosample card:</b> the README says 375 episodes, 107 clips, 38.4 hours. The repository holds 222 episodes in 101 runs, 37.7 hours. Which is intended?</p>
           <p><i>4.</i><b>Could one task be recorded in two cells?</b> A few such episodes would separate scene from task, which is the test this split is really after.</p>
-          <p><i>5.</i><b>QA labels:</b> is there a set of frames your reviewers marked good or bad that I can calibrate the gate thresholds against?</p>
+          <p><i>5.</i><b>QA labels:</b> is there a set of frames human reviewers marked good or bad that I can calibrate the gate thresholds against?</p>
         </div>
       </section>
 
@@ -385,7 +385,7 @@ title: "Starpilot follow-up — what I did with your data since the onsite | Bo 
         <div class="kicker">Status</div>
         <h2>Where this stands</h2>
         <div class="tiles three" style="align-items:stretch">
-          <div class="card"><h3>Done since December 3</h3>
+          <div class="card"><h3>Done</h3>
             <ul class="pts small">
               <li>Existing checkpoints re-scored with a corrected metric</li>
               <li>Action definition measured on all 62 arm-episodes</li>
@@ -396,7 +396,7 @@ title: "Starpilot follow-up — what I did with your data since the onsite | Bo 
           <div class="card"><h3>Not done</h3>
             <ul class="pts small">
               <li>No new model trained</li>
-              <li>Second onsite run not yet re-scored</li>
+              <li>Second earlier run not yet re-scored</li>
               <li>Camera witness run on one episode only</li>
               <li>Gate thresholds still uncalibrated</li>
             </ul></div>
@@ -408,7 +408,7 @@ title: "Starpilot follow-up — what I did with your data since the onsite | Bo 
             </ul></div>
         </div>
         <p class="thesis">The same rule as the gate: if a result of mine does not hold up, I say so and rebuild it.</p>
-        <p class="foot">Data: <a href="https://huggingface.co/datasets/starpilot-ai/umiSample" target="_blank" rel="noopener">starpilot-ai/umiSample</a> and <a href="https://huggingface.co/datasets/starpilot-ai/egosample" target="_blank" rel="noopener">starpilot-ai/egosample</a> (CC-BY-4.0) &middot; Earlier deck: <a href="/slides/starpilot-onsite/">December 3 onsite walkthrough</a></p>
+        <p class="foot">Data: <a href="https://huggingface.co/datasets/starpilot-ai/umiSample" target="_blank" rel="noopener">starpilot-ai/umiSample</a> and <a href="https://huggingface.co/datasets/starpilot-ai/egosample" target="_blank" rel="noopener">starpilot-ai/egosample</a> (CC-BY-4.0)</p>
       </section>
 
     </div>

@@ -3,7 +3,7 @@ layout: showcase
 title: "Fractional-Order Autonomous UAV Visual Servoing"
 short_title: "Fractional-Order UAV Servoing"
 scale_label: "Micro · Robust Flight Control"
-tagline: "Iso-damping fractional-order PD^μ quadrotor visual servoing (0.933 s vs. 0.546 s max sampling period) with live flight video and web HSV tuner."
+tagline: "Fractional-order PD^μ quadrotor visual servoing: computed sampling-period bounds on one plant model, live flight video, a web HSV tuner, and a 2026 reproduction audit."
 order: 6
 permalink: /portfolio/uav-visual-servoing/
 excerpt: "Fractional-order PD^μ flight control for GPS-denied quadrotor visual servoing under large onboard vision sampling periods (Nonlinear Dynamics, 2019)."
@@ -18,11 +18,11 @@ collection: portfolio
       <p class="sc-hero__eyebrow">MICRO SCALE · NONLINEAR DYNAMICS 2019 · ICUAS 2016 / 2017</p>
       <h1 class="sc-hero__title">Iso-Damping <span class="sc-hero__accent">Fractional-Order</span> UAV Visual Servoing</h1>
       <p class="sc-hero__subtitle">
-        Under bridges and inside GPS-denied caves, small inspection drones rely on onboard vision whose frame rate drops and jitters under compute load. By replacing integer-order PID with an iso-damping fractional-order <code>PD^μ</code> flight controller, we expanded the maximum stable vision sampling period by <strong>71% (0.546 s → 0.933 s)</strong> and improved outdoor hovering precision by <strong>20%</strong>.
+        Under bridges and inside GPS-denied caves, small inspection drones rely on onboard vision whose frame rate drops and jitters under compute load. We designed an iso-damping fractional-order <code style="background:transparent;color:#5eead4;">PD^μ</code> flight controller for slow vision. For one plant model, a sufficient stability criterion (Kao and Lincoln, 2004) gives sampling-period bounds of 0.933 s for the fractional controller and 0.546 s for the integer-order one. These are <a style="color:#5eead4;text-decoration:underline;" href="/posts/2026/12/fopd-discretization-sampling-tolerance/">computed bounds, not measured limits</a>. A <a style="color:#5eead4;text-decoration:underline;" href="/posts/2026/12/fopd-reproduction-audit/">2026 audit</a> found that the 2016 outdoor flights did not fly the designed controller, so they do not support a precision claim.
       </p>
       <div class="sc-hero__badges">
-        <span class="sc-hero__badge sc-hero__badge--amber">Max Period: 0.933 s vs. 0.546 s</span>
-        <span class="sc-hero__badge sc-hero__badge--teal">+20% Flight Hover Precision</span>
+        <span class="sc-hero__badge sc-hero__badge--amber">Computed Bounds, One Plant Model</span>
+        <span class="sc-hero__badge sc-hero__badge--teal">2026 Reproduction Audit</span>
         <span class="sc-hero__badge">Inline Flight Test Video</span>
         <span class="sc-hero__badge">UC Merced MESALab · SmartCaveDrone</span>
       </div>
@@ -46,14 +46,14 @@ collection: portfolio
 <div class="sc-kpi-bar">
   <div class="sc-container sc-kpi-grid">
     <div class="sc-kpi">
-      <span class="sc-kpi__val sc-kpi__val--amber">0.933 sec</span>
-      <span class="sc-kpi__label">Max Stable Sampling Period</span>
-      <span class="sc-kpi__sub">+71% wider delay margin than integer-order PID (0.546 s limit)</span>
+      <span class="sc-kpi__val sc-kpi__val--amber">Slow Vision</span>
+      <span class="sc-kpi__label">Computed Sampling-Period Bounds</span>
+      <span class="sc-kpi__sub">Fractional 0.933 s, integer order 0.546 s; sufficient condition, one plant model</span>
     </div>
     <div class="sc-kpi">
-      <span class="sc-kpi__val">+20%</span>
-      <span class="sc-kpi__label">Outdoor Hovering Accuracy</span>
-      <span class="sc-kpi__sub">Tighter pixel-space target lock verified in outdoor flight tests</span>
+      <span class="sc-kpi__val">Audited</span>
+      <span class="sc-kpi__label">2016 Outdoor Flight Record</span>
+      <span class="sc-kpi__sub">Flights did not run the designed controller: <a style="color:#5eead4;text-decoration:underline;" href="/posts/2026/12/fopd-reproduction-audit/">read the audit</a></span>
     </div>
     <div class="sc-kpi">
       <span class="sc-kpi__val">Iso-Damping</span>
@@ -75,7 +75,7 @@ collection: portfolio
       <p class="sc-eyebrow">OUTDOOR FLIGHT EXPERIMENT &amp; BROWSER TELEMETRY</p>
       <h2 class="sc-h2">Live Visual-Servoing Flight Test &amp; Remote HSV Threshold Tuner</h2>
       <p class="sc-lead">
-        Outdoor illumination shifts rapidly between sun and cloud shadow, causing static color trackers to lose lock mid-flight. Alongside the fractional-order flight controller, I built a live embedded HTTP interface (<code>:8081/tune</code>) on the companion Linux computer for instant pre-flight calibration and telemetry monitoring.
+        Outdoor illumination shifts rapidly between sun and cloud shadow, causing static color trackers to lose lock mid-flight. Alongside the fractional-order flight controller, I built a live embedded HTTP interface (<code style="background:transparent;color:#5eead4;">:8081/tune</code>) on the companion Linux computer for instant pre-flight calibration and telemetry monitoring.
       </p>
     </div>
 
@@ -111,8 +111,8 @@ collection: portfolio
   <div class="sc-container">
     <div class="sc-section__head">
       <p class="sc-eyebrow">INTERACTIVE CONTROL SANDBOX</p>
-      <h2 class="sc-h2">Explore Why Fractional-Order <code>PD^μ</code> Survives Large Vision Delays</h2>
-      <p class="sc-lead">Increase the vision sampling period <code>h</code> below to observe how integer-order PID rings and diverges past <code>h = 0.546 s</code>, whereas the fractional-order controller maintains bounded convergence up to <code>h = 0.933 s</code>.</p>
+      <h2 class="sc-h2">Explore Fractional-Order <code>PD^μ</code> Under Slow Vision</h2>
+      <p class="sc-lead">Increase the vision sampling period <code>h</code> below to compare illustrative responses. The computed bounds are <code>0.546 s</code> (integer order) and <code>0.933 s</code> (fractional order), from a sufficient criterion on one plant model; a controller past its bound is not necessarily unstable.</p>
     </div>
 
     <div class="sc-console" id="uav-sim">
@@ -120,7 +120,7 @@ collection: portfolio
         <div class="sc-console__tabs" role="tablist" aria-label="Vision sampling period presets">
           <button type="button" class="sc-console__tab" data-uav-h="fast" role="tab" aria-selected="false">h = 0.058 s (Fast Vision)</button>
           <button type="button" class="sc-console__tab" data-uav-h="medium" role="tab" aria-selected="false">h = 0.330 s (Heavy Compute)</button>
-          <button type="button" class="sc-console__tab is-active" data-uav-h="large" role="tab" aria-selected="true">h = 0.580 s (Past IOPID Limit)</button>
+          <button type="button" class="sc-console__tab is-active" data-uav-h="large" role="tab" aria-selected="true">h = 0.580 s (Past IOPID Bound)</button>
         </div>
       </div>
 
@@ -153,15 +153,15 @@ collection: portfolio
         <div class="sc-console__readout">
           <div class="sc-console__stat">
             <span class="sc-console__stat-lbl">Selected Vision Sampling Period</span>
-            <span class="sc-console__stat-val" data-uav-out="h">0.580 s (&gt; 0.546 s IOPID Limit)</span>
+            <span class="sc-console__stat-val" data-uav-out="h">0.580 s (above the 0.546 s IOPID bound)</span>
           </div>
           <div class="sc-console__stat">
             <span class="sc-console__stat-lbl">Fractional-Order PD^μ Response</span>
-            <span style="display:block;font-size:0.84rem;color:#2dd4bf;font-weight:600;margin-top:0.22rem;" data-uav-out="fopd">STABLE · Remains Bounded Up to h_max = 0.933 s (+71% Margin)</span>
+            <span style="display:block;font-size:0.84rem;color:#2dd4bf;font-weight:600;margin-top:0.22rem;" data-uav-out="fopd">STABLE · Inside the computed 0.933 s bound</span>
           </div>
           <div class="sc-console__stat">
             <span class="sc-console__stat-lbl">Integer-Order PID Response</span>
-            <span style="display:block;font-size:0.84rem;color:#fca5a5;font-weight:600;margin-top:0.22rem;" data-uav-out="iopid">UNSTABLE · Exceeds 0.546 s Delay Bound — Divergent Oscillation</span>
+            <span style="display:block;font-size:0.84rem;color:#fca5a5;font-weight:600;margin-top:0.22rem;" data-uav-out="iopid">OSCILLATING · Outside the computed 0.546 s bound</span>
           </div>
         </div>
       </div>
@@ -174,11 +174,11 @@ collection: portfolio
   <div class="sc-container">
     <div class="sc-split sc-reveal">
       <div class="sc-split__text">
-        <p class="sc-split__kicker">FREQUENCY &amp; FLIGHT-DOMAIN VALIDATION</p>
-        <h2 class="sc-split__title">Iso-Damping Step Response &amp; 20% Tighter Outdoor Hovering</h2>
+        <p class="sc-split__kicker">STEP RESPONSE &amp; FLIGHT RECORD</p>
+        <h2 class="sc-split__title">Iso-Damping Step Response &amp; the 2016 Flight Record</h2>
         <div class="sc-split__body">
           <p>
-            By enforcing zero phase derivative at the gain crossover frequency, the fractional differentiation order <code>μ</code> flattens the Bode phase curve — keeping step-response overshoot invariant when battery voltage drops or payload mass changes, and tightening real flight pixel error dispersion by 20%.
+            By enforcing zero phase derivative at the gain crossover frequency, the fractional differentiation order <code>μ</code> flattens the Bode phase curve — so in the model, step-response overshoot changes little when loop gain shifts. The outdoor flight scatter is kept as a historical record: the <a href="/posts/2026/12/fopd-reproduction-audit/">2026 audit</a> found that the flown code was not the designed controller, so the plot does not compare the two designs.
           </p>
         </div>
       </div>
@@ -190,7 +190,7 @@ collection: portfolio
           </figure>
           <figure class="sc-fig">
             <img src="{{ base_path }}/assets/portfolio/img/uav_flight_scatter.png" alt="Outdoor flight experiment pixel-error scatter comparing FOPD controller against IOPID controller" class="js-zoom-fig" loading="lazy" />
-            <figcaption>Flight-test target tracking dispersion: FOPD achieves 20% tighter hover radius than IOPID.</figcaption>
+            <figcaption>2016 outdoor flight scatter, historical record. Labels printed in the image predate the 2026 audit.</figcaption>
           </figure>
         </div>
       </div>
@@ -208,7 +208,7 @@ collection: portfolio
       <div class="sc-evidence-card">
         <div class="sc-evidence-card__type">ICUAS 2016 · ICUAS 2017 (SmartCaveDrone) · ASME IDETC 2017</div>
         <h3 class="sc-evidence-card__title">GPS-Denied 3D Cave Mapping &amp; Sampling-Period Stability Bounds</h3>
-        <p class="sc-evidence-card__meta">Extended GPS-denied autonomous flight to 3D archaeological cave mapping (<em>SmartCaveDrone</em>, ICUAS 2017) and analytical maximum-sampling-period proofs (ASME IDETC 2017).</p>
+        <p class="sc-evidence-card__meta">Extended GPS-denied autonomous flight to 3D archaeological cave mapping (<em>SmartCaveDrone</em>, ICUAS 2017) and computed sampling-period bounds (ASME IDETC 2017).</p>
         <div class="sc-evidence-card__links">
           <a href="{{ base_path }}/publications/">All UAV Papers</a>
         </div>

@@ -9,8 +9,8 @@ author_profile: true
      _data/cv.yml, _data/publications.yml or _config.yml, then run the generator. -->
 {% include base_path %}
 
-<p><a class="button" href="{{ base_path }}/assets/cv-research-scientist.pdf?v=3198c1f492fbe880" download>Download Research Scientist Resume (PDF)</a></p>
-<p><small>Last updated: 2026-10-01</small></p>
+<p><a class="button" href="{{ base_path }}/assets/cv-research-scientist.pdf?v=174f76872c5a047b" download>Download Research Scientist Resume (PDF)</a></p>
+<p><small>Last updated: 2026-12-23</small></p>
 
 <h2>Bo Shang, Ph.D.</h2>
 <p><strong>Research Scientist | Robotics &amp; Multimodal Perception</strong><br>New York, NY</p>
@@ -40,7 +40,7 @@ author_profile: true
 <p><strong>Missouri University of Science and Technology</strong> &middot; Jan 2020 - Nov 2022<br>Postdoctoral Fellow</p>
 <ul>
   <li>Developed UAV guidance and clamping-robot components for bridge inspection, combining embedded perception, control, and system testing.</li>
-  <li>Integrated ROS, NVIDIA Jetson, Raspberry Pi, and inter-robot communication; co-inventor on U.S. Patent 12,296,994 B2, granted in 2025.</li>
+  <li>Integrated ROS, NVIDIA Jetson, and inter-robot communication; co-inventor on U.S. Patent 12,296,994 B2, granted in 2025.</li>
 </ul>
 
 <h2>Education</h2>
@@ -51,15 +51,23 @@ author_profile: true
 
 <h2>Selected Research</h2>
 
+<p><strong>Embodied data reliability and human-gated agentic verification</strong> &middot; 2026</p>
+<ul>
+  <li>Ran automatic quality checks on 425,288 arm-frames from 22 public datasets of one provider, then blind on 214 held-out episodes from five other sources and, after one revision, on 120 fresh ones; kept 99.3% of clean handheld windows vs. 84.5% when whole episodes are deleted (a plain speed rule also kept 99.3%). False alarms and missed camera swaps on ALOHA (0 to 5% found) remain open.</li>
+  <li>Trained 159 policies and ran 7,950 rollouts in one simulated task: filtering helped with frozen poses (34.7% to 46.7% success, 2 of 3 seeds) and hurt with a knocked camera (58.7% to 44.7%).</li>
+  <li>Set up and run a human-gated, multi-agent research pipeline: I set the research questions, require scale-qualified metrics against simple baselines, and choose which studies to run; role-separated agents (Claude Code, Codex, Antigravity) in separate working folders survey sources, implement candidate baselines, run controlled comparisons and draft notes; for some key studies, a separate model audits results against source files and a hash check (check_freeze.py) blocks runs if the frozen plan or code changes; and I review the evidence to decide what stands and what is published.</li>
+</ul>
+
 <p><strong>Reliable roadside perception</strong> &middot; Nov 2024 - Jun 2026</p>
 <ul>
   <li>Investigated how reduced LiDAR beam coverage affects vulnerable-road-user detection, using comparative model evaluation to examine sensing limits.</li>
+  <li>Recovered 90.1% of 3,995 annotated I-95 vehicle crossings vs. 72.9% for a pre-trained ego-vehicle detector. Separately, InfraLiDAR-Eval: 61.9 hours of roadside LiDAR across 743 sessions at NYC and NYSDOT I-95 sites.</li>
   <li>Developed a roadside safety-auditing framework linking trajectories, iterative human quality assurance, and near-miss analysis; a heavy-vehicle/bicycle case distinguished lateral intrusion from longitudinal collision risk.</li>
 </ul>
 
 <p><strong>Vision-based control for field robotics</strong> &middot; 2015 - 2019</p>
 <ul>
-  <li>Developed and evaluated vision-based guidance and fractional-order control methods for quadrotor UAVs, including precision hovering with longer sampling periods; published first-author work in Nonlinear Dynamics.</li>
+  <li>Developed and evaluated vision-based guidance and fractional-order control methods for quadrotor UAVs, including hovering control with longer sampling periods; published first-author work in Nonlinear Dynamics.</li>
 </ul>
 
 <h2>Selected Publications</h2>

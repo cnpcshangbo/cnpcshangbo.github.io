@@ -3,7 +3,7 @@ layout: showcase
 title: "PACO & Proactive Roadside 3D LiDAR Safety Auditor"
 short_title: "PACO & V2I Safety Auditor"
 scale_label: "Meso · Cooperative V2I LiDAR"
-tagline: "Physics-grounded intersection observability engine (0.37 ADAS → 1.00 V2I) and sub-meter PET/TTC near-miss auditor across 180 urban conflicts."
+tagline: "Modeled intersection visibility from 68 minutes of traffic at one NYC intersection (ADAS 0.37, 360° AV 0.61, roadside reference 1.00), and a PET/TTC screen with 180 automatically detected cases."
 order: 2
 permalink: /portfolio/paco-safety-auditing/
 excerpt: "Physics-grounded cooperative observability metric (PACO) and proactive roadside 3D LiDAR near-miss safety auditor for urban intersections."
@@ -18,17 +18,17 @@ collection: portfolio
       <p class="sc-hero__eyebrow">MESO SCALE · CVPRW DRIVEX 2026 · TRB ANNUAL MEETING</p>
       <h1 class="sc-hero__title">Seeing Through the <span class="sc-hero__accent">Occlusion Shadow</span> at Urban Intersections</h1>
       <p class="sc-hero__subtitle">
-        Upgrading an ego vehicle from a 120° forward ADAS camera to a 360° roof-mounted AV LiDAR raises urban intersection observability from <strong>0.37 to only 0.61</strong>. Our <strong>PACO</strong> framework proves mathematically and empirically why elevated roadside 3D LiDAR (<strong>1.00</strong>) is essential to protect occluded pedestrians and cyclists.
+        Upgrading an ego vehicle from a 120° forward ADAS camera to a 360° roof-mounted AV LiDAR raises modeled scene visibility from <strong>0.37 to 0.61</strong>. <strong>PACO</strong> computes this from 68 minutes of real traffic (40,793 frames at 10 Hz) at one NYC intersection, with the elevated roadside LiDAR view as the reference (<strong>1.00</strong>). It measures what onboard sensors miss there; other intersections have not been tested.
       </p>
       <div class="sc-hero__badges">
         <span class="sc-hero__badge sc-hero__badge--teal">PACO: 0.37 → 0.61 → 1.00</span>
-        <span class="sc-hero__badge sc-hero__badge--amber">n = 180 Audited VRU Near-Misses</span>
+        <span class="sc-hero__badge sc-hero__badge--amber">n = 180 Auto-Detected Cases</span>
         <span class="sc-hero__badge">CVPRW DriveX 2026</span>
         <span class="sc-hero__badge">NYC Urban Intersection Testbed</span>
       </div>
       <div class="sc-hero__actions">
         <a href="#paco-simulator-sec" class="home-btn home-btn--primary"><i class="fas fa-sliders" aria-hidden="true"></i> Try Live PACO Simulator</a>
-        <a href="#safety-auditor" class="home-btn home-btn--ghost"><i class="fas fa-chart-area" aria-hidden="true"></i> Explore 180-Conflict Heatmaps</a>
+        <a href="#safety-auditor" class="home-btn home-btn--ghost"><i class="fas fa-chart-area" aria-hidden="true"></i> Explore the 180-Case Heatmap</a>
         <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6867604" target="_blank" rel="noopener" class="home-btn home-btn--ghost"><i class="fas fa-file-alt" aria-hidden="true"></i> Read PACO Preprint ↗</a>
       </div>
     </div>
@@ -48,22 +48,22 @@ collection: portfolio
     <div class="sc-kpi">
       <span class="sc-kpi__val">0.37 → 0.61</span>
       <span class="sc-kpi__label">Ego-Only Ceiling (ADAS → AV)</span>
-      <span class="sc-kpi__sub">39% of intersection risk remains hidden even with 360° roof LiDAR</span>
+      <span class="sc-kpi__sub">39% of the modeled scene stays hidden even with 360° roof LiDAR</span>
     </div>
     <div class="sc-kpi">
       <span class="sc-kpi__val sc-kpi__val--amber">1.00 V2I</span>
-      <span class="sc-kpi__label">Roadside LiDAR Observability</span>
-      <span class="sc-kpi__sub">Elevated mast looks over box trucks &amp; buses into crosswalks</span>
+      <span class="sc-kpi__label">Roadside LiDAR Reference</span>
+      <span class="sc-kpi__sub">The roadside view defines 1.00; 68 min at one intersection</span>
     </div>
     <div class="sc-kpi">
       <span class="sc-kpi__val">41% → 100%</span>
-      <span class="sc-kpi__label">Conflict-Partner Visibility</span>
+      <span class="sc-kpi__label">Modeled Conflict-Partner Visibility</span>
       <span class="sc-kpi__sub">41% (120° ADAS), 97% (360° AV, degrades on turns), 100% (V2I)</span>
     </div>
     <div class="sc-kpi">
       <span class="sc-kpi__val">n = 180</span>
-      <span class="sc-kpi__label">Proactive Near-Misses Audited</span>
-      <span class="sc-kpi__sub">Sub-meter PET &amp; TTC conflict trajectories without waiting for crashes</span>
+      <span class="sc-kpi__label">Zero-Margin Cases Detected</span>
+      <span class="sc-kpi__sub">Automatically detected and selected, not individually human-audited</span>
     </div>
   </div>
 </div>
@@ -74,7 +74,7 @@ collection: portfolio
     <div class="sc-section__head">
       <p class="sc-eyebrow">INTERACTIVE OBSERVABILITY EXPLORER</p>
       <h2 class="sc-h2">Compare 120° ADAS, 360° Roof AV, and Elevated Roadside V2I LiDAR</h2>
-      <p class="sc-lead">Toggle sensor architectures below to see how a single turning freight box truck casts a dynamic blind zone across active urban crosswalks — and how elevated roadside LiDAR resolves every occluded vulnerable road user.</p>
+      <p class="sc-lead">Toggle sensor architectures below to see how a single turning freight box truck casts a dynamic blind zone across active urban crosswalks — and how an elevated roadside LiDAR sees over the truck in this illustration.</p>
     </div>
 
     <div class="sc-console" id="paco-sim">
@@ -156,16 +156,16 @@ collection: portfolio
             <div class="sc-console__meter"><div class="sc-console__meter-fill" data-paco-out="bar" style="width:100%;"></div></div>
           </div>
           <div class="sc-console__stat">
-            <span class="sc-console__stat-lbl">Conflict-Partner Visibility</span>
+            <span class="sc-console__stat-lbl">Modeled Conflict-Partner Visibility</span>
             <span class="sc-console__stat-val" data-paco-out="partner">100%</span>
           </div>
           <div class="sc-console__stat">
-            <span class="sc-console__stat-lbl">Occluded Objects (Urban Freight)</span>
-            <span class="sc-console__stat-val" style="font-size:1.05rem;color:#fbbf24;" data-paco-out="occluded">0.0 unmonitored</span>
+            <span class="sc-console__stat-lbl">Modeled Occluded Objects</span>
+            <span class="sc-console__stat-val" style="font-size:1.05rem;color:#fbbf24;" data-paco-out="occluded">0 (reference view)</span>
           </div>
           <div class="sc-console__stat">
             <span class="sc-console__stat-lbl">Governing Physical Mechanism</span>
-            <span style="display:block;font-size:0.82rem;color:#e2e8f0;margin-top:0.25rem;line-height:1.45;" data-paco-out="constraint">Elevated mast overlooks truck roof — occlusion cone eliminated</span>
+            <span style="display:block;font-size:0.82rem;color:#e2e8f0;margin-top:0.25rem;line-height:1.45;" data-paco-out="constraint">Elevated mast overlooks truck roof — sees over it in this scene</span>
           </div>
         </div>
       </div>
@@ -180,14 +180,14 @@ collection: portfolio
     <div class="sc-split sc-reveal">
       <div class="sc-split__text">
         <p class="sc-split__kicker">PHYSICS-GROUNDED METRIC · PACO</p>
-        <h2 class="sc-split__title">Why Expanding Ego Field-of-View Cannot Solve Occlusion</h2>
+        <h2 class="sc-split__title">What a Wider Vehicle View Still Misses</h2>
         <div class="sc-split__body">
           <p>
             Standard autonomous-driving benchmarks weight every object equally regardless of collision risk or line-of-sight physics. <strong>PACO (Proactive Risk-Weighted Cooperative Observability)</strong> couples 3D ray-cast occlusion geometry with kinematic conflict risk on real NYC urban LiDAR data:
           </p>
           <ul>
-            <li><strong>120° ADAS (0.37) → 360° AV (0.61) → Roadside V2I (1.00):</strong> Even an ideal 360° vehicle sensor loses 39% of risk-weighted intersection observability behind buses, delivery vans, and turning queues.</li>
-            <li><strong>Freight Multiplies Blind Zones:</strong> Heavy urban freight nearly doubles occluded road users per frame from <strong>1.7 to 3.3</strong>.</li>
+            <li><strong>120° ADAS (0.37) → 360° AV (0.61) → Roadside V2I (1.00):</strong> Even an ideal 360° vehicle sensor misses 39% of the modeled scene behind buses, delivery vans, and turning queues.</li>
+            <li><strong>A Wider View Meets More Occlusion:</strong> Going from 120° to 360°, modeled occluded objects rise from <strong>1.7 to 3.3 per frame</strong>, because more of the scene is in range but hidden.</li>
             <li><strong>Placement Guidance:</strong> Turns qualitative V2I arguments into quantitative mast-placement criteria for municipal DOTs.</li>
           </ul>
         </div>
@@ -209,27 +209,27 @@ collection: portfolio
     <div class="sc-split sc-split--reverse sc-reveal">
       <div class="sc-split__text">
         <p class="sc-split__kicker">PROACTIVE SAFETY AUDITING · CVPRW DRIVEX 2026</p>
-        <h2 class="sc-split__title">Diagnosing 180 Near-Miss Conflicts Before a Crash Occurs</h2>
+        <h2 class="sc-split__title">Screening for Near-Miss Conflicts Before a Crash Occurs</h2>
         <div class="sc-split__body">
           <p>
-            Traditional traffic safety waits years for fatal or injurious crashes to accumulate. Using continuous 3D LiDAR trajectories at a complex NYC intersection, our proactive safety auditor extracts sub-meter <strong>Post-Encroachment Time (PET)</strong> and <strong>Time-to-Collision (TTC)</strong> conflict pairs automatically:
+            Traditional traffic safety waits years for fatal or injurious crashes to accumulate. Using 3D LiDAR trajectories at one NYC intersection, and a separate 8,000-frame human-reviewed 3D dataset, our safety screen extracts <strong>Post-Encroachment Time (PET)</strong> and <strong>Time-to-Collision (TTC)</strong> conflict pairs automatically:
           </p>
           <ul>
-            <li><strong>Spatial Conflict Heatmaps (n = 180):</strong> Pinpoints exact crosswalk conflict pockets where permissive turning vehicles encroach on pedestrians.</li>
+            <li><strong>Spatial Conflict Heatmaps (n = 180):</strong> Shows where the automatically detected zero-margin cases cluster at the intersection.</li>
             <li><strong>Micro-Behavioral Kinematics:</strong> Captures vehicle deceleration failures, abrupt pedestrian hesitation, and occluded curb-entry conflicts invisible to monocular traffic cameras.</li>
-            <li><strong>Actionable Signal Countermeasures:</strong> Directly supports Leading Pedestrian Intervals (LPI), protected turn phases, and curb-daylighting redesigns.</li>
+            <li><strong>Actionable Signal Countermeasures:</strong> Can inform Leading Pedestrian Intervals (LPI), protected turn phases, and curb-daylighting redesigns.</li>
           </ul>
         </div>
       </div>
       <div class="sc-split__media">
         <div class="sc-fig-pair">
           <figure class="sc-fig">
-            <img src="{{ base_path }}/assets/slides/img/cvprw_heatmap.png" alt="Spatial density heatmap of 180 pedestrian-vehicle near-miss conflicts captured by roadside 3D LiDAR" class="js-zoom-fig" loading="lazy" />
-            <figcaption>Spatial conflict density heatmap across n = 180 audited pedestrian-vehicle near-miss events.</figcaption>
+            <img src="{{ base_path }}/assets/slides/img/cvprw_heatmap.png" alt="Spatial density heatmap of 180 automatically detected zero-margin cases from roadside 3D LiDAR" class="js-zoom-fig" loading="lazy" />
+            <figcaption>Spatial conflict density heatmap of n = 180 automatically detected, selected zero-margin cases.</figcaption>
           </figure>
           <figure class="sc-fig">
             <img src="{{ base_path }}/assets/slides/img/cvprw_trajectory.png" alt="Metric 3D vehicle and pedestrian conflict trajectories during a high-risk intersection near-miss" class="js-zoom-fig" loading="lazy" />
-            <figcaption>Sub-meter 3D conflict trajectories resolving instantaneous speed, clearance, and PET/TTC.</figcaption>
+            <figcaption>Metric 3D conflict trajectories resolving instantaneous speed, clearance, and PET/TTC.</figcaption>
           </figure>
         </div>
       </div>
@@ -248,7 +248,7 @@ collection: portfolio
       <div class="sc-evidence-card">
         <div class="sc-evidence-card__type">CVPR Workshop (DriveX) · 2026</div>
         <h3 class="sc-evidence-card__title">Proactive Urban Intersection Safety Auditing Using Roadside 3D LiDAR</h3>
-        <p class="sc-evidence-card__meta">Metric 3D trajectory extraction, PET/TTC surrogate conflict screening (n = 180), and crosswalk hazard localization.</p>
+        <p class="sc-evidence-card__meta">Metric 3D trajectory extraction, 8,000 human-reviewed 3D frames, and PET/TTC conflict screening (180 automatically detected cases).</p>
         <div class="sc-evidence-card__links">
           <a href="{{ base_path }}/publications/">Bibliography Entry</a>
           <a href="{{ base_path }}/slides/#slide-14">Slide 14</a>
@@ -257,7 +257,7 @@ collection: portfolio
       <div class="sc-evidence-card sc-evidence-card--amber">
         <div class="sc-evidence-card__type">TRB Annual Meeting &amp; SSRN Preprint · 6867604</div>
         <h3 class="sc-evidence-card__title">PACO: Quantifying Cooperative Intersection Observability Across Ego and Roadside Sensors</h3>
-        <p class="sc-evidence-card__meta">Establishes the 0.37 (120° ADAS) → 0.61 (360° AV) → 1.00 (Roadside LiDAR V2I) observability law under urban occlusion.</p>
+        <p class="sc-evidence-card__meta">Models visibility of 0.37 (120° ADAS) and 0.61 (360° AV) against a roadside LiDAR reference of 1.00, from 68 minutes at one NYC intersection.</p>
         <div class="sc-evidence-card__links">
           <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6867604" target="_blank" rel="noopener">SSRN 6867604 ↗</a>
           <a href="{{ base_path }}/slides/#slide-13">Slide 13</a>

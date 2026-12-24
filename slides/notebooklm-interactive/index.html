@@ -1147,32 +1147,31 @@
             <ul class="slide-bullets">
               <li><strong>At μ = 1:</strong> this reduces to the ordinary integer-order PD controller from your controls course.</li>
               <li><strong>Memory in <em>D</em><sup>μ</sup>:</strong> unlike an ordinary derivative that checks only the last two samples, the fractional derivative weights a decaying history of the error.</li>
-              <li><strong>Result on the same aircraft &amp; camera:</strong> the fractional-order law stays stable on a clock roughly 70% slower and improves hovering precision by ≈ 20%.</li>
+              <li><strong>Computed bounds, one plant model:</strong> a sufficient criterion allows 0.933 s for the fractional-order law and 0.546 s for ordinary PD. <a href="/posts/2026/12/fopd-discretization-sampling-tolerance/">These are not measured limits</a>.</li>
             </ul>
             <p class="source" style="margin-top: var(--space-md);">
               Source: B. Shang, J. Liu, Y. Zhang, C. Wu &amp; Y.Q. Chen, “Fractional-order flight control of quadrotor UAS on vision-based precision hovering with larger sampling period,” <em>Nonlinear Dynamics</em> 97, 1735–1746 (2019). DOI: 10.1007/s11071-019-05103-5.
             </p>
           </div>
           <div class="figure-box">
-            <div class="chart-title">Maximum stable vision sampling period (Ts)</div>
-            <div class="chart-sub">Locked experimental limits · Nonlinear Dynamics (2019)</div>
+            <div class="chart-title">Computed vision sampling-period bounds (Ts)</div>
+            <div class="chart-sub">Sufficient criterion, one plant model · Nonlinear Dynamics (2019)</div>
             <div class="stat-grid">
               <div class="stat">
                 <span class="stat-label">Fractional-order PD (0 &lt; μ &lt; 1)</span>
                 <span class="stat-num" style="color: var(--tertiary);">0.933 s</span>
-                <span class="stat-delta">Stays stable ~70% slower</span>
+                <span class="stat-delta">Computed bound</span>
                 <div class="stat-bar"><span style="width: 100%;"></span></div>
               </div>
               <div class="stat">
                 <span class="stat-label">Integer-order PD (μ = 1)</span>
                 <span class="stat-num" style="color: var(--secondary);">0.546 s</span>
-                <span class="stat-delta stat-delta--compare">Instability threshold</span>
+                <span class="stat-delta stat-delta--compare">Computed bound</span>
                 <div class="stat-bar stat-bar--compare"><span style="width: 58.5%;"></span></div>
               </div>
               <div class="stat">
-                <span class="stat-label">Hovering precision gain</span>
-                <span class="stat-num">≈ 20% better</span>
-                <span class="stat-delta">Same aircraft, same camera</span>
+                <span class="stat-label">2016 outdoor flights</span>
+                <span class="stat-delta stat-delta--compare">Did not run the designed law: <a href="/posts/2026/12/fopd-reproduction-audit/">2026 audit</a></span>
               </div>
             </div>
           </div>
@@ -1699,7 +1698,7 @@
         <span class="mono-label">MCE 355 · Bo Shang · Vaughn College</span>
       </div>
       <ul class="slide-bullets" style="max-width: 78ch;">
-        <li><strong>Fractional-order visual servoing (§2):</strong> B. Shang, J. Liu, Y. Zhang, C. Wu, Y.Q. Chen, “Fractional-order flight control of quadrotor UAS on vision-based precision hovering with larger sampling period,” <em>Nonlinear Dynamics</em> 97, 1735–1746 (2019). DOI: 10.1007/s11071-019-05103-5. The 0.933 s vs 0.546 s limits and ≈ 20% precision improvement come from that paper's analysis and flight tests. The §2 demo is a simplified two-link-arm teaching simulation of the same loop structure.</li>
+        <li><strong>Fractional-order visual servoing (§2):</strong> B. Shang, J. Liu, Y. Zhang, C. Wu, Y.Q. Chen, “Fractional-order flight control of quadrotor UAS on vision-based precision hovering with larger sampling period,” <em>Nonlinear Dynamics</em> 97, 1735–1746 (2019). DOI: 10.1007/s11071-019-05103-5. The 0.933 s and 0.546 s values are computed bounds from that paper's analysis; a <a href="/posts/2026/12/fopd-reproduction-audit/">2026 audit</a> found its flight comparison cannot rank the two designs. The §2 demo is a simplified two-link-arm teaching simulation of the same loop structure.</li>
         <li><strong>Concrete-inspection robot (§3):</strong> J. Feng et al., “Robotic Inspection and Data Analytics to Localize and Visualize the Structural Defects of Concrete Infrastructure,” <em>IEEE Transactions on Automation Science and Engineering</em> 22, 22324–22336 (2025). DOI: 10.1109/TASE.2025.3535227.</li>
         <li><strong>BIRDS (§3):</strong> Bridge-inspection robot system, Missouri S&amp;T; U.S. Patent 12,296,994 B2.</li>
         <li><strong>VLA experiment numbers (§4):</strong> Lecturer's own measurements — Agent Arcade 241 against expert ceiling 250 (96%); maze navigation 0 of 10 closed-loop runs (sample size: 10 runs). Not external benchmarks.</li>
@@ -1886,8 +1885,8 @@
         `KEY TAKEAWAYS & LOCKED NUMBERS`,
         `- §1 Hook: Encoders report joint angles (proprioception), not the 5 cm target shift in the world (exteroception).`,
         `- §2 Visual Servoing & FOPD: u(t) = Kp*e(t) + Kd*D^mu e(t), 0 < mu < 1.`,
-        `  Sampling-period tolerance: 0.933 s (fractional-order PD) vs 0.546 s (integer-order PD) (~70% slower clock).`,
-        `  Hovering precision: approx. 20% better (same aircraft, same camera).`,
+        `  Computed sampling-period bounds: 0.933 s (fractional-order PD), 0.546 s (integer-order PD); sufficient criterion, one plant model.`,
+        `  2016 outdoor flights did not run the designed law (2026 audit).`,
         `  Paper: Shang, Liu, Zhang, Wu & Chen, Nonlinear Dynamics 97, 1735–1746 (2019). DOI: 10.1007/s11071-019-05103-5.`,
         `- §3 Field Concrete Inspection: 1. Collect (omnidirectional RGB-D + GPR), 2. See & locate (InspectionNet++), 3. See through (subsurface GPR).`,
         `  Paper: J. Feng et al., IEEE TASE 22, 22324–22336 (2025). DOI: 10.1109/TASE.2025.3535227.`,

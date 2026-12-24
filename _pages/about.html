@@ -42,6 +42,9 @@ redirect_from:
 <p class="home-hero__lead">
       Today my research asks how the infrastructure around us — bridges, intersections, highways, and cities — can perceive itself. Combining <strong>embodied field robots</strong> with <strong>fixed 3D sensing and auditable AI simulation</strong>, I build physical-AI systems deployed with public transportation agencies.
 </p>
+<p class="home-hero__lead">
+      I also check whether robot demonstrations are fit to learn from: quality gates run on 22 public pose datasets (425,288 arm-frames), then blind on 334 episodes from five other sources; a timing audit of 687.3 GB of head-worn video and IMU; and 159 ACT policies scored over 7,950 simulated rollouts. Live AI services run on <a href="https://cerra.cloud">CERRA</a>. For this work I set up and run a <strong>human-gated, multi-agent research pipeline</strong>. I set the research questions, require scale-qualified metrics against simple baselines, and choose which studies to run. Role-separated agents (Claude Code, Codex, Antigravity) in separate working folders survey sources, implement candidate baselines, run controlled comparisons and draft notes. For some key studies, a separate model audits results against source files and a hash check blocks runs if the frozen plan or code changes. I review the evidence to decide what stands and what is published. <a href="/research-notes/">How the notes are made</a>.
+</p>
 <div class="home-hero__actions">
 <a href="/portfolio/" class="home-cta home-cta--primary">Explore the systems portfolio <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
 <a href="/cv/research/" class="home-cta"><i class="fas fa-file-lines" aria-hidden="true"></i> Research resume</a>
@@ -70,18 +73,56 @@ redirect_from:
 <dd>Granted U.S. patent &amp; ASCE 2025 Pankow Award for the BIRDS bridge robot</dd>
 </div>
 <div class="home-proof__item">
-<dt>0.37 → 1.00</dt>
-<dd>Intersection observability, onboard ADAS vs. roadside LiDAR (PACO)</dd>
+<dt><a href="#home-data">425,288</a></dt>
+<dd>Robot arm-frames checked by quality gates in 22 public datasets of one provider, then blind on 334 episodes from five other sources</dd>
 </div>
 <div class="home-proof__item">
 <dt>61.9 h</dt>
-<dd>Continuous I-95 highway LiDAR benchmark (InfraLiDAR-Eval)</dd>
+<dd>Roadside LiDAR across 743 sessions at NYC and NYSDOT I-95 sites (InfraLiDAR-Eval)</dd>
 </div>
 <div class="home-proof__item">
 <dt><a href="https://cerra.cloud">cerra.cloud</a></dt>
 <dd>Live geospatial AI &amp; LLM-SUMO platform at UMD</dd>
 </div>
 </dl>
+</div>
+</section>
+
+<!-- 3a. Flagship: robot-data quality ---------------------------------------- -->
+<section class="home-section home-section--surface" aria-labelledby="home-data">
+<div class="home-wrap">
+
+<header class="home-head">
+<p class="home-eyebrow">Robot learning · Data quality</p>
+<h2 id="home-data" class="home-h2">Quality gates for robot-learning data</h2>
+<p class="home-head__sub">Built on one provider's public data, then frozen and tested blind on other rigs.</p>
+</header>
+
+<article class="home-case">
+<div class="home-case__text">
+<p class="home-case__desc">Run on 425,288 arm-frames (76 episodes, 22 public datasets of one provider), the gates flagged 706 teleports. Then I tested them blind, with limits frozen, on 214 held-out episodes from five other public sources, revised one version, and tested both versions on 120 fresh episodes. Each new rig needed 3 to 6 lines of settings and 10 calibration episodes.</p>
+<ul class="home-chips" aria-label="Scale">
+<li>22 datasets, one provider</li>
+<li>334 blind episodes, 5 sources</li>
+<li>159 policies, 7,950 rollouts</li>
+</ul>
+<p class="home-case__desc"><strong>Still open:</strong> on 120 fresh episodes a fix cut false alarms on robot arms from 28.4% to 14.7% of clean segments, but ALOHA did not improve, and injected camera swaps are still missed: 76 to 82% are found on two-hand FastUMI, but only 0 to 5% on ALOHA. In one simulated task, filtering helped when poses were frozen (34.7 to 46.7% success, 2 of 3 seeds) and hurt when a camera was knocked (58.7 to 44.7%). A plain speed rule also kept at least 99% of clean windows, so keeping data does not by itself favour the gates.</p>
+<a class="home-case__link" href="/research-notes/#robot-data-quality-gates">See the main numbers and limits <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+</div>
+<div class="home-case__media home-case__stack">
+<div class="home-bars" role="img" aria-label="Clean training windows kept on 120 handheld episodes: gates 99.3 percent, deleting whole episodes 84.5 percent">
+<p class="home-bars__title">Clean windows kept · handheld (120 episodes)</p>
+<div class="home-bar home-bar--top"><span class="home-bar__lbl">Quality gates</span><span class="home-bar__track"><span class="home-bar__fill" style="width:99.3%"></span></span><span class="home-bar__val">99.3%</span></div>
+<div class="home-bar"><span class="home-bar__lbl">Drop episodes</span><span class="home-bar__track"><span class="home-bar__fill" style="width:84.5%"></span></span><span class="home-bar__val">84.5%</span></div>
+</div>
+<div class="home-bars" role="img" aria-label="Clean training windows kept on 94 robot-arm episodes: gates 94.4 percent, deleting whole episodes 41.3 percent">
+<p class="home-bars__title">Clean windows kept · robot arms (94 episodes)</p>
+<div class="home-bar home-bar--top"><span class="home-bar__lbl">Quality gates</span><span class="home-bar__track"><span class="home-bar__fill" style="width:94.4%"></span></span><span class="home-bar__val">94.4%</span></div>
+<div class="home-bar"><span class="home-bar__lbl">Drop episodes</span><span class="home-bar__track"><span class="home-bar__fill" style="width:41.3%"></span></span><span class="home-bar__val">41.3%</span></div>
+</div>
+</div>
+</article>
+
 </div>
 </section>
 
@@ -125,9 +166,9 @@ redirect_from:
 <div class="home-case__text">
 <p class="home-case__scale"><span class="home-case__no" aria-hidden="true">02</span> Meso · Urban intersections</p>
 <h3 class="home-case__title">PACO &amp; roadside safety auditing</h3>
-<p class="home-case__desc">A 120° ADAS sees 0.37 of a busy intersection, a 360° AV 0.61, and elevated roadside LiDAR 1.00: occlusion makes infrastructure sensing necessary.</p>
-<div class="home-bars" role="img" aria-label="PACO intersection observability: 120 degree ADAS 0.37, 360 degree AV 0.61, roadside LiDAR 1.00">
-<p class="home-bars__title">Intersection observability (PACO)</p>
+<p class="home-case__desc">Modeled from 68 minutes of traffic (40,793 frames at 10 Hz) at one New York intersection: a 120° ADAS sees 0.37 of the scene and a 360° AV 0.61, with the roadside LiDAR view as the 1.00 reference. A companion CVPR workshop paper uses 8,000 human-reviewed 3D frames.</p>
+<div class="home-bars" role="img" aria-label="PACO modeled visibility at one intersection: 120 degree ADAS 0.37, 360 degree AV 0.61, roadside LiDAR 1.00">
+<p class="home-bars__title">Modeled visibility · one intersection</p>
 <div class="home-bar"><span class="home-bar__lbl">120° ADAS</span><span class="home-bar__track"><span class="home-bar__fill" style="width:37%"></span></span><span class="home-bar__val">0.37</span></div>
 <div class="home-bar"><span class="home-bar__lbl">360° AV</span><span class="home-bar__track"><span class="home-bar__fill" style="width:61%"></span></span><span class="home-bar__val">0.61</span></div>
 <div class="home-bar home-bar--top"><span class="home-bar__lbl">Roadside LiDAR</span><span class="home-bar__track"><span class="home-bar__fill" style="width:100%"></span></span><span class="home-bar__val">1.00</span></div>
@@ -147,8 +188,8 @@ redirect_from:
 <a href="/portfolio/portfolio-1/" tabindex="-1" aria-hidden="true"><img src="/assets/home/infralidar-dashboard.jpg" width="910" height="444" alt="Multi-modal traffic identification dashboard showing the LiDAR point cloud of a box truck with geometry, speed and body-configuration estimates" loading="lazy" /></a>
 <figcaption><span class="home-plate__no">04</span> Traffic identification dashboard</figcaption>
 </figure>
-<div class="home-bars" role="img" aria-label="I-95 crossing recovery: fixed-sensor pipeline 90.1 percent, ego-centric baseline 72.9 percent">
-<p class="home-bars__title">I-95 crossing recovery (InfraLiDAR-Eval)</p>
+<div class="home-bars" role="img" aria-label="Recovery of 3,995 annotated I-95 vehicle crossings: fixed-sensor pipeline 90.1 percent, pre-trained ego-vehicle detector 72.9 percent">
+<p class="home-bars__title">3,995 annotated I-95 vehicle crossings</p>
 <div class="home-bar home-bar--top"><span class="home-bar__lbl">Fixed-sensor</span><span class="home-bar__track"><span class="home-bar__fill" style="width:90.1%"></span></span><span class="home-bar__val">90.1%</span></div>
 <div class="home-bar"><span class="home-bar__lbl">Ego baseline</span><span class="home-bar__track"><span class="home-bar__fill" style="width:72.9%"></span></span><span class="home-bar__val">72.9%</span></div>
 </div>
@@ -156,8 +197,8 @@ redirect_from:
 </div>
 <div class="home-case__text">
 <p class="home-case__scale"><span class="home-case__no" aria-hidden="true">03</span> Macro &amp; city · Corridors</p>
-<h3 class="home-case__title">InfraLiDAR-Eval &amp; CERRA</h3>
-<p class="home-case__desc">61.9 hours of continuous I-95 LiDAR (90.1% vs. 72.9% crossing recovery), scaled up to city-level geospatial AI and LLM-SUMO traffic simulation.</p>
+<h3 class="home-case__title">Roadside LiDAR at scale &amp; CERRA</h3>
+<p class="home-case__desc">InfraLiDAR-Eval covers 61.9 hours of roadside LiDAR across 743 sessions at NYC and NYSDOT I-95 sites. In a separate I-95 study, a fixed-sensor pipeline recovered 90.1% of 3,995 annotated I-95 vehicle crossings, against 72.9% for a pre-trained ego-vehicle detector. CERRA carries this to city-level geospatial AI and LLM-SUMO traffic simulation.</p>
 <a class="home-case__link" href="/portfolio/portfolio-1/">Explore highway &amp; city systems <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
 </div>
 </article>
@@ -174,7 +215,7 @@ redirect_from:
 <article class="home-now__col" aria-labelledby="home-now-title">
 <p class="home-eyebrow home-eyebrow--light">Now</p>
 <h2 id="home-now-title" class="home-now__title">University of Maryland, College Park</h2>
-<p class="home-now__text">Since July 2026 I have been a Postdoctoral Associate in Civil and Environmental Engineering and the Maryland Transportation Institute, working with Professor Xianfeng Yang on two sponsored transportation projects: hardware and software integration, field testing, data collection and deliverables. I also build and run <a href="https://cerra.cloud">CERRA</a>, a platform that turns infrastructure data into insight, including LLM-driven traffic simulation.</p>
+<p class="home-now__text">Since July 2026 I have been a Postdoctoral Associate in Civil and Environmental Engineering and the Maryland Transportation Institute, working with Professor Xianfeng Yang on two sponsored transportation projects: hardware and software integration, field testing, data collection and deliverables. I also build and run <a href="https://cerra.cloud">CERRA</a>, a live platform that turns infrastructure data into insight, including LLM-driven traffic simulation. It also runs authenticated Gemma language-model and YOLO vision services for lab collaborators.</p>
 </article>
 
 <article class="home-now__col" aria-labelledby="home-teach-title">
@@ -221,7 +262,7 @@ redirect_from:
 <article class="home-doc">
 <span class="home-doc__icon" aria-hidden="true"><i class="fas fa-microchip"></i></span>
 <h3 class="home-doc__title">Mechatronics Research Statement Slides</h3>
-<p class="home-doc__desc">26-slide faculty research statement deck: BIRDS electro-mechanics, fractional-order UAV control, 3D robotic NDT &amp; 5-year lab plan.</p>
+<p class="home-doc__desc">26-slide faculty research statement deck: BIRDS electro-mechanics, fractional-order UAV control, 3D robotic NDT &amp; 5-year lab plan. The PDF and PPTX files predate the December 23, 2026 corrections; the web version is current.</p>
 <p class="home-doc__links">
 <a href="/slides/mechatronics/">Interactive Web</a>
 <a href="/assets/slides/Bo_Shang_Mechatronics_Research_Slides.pdf">PDF</a>
@@ -231,7 +272,7 @@ redirect_from:
 <article class="home-doc">
 <span class="home-doc__icon" aria-hidden="true"><i class="fas fa-tv"></i></span>
 <h3 class="home-doc__title">Infrastructure &amp; Physical AI Slides</h3>
-<p class="home-doc__desc">28-slide multi-scale seminar deck with inline experimental videos, PACO observability, InfraLiDAR-Eval &amp; CERRA.</p>
+<p class="home-doc__desc">28-slide multi-scale seminar deck with inline experimental videos, PACO observability, InfraLiDAR-Eval &amp; CERRA. The PDF and PPTX files predate the December 23, 2026 corrections; the web version is current.</p>
 <p class="home-doc__links">
 <a href="/slides/">Interactive Web</a>
 <a href="/assets/slides/Bo_Shang_Research_Slides.pdf">PDF</a>

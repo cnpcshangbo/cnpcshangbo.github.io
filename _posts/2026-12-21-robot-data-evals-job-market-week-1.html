@@ -45,8 +45,8 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 <div class="lang-zh" lang="zh-CN">
 <h1>机器人数据与评测，是这周钱去的地方</h1>
 <p class="meta">2026 年 12 月 21 日 · 研究笔记 · 就业市场观察第 1 期（基线）</p>
-<p>这一周的盯梢记录约 92 条（约 67 条 LinkedIn 记录、部分一条打包多个岗位，加上约 25 条结构化扫描、多为教职）。结论先说：<strong>量最大的是 robot data / evals / 数据质量，薪资带最高的是 multimodal / human understanding</strong>，而 industry 信号整体最大的单一地点簇在纽约。纯 perception 岗不是没有，但门槛更卡、更常要求搬家。教职这周的新增主要来自加拿大一侧，不是美国本土放量。</p>
-<div class="warn"><strong>样本口径，先说清。</strong>这不是市场普查。样本是为一个具体方向（机器人数据、多模态、评测）定制的盯梢：2026 年 12 月 15–20 日 LinkedIn 每日记录约 67 条，加上 12 月 21 日一次结构化扫描约 25 条（多为教职；12 月 17 日 LinkedIn 限流，当天记录不全）。其中有列表层打包条目；雇主官网/ATS 核实过的在例子后标注，未标注的按列表层信息看待。方向占比反映的是“与这个方向相关的需求构成”，不能外推为全市场份额。薪资只报帖子写明的，未写的不猜。这是第 1 期，只有基线，没有上周可比；下周起才有周环比。</div>
+<p>这一周的盯梢记录约 92 条（约 67 条 LinkedIn 记录、部分一条打包多个岗位，加上约 25 条结构化扫描、多为教职）。结论先说：<strong>量最大的是 robot data / evals / 数据质量，薪资带最高的是 multimodal / human understanding</strong>，而 industry 信号整体最大的单一地点簇在纽约。纯 perception 岗不是没有，但门槛更高，地点也更多在纽约以外。教职这周的新增主要来自加拿大一侧，不是美国本土放量。</p>
+<div class="warn"><strong>样本口径，先说清。</strong>这不是市场普查。样本只覆盖一个技术方向（机器人数据、多模态、评测）：2026 年 12 月 15–20 日 LinkedIn 每日记录约 67 条，加上 12 月 21 日一次结构化扫描约 25 条（多为教职；12 月 17 日 LinkedIn 限流，当天记录不全）。其中有列表层打包条目；雇主官网/ATS 核实过的在例子后标注，未标注的按列表层信息看待。方向占比反映的是“与这个方向相关的需求构成”，不能外推为全市场份额。薪资只报帖子写明的，未写的不猜。这是第 1 期，只有基线，没有上周可比；下周起才有周环比。</div>
 
 <h2>需求方向：两条线在放量，一条线在分化</h2>
 <table>
@@ -54,7 +54,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 <tr><td>Robot data / evals / 数据质量</td><td>≥15 条，量级最大</td><td>Amazon Fauna Data Collection（纽约，$183,800–$248,700）、NVIDIA Multimodal AI Evaluation（Santa Clara，薪资未列）、Mecka 三岗（Evals &amp; Data Quality、Multimodal、Data Platform，Toronto，合并带宽 CA$180K–350K，未换算）、RoboForce Data Infrastructure（Milpitas，$185K–$325K，官网核实）、Innodata Robotics &amp; World Models（remote，$160K–$185K）</td></tr>
 <tr><td>Multimodal / human understanding / egocentric</td><td>≥10 条，薪资带最高</td><td>Anthropic Visual Knowledge Work（纽约 hybrid，$350K–$850K）、Google DeepMind SAMBA（纽约/Mountain View，$207K–$300K + bonus + equity，官网核实）、Apple 两岗（Sunnyvale，$150,400–$277,600）、Meta Wearables/Neural Interfaces（纽约，$122K–$181K 与 $184K–$257K）、Genrobot.AI CV Research Engineer（California，$250K–$500K + bonus，未官网核实）</td></tr>
 <tr><td>Forward deployed / solutions</td><td>约 8 条，内部分化</td><td>OpenAI FDE Physical Engineering（纽约，$302K–$335K）与 Roboflow FDE（remote，$180K–$250K OTE）在高薪端；传统机器人 solutions 岗明显低一档，如 Visia（纽约，$120K–$160K）</td></tr>
-<tr><td>纯 perception</td><td>有岗，多为 stretch 或需搬家</td><td>Bosch Robotics AI（Sunnyvale，$185K–$215K，官网核实）、GM Research Scientist（Sunnyvale，约 $139K–$211K，官网核实）、Boston Dynamics VLA Atlas（Waltham，$177K–$225K，列表层）</td></tr>
+<tr><td>纯 perception</td><td>有岗，多要求 VLA 经验，地点多在纽约以外</td><td>Bosch Robotics AI（Sunnyvale，$185K–$215K，官网核实）、GM Research Scientist（Sunnyvale，约 $139K–$211K，官网核实）、Boston Dynamics VLA Atlas（Waltham，$177K–$225K，列表层）</td></tr>
 <tr><td>Data engineering / platform</td><td>出现，但多与 robot data 绑定</td><td>Treeswift Data Platform（纽约 hybrid，$180K–$230K，未官网核实）、Mecka Data Platform（薪资未列）</td></tr>
 </table>
 <p>data/evals 这条线值得注意的不是单家放岗，而是同向需求跨了三层雇主：大厂（Amazon、NVIDIA）、中型公司（Roboflow 等）和新创（Mecka、RoboForce）都在招“采集—标定—质量—评测”这一段的人。模型能力在往上走，但能证明数据可信、评测可复现的人，供给没有跟上。</p>
@@ -64,10 +64,10 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 <tr><th>层级</th><th>本周列出薪资的带宽</th></tr>
 <tr><td>Frontier lab research / evals</td><td>Anthropic $350K–$850K；OpenAI FDE $302K–$335K；Magic Evals $225K–$550K（remote）；Nominal Staff Evals $268K–$325K（纽约）</td></tr>
 <tr><td>大厂 applied / research scientist</td><td>Amazon Fauna $183.8K–$248.7K（纽约）；Meta 纽约 $122K–$181K 与 $184K–$257K；Apple Sunnyvale $150.4K–$277.6K；NVIDIA Santa Clara L4 $195K–$370.5K、L5 $232.5K–$448.5K</td></tr>
-<tr><td>机器人新创 / 中型公司</td><td>大致 $120K–$325K（Genrobot 的 $250K–$500K 未官网核实，不计入），如 RoboForce $185K–$325K、Mbodi founding $150K–$250K + 0.5–2% equity</td></tr>
+<tr><td>机器人新创 / 中型公司</td><td>大致 $120K–$325K（Genrobot 的 $250K–$500K 未官网核实，不计入），如 RoboForce $185K–$325K</td></tr>
 <tr><td>教职（美国本周新报）</td><td>$85K–$160K，明显低于 industry 中段</td></tr>
 </table>
-<p>地点上，纽约（hybrid 或 onsite）是本周 industry 信号最大的单一地点簇，至少 12 条；remote US 次之。需要搬家的高薪岗集中在 California（Sunnyvale、Santa Clara、Milpitas、旧金山、Palo Alto，至少 10 条）和 Toronto（Mecka 系列等，CA$180K–350K 是加拿大最高带，币种为加元，未换算）。对已经在纽约的人，这周不用靠搬家就能碰到最高一档的 industry 薪资带。</p>
+<p>地点上，纽约（hybrid 或 onsite）是本周 industry 信号最大的单一地点簇，至少 12 条；remote US 次之。纽约以外的高薪岗集中在 California（Sunnyvale、Santa Clara、Milpitas、旧金山、Palo Alto，至少 10 条）和 Toronto（Mecka 系列等，CA$180K–350K 是加拿大最高带，币种为加元，未换算）。最高一档的 industry 薪资带这周在纽约也有岗位。</p>
 
 <h2>门槛：卡人的不是学历，是三类实操</h2>
 <p>职级以 senior / staff / MTS 为主，founding/head 岗有但少。硬门槛本周反复出现三类：</p>
@@ -76,22 +76,22 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 <li><strong>大规模 foundation model / VLM 后训练。</strong>multimodal 高薪岗的要求重心在训练侧，不在评测侧。</li>
 <li><strong>生产级工程。</strong>FDE 类岗位要能交付的工程能力（JavaScript、ROS2/C++ 等），研究背景 alone 不够。</li>
 </ul>
-<p>另外两个结构性门槛：在读学生身份对 intern 岗是硬条件，非在读学生不在资格内；加拿大岗普遍未写公民/永久居民硬门槛（多为优先条款），但雇主是否支持 work permit 本周全部未核实，纸面机会和真实机会之间隔着这一项。教职的 letters-upfront（申请时就要齐推荐信）仍是有效过滤项；个别岗位还有 clearance/ITAR 或法语要求，出现时都是硬的。</p>
+<p>另外两个结构性门槛：在读学生身份对 intern 岗是硬条件，非在读学生不在资格内；加拿大岗普遍未写公民/永久居民硬门槛（多为优先条款），雇主是否支持 work permit 本期没有核实。教职的 letters-upfront（申请时就要齐推荐信）仍是有效过滤项；个别岗位还有 clearance/ITAR 或法语要求，出现时都是硬的。</p>
 
 <h2>教职这条线：增量在加拿大一侧</h2>
 <p>本周美国本土新报 7 条，其中 6 条是教职（列出薪资的在 $85K–$160K，另有未列薪资的），1 条是非教职的研究工程师岗（$64,978–$115,874）。加拿大一侧新报 12 条：robotics/mechatronics 方向 6 条（McGill、Alberta、Calgary 两条、TMU、Ottawa）、相邻方向 4 条、研究工程师类 2 条。也就是说，教职机会的增量这周主要来自加拿大，而不是美国本土放量。加拿大岗薪资多未公布或约 CAD $99K–$170K（未换算），work permit 支持未核实。</p>
 
 <h2>对从业者的含义</h2>
-<p>如果你做的是机器人数据、标定、ground truth、覆盖度审计、eval harness 这一段，这周的市场在为你定价，而且定价不低。证据链的讲法比技能清单重要：“数据质量决定模型上限”要能落到可审计的数字上：同步误差多少、可见性从多少到多少、评测集怎么防泄漏。反过来，纯 perception 的叙事这周不占便宜：门槛卡 VLA 实操，地点多要搬家。训练侧经验（VLM 后训练、MANO/SMPL-X）没有就不要硬 claim；拿评测和数据侧的证据说话，更诚实也更有效。</p>
+<p>如果你做的是机器人数据、标定、ground truth、覆盖度审计、eval harness 这一段，这周的市场在为你定价，而且定价不低。证据链的讲法比技能清单重要：“数据质量决定模型上限”要能落到可审计的数字上：同步误差多少、可见性从多少到多少、评测集怎么防泄漏。反过来，纯 perception 的叙事这周不占便宜：门槛卡在 VLA 实操，地点多在纽约以外。</p>
 <div class="callout"><strong>下周看什么。</strong>看延续性，不看单周热闹：data/evals 的量级下周是延续还是单周脉冲；加拿大岗的 work permit 与薪资带能不能核实到；这周列出的岗位下周还在不在招。如果下周 data/evals 信号腰斩，这篇的判断就要改。</div>
-<p class="small">方法说明：信号来自 LinkedIn 每日盯梢与一次结构化扫描，标注“官网核实”的已在雇主官网/ATS 确认，未标注的为列表层信息，投递前应以官网为准。薪资为帖子列出的带宽，口径（base/total）以原帖为准，本文不做换算。下一期下周同一时间。</p>
+<p class="small">方法说明：信号来自 LinkedIn 每日盯梢与一次结构化扫描，标注“官网核实”的已在雇主官网/ATS 确认，未标注的为列表层信息，以官网为准。薪资为帖子列出的带宽，口径（base/total）以原帖为准，本文不做换算。下一期下周同一时间。</p>
 </div>
 
 <div class="lang-en" lang="en" hidden>
 <h1>Robot Data and Evals Are Where the Money Went This Week</h1>
 <p class="meta">December 21, 2026 · Research note · Job-market watch, week 1 (baseline)</p>
-<p>This week’s watch produced about 92 records: about 67 LinkedIn records, some bundling several postings, plus about 25 from a structured scan, mostly faculty roles. The verdict first: <strong>robot data, evals and data quality had the largest volume; multimodal and human understanding carried the highest salary bands</strong>; and the largest single location cluster across industry signals was New York. Pure perception roles exist, but their gates are harder and they more often require relocation. New faculty openings this week came mostly from the Canadian side, not from a US surge.</p>
-<div class="warn"><strong>Sample, stated plainly.</strong> This isn’t a market census. The sample is a watch curated for one direction (robot data, multimodal, evaluation): about 67 LinkedIn records from December 15-20, 2026, plus about 25 from a structured scan on December 21, mostly faculty roles (December 17 records are partial due to LinkedIn rate limiting). Entries verified on employer sites are labelled as such; unlabelled entries are list-level information. Direction shares describe the composition of demand relevant to that direction, not whole-market share. Salaries appear only where postings listed them. This is week 1: a baseline with no prior week to compare.</div>
+<p>This week’s watch produced about 92 records: about 67 LinkedIn records, some bundling several postings, plus about 25 from a structured scan, mostly faculty roles. The verdict first: <strong>robot data, evals and data quality had the largest volume; multimodal and human understanding carried the highest salary bands</strong>; and the largest single location cluster across industry signals was New York. Pure perception roles exist, but their requirements are stricter and they are more often outside New York. New faculty openings this week came mostly from the Canadian side, not from a US surge.</p>
+<div class="warn"><strong>Sample, stated plainly.</strong> This isn’t a market census. The sample covers one technical area (robot data, multimodal, evaluation): about 67 LinkedIn records from December 15-20, 2026, plus about 25 from a structured scan on December 21, mostly faculty roles (December 17 records are partial due to LinkedIn rate limiting). Entries verified on employer sites are labelled as such; unlabelled entries are list-level information. Direction shares describe the composition of demand relevant to that direction, not whole-market share. Salaries appear only where postings listed them. This is week 1: a baseline with no prior week to compare.</div>
 
 <h2>Demand: two lines scaling, one splitting</h2>
 <table>
@@ -99,7 +99,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 <tr><td>Robot data / evals / data quality</td><td>15+, largest volume</td><td>Amazon Fauna Data Collection (New York, $183,800-$248,700), NVIDIA Multimodal AI Evaluation (Santa Clara, salary not listed), Mecka three roles (Evals &amp; Data Quality, Multimodal, Data Platform; Toronto; combined band CA$180K-350K, not converted), RoboForce Data Infrastructure (Milpitas, $185K-$325K, verified on employer site), Innodata Robotics &amp; World Models (remote, $160K-$185K)</td></tr>
 <tr><td>Multimodal / human understanding / egocentric</td><td>10+, highest bands</td><td>Anthropic Visual Knowledge Work (New York hybrid, $350K-$850K), Google DeepMind SAMBA (New York/Mountain View, $207K-$300K + bonus + equity, verified), Apple two roles (Sunnyvale, $150,400-$277,600), Meta Wearables/Neural Interfaces (New York, $122K-$181K and $184K-$257K), Genrobot.AI CV Research Engineer (California, $250K-$500K + bonus, not verified on employer site)</td></tr>
 <tr><td>Forward deployed / solutions</td><td>About 8, split internally</td><td>OpenAI FDE Physical Engineering (New York, $302K-$335K) and Roboflow FDE (remote, $180K-$250K OTE) at the top; traditional robotics solutions roles a tier lower, e.g. Visia (New York, $120K-$160K)</td></tr>
-<tr><td>Pure perception</td><td>Present, mostly stretch or relocation</td><td>Bosch Robotics AI (Sunnyvale, $185K-$215K, verified), GM Research Scientist (Sunnyvale, about $139K-$211K, verified), Boston Dynamics VLA Atlas (Waltham, $177K-$225K, list-level)</td></tr>
+<tr><td>Pure perception</td><td>Present, mostly asking for VLA experience and mostly outside New York</td><td>Bosch Robotics AI (Sunnyvale, $185K-$215K, verified), GM Research Scientist (Sunnyvale, about $139K-$211K, verified), Boston Dynamics VLA Atlas (Waltham, $177K-$225K, list-level)</td></tr>
 <tr><td>Data engineering / platform</td><td>Present, mostly bound to robot data</td><td>Treeswift Data Platform (New York hybrid, $180K-$230K, not verified), Mecka Data Platform (salary not listed)</td></tr>
 </table>
 <p>What matters about data/evals is not one company hiring. The same demand spans three employer tiers: large labs (Amazon, NVIDIA), mid-size companies (Roboflow and others) and startups (Mecka, RoboForce) are all hiring for the collect-calibrate-quality-evaluate segment. Model capability keeps rising; the supply of people who can prove data is trustworthy and evals are reproducible hasn’t kept up.</p>
@@ -109,25 +109,25 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 <tr><th>Tier</th><th>Listed bands this week</th></tr>
 <tr><td>Frontier-lab research / evals</td><td>Anthropic $350K-$850K; OpenAI FDE $302K-$335K; Magic Evals $225K-$550K (remote); Nominal Staff Evals $268K-$325K (New York)</td></tr>
 <tr><td>Large-company applied / research scientist</td><td>Amazon Fauna $183.8K-$248.7K (New York); Meta New York $122K-$181K and $184K-$257K; Apple Sunnyvale $150.4K-$277.6K; NVIDIA Santa Clara L4 $195K-$370.5K, L5 $232.5K-$448.5K</td></tr>
-<tr><td>Robotics startups / mid-size</td><td>Roughly $120K-$325K (excluding Genrobot’s unverified $250K-$500K), e.g. RoboForce $185K-$325K, Mbodi founding $150K-$250K + 0.5-2% equity</td></tr>
+<tr><td>Robotics startups / mid-size</td><td>Roughly $120K-$325K (excluding Genrobot’s unverified $250K-$500K), e.g. RoboForce $185K-$325K</td></tr>
 <tr><td>Faculty (new US postings)</td><td>$85K-$160K, well below the industry mid-tier</td></tr>
 </table>
-<p>New York (hybrid or onsite) was the largest single location cluster for industry signals, at least 12; remote US came next. High-paying relocation roles concentrated in California (Sunnyvale, Santa Clara, Milpitas, San Francisco, Palo Alto; at least 10) and Toronto (Mecka series and others; CA$180K-350K, the top Canadian band, in Canadian dollars, not converted). For someone already based in New York, the top industry bands were reachable this week without relocating.</p>
+<p>New York (hybrid or onsite) was the largest single location cluster for industry signals, at least 12; remote US came next. High-paying roles outside New York concentrated in California (Sunnyvale, Santa Clara, Milpitas, San Francisco, Palo Alto; at least 10) and Toronto (Mecka series and others; CA$180K-350K, the top Canadian band, in Canadian dollars, not converted). The top industry bands this week included New York roles.</p>
 
 <h2>Gates: three kinds of hands-on proof</h2>
 <p>Levels were mostly senior, staff and MTS; founding/head roles exist but are few. Three hard gates recurred:</p>
 <ul>
 <li><strong>VLA and embodied hands-on work.</strong> Pure-perception and egocentric roles now ask directly for VLA experience and production articulated-hand work (MANO/SMPL-X class). This is the hands-on requirement postings name most often.</li>
-<li><strong>Large foundation-model and VLM post-training.</strong> The main gap for high-band multimodal roles sits on the training side, not the evaluation side.</li>
+<li><strong>Large foundation-model and VLM post-training.</strong> The main requirement for high-band multimodal roles sits on the training side, not the evaluation side.</li>
 <li><strong>Production engineering.</strong> Forward-deployed roles want deliverable engineering (JavaScript, ROS2/C++ and similar); a research background alone doesn’t clear them.</li>
 </ul>
-<p>Two structural gates also showed up: enrolled-student status is a hard condition for intern roles, which excludes anyone not currently enrolled; and Canadian postings generally didn’t state citizen/permanent-resident hard requirements (mostly preference clauses), but employer work-permit support was unverified across the board this week, which is exactly the gap between a paper opportunity and a real one. Letters-upfront faculty postings remain an effective filter, and occasional clearance/ITAR or French-language requirements are hard gates where they appear.</p>
+<p>Two structural gates also showed up: enrolled-student status is a hard condition for intern roles, which excludes anyone not currently enrolled; and Canadian postings generally didn’t state citizen/permanent-resident hard requirements (mostly preference clauses), and employer work-permit support was not verified for this issue. Letters-upfront faculty postings remain an effective filter, and occasional clearance/ITAR or French-language requirements are hard gates where they appear.</p>
 
 <h2>Faculty: the increment was on the Canadian side</h2>
 <p>Seven new US postings appeared this week: six faculty roles (listed salaries $85K-$160K, some unlisted) and one non-faculty research-engineer role ($64,978-$115,874). The Canadian side added twelve: six in robotics/mechatronics (McGill, Alberta, two at Calgary, TMU, Ottawa), four in adjacent areas, and two research-engineer roles. The faculty increment this week came from Canada, not from US volume. Canadian salaries were mostly unlisted or about CAD $99K-$170K (not converted), with work-permit support unverified.</p>
 
 <h2>What this means if you work in robot data and evals</h2>
-<p>If your work is robot data, calibration, ground truth, coverage auditing or eval harnesses, the market priced that work this week, and priced it well. The evidence chain matters more than the skill list: "data quality caps the model" has to land on auditable numbers, such as synchronization error, visibility before and after, and how an eval set prevents leakage. A pure-perception narrative had no such tailwind: gates stuck on VLA hands-on work, locations mostly requiring relocation. Don’t claim training-side experience that isn’t there (VLM post-training, MANO/SMPL-X); leading with evaluation and data-side evidence is both more honest and more effective.</p>
+<p>If your work is robot data, calibration, ground truth, coverage auditing or eval harnesses, the market priced that work this week, and priced it well. The evidence chain matters more than the skill list: "data quality caps the model" has to land on auditable numbers, such as synchronization error, visibility before and after, and how an eval set prevents leakage. A pure-perception narrative had no such tailwind: most postings asked for hands-on VLA work, and most were outside New York.</p>
 <div class="callout"><strong>What to watch next week.</strong> Persistence, not one-week noise: whether data/evals volume continues or was a pulse; whether Canadian work-permit and salary facts can be verified; and whether the postings listed here are still open next week. If data/evals signals halve, this note's judgement needs revising.</div>
-<p class="small">Method: signals from a daily LinkedIn watch and one structured scan; items marked verified were confirmed on employer sites; unlabelled items are list-level information to confirm before applying. Salaries are the bands postings listed, base or total as posted, with no conversion. Next issue next week.</p>
+<p class="small">Method: signals from a daily LinkedIn watch and one structured scan; items marked verified were confirmed on employer sites; unlabelled items are list-level information, and the employer site is authoritative. Salaries are the bands postings listed, base or total as posted, with no conversion. Next issue next week.</p>
 </div>

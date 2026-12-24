@@ -1,7 +1,7 @@
 # Canonical academic CV content. Publications live in publications.yml;
 # public contact fields live in _config.yml. Generate both outputs with
 # python tools/build_academic_cv.py (see cv-tex/README.md).
-updated: '2026-10-14'
+updated: '2026-12-23'
 name: Bo Shang
 credentials: Ph.D.
 headline: Postdoctoral Associate, University of Maryland
@@ -28,7 +28,7 @@ sections:
         date: Jul 2026 - Present
         location: College Park, MD
         bullets:
-          - Support hardware and software development, integration, and testing for two sponsored transportation research projects under Dr. Terry Yang.
+          - Support hardware and software development, integration, and testing for two sponsored transportation research projects under Professor Xianfeng Yang.
           - Conduct system troubleshooting, support field data collection, and prepare technical documentation and project deliverables.
       - title: The City College of New York, CUNY
         subtitle: Postdoctoral Scholar, AI & Mobility Research Lab
@@ -92,22 +92,38 @@ sections:
         date: 2007 - 2011
   - title: Research and Engineering Projects
     items:
+      - title: Embodied data reliability, closed-loop policy evaluation, and human-gated multi-agent verification
+        date: '2026'
+        bullets:
+          - Built automatic checks for robot demonstrations and ran them on 425,288 arm-frames (76 episodes, 22 public datasets of one provider), flagging 706 teleports; 91.3% [79.4, 98.2] of flagged fast steps disagreed with scene cameras the checks never read (20 datasets), against 36.1% for a plain 20 mm step rule.
+          - Froze the limits and tested them blind on 214 held-out episodes from five other public sources (FastUMI-100K, DROID, Austin Sailor, ALOHA, YAM), then tested a revised rule on 120 fresh episodes, using 3 to 6 configuration lines and 10 calibration episodes per rig. Kept 99.3% of clean training windows on FastUMI against 84.5% when whole episodes are deleted (a plain speed rule also kept 99.3%); false alarms on ALOHA and missed camera swaps (76 to 82% found on two-hand FastUMI, 95 to 100% on YAM, 0 to 5% on ALOHA) remain open.
+          - Checked timestamps and provenance for 222 head-camera stereo and IMU segments (37.7 hours, 687.3 GB, no poses); 221 passed.
+          - 'Trained 159 ACT policies and ran 7,950 rollouts in one simulated two-arm task: masking frozen poses raised success from 34.7% to 46.7% (2 of 3 seeds), while discarding knocked-camera episodes lowered it from 58.7% to 44.7%.'
+          - 'Set up and run a human-gated, multi-agent research pipeline: I set the research questions, require scale-qualified metrics against simple baselines, and choose which studies to run; role-separated agents (Claude Code, Codex, Antigravity) in separate working folders survey sources, implement candidate baselines, run controlled comparisons and draft notes; for some key studies, a separate model audits results against source files and a hash check (check_freeze.py) blocks runs if the frozen plan or code changes; and I review the evidence to decide what stands and what is published.'
+      - title: CERRA geospatial AI platform, University of Maryland
+        date: 2026 - Present
+        bullets:
+          - Build and operate a live platform (cerra.cloud) for infrastructure data and traffic simulation, including a Linux port and protected bridge for LLM-SUMO (authored by Jihoon Kim).
+          - Run authenticated Gemma language-model and YOLO vision services for lab collaborators.
       - title: Roadside LiDAR and camera perception, CUNY
         date: Nov 2024 - Jun 2026
         bullets:
           - Developed a workflow spanning sensor capture, temporal synchronization, spatial calibration, background subtraction, object segmentation, and road-user detection.
           - Built multi-frame vehicle reconstruction, labeling and quality-assurance workflows, and model evaluation across sites with different beam counts, frame rates, and mounting geometries.
           - Separated site-specific configuration from reusable processing and investigated cross-configuration generalization for traffic monitoring and vulnerable-road-user safety.
+          - Recovered 90.1% of 3,995 annotated I-95 vehicle crossings vs. 72.9% for a pre-trained ego-vehicle detector. Separately, built InfraLiDAR-Eval from 61.9 hours of roadside LiDAR across 743 sessions at NYC and NYSDOT I-95 sites.
+          - Modeled intersection visibility from 68 minutes of traffic (40,793 frames at 10 Hz) at one NYC intersection (120-degree ADAS 0.37, 360-degree AV 0.61, roadside reference 1.00); separately built an 8,000-frame human-reviewed 3D dataset (CVPRW DriveX 2026).
+          - Mapped truck types from 22,589 Manhattan street-level panoramas (2,098 hand-labelled, giving 8,202 perspective views and 5,180 truck crops; 18 annotated classes merged into 7); 80.0% accuracy and macro-F1 0.59 over the 7 classes on held-out crops (split by panorama), 10 seeds (IEEE OJ-ITS 2026).
       - title: Robotic inspection automation and structural-defect analytics, CCNY
         date: Dec 2022 - Dec 2024
         bullets:
-          - Developed CNN-based analysis of cracks, spalling, and stains, with AWS inference and a WebODM-based workflow for 3D reconstruction, localization, visualization, and measurement.
+          - Developed CNN-based analysis of cracks, spalling, and stains, with cloud inference and a WebODM-based workflow for 3D reconstruction, localization, visualization, and measurement.
           - Built an iOS application for controlling a climbing inspection robot and integrated human review into inspection-data workflows.
       - title: Bridge Inspection Robot Deployment System (BIRDS), Missouri S&T
         date: 2020 - 2022
         bullets:
           - Developed UAV and clamping-robot components for bridge inspection, including vision-based girder detection, embedded perception, and control of the deployment mechanism.
-          - Integrated NVIDIA Jetson, Raspberry Pi, ROS, embedded Linux, cameras, and robot communication; tested autonomous guidance, clamping, and traversal workflows.
+          - Integrated NVIDIA Jetson, ROS, embedded Linux, cameras, and robot communication; tested autonomous guidance, clamping, and traversal workflows.
       - title: UAV visible, infrared, and hyperspectral sensing
         date: 2020 - 2022
         text: Developed Python and Ubuntu workflows for multimodal infrastructure inspection, sensing, and flight-path planning.

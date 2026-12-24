@@ -40,7 +40,7 @@ toc: false
 <p><b>Scale.</b> The egosample VO scale error (median 12.16× projective distortion) is a calibration problem, not a backend problem. A backend cannot fix a wrong focal length or baseline; the fix was to use the published stereo calibration as-is. See <a href="https://cnpcshangbo.github.io/posts/2026/12/robot-data-what-to-ask-for/">Note 3</a> and <a href="https://cnpcshangbo.github.io/posts/2026/12/robot-data-independent-witnesses/">Note 6</a>.</p>
 <p><b>The dense part of LoopSmart is the wrong tool for a gripper.</b> Its dense surface alignment is built for RGB-D scene reconstruction. What transfers to a handheld gripper is the other half: sparse global fine-tuning and loop verification.</p>
 <h2>4. Why a backend cannot replace the gates</h2>
-<p>An optimizer's job is to make the trajectory look smooth. It absorbs a teleport into a stretch of fast motion — and after that, the number a QC method exists to report is gone. Without the gates, there is no way to say "0.166% of arm-frames are teleports" (706 of 425,288 in our full corpus; Gate 2 marks pose errors with 90% precision by camera check), and no way to say whether a repair made the data cleaner or just smoother.</p>
+<p>An optimizer's job is to make the trajectory look smooth. It absorbs a teleport into a stretch of fast motion — and after that, the number a QC method exists to report is gone. Without the gates, there is no way to say "0.166% of arm-frames are teleports" (706 of 425,288 in our full corpus; 91.3% [79.4, 98.2] of the fast steps the three gates flag disagree with scene cameras they never read, on 20 fixed-cell datasets; in a blind external test, 65% [44, 83] of 20 flags (updated December 23, 2026)), and no way to say whether a repair made the data cleaner or just smoother.</p>
 <p>The gates are the measurement. The backend is the repair. Measuring and repairing are different jobs, and conflating them destroys the measurement.</p>
 <h2>5. The combined pipeline</h2>
 <ol>
@@ -95,7 +95,7 @@ toc: false
 <p><b>尺度。</b>egosample 的 VO 尺度误差（中位数 12.16 倍投影失真）是标定问题，不是后端问题。后端修不了错的焦距或基线；修法是原样采用已发表的双目标定。见<a href="https://cnpcshangbo.github.io/posts/2026/12/robot-data-what-to-ask-for/">笔记 3</a>与<a href="https://cnpcshangbo.github.io/posts/2026/12/robot-data-independent-witnesses/">笔记 6</a>。</p>
 <p><b>LoopSmart 的稠密部分对夹持器不对口。</b>它的稠密表面对齐是为 RGB-D 大场景重建设计的。能搬到手持夹持器上的是另一半：稀疏全局微调与回环验证。</p>
 <h2>4. 后端为什么替不了门</h2>
-<p>优化器的工作就是让轨迹看起来平滑。它会把一次瞬移“吸收”成一段快速运动——修完之后，QC 本来要报的那个数就没了。没有门，就没法说“0.166% 的手臂帧是瞬移”（全集 706 / 425,288 帧；Gate 2 经相机核查标记精度 90%），也没法说一次修复是让数据更干净了、还是只让它看起来更平滑了。</p>
+<p>优化器的工作就是让轨迹看起来平滑。它会把一次瞬移“吸收”成一段快速运动——修完之后，QC 本来要报的那个数就没了。没有门，就没法说“0.166% 的手臂帧是瞬移”（全集 706 / 425,288 帧；在 20 个固定工作站数据集上，三道门合起来标出的快速步里 91.3% [79.4, 98.2] 与这些门没有读过的场景相机不一致；外部盲测的 20 个标记里是 65% [44, 83]（2026 年 12 月 23 日更新）），也没法说一次修复是让数据更干净了、还是只让它看起来更平滑了。</p>
 <p>门是测量，后端是修复。测量和修复是两件不同的事，把它们混在一起，测量就没了。</p>
 <h2>5. 串起来的管线</h2>
 <ol>

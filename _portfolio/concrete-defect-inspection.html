@@ -3,7 +3,7 @@ layout: showcase
 title: "Robotic Inspection and Data Analytics for Concrete Infrastructure Defects"
 short_title: "Concrete 3D Defect Analytics"
 scale_label: "Micro · Climbing Robot & 3D NDT"
-tagline: "Wall-climbing robot + iPad TestFlight app + AWS Lambda CNN + WebODM 3D mesh registration for millimeter-scale concrete crack localization (IEEE T-ASE 2025)."
+tagline: "Wall-climbing robot + iPad TestFlight app + cloud CNN + WebODM 3D mesh registration for concrete crack localization (IEEE T-ASE 2025)."
 order: 4
 permalink: /portfolio/concrete-defect-inspection/
 excerpt: "Localizing and visualizing structural defects of concrete infrastructure from robotic inspection data. Feng, Shang, et al., IEEE T-ASE 2025 — selected for IEEE IROS 2025."
@@ -18,12 +18,12 @@ collection: portfolio
       <p class="sc-hero__eyebrow">MICRO SCALE · IEEE T-ASE 2025 · SELECTED FOR IEEE IROS 2025</p>
       <h1 class="sc-hero__title">Robotic Concrete Defect Localization on <span class="sc-hero__accent">3D Structural Meshes</span></h1>
       <p class="sc-hero__subtitle">
-        Raw inspection video gives civil engineers thousands of disconnected 2D crack snapshots with no global coordinates or metric scale. Developed at the CCNY Robotics Lab, this end-to-end system connects a wall-climbing robot and iPad operator app to AWS serverless CNN segmentation and WebODM 3D point-cloud registration — localizing and measuring cracks directly on full-scale concrete columns and seawalls.
+        Raw inspection video gives civil engineers thousands of disconnected 2D crack snapshots with no global coordinates or metric scale. Developed at the CCNY Robotics Lab, this end-to-end system connects a wall-climbing robot and iPad operator app to cloud CNN segmentation and WebODM 3D point-cloud registration — localizing and measuring cracks directly on full-scale concrete columns and seawalls.
       </p>
       <div class="sc-hero__badges">
         <span class="sc-hero__badge sc-hero__badge--amber">IEEE T-ASE 2025 (Vol. 22)</span>
         <span class="sc-hero__badge sc-hero__badge--amber">Selected for IEEE IROS 2025</span>
-        <span class="sc-hero__badge sc-hero__badge--teal">AWS Lambda + WebODM 3D</span>
+        <span class="sc-hero__badge sc-hero__badge--teal">Cloud CNN + WebODM 3D</span>
         <span class="sc-hero__badge">CCNY Robotics Lab</span>
       </div>
       <div class="sc-hero__actions">
@@ -57,7 +57,7 @@ collection: portfolio
     </div>
     <div class="sc-kpi">
       <span class="sc-kpi__val">Serverless</span>
-      <span class="sc-kpi__label">AWS Amplify &amp; Lambda</span>
+      <span class="sc-kpi__label">Cloud Inference Workflow</span>
       <span class="sc-kpi__sub">Automated cloud CNN segmentation, mask overlay, and skeleton metrics</span>
     </div>
     <div class="sc-kpi">
@@ -80,7 +80,7 @@ collection: portfolio
     </div>
 
     <div class="sc-console" style="margin-bottom:2.2rem;">
-      <svg viewBox="0 0 960 210" role="img" aria-label="Animated 4-stage pipeline from climbing robot RGB-D capture to AWS Lambda CNN segmentation, WebODM 3D SfM reconstruction, and metric skeleton measurement">
+      <svg viewBox="0 0 960 210" role="img" aria-label="Animated 4-stage pipeline from climbing robot RGB-D capture to cloud CNN segmentation, WebODM 3D SfM reconstruction, and metric skeleton measurement">
         <rect width="960" height="210" rx="12" fill="#07111c"/>
 
         <rect x="24" y="42" width="198" height="126" rx="10" fill="#0e2238" stroke="#2dd4bf" stroke-width="1.4"/>
@@ -93,9 +93,9 @@ collection: portfolio
         <line x1="222" y1="105" x2="266" y2="105" stroke="#2dd4bf" stroke-width="2.4" class="sc-anim-flow"/>
 
         <rect x="266" y="42" width="202" height="126" rx="10" fill="#0e2238" stroke="#2dd4bf" stroke-width="1.4"/>
-        <text x="282" y="68" fill="#2dd4bf" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">02 · AWS SERVERLESS CNN</text>
+        <text x="282" y="68" fill="#2dd4bf" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">02 · CLOUD CNN</text>
         <text x="282" y="92" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">InspectionNet Inference</text>
-        <text x="282" y="114" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="10.5">API Gateway + S3 + 4 Lambdas</text>
+        <text x="282" y="114" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="10.5">Serverless prototype</text>
         <text x="282" y="132" fill="#94a3b8" font-family="Inter, sans-serif" font-size="10">Pixel-level crack masks</text>
         <text x="282" y="150" fill="#2dd4bf" font-family="JetBrains Mono, monospace" font-size="9">Auto mask overlay</text>
 
@@ -122,21 +122,21 @@ collection: portfolio
     <div class="sc-split sc-reveal">
       <div class="sc-split__text">
         <p class="sc-split__kicker">FIELD-TO-CLOUD ENGINEERING</p>
-        <h2 class="sc-split__title">iPad Operator App &amp; AWS Serverless Defect Engine</h2>
+        <h2 class="sc-split__title">iPad Operator App &amp; Cloud Defect Workflow</h2>
         <div class="sc-split__body">
           <p>
-            To make robotic defect analytics usable by field inspectors rather than only lab researchers, I built and deployed the cloud-connected mobile workflow:
+            To make robotic defect analytics usable by field inspectors rather than only lab researchers, I built a cloud-connected mobile workflow:
           </p>
           <ul>
             <li><strong>iOS/iPadOS Control &amp; MapView App:</strong> Operates the climbing robot via TestFlight, logs RGB + depth + gravity vectors per frame, and pins inspection sessions onto an interactive asset map.</li>
-            <li><strong>4-Stage AWS Lambda Pipeline:</strong> Automatically ingests raw session imagery into Amplify/S3, runs deep CNN crack segmentation, generates visual overlays, and computes dimension metrics.</li>
+            <li><strong>4-Stage Cloud Pipeline:</strong> Ingests raw session imagery, runs deep CNN crack segmentation, generates visual overlays, and computes dimension metrics.</li>
           </ul>
         </div>
       </div>
       <div class="sc-split__media">
         <figure class="sc-fig">
-          <img src="{{ base_path }}/assets/portfolio/img/concrete_cloud_arch.png" alt="System architecture linking GWCR climbing robot, iPad MapView app, AWS API Gateway, Amplify S3 storage, and four AWS Lambda inference stages" class="js-zoom-fig" loading="lazy" />
-          <figcaption>Deployed field-to-cloud architecture: climbing robot + iPad session storage + AWS API Gateway, S3, and 4 Lambda stages.</figcaption>
+          <img src="{{ base_path }}/assets/portfolio/img/concrete_cloud_arch.png" alt="System architecture linking GWCR climbing robot, iPad MapView app, and a serverless cloud prototype for inference" class="js-zoom-fig" loading="lazy" />
+          <figcaption>Field-to-cloud architecture: climbing robot, iPad session storage, and four cloud inference stages.</figcaption>
         </figure>
       </div>
     </div>
@@ -147,7 +147,7 @@ collection: portfolio
         <h2 class="sc-split__title">Turning Pixel Masks into Engineering-Grade Crack Topology</h2>
         <div class="sc-split__body">
           <p>
-            Binary segmentation masks alone cannot tell a structural engineer whether a hairline fracture grew by 4 cm since the last biennial cycle. Our analytics pipeline bridges pixels to structural mechanics:
+            Binary segmentation masks alone cannot tell a structural engineer whether a crack has grown since the last inspection. Our analytics pipeline bridges pixels to structural mechanics:
           </p>
           <ul>
             <li><strong>2D-to-3D Texture &amp; Point-Cloud Fusion:</strong> Registers segmented defect masks directly onto a WebODM 3D structure-from-motion model of the entire concrete pier or seawall.</li>

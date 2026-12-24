@@ -67,7 +67,7 @@
       adas: {
         score: '0.37',
         partner: '41%',
-        occluded: '3.3 / frame',
+        occluded: '1.7 / frame',
         constraint: 'Narrow 120° FOV + dynamic box-truck occlusion cone',
         fovDisplay: 'block',
         avDisplay: 'none',
@@ -95,8 +95,8 @@
       v2i: {
         score: '1.00',
         partner: '100%',
-        occluded: '0.0 unmonitored',
-        constraint: 'Elevated mast overlooks truck roof — occlusion cone eliminated',
+        occluded: '0 (reference view)',
+        constraint: 'Elevated mast overlooks truck roof — sees over it in this scene',
         fovDisplay: 'none',
         avDisplay: 'block',
         v2iDisplay: 'block',
@@ -167,7 +167,7 @@
         desc: 'Quadrotor lifts the clamping-and-traversing payload beneath the steel bridge deck where satellite GPS is blocked, stabilizing hover via onboard IMU + optical/vision feedback.',
         rotors: 'ACTIVE (Hover Thrust)',
         vision: 'SCANNING ROI',
-        clamps: 'OPEN (8.5 s travel)',
+        clamps: 'OPEN',
         rollers: 'STANDBY',
         droneY: '62',
         armLeftRot: '-28',
@@ -187,11 +187,11 @@
         beamOpacity: '0.95'
       },
       '3': {
-        title: 'Stage 03 · 1.3-Second Autonomous Flange Clamping',
-        desc: 'Crossing the vertical distance threshold triggers rapid dual-arm closure in ~1.3 seconds with encoder position limits and PID/fractional-order force regulation against wind gust sway.',
+        title: 'Stage 03 · Autonomous Flange Clamping',
+        desc: 'Crossing the vertical distance threshold triggers dual-arm closure with encoder position limits and PID/fractional-order force regulation.',
         rotors: 'IDLE SPIN-DOWN',
         vision: 'VERIFYING GRIP',
-        clamps: 'LOCKED ON FLANGE (1.3 s)',
+        clamps: 'LOCKED ON FLANGE',
         rollers: 'ENGAGING',
         droneY: '8',
         armLeftRot: '6',
@@ -284,9 +284,9 @@
         iopidPath: 'M 40,180 C 80,180 98,28 136,36 C 172,44 196,112 238,104 C 276,96 306,62 346,72 C 378,79 406,76 440,76'
       },
       large: {
-        h: '0.580 s (> 0.546 s IOPID Limit)',
-        fopdStatus: 'STABLE · Remains Bounded Up to h_max = 0.933 s (+71% Margin)',
-        iopidStatus: 'UNSTABLE · Exceeds 0.546 s Delay Bound — Divergent Oscillation',
+        h: '0.580 s (above the 0.546 s IOPID bound)',
+        fopdStatus: 'STABLE · Inside the computed 0.933 s bound',
+        iopidStatus: 'OSCILLATING · Outside the computed 0.546 s bound',
         fopdPath: 'M 40,180 C 90,180 116,56 164,63 C 206,69 240,78 286,76 L 440,76',
         iopidPath: 'M 40,180 C 78,180 96,24 130,24 C 164,24 186,148 222,148 C 258,148 282,10 318,10 C 354,10 382,170 416,170 L 440,22'
       }

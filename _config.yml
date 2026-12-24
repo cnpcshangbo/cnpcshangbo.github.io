@@ -166,6 +166,8 @@ exclude:
   - .github
   - tools
   - AGENTS.md
+  - assets/starpilot-onsite
+  - assets/starpilot-onsite-narration
   - .conda
   - "*.sublime-project"
   - "*.sublime-workspace"

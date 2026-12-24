@@ -734,8 +734,8 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
       <button class="tool-btn" id="btn-grid" title="Slide Overview (G)">Grid (G)</button>
       <button class="tool-btn" id="btn-notes" title="Speaker Notes (N)">Notes (N)</button>
       <button class="tool-btn" id="btn-fs" title="Fullscreen (F)">Fullscreen</button>
-      <a href="/assets/slides/Bo_Shang_Mechatronics_Research_Slides.pdf" class="dl-btn" download>PDF</a>
-      <a href="/assets/slides/Bo_Shang_Mechatronics_Research_Slides.pptx" class="dl-btn secondary" download>PPTX</a>
+      <a href="/assets/slides/Bo_Shang_Mechatronics_Research_Slides.pdf" class="dl-btn" download title="Predates the December 23, 2026 corrections; the web version is current">PDF (older)</a>
+      <a href="/assets/slides/Bo_Shang_Mechatronics_Research_Slides.pptx" class="dl-btn secondary" download title="Predates the December 23, 2026 corrections; the web version is current">PPTX (older)</a>
     </div>
   </header>
 
@@ -748,7 +748,7 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
           <h1 class="hero-title">Intelligent Field Mechatronics: Reconfigurable Mechanisms, Fractional-Order Control, and Multi-Sensor Autonomy</h1>
           <p class="hero-sub">From Hybrid Aerial-Climbing Robots and Delay-Robust Flight Control to 3D Robotic NDT and Synchronized Infrastructure Sensing</p>
         </div>
-        <div class="grid-4" style="flex:0 0 auto;"><div class="card dark-card"><div class="metric-big" style="color:#2dd4bf;">US 12,296,994 B2</div><p>Granted Hybrid Robot Patent &amp; ASCE 2025 Pankow Award</p></div><div class="card dark-card"><div class="metric-big" style="color:#2dd4bf;">0.933 s vs. 0.546 s</div><p>+71% Vision Sampling-Period Margin via Fractional PD^μ</p></div><div class="card dark-card"><div class="metric-big" style="color:#2dd4bf;">IEEE T-ASE / IROS 25</div><p>Climbing-Robot + Serverless Cloud 3D Defect Analytics</p></div><div class="card dark-card"><div class="metric-big" style="color:#2dd4bf;">5 Lab/Lecture Courses</div><p>Mechatronics, UAS, Circuits &amp; Robotics Control Taught</p></div></div>
+        <div class="grid-4" style="flex:0 0 auto;"><div class="card dark-card"><div class="metric-big" style="color:#2dd4bf;">US 12,296,994 B2</div><p>Granted Hybrid Robot Patent &amp; ASCE 2025 Pankow Award</p></div><div class="card dark-card"><div class="metric-big" style="color:#2dd4bf;">Slow Vision</div><p>Computed Sampling-Period Bounds, One Plant Model (PD^μ vs. PID)</p></div><div class="card dark-card"><div class="metric-big" style="color:#2dd4bf;">IEEE T-ASE / IROS 25</div><p>Climbing-Robot + Cloud 3D Defect Analytics</p></div><div class="card dark-card"><div class="metric-big" style="color:#2dd4bf;">5 Lab/Lecture Courses</div><p>Mechatronics, UAS, Circuits &amp; Robotics Control Taught</p></div></div>
         <div style="border-top:1px solid rgba(255,255,255,0.16);padding-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:clamp(11px,0.95vw,13.5px);color:#cbd5e1;">
           <div><strong style="color:#fff;">Bo Shang, Ph.D.</strong> · Postdoctoral Associate · Civil &amp; Environmental Engineering &amp; Maryland Transportation Institute · University of Maryland, College Park</div>
           <div style="font-family:'JetBrains Mono',monospace;color:#2dd4bf;">bshang@umd.edu · cnpcshangbo.github.io</div>
@@ -790,7 +790,7 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
           <div class="grid-3">
       <div class="card grow">
         <h3>1. Reconfigurable Mechanisms</h3>
-        <ul><li>Pure multirotors exhaust batteries in minutes while fighting under-bridge wind gusts.</li><li><strong>Mechatronic solution:</strong> Dual-mode aerial flight + rapid <strong>1.3 s mechanical flange clamping</strong> + motorized surface rolling (US Patent 12,296,994 B2), plus wall-climbing NDT robots.</li></ul>
+        <ul><li>Pure multirotors exhaust batteries in minutes while fighting under-bridge wind gusts.</li><li><strong>Mechatronic solution:</strong> Dual-mode aerial flight + <strong>encoder-controlled mechanical flange clamping</strong> + motorized surface rolling (US Patent 12,296,994 B2), plus wall-climbing NDT robots.</li></ul>
       </div>
       <div class="card grow">
         <h3>2. Embedded Multi-Sensor Fusion</h3>
@@ -798,7 +798,7 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
       </div>
       <div class="card amber grow">
         <h3>3. Delay- & Gain-Robust Control</h3>
-        <ul><li>Onboard vision latency, payload shifts, and wind disturbances destabilize integer-order PID loops.</li><li><strong>Mechatronic solution:</strong> Iso-damping <strong>fractional-order PD^μ control</strong> expanding maximum vision sampling period by <strong>+71% (0.546 s → 0.933 s)</strong> with flat crossover phase.</li></ul>
+        <ul><li>Onboard vision latency, payload shifts, and wind disturbances destabilize integer-order PID loops.</li><li><strong>Mechatronic solution:</strong> Iso-damping <strong>fractional-order PD^μ control</strong> with flat crossover phase; computed sampling-period bounds of 0.933 s vs. 0.546 s on one plant model.</li></ul>
       </div></div><div class="card soft" style="flex:0 0 auto;padding:9px 14px;"><p><strong>Synthesis:</strong> Core Principle: Treat mechanism compliance, sensor latency, and feedback control as a single coupled co-design problem rather than isolated layers.</p></div>
         </div>
         <div class="s-footer">
@@ -822,15 +822,15 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
       </div>
       <div class="card grow">
         <h3>II. Fractional UAV Control</h3>
-        <ul><li>Iso-damping PD^μ visual servoing on PX4 + Odroid.</li><li>Max sampling period: <strong>0.933 s vs. 0.546 s</strong> (+71%).</li><li>Browser HSV tuner GUI & +20% flight hover precision.</li></ul>
+        <ul><li>Iso-damping PD^μ visual servoing on PX4 + Odroid.</li><li>Computed sampling-period bounds: 0.933 s vs. 0.546 s (one plant model).</li><li>Browser HSV tuner GUI; <a href="/posts/2026/12/fopd-reproduction-audit/">2026 flight audit</a>.</li></ul>
       </div>
       <div class="card grow">
         <h3>III. Climbing 3D NDT</h3>
-        <ul><li>Wall-climbing robot + iPad RGB-D/gravity app.</li><li>AWS Lambda CNN + WebODM 3D crack skeletonization.</li><li><strong>New:</strong> Published in <em>IEEE T-ASE</em> 2025 & <em>IROS</em> 2025.</li></ul>
+        <ul><li>Wall-climbing robot + iPad RGB-D/gravity app.</li><li>Cloud CNN + WebODM 3D crack skeletonization.</li><li><strong>New:</strong> Published in <em>IEEE T-ASE</em> 2025 & <em>IROS</em> 2025.</li></ul>
       </div>
       <div class="card soft grow">
         <h3>IV. Roadside 3D Pods</h3>
-        <ul><li>2025–2026 mechatronic sensor-pod extension.</li><li>LiDAR-RGB sync (90.1% vs. 72.9% on NYSDOT I-95; 61.9 h).</li><li>PACO occlusion law (0.37 → 1.00) & UMD CERRA.</li></ul>
+        <ul><li>2025–2026 mechatronic sensor-pod extension.</li><li>I-95 study: 90.1% vs. 72.9% of 3,995 vehicle crossings. InfraLiDAR-Eval: 61.9 h, 743 sessions, NYC and I-95 sites.</li><li>PACO modeled visibility (0.37 / 0.61 / 1.00, one intersection) & UMD CERRA.</li></ul>
       </div></div>
         </div>
         <div class="s-footer">
@@ -848,7 +848,7 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
           <div class="hero-rule"></div>
           <p class="hero-sub">Mechanical clamping kinematics, closed-loop MCU motor/encoder electronics, onboard RGB-D flange perception, and GPS-denied flight-to-traverse reconfiguration.</p>
         </div>
-        <div class="grid-4" style="flex:0 0 auto;"><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">US 12,296,994 B2</div><p>Granted Patent (May 2025)</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">ASCE Pankow 2025</div><p>National Innovation Award</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">1.3 s Close / 8.5 s Open</div><p>Asymmetric Clamping Control</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">6 Hardware Videos</div><p>Bench, Vision, Perch &amp; Traverse</p></div></div>
+        <div class="grid-4" style="flex:0 0 auto;"><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">US 12,296,994 B2</div><p>Granted Patent (May 2025)</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">ASCE Pankow 2025</div><p>National Innovation Award</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">Asymmetric Stroke</div><p>Encoder-Controlled Clamping &amp; Release</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">6 Hardware Videos</div><p>Bench, Vision, Perch &amp; Traverse</p></div></div>
       </section>
       <section class="slide" id="slide-6" data-section="5" data-title="BIRDS: Decoupling Flight Endurance from Bridge Inspection Time" data-notes="Instead of fighting gravity for the entire inspection, BIRDS uses multirotor thrust only for the 30-second approach and departure, converting into a wheeled rail robot once clamped onto the steel I-girder.">
         <div class="s-header">
@@ -900,13 +900,13 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
           <span>Closed-loop embedded mechatronics separating real-time MCU motor control from high-level Jetson vision</span>
         </div>
       </section>
-      <section class="slide" id="slide-8" data-section="5" data-title="Asymmetric Clamping Control (1.3 s Capture) &amp; Live Bench Test" data-notes="Hovering millimeters under a steel beam is hazardous, so we designed an asymmetric PI + dead-zone/saturation profile: opening takes 8.5 seconds for smooth weight transfer, while closing completes in just 1.3 seconds to capture the flange immediately upon trigger.">
+      <section class="slide" id="slide-8" data-section="5" data-title="Asymmetric Clamping Control &amp; Live Bench Test" data-notes="Hovering millimeters under a steel beam is hazardous, so we designed an asymmetric PI + dead-zone/saturation profile, with different encoder-controlled strokes for clamping and for release.">
         <div class="s-header">
           <div class="s-eyebrow-row">
             <span class="s-eyebrow">THRUST I · ACTUATOR CONTROL &amp; BENCH VALIDATION</span>
             <span class="s-counter">08 / 26</span>
           </div>
-          <h2 class="s-title">Asymmetric Clamping Control (1.3 s Capture) &amp; Live Bench Test</h2>
+          <h2 class="s-title">Asymmetric Clamping Control &amp; Live Bench Test</h2>
         </div>
         <div class="s-body">
           <div class="grid-3">
@@ -915,8 +915,8 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
         <div class="fig-caption">Firmware flowchart: RC/Auto target → PI loop → dead-zone &amp; saturation.</div>
       </div>
       <div class="fig-panel">
-        <img src="/assets/portfolio/img/birds_clamp_perf.png" alt="Encoder response: ~1.3 s urgent closing vs. ~8.5 s smooth opening." loading="lazy">
-        <div class="fig-caption">Encoder response: ~1.3 s urgent closing vs. ~8.5 s smooth opening.</div>
+        <img src="/assets/portfolio/img/birds_clamp_perf.png" alt="Encoder response of the asymmetric clamping and release strokes." loading="lazy">
+        <div class="fig-caption">Encoder response of the asymmetric clamping and release strokes.</div>
       </div>
       <div class="fig-panel dark-fig">
         <div class="video-stage" data-yt="8Q9mWSVQQpg" data-alt="Experimental bench test of synchronized front/rear clamping arms with position limits.">
@@ -931,7 +931,7 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
         </div>
         <div class="s-footer">
           <span>Bo Shang, Ph.D. · Mechatronics Research Statement Presentation</span>
-          <span>Click the video panel on the right to play inline · Rapid 1.3 s closure prevents missed perches in gusts</span>
+          <span>Click the video panel on the right to play inline · Encoder-controlled closure</span>
         </div>
       </section>
       <section class="slide" id="slide-9" data-section="5" data-title="Flying Subsystem: Embedded Vision Hardware, MAVROS &amp; Vicon Hover" data-notes="The flying subsystem pairs a low-level flight controller (IMU/barometer attitude stabilization) with an onboard Linux companion computer running MAVROS and an upward-facing Intel RealSense D435 RGB-D camera.">
@@ -987,14 +987,14 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
         <div class="fig-caption">Video 1: Real-time girder center &amp; vertical distance tracking. · <a href="https://www.youtube.com/watch?v=wXONyFR4gCQ" target="_blank" rel="noopener" style="color:#2dd4bf;">YouTube ↗</a></div>
       </div>
       <div class="fig-panel dark-fig">
-        <div class="video-stage" data-yt="3UXVOpv9VXg" data-alt="Video 2: Autonomous 1.3 s arm closure triggered by RGB-D distance.">
-          <img src="/assets/portfolio/img/vid_birds_arm_trigger.jpg" alt="Video 2: Autonomous 1.3 s arm closure triggered by RGB-D distance." loading="lazy">
+        <div class="video-stage" data-yt="3UXVOpv9VXg" data-alt="Video 2: Autonomous arm closure triggered by RGB-D distance.">
+          <img src="/assets/portfolio/img/vid_birds_arm_trigger.jpg" alt="Video 2: Autonomous arm closure triggered by RGB-D distance." loading="lazy">
           <button type="button" class="video-play-btn" aria-label="Play Auto Clamping Trigger">
             <span class="play-circle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
             <span class="play-label">Play Auto Clamping Trigger</span>
           </button>
         </div>
-        <div class="fig-caption">Video 2: Autonomous 1.3 s arm closure triggered by RGB-D distance. · <a href="https://www.youtube.com/watch?v=3UXVOpv9VXg" target="_blank" rel="noopener" style="color:#2dd4bf;">YouTube ↗</a></div>
+        <div class="fig-caption">Video 2: Autonomous arm closure triggered by RGB-D distance. · <a href="https://www.youtube.com/watch?v=3UXVOpv9VXg" target="_blank" rel="noopener" style="color:#2dd4bf;">YouTube ↗</a></div>
       </div></div>
         </div>
         <div class="s-footer">
@@ -1082,7 +1082,7 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
           <div class="hero-rule"></div>
           <p class="hero-sub">Iso-damping PD^μ synthesis, analytical maximum sampling-period stability bounds, embedded PX4-Odroid integration, and live browser vision tuning.</p>
         </div>
-        <div class="grid-4" style="flex:0 0 auto;"><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">0.933 s vs. 0.546 s</div><p>+71% Max Vision Sampling Period</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">d∠G(jω)/dω = 0</div><p>Iso-Damping Gain Invariance</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">+20% Precision</div><p>Outdoor Flight Hover Improvement</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">Nonlinear Dynamics</div><p>Springer Journal (2019) + ICUAS</p></div></div>
+        <div class="grid-4" style="flex:0 0 auto;"><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">Slow Vision</div><p>Computed Bounds, One Plant Model</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">d∠G(jω)/dω = 0</div><p>Iso-Damping Gain Invariance</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">2026 Audit</div><p><a href="/posts/2026/12/fopd-reproduction-audit/" style="color:#2dd4bf;">Which Controller Actually Flew</a></p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">Nonlinear Dynamics</div><p>Springer Journal (2019) + ICUAS</p></div></div>
       </section>
       <section class="slide" id="slide-14" data-section="13" data-title="Quadrotor Visual Servoing Under Wind &amp; Vision Latency" data-notes="In our cascaded formulation, the onboard autopilot handles high-rate attitude/velocity stabilization V(s), while the companion computer closes the outer visual position loop C(s) over serial MAVLink.">
         <div class="s-header">
@@ -1158,25 +1158,25 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
           <span>Directly protects small inspection drones against battery voltage drop and variable sensor payload mass</span>
         </div>
       </section>
-      <section class="slide" id="slide-17" data-section="13" data-title="Expanding Maximum Vision Sampling Period by +71% (0.933 s)" data-notes="When running heavy vision algorithms on lightweight companion computers, frame rates can dip below 2–3 Hz. Extending the maximum stable sampling period from 0.546 s to 0.933 s prevents catastrophic loss-of-target divergence.">
+      <section class="slide" id="slide-17" data-section="13" data-title="Computed Sampling-Period Bounds for Slow Vision" data-notes="When running heavy vision algorithms on lightweight companion computers, frame rates can dip below 2–3 Hz. A sufficient stability criterion gives bounds of 0.546 s for the integer-order controller and 0.933 s for the fractional one, on one plant model. These are computed bounds, not measured limits.">
         <div class="s-header">
           <div class="s-eyebrow-row">
             <span class="s-eyebrow">THRUST II · SAMPLED-DATA DELAY STABILITY BOUNDS</span>
             <span class="s-counter">17 / 26</span>
           </div>
-          <h2 class="s-title">Expanding Maximum Vision Sampling Period by +71% (0.933 s)</h2>
+          <h2 class="s-title">Computed Sampling-Period Bounds for Slow Vision</h2>
         </div>
         <div class="s-body">
           
-                <div class="card soft" style="flex:0 0 auto;padding:8px 14px;"><p>Stability boundary analysis proves IOPID diverges past h_max = 0.546 s, whereas FOPD remains stable up to h_max = 0.933 s — dramatic resilience to onboard vision compute load.</p></div>
+                <div class="card soft" style="flex:0 0 auto;padding:8px 14px;"><p>A sufficient criterion (Kao &amp; Lincoln, 2004) on one plant model gives bounds of 0.546 s (IOPID) and 0.933 s (FOPD). They are not measured maxima, and the criterion assumes a stable plant while ours has an integrator: <a href="/posts/2026/12/fopd-discretization-sampling-tolerance/">2026 note</a>.</p></div>
                 <div class="grid-2 equal">
       <div class="fig-panel">
-        <img src="/assets/slides/img/fopd_step_response.png" alt="Multi-rate step responses at h = 0.58 s, 0.33 s, 0.29 s, and 0.058 s (FOPD stays stable at 0.58 s where IOPID diverges)." loading="lazy">
-        <div class="fig-caption">Multi-rate step responses at h = 0.58 s, 0.33 s, 0.29 s, and 0.058 s (FOPD stays stable at 0.58 s where IOPID diverges).</div>
+        <img src="/assets/slides/img/fopd_step_response.png" alt="Multi-rate step responses at h = 0.58 s, 0.33 s, 0.29 s, and 0.058 s (simulation: IOPID oscillates at 0.58 s, FOPD stays damped)." loading="lazy">
+        <div class="fig-caption">Multi-rate step responses at h = 0.58 s, 0.33 s, 0.29 s, and 0.058 s (simulation: IOPID oscillates at 0.58 s, FOPD stays damped).</div>
       </div>
       <div class="fig-panel">
-        <img src="/assets/slides/mechatronics/uav_itae_plot.png" alt="Integral of Time-Weighted Absolute Error (ITAE) vs. sampling period: FOPD error stays an order of magnitude lower." loading="lazy">
-        <div class="fig-caption">Integral of Time-Weighted Absolute Error (ITAE) vs. sampling period: FOPD error stays an order of magnitude lower.</div>
+        <img src="/assets/slides/mechatronics/uav_itae_plot.png" alt="Integral of Time-Weighted Absolute Error (ITAE) vs. sampling period, in simulation." loading="lazy">
+        <div class="fig-caption">Integral of Time-Weighted Absolute Error (ITAE) vs. sampling period, in simulation.</div>
       </div></div>
         </div>
         <div class="s-footer">
@@ -1212,19 +1212,19 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
           <span>Eliminates field recognition failures caused by shifting sunlight/cloud shadows without SSH or code rebuilds</span>
         </div>
       </section>
-      <section class="slide" id="slide-19" data-section="13" data-title="20% Tighter Outdoor Hovering Precision &amp; Live Flight Video" data-notes="In outdoor wind conditions, the fractional-order controller reduced pixel-space hovering scatter radius by 20% compared to the best-tuned integer-order PID controller, and enabled our SmartCaveDrone 3D cave-mapping deployments.">
+      <section class="slide" id="slide-19" data-section="13" data-title="Outdoor Hovering Flight Video &amp; What the 2026 Audit Found" data-notes="This is the 2016 outdoor hover flight. A 2026 audit of the flight code found that it did not run the designed fractional-order controller, and that the comparison flight was not a tuned PID, so the scatter plot cannot rank the two designs.">
         <div class="s-header">
           <div class="s-eyebrow-row">
             <span class="s-eyebrow">THRUST II · OUTDOOR FLIGHT VALIDATION &amp; CAVE MAPPING</span>
             <span class="s-counter">19 / 26</span>
           </div>
-          <h2 class="s-title">20% Tighter Outdoor Hovering Precision &amp; Live Flight Video</h2>
+          <h2 class="s-title">Outdoor Hovering Flight Video &amp; What the 2026 Audit Found</h2>
         </div>
         <div class="s-body">
           <div class="grid-2 equal">
       <div class="fig-panel">
-        <img src="/assets/portfolio/img/uav_flight_scatter.png" alt="Outdoor flight pixel-error scatter: (a) FOPD achieves 20% tighter target hold than (b) IOPID." loading="lazy">
-        <div class="fig-caption">Outdoor flight pixel-error scatter: (a) FOPD achieves 20% tighter target hold than (b) IOPID.</div>
+        <img src="/assets/portfolio/img/uav_flight_scatter.png" alt="2016 outdoor flight pixel-error scatter, historical record." loading="lazy">
+        <div class="fig-caption">2016 outdoor flight pixel-error scatter, kept as a historical record. The <a href="/posts/2026/12/fopd-reproduction-audit/">2026 audit</a> shows it cannot rank the two designs.</div>
       </div>
       <div class="fig-panel dark-fig">
         <div class="video-stage" data-yt="yNwVlw9zY3k" data-alt="Outdoor guided-mode visual servoing flight test &amp; live ground-station telemetry.">
@@ -1252,9 +1252,9 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
           <div class="hero-rule"></div>
           <p class="hero-sub">Updated from 2024 preprints to IEEE T-ASE 2025 / IROS 2025, CVPRW 2026, IEEE OJ-ITS 2026, and NYSDOT / UMD cyber-physical deployments.</p>
         </div>
-        <div class="grid-4" style="flex:0 0 auto;"><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">IEEE T-ASE 2025</div><p>Selected for IEEE IROS 2025</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">90.1% vs. 72.9%</div><p>NYSDOT I-95 3D Crossing Recovery</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">0.37 → 1.00 PACO</div><p>Roadside V2I Occlusion Resolution</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">61.9 h · n = 180</div><p>Continuous Corridor &amp; Safety Audits</p></div></div>
+        <div class="grid-4" style="flex:0 0 auto;"><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">IEEE T-ASE 2025</div><p>Selected for IEEE IROS 2025</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">90.1% vs. 72.9%</div><p>of 3,995 I-95 Vehicle Crossings vs. Pre-Trained Detector</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">0.37 / 0.61 / 1.00</div><p>PACO Modeled Visibility, One Intersection (68 min)</p></div><div class="card dark-card"><div class="metric-big" style="color:#fbbf24;">61.9 h · 743 Sessions</div><p>Roadside LiDAR at NYC &amp; I-95 Sites</p></div></div>
       </section>
-      <section class="slide" id="slide-21" data-section="20" data-title="Climbing-Robot Inspection, iPadOS Control &amp; Serverless Cloud Engine" data-notes="To transition robotic inspection from lab demos to civil inspectors, I built both the iPad TestFlight operator workflow capturing RGB, depth, and gravity orientation, and the serverless AWS Lambda inference pipeline.">
+      <section class="slide" id="slide-21" data-section="20" data-title="Climbing-Robot Inspection, iPadOS Control &amp; Serverless Cloud Engine" data-notes="To transition robotic inspection from lab demos to civil inspectors, I built both the iPad TestFlight operator workflow capturing RGB, depth, and gravity orientation, and a serverless cloud prototype for inference.">
         <div class="s-header">
           <div class="s-eyebrow-row">
             <span class="s-eyebrow">THRUST III · ROBOT-TO-CLOUD MECHATRONIC WORKFLOW</span>
@@ -1266,11 +1266,11 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
           <div class="grid-2">
       <div class="card grow">
         <h3>Bridging Wall-Climbing Hardware to Automated Cloud NDT</h3>
-        <ul><li><strong>42% of U.S. bridges</strong> are 50+ years old; concrete piers and seawalls exhibit dense cracking, spalling, and subsurface delamination.</li><li><strong>GWCR Climbing Robot + iPad App:</strong> Developed an iOS/iPadOS TestFlight operator app logging synchronized <strong>RGB + Depth + Gravity vectors</strong> and GIS asset pins.</li><li><strong>Serverless AWS Pipeline:</strong> API Gateway + Amplify S3 + 4 chained AWS Lambda functions automating InspectionNet CNN inference, mask overlay, and dimension extraction.</li><li><strong>Distinct Lineage:</strong> Conducted at CCNY Robotics Lab (Feng, Shang, et al., Prof. Jizhong Xiao) — independent from Missouri S&T BIRDS.</li></ul>
+        <ul><li><strong>42% of U.S. bridges</strong> are 50+ years old; concrete piers and seawalls exhibit dense cracking, spalling, and subsurface delamination.</li><li><strong>GWCR Climbing Robot + iPad App:</strong> Developed an iOS/iPadOS TestFlight operator app logging synchronized <strong>RGB + Depth + Gravity vectors</strong> and GIS asset pins.</li><li><strong>Serverless Cloud Prototype:</strong> object storage and chained functions running InspectionNet CNN inference, mask overlay, and dimension extraction.</li><li><strong>Distinct Lineage:</strong> Conducted at CCNY Robotics Lab (Feng, Shang, et al., Prof. Jizhong Xiao) — independent from Missouri S&T BIRDS.</li></ul>
       </div>
       <div class="fig-panel">
-        <img src="/assets/portfolio/img/concrete_cloud_arch.png" alt="End-to-end architecture: GWCR climbing robot → iPad local/MapView app → AWS API Gateway, S3 &amp; 4× Lambda stages." loading="lazy">
-        <div class="fig-caption">End-to-end architecture: GWCR climbing robot → iPad local/MapView app → AWS API Gateway, S3 &amp; 4× Lambda stages.</div>
+        <img src="/assets/portfolio/img/concrete_cloud_arch.png" alt="End-to-end architecture: GWCR climbing robot → iPad local/MapView app → serverless cloud prototype." loading="lazy">
+        <div class="fig-caption">End-to-end architecture: GWCR climbing robot → iPad local/MapView app → serverless cloud prototype.</div>
       </div></div>
         </div>
         <div class="s-footer">
@@ -1306,7 +1306,7 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
           <span>Feng, Shang, Hoxha, Hernández, He, Wang, &amp; Xiao — IEEE Trans. Automation Science &amp; Engineering (2025) · Presented at IEEE IROS 2025</span>
         </div>
       </section>
-      <section class="slide" id="slide-23" data-section="20" data-title="Synchronized 3D LiDAR-Camera Pods, PACO &amp; Cyber-Physical Twins" data-notes="Over 2025–2026 at CCNY and UMD, I scaled multi-sensor clock synchronization and 3D perception to fixed roadside LiDAR-camera pods on I-95 (61.9 hours, 90.1% vs 72.9% recovery), proved the PACO cooperative observability law (0.37 to 1.00), and deployed the CERRA geospatial platform with a protected LLM-SUMO bridge (LLM-SUMO authored by Jihoon Kim, Linux-ported and operated in CERRA by Bo Shang).">
+      <section class="slide" id="slide-23" data-section="20" data-title="Synchronized 3D LiDAR-Camera Pods, PACO &amp; Cyber-Physical Twins" data-notes="Over 2025–2026 at CCNY and UMD, I scaled multi-sensor clock synchronization and 3D perception to fixed roadside LiDAR-camera pods (61.9 hours, 743 sessions at NYC and NYSDOT I-95 sites; in a separate I-95 study, 90.1% of 3,995 I-95 vehicle crossings vs 72.9% for a pre-trained detector), modeled intersection visibility with PACO (0.37, 0.61 and a 1.00 roadside reference, from 68 minutes at one intersection), and deployed the CERRA geospatial platform with a protected LLM-SUMO bridge (LLM-SUMO authored by Jihoon Kim, Linux-ported and operated in CERRA by Bo Shang).">
         <div class="s-header">
           <div class="s-eyebrow-row">
             <span class="s-eyebrow">THRUST III · 2025–2026 MULTI-SENSOR MECHATRONIC EXTENSION</span>
@@ -1317,12 +1317,12 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
         <div class="s-body">
           <div class="grid-3">
       <div class="fig-panel">
-        <img src="/assets/slides/img/nysdot_i95_setup.jpg" alt="NYSDOT I-95 LiDAR+RGB pod: 90.1% vs. 72.9% recovery (61.9 h dataset)." loading="lazy">
-        <div class="fig-caption">NYSDOT I-95 LiDAR+RGB pod: 90.1% vs. 72.9% recovery (61.9 h dataset).</div>
+        <img src="/assets/slides/img/nysdot_i95_setup.jpg" alt="NYSDOT I-95 LiDAR+RGB pod: 90.1% vs. 72.9% of 3,995 annotated vehicle crossings." loading="lazy">
+        <div class="fig-caption">NYSDOT I-95 LiDAR+RGB pod: 90.1% vs. 72.9% of 3,995 annotated vehicle crossings.</div>
       </div>
       <div class="fig-panel">
-        <img src="/assets/slides/img/v2i_occlusion_shadow.png" alt="PACO occlusion physics: 0.37 ADAS → 0.61 AV → 1.00 V2I (CVPRW 2026)." loading="lazy">
-        <div class="fig-caption">PACO occlusion physics: 0.37 ADAS → 0.61 AV → 1.00 V2I (CVPRW 2026).</div>
+        <img src="/assets/slides/img/v2i_occlusion_shadow.png" alt="PACO modeled visibility: ADAS 0.37, AV 0.61, roadside reference 1.00 (68 min, one intersection; SSRN 6867604)." loading="lazy">
+        <div class="fig-caption">PACO modeled visibility: ADAS 0.37, AV 0.61, roadside reference 1.00 (68 min, one intersection; SSRN 6867604).</div>
       </div>
       <div class="fig-panel">
         <img src="/assets/slides/img/cerra_architecture_fig.png" alt="UMD CERRA geospatial AI &amp; protected LLM-SUMO simulation bridge." loading="lazy">
@@ -1331,7 +1331,7 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
         </div>
         <div class="s-footer">
           <span>Bo Shang, Ph.D. · Mechatronics Research Statement Presentation</span>
-          <span>Extends onboard robotic sensor fusion to continuous 24/7 highway &amp; urban cyber-physical testbeds (2025–2026)</span>
+          <span>Extends onboard robotic sensor fusion to highway &amp; urban cyber-physical testbeds (2025–2026)</span>
         </div>
       </section>
       <section class="slide" id="slide-24" data-section="24" data-title="Research Statement: Next-Generation Field Mechatronics Lab" data-notes="As a faculty member, my lab will pursue three synergistic pillars: (1) reconfigurable aerial/climbing mechanisms with contact-rich NDT, (2) delay- and gain-certified fractional and physics-informed control for edge AI loops, and (3) open synchronized multi-sensor pods and HIL testbeds.">
@@ -1397,7 +1397,7 @@ title: "Mechatronics Research Statement Presentation — Bo Shang"
         <div class="s-body">
           <div class="card dark-card grow">
             <h3>Key Patents &amp; Peer-Reviewed Publications (Updated Through 2026)</h3>
-            <ul style="gap:7px;"><li><strong>[US Patent 12,296,994 B2, 2025]</strong> G. Chen, A. Reven, <strong>B. Shang</strong>, Z. Shi, L. Li. <em>Unmanned Vehicle Having Flight Configuration and Surface Traverse Configuration</em> · <strong>ASCE 2025 Charles Pankow Award</strong>.</li><li><strong>[IEEE T-ASE 2025 · IROS 2025]</strong> J. Feng, <strong>B. Shang</strong>, E. Hoxha, C. Hernández, Y. He, W. Wang, J. Xiao. <em>Robotic Inspection and Data Analytics to Localize and Visualize the Structural Defects of Concrete Infrastructure</em>, vol. 22, pp. 22324–22336.</li><li><strong>[CVPRW DriveX 2026 & IEEE OJ-ITS 2026]</strong> Proactive Roadside 3D LiDAR Urban Safety Auditing (n = 180) & Citywide Freight Activity Sensing.</li><li><strong>[IEEE ISAS 2023]</strong> J. Li, <strong>B. Shang</strong>, I. Jayawardana, G. Chen. <em>Hardware-in-the-Loop and Digital Twin Enabled Autonomous Robotics-Assisted Environment Inspection</em>.</li><li><strong>[Nonlinear Dynamics 2019]</strong> <strong>B. Shang</strong>, J. Liu, Y. Zhang, C. Wu, Y.Q. Chen. <em>Fractional Order Flight Control of Quadrotor UAS on Vision-Based Precision Hovering with Larger Sampling Period</em>.</li><li><strong>[ICUAS 2016 & 2017 · ASME IDETC 2017]</strong> Fractional-Order Visual Servoing, Maximum Sampling-Period Analysis, & <em>SmartCaveDrone</em> 3D Cave Mapping.</li></ul>
+            <ul style="gap:7px;"><li><strong>[US Patent 12,296,994 B2, 2025]</strong> G. Chen, A. Reven, <strong>B. Shang</strong>, Z. Shi, L. Li. <em>Unmanned Vehicle Having Flight Configuration and Surface Traverse Configuration</em> · <strong>ASCE 2025 Charles Pankow Award</strong>.</li><li><strong>[IEEE T-ASE 2025 · IROS 2025]</strong> J. Feng, <strong>B. Shang</strong>, E. Hoxha, C. Hernández, Y. He, W. Wang, J. Xiao. <em>Robotic Inspection and Data Analytics to Localize and Visualize the Structural Defects of Concrete Infrastructure</em>, vol. 22, pp. 22324–22336.</li><li><strong>[CVPRW DriveX 2026 & IEEE OJ-ITS 2026]</strong> Proactive Roadside 3D LiDAR Urban Safety Auditing (8,000 human-reviewed 3D frames) & Citywide Freight Activity Sensing.</li><li><strong>[IEEE ISAS 2023]</strong> J. Li, <strong>B. Shang</strong>, I. Jayawardana, G. Chen. <em>Hardware-in-the-Loop and Digital Twin Enabled Autonomous Robotics-Assisted Environment Inspection</em>.</li><li><strong>[Nonlinear Dynamics 2019]</strong> <strong>B. Shang</strong>, J. Liu, Y. Zhang, C. Wu, Y.Q. Chen. <em>Fractional Order Flight Control of Quadrotor UAS on Vision-Based Precision Hovering with Larger Sampling Period</em>.</li><li><strong>[ICUAS 2016 & 2017 · ASME IDETC 2017]</strong> Fractional-Order Visual Servoing, Maximum Sampling-Period Analysis, & <em>SmartCaveDrone</em> 3D Cave Mapping.</li></ul>
           </div>
           <div class="card dark-card" style="border-top-color:#fbbf24;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
             <div><strong style="color:#fbbf24;">Thank You &amp; Questions!</strong> · Bo Shang, Ph.D.  ·  bshang@umd.edu  ·  https://cnpcshangbo.github.io/  ·  Interactive Demos: /portfolio/</div>

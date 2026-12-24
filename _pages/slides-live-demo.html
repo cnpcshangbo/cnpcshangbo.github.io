@@ -171,7 +171,7 @@ input[type="range"]{width:100%;accent-color:#f0a832}
     <p class="note">How stale the camera measurement is when the controller uses it.</p>
     <p class="note" id="clockNote">Controller clock — updates every 0.05 s · measurement delay 0.00 s.</p>
     <div class="law">u(t) = K<sub>p</sub> · e(t) + K<sub>d</sub> · D<sup>&mu;</sup> e(t),&nbsp;&nbsp;0 &lt; &mu; &lt; 1</div>
-    <p class="paper">Paper (<i>Nonlinear Dynamics</i>, 2019): FOPD stayed stable to <b>T<sub>s</sub> = 0.933 s</b> vs <b>0.546 s</b> for integer-order PD, with &asymp;20% better hover precision. A simplified two-link teaching simulation of the same loop, not the paper's flight code.</p>
+    <p class="paper">Paper (<i>Nonlinear Dynamics</i>, 2019): computed sampling-period bounds of <b>0.933 s</b> (FOPD) and <b>0.546 s</b> (integer order) from a sufficient criterion on one plant model, <a href="/posts/2026/12/fopd-discretization-sampling-tolerance/">not measured limits</a>. This is a simplified two-link teaching simulation of the same loop, not the paper's flight code.</p>
     <p class="seq"><b>Try it:</b> ① Nudge both — same target, two laws &middot; ② T<sub>s</sub> &asymp; 0.93 s &rarr; Race: settling times side by side &middot; ③ Arm A feedback OFF, Arm B ON &rarr; Nudge both &middot; ④ drag each arm's &mu; and race again.</p>
   </aside>
   <section class="plotrow" aria-label="Shared error plot and comparison">

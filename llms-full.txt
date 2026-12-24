@@ -29,9 +29,22 @@ Today my research asks how the infrastructure around us — bridges, intersectio
 ## Research highlights
 
 - US patent 12,296,994 and the ASCE 2025 Pankow Award for the BIRDS bridge robot.
-- PACO intersection observability: 0.37 for an onboard 120° ADAS, 0.61 for a 360° AV, and 1.00 for elevated roadside LiDAR.
-- InfraLiDAR-Eval: a 61.9-hour continuous I-95 highway LiDAR benchmark (90.1% vs. 72.9% crossing recovery).
-- CERRA (https://cerra.cloud): a live geospatial AI and LLM-SUMO platform at UMD.
+- Quality gates for robot-learning data: run on 425,288 arm-frames (76 episodes, 22 public datasets of one provider), then tested blind, with limits frozen, on 214 held-out episodes from five other public sources; a revised rule was then frozen and tested on 120 fresh episodes (334 in all). In the first blind test they kept 99.3% (handheld) and 94.4% (robot arms) of clean training windows; deleting whole episodes kept 84.5% and 41.3%, and a plain speed rule also kept at least 99%. False alarms on ALOHA and missed camera swaps (76 to 82% found on two-hand FastUMI, 95 to 100% on YAM, 0 to 5% on ALOHA) remain open.
+- PACO, modeled from 68 minutes (40,793 frames at 10 Hz) at one NYC intersection: visibility 0.37 for an onboard 120° ADAS and 0.61 for a 360° AV, with the roadside LiDAR view as the 1.00 reference.
+- InfraLiDAR-Eval: 61.9 hours of roadside LiDAR across 743 sessions at NYC and NYSDOT I-95 sites.
+- I-95 crossing study (separate from InfraLiDAR-Eval): a fixed-sensor pipeline recovered 90.1% of 3,995 annotated I-95 vehicle crossings vs. 72.9% for a pre-trained ego-vehicle detector.
+- CERRA (https://cerra.cloud): a live geospatial AI and LLM-SUMO platform at UMD, with authenticated Gemma and YOLO services for lab collaborators.
+
+## Research: quality gates for robot-learning data
+
+- Corpus run: 706 teleports flagged; 91.3% [79.4, 98.2] of flagged fast steps disagreed with scene cameras the gates never read (20 datasets), against 36.1% for a plain 20 mm step rule. On external data it was 13 of 20 flags, 65% [44, 83], with a witness that is not fully independent.
+- Setup on a new rig: 3 to 6 YAML lines and 10 calibration episodes.
+- Fresh retest, 120 episodes: false alarms on robot arms fell from 28.4% to 14.7% of clean segments; ALOHA did not improve.
+- Closed loop, 159 ACT policies and 7,950 rollouts in one simulated task: masking frozen poses raised success from 34.7% to 46.7% (Holm p = 0.015, 2 of 3 seeds); discarding knocked-camera episodes lowered it from 58.7% to 44.7% (Holm p = 0.006).
+
+How the work is done: Bo set up and runs a human-gated, multi-agent research pipeline. Bo sets the research questions, requires scale-qualified metrics against simple baselines, and chooses which studies to run. Role-separated agents (Claude Code, Codex, Antigravity) in separate working folders survey sources, implement candidate baselines, run controlled comparisons and draft notes. For some key studies, a separate model audits results against source files and a hash check (check_freeze.py) blocks runs if the frozen plan or code changes. Null and negative results are published alongside gains, and corrections are dated on the page. Bo reviews the evidence to decide what stands and what is published.
+
+Details: {{ site.url }}/research-notes/#robot-data-quality-gates
 
 ## Research: intelligent infrastructure across scales
 
@@ -41,11 +54,11 @@ The patented BIRDS flying and girder-clamping robot works where GPS fails, and 3
 
 ### Meso · Urban intersections: PACO and roadside safety auditing
 
-A 120° ADAS sees 0.37 of a busy intersection, a 360° AV 0.61, and elevated roadside LiDAR 1.00: occlusion makes infrastructure sensing necessary. Details: {{ site.url }}/portfolio/paco-safety-auditing/
+Modeled from 68 minutes of traffic (40,793 frames at 10 Hz) at one New York intersection: a 120° ADAS sees 0.37 of the scene and a 360° AV 0.61, with the roadside LiDAR view as the 1.00 reference. A companion CVPR workshop paper (DriveX 2026) uses 8,000 human-reviewed 3D frames. Details: {{ site.url }}/portfolio/paco-safety-auditing/
 
-### Macro and city · Corridors: InfraLiDAR-Eval and CERRA
+### Macro and city · Corridors: roadside LiDAR at scale and CERRA
 
-61.9 hours of continuous I-95 LiDAR (90.1% vs. 72.9% crossing recovery), scaled up to city-level geospatial AI and LLM-SUMO traffic simulation. Details: {{ site.url }}/portfolio/portfolio-1/
+61.9 hours of roadside LiDAR across 743 sessions at NYC and NYSDOT I-95 sites (InfraLiDAR-Eval). In a separate I-95 study, 90.1% of 3,995 annotated vehicle crossings were recovered, against 72.9% for a pre-trained ego-vehicle detector. CERRA carries this to city-level geospatial AI and LLM-SUMO traffic simulation. Details: {{ site.url }}/portfolio/portfolio-1/
 
 ## Now
 
@@ -85,8 +98,8 @@ Full bibliography: {{ site.url }}/publications/
 
 - Research Scientist Resume: {{ site.url }}/cv/research/ (PDF: {{ site.url }}/assets/cv-research-scientist.pdf)
 - Academic CV: {{ site.url }}/cv/ (PDF: {{ site.url }}/assets/cv.pdf)
-- Mechatronics Research Statement Slides (26 slides): {{ site.url }}/slides/mechatronics/ (PDF: {{ site.url }}/assets/slides/Bo_Shang_Mechatronics_Research_Slides.pdf)
-- Infrastructure & Physical AI Slides (28 slides): {{ site.url }}/slides/ (PDF: {{ site.url }}/assets/slides/Bo_Shang_Research_Slides.pdf)
+- Mechatronics Research Statement Slides (26 slides): {{ site.url }}/slides/mechatronics/ (PDF: {{ site.url }}/assets/slides/Bo_Shang_Mechatronics_Research_Slides.pdf, older than the December 23, 2026 corrections)
+- Infrastructure & Physical AI Slides (28 slides): {{ site.url }}/slides/ (PDF: {{ site.url }}/assets/slides/Bo_Shang_Research_Slides.pdf, older than the December 23, 2026 corrections)
 
 ## Research notes
 

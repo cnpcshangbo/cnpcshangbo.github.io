@@ -2,7 +2,7 @@
 title: "A Data Quality Gate for Starpilot's Robot Data: What We Propose, Why, and How Others Do It"
 date: 2026-12-09
 permalink: /posts/2026/12/starpilot-pipeline-improvement/
-excerpt: "We propose a per-episode quality gate for Starpilot's robot data. It changes training data only by masking, or by holding an episode out until a person reviews it, never by deleting. Only two kinds of automatic check may mask: checks on values that are not measurements, and checks that pass an admission bar against camera video on held-out data. Two pass today, on 18 public datasets whose camera videos were first examined after the thresholds were fixed."
+excerpt: "We propose a per-episode quality gate for Starpilot's robot data. It changes training data only by masking, or by holding an episode out until a person reviews it, never by deleting. Only two kinds of automatic check may mask: checks on values that are not measurements, and checks that pass an admission bar against camera video on held-out data. Two pass today, on 18 public datasets whose camera videos were first examined after the thresholds were fixed. Update, December 23, 2026: with scene cameras only, 91.3% [79.4, 98.2] of flagged fast steps disagree with the video on 20 datasets, against 36.1% for a plain 20 mm step rule; in a blind external test, 65% [44, 83] of 20 flags."
 tags:
   - robot learning
   - data quality
