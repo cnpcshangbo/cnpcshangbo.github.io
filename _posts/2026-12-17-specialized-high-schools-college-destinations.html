@@ -1,5 +1,5 @@
 ---
-title: "How Far Is a Specialized High School from the Ivy League? / 考进特殊高中，离常春藤还有多远？"
+title: "How Far Is a Specialized High School from the Ivy League?"
 date: 2026-12-17
 permalink: /posts/2026/12/specialized-high-schools-college-destinations/
 excerpt: "NYC DOE destination data for all eight SHSAT specialized high schools: 21-48% of graduates enroll at New York public colleges (CUNY/SUNY), 39.3% class-size weighted; Stuyvesant sends about one in nine to one in eight to Ivy/elite schools. With a Little Neck-area comparison and the JHS 067 admissions funnel."
@@ -28,16 +28,16 @@ figure{margin:18px 0} figcaption{font-size:.88rem;color:#6b7280;margin-top:6px}
 </div>
 <script>
 (function(){
-var KEY='note-specialized-hs-lang';
-function setLang(lang){
+var KEY='bo-lang';
+function setLang(lang,persist){
 document.querySelectorAll('.lang-en').forEach(function(el){el.hidden=(lang!=='en');});
 document.querySelectorAll('.lang-zh').forEach(function(el){el.hidden=(lang!=='zh');});
 document.querySelectorAll('[data-lang-btn]').forEach(function(b){var active=b.getAttribute('data-lang-btn')===lang;b.setAttribute('aria-pressed',active?'true':'false');b.classList.toggle('active',active);});
-document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
+document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');document.title=(lang==='zh'?'考进特殊高中，离常春藤还有多远？':'How Far Is a Specialized High School from the Ivy League?')+' - Bo Shang';
 try{localStorage.setItem(KEY,lang);}catch(e){}
 }
-function initial(){try{var saved=localStorage.getItem(KEY);if(saved==='en'||saved==='zh')return saved;}catch(e){}return 'zh';}
-document.querySelectorAll('[data-lang-btn]').forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-lang-btn'));});});
+function initial(){try{var saved=(localStorage.getItem(KEY));if(saved==='en'||saved==='zh')return saved;}catch(e){}return 'zh';}
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-lang-btn'),true);});});
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setLang(initial());});}else{setLang(initial());}
 })();
 </script>

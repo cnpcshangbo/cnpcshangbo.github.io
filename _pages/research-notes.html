@@ -4,6 +4,17 @@ title: "Research Notes"
 excerpt: "Technical retrospectives on applied AI, robotics, security evaluation, and field deployment."
 author_profile: true
 ---
+<style>
+.lang-switch{display:flex;justify-content:flex-end;gap:.4rem;margin:0 0 .6rem}
+.lang-switch button{padding:.2rem .7rem;border:1px solid #9ca3af;border-radius:999px;background:transparent;cursor:pointer;font-size:.82rem;color:inherit}
+.lang-switch button.active{background:#222;color:#fff;border-color:#222}
+</style>
+<div class="lang-switch" role="group" aria-label="Language">
+<button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button>
+<button type="button" data-lang-btn="zh" lang="zh-CN" aria-pressed="false">中文</button>
+</div>
+<div id="lang-root">
+<div class="lang-en" data-lang-block="en" lang="en">
 <p>Long-form notes about experiments, failed hypotheses, evaluation design, and lessons that transfer beyond a single project.</p>
 <div class="notice--info">
 <p><strong>How these notes are made.</strong> I set up and run a <a href="/posts/2026/12/agent-based-research-paradigm/">research pipeline with several AI agents and a human gate</a>. I set the research questions, require scale-qualified metrics against simple baselines, and choose which studies to run. Role-separated agents (Claude Code, Codex, Antigravity) in separate working folders survey sources, implement candidate baselines, run controlled comparisons and draft notes. For some key studies, a separate model audits results against source files and a hash check blocks runs if the frozen plan or code changes. Null and negative results are published alongside gains, and corrections are dated on the page. Some early December 2026 notes were checked and corrected only after they were published. I review the evidence to decide what stands and what is published.</p>
@@ -19,16 +30,16 @@ author_profile: true
 <p>Third note in the VLM RL counting series. Our earlier attempt to teach CLIP fine-grained truck types failed for mechanistic reasons: contrastive pretraining enforces only coarse caption alignment, fine-grained class names sit outside the text encoder's distribution so the zero-shot classifier itself is misplaced, attribute binding is near chance, and street-view viewpoint geometry dominates the error. Seven infusion routes are ranked against our concrete assets (5,180 labelled GSV truck crops, 7 consolidated categories, EfficientNet-B0 specialist at 80.0% accuracy and macro-F1 0.59, plus a 22,589-pano unlabelled pool): frozen-CLIP triage first, LoRA SFT placement arms second, geometry-hybrid with a computed verifier third. Continued pretraining isn't justified on a single 5090.</p>
 <p><em>Published December 16, 2026 · Bilingual research note · VLM RL counting series, note 3</em></p>
 <h2 id="embodied-ai-and-robotics">Embodied AI and robotics</h2>
-<h3 id="robot-data-quality-sla-template"><a href="/posts/2026/12/robot-data-quality-sla-template/"><span data-i18n-en>Robot Data Quality SLA Template: The Three Gates as Contract Language</span><span data-i18n-zh lang="zh-CN">机器人数据质量 SLA 合同模板：把三道门写成可逐项验收的合同语言</span></a></h3>
+<h3 id="robot-data-quality-sla-template"><a href="/posts/2026/12/robot-data-quality-sla-template/">Robot Data Quality SLA Template: The Three Gates as Contract Language</a></h3>
 <p>The three gates (pre-flight checks before recording, an in-recording failsafe, episode-level acceptance before training) rewritten as an adaptable vendor SLA: check tables with measurement methods, placeholder thresholds to calibrate per rig by fault injection, usable-hour yield and first-pass acceptance metrics with denominators, incoming inspection and pilot audits, label QA with calibration sets, provenance requirements, a remedies ladder from rework to exit, and specification change control. Example values come from the public audits in this series and are marked as examples, not standards. Plain-text template downloadable from the page.</p>
 <p><em>Published December 24, 2026 · Bilingual page (English/Chinese, auto-selected) · Template v0.1, not legal advice</em></p>
-<h3 id="labeling-operations-and-vendor-acceptance"><a href="/posts/2026/12/labeling-operations-vendor-acceptance/"><span data-i18n-en>Labeling Operations and Vendor Acceptance: Four Projects</span><span data-i18n-zh lang="zh-CN">标注运营与供应商验收：四个项目</span></a></h3>
+<h3 id="labeling-operations-and-vendor-acceptance"><a href="/posts/2026/12/labeling-operations-vendor-acceptance/">Labeling Operations and Vendor Acceptance: Four Projects</a></h3>
 <p>Four labeling and validation projects run first-hand: Manhattan Street View truck classification (22,589 panoramas, 2,098 hand-labeled, one student labeler later replaced by four, LabelImg migrated to an online multi-user setup, same-image inter-annotator comparison plus disjoint-set merging into YOLO training), roadside LiDAR labeling in MATLAB LiDAR Labeler with a label-to-train toolchain built around it, drone labeling in CVAT with split extraction and labeling roles, and acceptance testing of a curbside-management vendor's parking-event model for a New York City client, using a custom Python web review tool with per-event accept, reject, and comment. Labelers were students, one to four per project, stated per project. Companion page to the robot data quality SLA template.</p>
 <p><em>Published December 24, 2026 · Bilingual page (English/Chinese, auto-selected) · Experience record</em></p>
 <h3 id="ros2-practice-five-systems"><a href="/posts/2026/12/ros2-practice-five-systems/">ROS 2 Practice, in Public: Five Small Systems, Built and Measured</a></h3>
 <p>ROS 1 on real hardware in a 2013 master's thesis and on the BIRDS flying robot; ROS 2 newer. Five small ROS 2 Jazzy systems built in public in December 2026 and measured — 7DOF arm IK control, depth-camera obstacle detection, a quadruped trot gait on /cmd_vel, a LiDAR-plus-camera collection node with rosbag2, and a camera-stream bridge — with videos, code, and honest labels: simulated or synthetic input throughout, no physical robot, none of it prior work experience. The demos double as teaching material for a Merit Point Academy robotics course starting January 9, 2027.</p>
 <p><em>Published December 22, 2026 · Research note · Practice projects, labeled as such</em></p>
-<h3 id="what-five-robot-data-companies-let-you-verify"><a href="/posts/2026/12/robot-data-companies-public-audit/">What Five Robot-Data Companies Let You Verify / 五家机器人数据公司公开数据质量评估</a></h3>
+<h3 id="what-five-robot-data-companies-let-you-verify"><a href="/posts/2026/12/robot-data-companies-public-audit/">What Five Robot-Data Companies Let You Verify</a></h3>
 <p>An audit of the public data and public claims of five seed-stage robot-data companies: Aktoria Robotics, Human Archive, Qualia, Fern, and Reflection Robotics. None of the five core claims can be fully recomputed from public materials. Where measurement was possible (Aktoria preview trajectories, Human Archive sample clips and file manifest) the physics layer was mostly clean; the problems sit in schemas, denominators, and unpublished raw layers: mixed gripper units and ranges, hand trajectories covering 0.08% of released episodes, a 99.77% step-level reliability figure that depends on the counting unit, and a "zero real-to-sim gap" guarantee with no public error distribution behind it. Each company section ends with what it does well, one low-cost material it could publish to make its claim verifiable, and a slot for the company's response.</p>
 <p><em>Published December 21, 2026 · Research note (Chinese, with English abstract) · Public-materials audit, no company contacted</em></p>
 <h3 id="fopd-vs-fopid"><a href="/posts/2026/12/fopd-vs-fopid/">Why FOPD and Not FOPID: The Integral Term Has No Room Under My Specs</a></h3>
@@ -146,11 +157,11 @@ author_profile: true
 <p>A bilingual (English/Chinese) research note on how short the age of reliable food is, when three meals a day became normal, and why dietary guidelines count per day and per week — not per meal — with a log-scale timeline, four charts, and an interactive day builder.</p>
 <p><em>Published December 4, 2026 · Bilingual research note, English by default</em></p>
 <h2 id="careers-and-hiring">Careers and hiring</h2>
-<h3 id="robot-data-and-evals-are-where-the-money-went-this-week"><a href="/posts/2026/12/robot-data-evals-job-market-week-1/">Robot Data and Evals Are Where the Money Went This Week / 机器人数据与评测，是这周钱去的地方</a></h3>
+<h3 id="robot-data-and-evals-are-where-the-money-went-this-week"><a href="/posts/2026/12/robot-data-evals-job-market-week-1/">Robot Data and Evals Are Where the Money Went This Week</a></h3>
 <p>Week 1 of a job-market watch for robotics and multimodal AI: about 92 watch records from December 15-21, 2026 (some bundling several postings; the structured-scan share mostly faculty roles). Robot data, evals and data quality had the largest volume (15+ signals across Amazon, NVIDIA, Mecka, RoboForce and others); multimodal and human understanding carried the highest salary bands (Anthropic $350K-$850K at the top); New York was the largest single location cluster. Pure perception gates stuck on VLA hands-on work; new faculty openings came mostly from the Canadian side. A curated watch, not a market census, with the sample limits stated up front.</p>
 <p><em>Published December 21, 2026 · Bilingual research note (Chinese / English) · Job-market watch, week 1 baseline</em></p>
-<h3 id="tech-interview-format-evolution"><a href="/posts/2026/12/tech-interview-format-evolution/">技术面试形式变迁：从脑筋急转弯、LeetCode 到 AI 辅助轮 / How Technical Interviews Changed: From Brainteasers and LeetCode to AI-Assisted Rounds</a></h3>
-<p>技术面试从微软脑筋急转弯、Google 白板算法轮走到 LeetCode 标准化，再到 AI 辅助轮与线下面试回潮：历史、2025–2026 年现状分类、AI 冲击与未来 2–3 年预测。有数字给数字，查不到的明说查不到。</p>
+<h3 id="tech-interview-format-evolution"><a href="/posts/2026/12/tech-interview-format-evolution/">How Technical Interviews Changed: From Brainteasers and LeetCode to AI-Assisted Rounds</a></h3>
+<p>How technical interviews moved from Microsoft brainteasers and Google whiteboard algorithm rounds to standardized LeetCode, then to AI-assisted rounds and the return of in-person interviews: the history, a 2025-2026 taxonomy of current practice, the AI shock, and a 2-3 year forecast. Numbers where they exist; an explicit could-not-verify list where they do not.</p>
 <p><em>Published December 3, 2026 · Bilingual research note (Chinese / English) with auto language switching, sourced statistics and an explicit could-not-verify list</em></p>
 <h2 id="work-pay-and-the-labor-market">Work, pay, and the labor market</h2>
 <h3 id="the-353000-plumber"><a href="/posts/2026/12/nyc-plumbers-overtime-pay/">The $353,000 Plumber: What New York City’s Overtime Payroll Really Shows — and What It Doesn’t</a></h3>
@@ -158,15 +169,204 @@ author_profile: true
 <p><em>Published December 5, 2026 · Bilingual research note with interactive figures</em></p>
 
 <h2 id="education-and-schools">Education and schools</h2>
-<h3 id="how-far-is-a-specialized-high-school-from-the-ivy-league"><a href="/posts/2026/12/specialized-high-schools-college-destinations/">How Far Is a Specialized High School from the Ivy League? / 考进特殊高中，离常春藤还有多远？</a></h3>
+<h3 id="how-far-is-a-specialized-high-school-from-the-ivy-league"><a href="/posts/2026/12/specialized-high-schools-college-destinations/">How Far Is a Specialized High School from the Ivy League?</a></h3>
 <p>NYC DOE 2024–25 destination data for all eight SHSAT specialized high schools: 21–48% of graduates enroll at New York public colleges (CUNY/SUNY), 39.3% class-size weighted; Stuyvesant sends about one in nine to one in eight to Ivy/elite schools. Little Neck-area comparison schools are more public-college-bound still; the real gaps are out-of-state share and enrollment rate. Six charts, including the JHS 067 specialized-high-school admissions funnel.</p>
 <p><em>Published December 17, 2026 · Bilingual research note (Chinese / English), sourced DOE statistics</em></p>
+</div>
+<div class="lang-zh" data-lang-block="zh" lang="zh-CN" hidden>
+<p>关于实验、失败的假设、评估设计，以及能迁移到单个项目之外的经验的长篇笔记。</p>
+<div class="notice--info">
+<p><strong>这些笔记是怎么做的。</strong>我搭建并运行一条<a href="/posts/2026/12/agent-based-research-paradigm/">由多个 AI agent 和一道人工关卡组成的研究流水线</a>。我提出研究问题，要求指标带数据规模限定、并与简单基线对照，也由我决定做哪些研究。分工明确的 agent（Claude Code、Codex、Antigravity）在各自独立的工作文件夹里查阅资料、实现候选基线、运行受控对照并起草笔记。对一些关键研究，会由另一个模型对照源文件审计结果；如果冻结的计划或代码被改动，哈希检查会拦下运行。零结果和负结果与正向收益一并发布，更正会在页面上注明日期。2026 年 12 月初的一些笔记，是在发布之后才检查并更正的。哪些结论成立、哪些可以发布，由我审阅证据后决定。</p>
+</div>
+<h2 id="vision-language-models-and-reinforcement-learning-zh">视觉语言模型与强化学习</h2>
+<h3 id="has-anyone-taught-a-vlm-to-count-vehicles-with-rl-zh"><a href="/posts/2026/12/vlm-rl-counting-prior-art/">有人用 RL 教过 VLM 数车辆吗？已有工作与可借鉴之处</a></h3>
+<p>VLM RL 计数系列的第一篇。检索用可验证奖励 RL 教视觉语言模型数车辆的已有工作，结果基本为空；最接近的是人群计数、指代表达计数、一项小规模的指点式思维链研究，以及 UAV 航拍视觉问答。它们可迁移的共识是：二值精确奖励太稀疏，塑形奖励会引导出偏差，指点枚举是最强的可审计结构、但来自 SFT 播种而非 RL 自发涌现，熵坍缩是 GRPO 的结构性问题、动态采样是证据最充分的修复办法。我们的第一轮运行（在合成俯视交通场景上对 Qwen2.5-VL-3B 做 LoRA GRPO，200 张留出合成图像上的精确准确率从 11.0% 升到 63.5%，200 张真实无人机图像上训练前后都是 11.5%，没有推理涌现，熵从 0.33 降到 0.037，偏差过冲，不能外推到 17–24 辆车）恰好落在该文献预测的位置。预注册的第二轮将测试指点播种、熵与偏差修复，以及一个无播种的涌现探针。</p>
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · VLM RL 计数系列第 1 篇</em></p>
+<h3 id="why-vlm-reinforcement-learning-fits-on-one-gpu-now-zh"><a href="/posts/2026/12/why-vlm-rl-feasible-now/">为什么 VLM 强化学习现在一张 GPU 就装得下</a></h3>
+<p>VLM RL 计数系列的第二篇。不是 GPU 变大了：GRPO 删掉了 critic，验证器奖励删掉了奖励模型，LoRA 加上禁用适配器的技巧删掉了单独的参考模型，并把优化器状态缩小了两个数量级。PPO 时代的全量微调大约需要每个参数常驻 36 字节，一个 3B 模型约需 108 GB；我们的第一轮运行在 32 GB 的 RTX 5090 上峰值只用了 13.8 GB，其中一半是冻结的 bf16 权重。最后一公里在 2025 年补齐：一个已经能遵循格式的 3B 指令版 VLM，加上把 VLM GRPO 做成现成训练器的框架。</p>
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · VLM RL 计数系列第 2 篇</em></p>
+<h3 id="how-to-infuse-traffic-domain-knowledge-into-a-general-vlm-zh"><a href="/posts/2026/12/domain-knowledge-infusion-vlm/">如何把交通领域知识注入通用 VLM</a></h3>
+<p>VLM RL 计数系列的第三篇。我们此前教 CLIP 区分细粒度卡车类型的尝试因机制原因失败：对比预训练只强制粗粒度的图文对齐，细粒度类别名落在文本编码器的分布之外、零样本分类器本身就放错了位置，属性绑定接近随机水平，街景视角几何主导了误差。针对我们的具体资产（5,180 张带标签的 GSV 卡车裁剪图、7 个合并类别、准确率 80.0% 且 macro-F1 为 0.59 的 EfficientNet-B0 专用模型，以及一个 22,589 张全景图的无标签池），七条注入路线排了序：冻结 CLIP 分诊第一，LoRA SFT 的放置方式对照第二，带可计算验证器的几何混合方案第三。在单张 5090 上做持续预训练不划算。</p>
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · VLM RL 计数系列第 3 篇</em></p>
+<h2 id="embodied-ai-and-robotics-zh">具身智能与机器人</h2>
+<h3 id="robot-data-quality-sla-template-zh"><a href="/posts/2026/12/robot-data-quality-sla-template/">机器人数据质量 SLA 合同模板：把三道门写成可逐项验收的合同语言</a></h3>
+<p>把三道门（录制前的预检、录制中的故障保护、训练前的 episode 级验收）改写成一份可适配的供应商 SLA：带测量方法的检查表、需按每套设备用故障注入标定的占位阈值、带分母的可用小时产出率与一次通过验收指标、入厂检验与试点审计、带标定集的标签 QA、溯源要求、从返工到退出的救济阶梯，以及规格变更控制。示例数值来自本系列的公开审计，并标注为示例、不是标准。页面可下载纯文本模板。</p>
+<p><em>发布于 2026 年 12 月 24 日 · 双语页面（英文/中文，自动选择）· 模板 v0.1，非法律意见</em></p>
+<h3 id="labeling-operations-and-vendor-acceptance-zh"><a href="/posts/2026/12/labeling-operations-vendor-acceptance/">标注运营与供应商验收：四个项目</a></h3>
+<p>亲手做过的四个标注与验证项目：曼哈顿街景卡车分类（22,589 张全景图，2,098 张人工标注，标注员从一名学生后来换成四名，LabelImg 迁移到在线多人系统，同一图像的标注者间对照加上互不重叠集合的合并、进入 YOLO 训练）、在 MATLAB LiDAR Labeler 中做路侧 LiDAR 标注并围绕它搭建标注到训练的工具链、在 CVAT 中做无人机标注并划分提取与标注角色，以及为纽约市客户验收一家路缘管理供应商的停车事件模型——用自研的 Python 网页审核工具逐事件接受、拒绝和评论。标注员都是学生，每个项目一到四人，逐项目写明。这是机器人数据质量 SLA 模板的配套页面。</p>
+<p><em>发布于 2026 年 12 月 24 日 · 双语页面（英文/中文，自动选择）· 经验记录</em></p>
+<h3 id="ros2-practice-five-systems-zh"><a href="/posts/2026/12/ros2-practice-five-systems/">公开练习 ROS 2：五个小系统，做出来并测过</a></h3>
+<p>2013 年硕士论文和 BIRDS 飞行机器人上用的是真实硬件上的 ROS 1；ROS 2 较新。2026 年 12 月公开做了五个 ROS 2 Jazzy 小系统并做了测量——7DOF 机械臂 IK 控制、深度相机障碍检测、基于 /cmd_vel 的四足小跑步态、带 rosbag2 的 LiDAR 加相机采集节点，以及一个相机流桥接——附视频、代码和诚实标注：全程模拟或合成输入，没有实体机器人，都不是以往的工作经验。这些演示同时用作 Merit Point Academy 机器人课程的教材，该课程 2027 年 1 月 9 日开课。</p>
+<p><em>发布于 2026 年 12 月 22 日 · 研究笔记 · 练习项目，已如实标注</em></p>
+<h3 id="what-five-robot-data-companies-let-you-verify-zh"><a href="/posts/2026/12/robot-data-companies-public-audit/">五家机器人数据公司公开数据质量评估</a></h3>
+<p>审计五家种子阶段机器人数据公司的公开数据与公开主张：Aktoria Robotics、Human Archive、Qualia、Fern 和 Reflection Robotics。五项核心主张没有一项能从公开材料完整复算。在能测量的地方（Aktoria 预览轨迹、Human Archive 样例片段和文件清单），物理层大多干净；问题出在数据模式（schema）、分母和未公开的原始层上：夹爪单位与量程混杂、手部轨迹只覆盖已发布 episode 的 0.08%、一个 99.77% 的步级可靠性数字取决于计数单位，以及一个背后没有公开误差分布的“零真机到仿真差距”保证。每家公司的章节最后都写它做得好的地方、一份它可以低成本发布以使主张可验证的材料，以及一个留给公司回应的位置。</p>
+<p><em>发布于 2026 年 12 月 21 日 · 研究笔记（中文，附英文摘要）· 公开材料审计，未联系任何公司</em></p>
+<h3 id="fopd-vs-fopid-zh"><a href="/posts/2026/12/fopd-vs-fopid/">为什么用 FOPD 而不用 FOPID：在我的指标下积分项没有容身之处</a></h3>
+<p>分数阶控制系列第七篇，回答我被问得最多的问题。我的被控对象从速度指令到位置已经带一个积分环节，所以不用积分项阶跃稳态误差也会消失，再加上 s 的负 lambda 次幂就是双重积分、要付出 90 lambda 度的相位。整定给出的结果更硬：在 Monje 等人 2008 年的标准频域整定下，相同的 2.51 rad/s 穿越频率、相同的 83.9 度裕度、相同的等阻尼，lambda 从 0.3 到 1.0 解出的 Ki 约为 5 乘 10 的负 5 次方；FOPID 退化回 FOPD，整数阶 IOPID 解出负的 Ki 而失败。强行令 Ki 等于 0.1，FOPID 在恒定扰动尾部误差和斜坡滞后上胜出，但在我的场景所在之处恰好落败：超调随 lambda 增至 7.10%、饱和引起的积分饱和（windup）、噪声慢漂移，以及 580 ms 采样下两个变体都失败而 FOPD 站得住。</p>
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 7 篇</em></p>
+<h3 id="fopd-discretization-improvement-zh"><a href="/posts/2026/12/fopd-discretization-improvement/">离散化少吃一点相位：GL 加一段超前校正就够了，580 毫秒什么都救不了</a></h3>
+<p>分数阶控制系列第六篇。六个离散化家族在同一试验台上测试，判据事先定好：穿越频率处相位误差低于 2 度、Nyquist 频率环路增益低于 0.5、噪声指令在 GL 的两倍以内、阶跃响应不发散。GL 加一段超前校正、其大小恰好偿还穿越频率处已知的滞后 mu omega Ts 除以 2，是唯一在 200 ms 以内通过全部四项的方法：相位误差在 0.00 度水平、Nyquist 增益 0.019、无超调，代价是约 2 dB 的幅值抬升和多一半的噪声指令。Tustin 的相位误差为零，但其连分式截断留下一个高增益 Nyquist 模态。直接 z 域重设计能精确解等阻尼方程，但 mu 在 350 ms 时漂移到 1.73、超调 37.7%，到 580 ms 方程无解。580 ms 下什么都救不了原指标；要么降低带宽，要么提高采样率。</p>
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 6 篇</em></p>
+<h3 id="fopd-discretization-sampling-tolerance-zh"><a href="/posts/2026/12/fopd-discretization-sampling-tolerance/">离散化吃掉了分数阶优势吗：大采样容忍度的真实机制</a></h3>
+<p>分数阶控制系列第五篇。我博士期间为最大采样周期引用的那篇 Automatica 论文是 Kao 和 Lincoln 2004 年的，它是时变时延的一个充分稳定性判据：0.933 s 与 0.546 s 是保证界、不是真实最大值，而且它假设被控对象稳定且严格真，与我带积分的被控对象不符。离散化误差有精确的缩放规律：Grünwald–Letnikov 相位误差恰好是负 mu omega Ts 除以 2，在 2.51 rad/s 穿越频率、580 ms 采样时为负 40.4 度，早在约 40 ms 就超过 mu 等于 0.9694 的 2.75 度相位让步，而 83.9 度的环路裕度能撑得久得多。580 ms 悬崖在 Nyquist 频率处决定，环路增益分数阶 0.13 对整数阶 1.30。仍然成立的部分现已在 Lean 中证明：被控对象、穿越频率和裕度对齐时，分数阶相位斜率在指定的 83.9 度裕度处为零、整数阶斜率被迫非零，所以增益扰动下的裕度变化是二阶对一阶，在小窗口内，前者不超过后者的十分之一；在纯零阶保持时延下，两者的裕度损失恰好相等。</p>
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 5 篇</em></p>
+<h3 id="fopd-dose-sweep-zh"><a href="/posts/2026/12/fopd-dose-sweep/">未建模动力学剂量扫描：哪一个最毒</a></h3>
+<p>分数阶控制系列第四篇，在审计显示历史飞行用的其实是另一个控制器之后，接着用设计意图基线。五个未建模动力学因素在标定过的一自由度 MuJoCo 试验台上逐个加剂量，判据事先定好。纯时延无毒：200 ms 不增加超调，ITAE 还改善 7%。被控对象时间常数误差较温和，该轴上的等阻尼保护是真实的。最毒的因素是采样周期，而且是悬崖式：在 580 ms——我学位论文飞行的采样周期——FOPD 超调 16.94%，整数阶 PD 达到 42.65% 并失败。噪声是阴险的那个：1 cm 测量噪声下真实状态 ITAE 几乎不动，但 FOPD 指令 RMS 是 18.76 N、为悬停推力的 2.8 倍，所以噪声乘饱和的相互作用是下一个格子。没有任何单一因素能复现学位论文中的超调反转。</p>
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 4 篇</em></p>
+<h3 id="fopd-reproduction-audit-zh"><a href="/posts/2026/12/fopd-reproduction-audit/">复现基线审计：真正飞的是哪个控制器</a></h3>
+<p>分数阶控制系列第三篇。审计我的学位论文、其 Overleaf 源码和公开飞行代码后发现，2016 年户外悬停飞行飞的并不是设计好的控制器：vision-hovering 中的差分方程系数与加性形式 2.6992 + 0.6192 s^0.9694（Oustaloup N=4、Tustin、0.58 s 采样）在手抄精度内吻合，而因式分解的设计形式被排除，2019 年参数集从未进入可执行代码。飞行输入是未归一化的像素误差、输出硬限幅在 0.4 m/s，所以两个轴都运行在继电饱和中；对照脚本的微分项被注释掉了，使它成了纯 P 加限幅、不是 IOPID。因此 58 对 68 像素的对照既不能支持也不能反驳任何关于分数阶设计的主张。复现基线固定为两套分开的集合：历史飞行基线和设计意图基线。</p>
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 3 篇</em></p>
+<h3 id="fopd-saturation-single-factor-zh"><a href="/posts/2026/12/fopd-saturation-single-factor/">饱和作为单一因素：超调不变，只是稍慢一点</a></h3>
+<p>分数阶控制系列第二篇，在标定过的 MuJoCo 试验台上测试第一篇的可证伪预测：只以推力饱和为唯一的非理想因素时，分数阶 PD 控制器的超调一点不动（23% 饱和占空比下 delta OS 约 0.0001 个百分点），调节时间只增长 17%，远低于描述函数表对单次阶跃预测的 2.8 倍。整数阶 PD 基线在 83.9 度裕度下同样零超调，所以在这里超调区分不了两个控制器。纯推力限幅本身毒性不足以解释仿真到实物的差距；接下来是时延、电机滞后、噪声和分配耦合。</p>
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 2 篇</em></p>
+<h3 id="fopd-numeric-vs-physical-zh"><a href="/posts/2026/12/fopd-numeric-vs-physical/">分数阶 PD 在数值仿真中成立、在物理世界存疑：先把问题说清楚</a></h3>
+<p>重审我博士期间分数阶 PD 四旋翼工作的系列第一篇。设计指标（穿越频率 2.51 rad/s、相位裕度 83.9 度、等阻尼）在数值仿真中成立、现已在 Lean 中形式化，但重读我自己的论文发现，仿真到实物的差距从未真正测量过：一次户外悬停飞行、模型里没有饱和、没有测过时延、没有注入噪声、没有重复。三个半候选解释（执行器饱和、未建模动力学、定义/实现错误，外加基线整定混杂）、一个可证伪的描述函数预测（纯增益式饱和应使响应变慢而不增大超调），以及本系列的测量计划。</p>
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · 分数阶控制系列第 1 篇</em></p>
+<h3 id="gaze-arrives-first-the-hand-decides-zh"><a href="/posts/2026/12/gaze-hand-intent-evidence/">注视先到，手来决定：短期意图预测的证据积累与弃权</a></h3>
+<p>一项刻意做小的初步研究：用注视加手部运动加第一人称上下文，预测一个人接下来会触碰哪个物体，以及系统何时应弃权而不是猜测。先是锚定已发表眼手时序的仿真（注视领先操作约 0.56 s），然后同一协议跑在真实 HoloAssist 数据上（963 个 episode、110 个 session），许可证批准后又跑了 Ego-Exo4D。在 HoloAssist 上，融合在每个时距都胜过任一单一模态，但真实融合准确率只有 32–35%、几乎没有时距趋势，远低于仿真。在 Ego-Exo4D 上，故事按目标定义分开：对关键步骤预测，任务脚本上下文占主导，注视/手部特征不带来可分辨的增益（−0.56 s 处融合 40.5% 对上下文 39.8%，随机水平 6.0%）；对带真实物体框几何的烹饪物体切换，注视是最强的单一信号（70.3%），注视加上下文融合达到 78.4%（随机水平 30.6%，n=37）。工作假设是：融合增益取决于特征是否指向候选物体。</p>
+<p><em>发布于 2026 年 12 月 15 日，12 月 17 日更新 · 双语研究笔记 · 仿真加真实数据运行（HoloAssist、Ego-Exo4D）</em></p>
+<h3 id="when-should-a-language-model-hand-over-the-controls-zh"><a href="/posts/2026/09/minecraft-local-agent-control/">语言模型何时该交出控制权？</a></h3>
+<p>一个 Minecraft 案例研究，对照截图介导的控制与 Astra 设计的本地 worker：39 份新日志、一次被打断的返回、界面混杂因素，以及对机器人控制与评估的经验。</p>
+<p><em>发布于 2026 年 9 月 13 日 · 附图、证据和源码的研究笔记</em></p>
+<h3 id="does-cleaning-robot-demonstration-data-help-zh"><a href="/posts/2026/12/robot-data-quality-gate/">清洗机器人示教数据有帮助吗？一道质量门，用相机和受控训练运行来检验</a></h3>
+<p>一个公开的手持夹爪数据集、一道针对位姿流的两项检查质量门、关于其标记是否正确的相机与 IMU 证据，以及一次原始对清洗的受控训练运行：测到了什么、推断了什么、还有什么没展示。</p>
+<p><em>发布于 2026 年 12 月 7 日 · 附视频片段和图的双语研究笔记 · 进行中</em></p>
+<h3 id="drop-the-bad-frames-or-fill-them-in-zh"><a href="/posts/2026/12/robot-data-drop-or-fill/">丢掉坏帧，还是补上？机器人示教数据的一次修复测试</a></h3>
+<p>质量门笔记的后续：对每类跟踪缺陷，平滑填充离真实位姿有多近；一个训练集被标记的帧属于哪类缺陷；丢弃、填充和掩码各自保留多少训练窗口。没有为此训练任何模型。</p>
+<p><em>发布于 2026 年 12 月 7 日 · 附图的双语研究笔记 · 仅分析</em></p>
+<h3 id="what-public-robot-data-can-and-cannot-prove-zh"><a href="/posts/2026/12/robot-data-what-to-ask-for/">公开机器人数据关于数据质量证明了什么、没证明什么，以及接下来该要什么</a></h3>
+<p>质量门系列第三篇：一道质量检查必须回答的四个问题，为什么单个数据集中每个任务至多九个 episode（跨数据集十个）的公开数据只能回答其中两个，对已有数据还能榨出什么的审计（跟踪器标签、头戴相机 SLAM、供应商发布的估计手部数据），以及一个具体请求：质量标签、一个有许多 episode 的任务，和一次在机器人上的配对测试。</p>
+<p><em>发布于 2026 年 12 月 8 日 · 附图的双语研究笔记 · 仅分析</em></p>
+<h3 id="three-ways-to-record-robot-training-data-zh"><a href="/posts/2026/12/robot-data-recording-setups/">记录机器人训练数据的三种方式：一家供应商的公开数据集里有什么，下次该用哪种布置</a></h3>
+<p>系列第四篇：盘点一家供应商的 29 个公开仓库，它们来自三种记录布置（固定工作单元、带头戴相机和标记立方体的移动 rig、以及只有头戴相机）；每种有多少数据、测什么、标签如何检验；检查全部 120 段已发布的手部位姿；以及对新记录该用哪种布置的判断。</p>
+<p><em>发布于 2026 年 12 月 8 日 · 附图的双语研究笔记 · 仅分析</em></p>
+<h3 id="how-much-is-an-hour-of-checked-robot-data-worth-zh"><a href="/posts/2026/12/robot-data-efficiency-curve/">一小时检验过的机器人数据值多少？重读一条已发表的缩放曲线，并设计如何测量它</a></h3>
+<p>系列第五篇：一家机器人模型开发商发布了预测误差对训练数据小时数的曲线；本篇重新拟合那十个已发布数值，表明它们支持一条更低的曲线、但不支持一条更陡的曲线，并设计能分离出质量检查给这类曲线带来什么的配对实验。仅设计与算术：没有训练任何模型。</p>
+<p><em>发布于 2026 年 12 月 8 日 · 附图的双语研究笔记 · 仅设计与算术</em></p>
+<h3 id="which-public-robot-data-can-check-its-own-labels-zh"><a href="/posts/2026/12/robot-data-independent-witnesses/">哪些公开机器人数据能检验自己的标签？三角测量、见证者，以及质量检查的排序</a></h3>
+<p>系列第六篇：什么是三角测量、为什么供应商的手部数据是从单张图像估计而非三角测量得来；用移动 rig 自己的立体相机对检验它记录的夹爪位姿；以及按每个来源检验记录位姿的能力给公开数据排序。</p>
+<p><em>发布于 2026 年 12 月 8 日 · 附图的双语研究笔记 · 仅分析</em></p>
+<h3 id="the-question-nobody-asks-did-the-sensor-lie-zh"><a href="/posts/2026/12/robot-data-quality-screening-methods/">没人问的问题：传感器撒谎了吗？</a></h3>
+<p>系列第七篇：机器人学习数据质量筛查的分类——九种方法和各大数据集实际筛查什么，为什么最接近的类比恰好被物理门能抓到的缺陷骗过，以及什么证据能补上每个缺口。</p>
+<p><em>发布于 2026 年 12 月 8 日 · 双语研究笔记 · 仅分析</em></p>
+<h3 id="slam-backends-and-teleports-what-global-optimization-can-and-cannot-fix-zh"><a href="/posts/2026/12/robot-slam-backend-global-optimization/">SLAM 后端与瞬移：全局优化能修什么、不能修什么</a></h3>
+<p>系列第八篇：SLAM 后端能修什么、不能修什么——漂移、重定位跳变和假回环，能；没有约束的跟踪中断和标定尺度误差，不能——以及为什么全局优化修复轨迹而质量门检测坏数据，所以正确的流水线是先过门、再优化、再过门。</p>
+<p><em>发布于 2026 年 12 月 8 日 · 双语研究笔记 · 仅分析</em></p>
+<h3 id="fixing-the-tracker-instead-of-just-flagging-it-zh"><a href="/posts/2026/12/robot-tracking-fixes-four-tests/">修跟踪器而不只是标记它：关于瞬移、后端和图像到 3D 前端的四个测试</a></h3>
+<p>系列第九篇：一个晚上做的四个测试，问跟踪能否从源头修好——一个把瞬移评为最平滑数据的平滑度指标、一个与融合修复打平但胜不过它的位姿图后端、一个能作见证者但不能作度量前端的图像到 3D 模型，以及一份跟踪流水线该改什么的排序清单。</p>
+<p><em>发布于 2026 年 12 月 8 日 · 双语研究笔记 · 仅实验</em></p>
+<h3 id="visual-tracking-vs-slam-zh"><a href="/posts/2026/12/visual-tracking-vs-slam/">视觉跟踪对 SLAM：同一核心、不同产品——以及为什么论文里的 SLAM 需要移植</a></h3>
+<p>系列第十篇：为什么在论文数据集上跑得顺的 SLAM 到了操作实验室要先移植——SLAM 彼此不同的四个轴、数据集烘焙进去的假设、按优先级排的移植清单，以及为什么 UMI 流水线是跟踪、不是 SLAM，而这恰恰是它会瞬移的原因。</p>
+<p><em>发布于 2026 年 12 月 8 日 · 双语研究笔记 · 仅分析</em></p>
+<h3 id="umi-pipeline-stocktake-zh"><a href="/posts/2026/12/umi-pipeline-stocktake/">跟踪流水线的现状：对深度研究提案的盘点</a></h3>
+<p>系列第十一篇：UMI 跟踪流水线实际运行的样子——腕部 GoPro 到质量门再到学习——以及对 2026 年 12 月 8 日每一份深度研究提案的盘点：哪些已经做了、哪些下一步加、哪些不加，以及为什么遮住操作者的手仍是一个未决的测试。</p>
+<p><em>发布于 2026 年 12 月 8 日 · 双语研究笔记 · 仅分析与综合</em></p>
+<h3 id="robot-data-quality-gates-zh">机器人学习数据的质量门：主要数字与局限</h3>
+<p>自动检查找出机器人示教中的坏片段、只掩码那些片段，而不是删掉整个 episode。它们在一家供应商的公开数据上开发，然后冻结、在其他 rig 上盲测。下文的“不一致”指记录的位姿与相机图像对不上；它不是绝对精度。</p>
+<table>
+<thead><tr><th>测试</th><th>数据</th><th>结果</th></tr></thead>
+<tbody>
+<tr><td>全语料运行</td><td>一家提供方的 22 个公开数据集，76 个 episode，425,288 个机械臂帧</td><td>标出 706 处瞬移（0.166%），其中 77% 集中在五个 episode 中</td></tr>
+<tr><td>场景相机与这些标记一致吗？（主运行之后计算）</td><td>20 个固定工位数据集，用的是门控从未读取过的相机</td><td>被标记的快速步中 91.3% [79.4, 98.2] 与视频不一致，而简单的 20 mm 步长规则只有 36.1%</td></tr>
+<tr><td>同样的问题，外部数据</td><td>FastUMI-100K 上的 20 个标记；用腕部相机，并非完全独立</td><td>20 个中有 13 个，65% [44, 83]。更大规模筛查 146 个标记，结果为 45% [36, 55]</td></tr>
+<tr><td>干净窗口保留率，第一次盲测</td><td>120 个手持 episode（FastUMI-100K）和 94 个机械臂 episode（DROID、Austin Sailor、ALOHA、YAM）</td><td>99.3% 和 94.4%；整段删除 episode 只能保留 84.5% 和 41.3%</td></tr>
+<tr><td>干净窗口保留率，提供方自有的留出数据</td><td>与全语料运行同一家提供方</td><td>90.1%，不优于简单的 20 mm 步长规则（90.1%）。在旧一代设备上保留得更少：72.3%，而该规则为 89.5%</td></tr>
+<tr><td>误报，第一次盲测</td><td>来自 120 个手持 episode 和 94 个机械臂 episode 的干净片段</td><td>手持 4.1%，机械臂 36.2%，单 YAM 就达 80%。大多数来自静止的机械臂</td></tr>
+<tr><td>误报，新的盲测</td><td>120 个新 episode</td><td>机械臂：针对静止机械臂修复后，干净片段中的误报从 28.4% 降到 14.7%。ALOHA 仍为 34.3%</td></tr>
+<tr><td>人为注入的左右相机互换</td><td>双手 FastUMI（60 例和 29 例）、YAM 和 ALOHA，各两轮</td><td>FastUMI 82% 和 76%，YAM 95% 和 100%，ALOHA 0% 和 5%；FastUMI 上的目标是 90%</td></tr>
+<tr><td>真实互换</td><td>90 个随机留出的双手 FastUMI episode</td><td>90 个中有 6 个左右相机互换；总共找到 14 个，包括一次偏向快速 episode 的筛查</td></tr>
+<tr><td>头戴相机录制</td><td>222 个片段，37.7 小时，687.3 GB 双目视频与 IMU</td><td>221 个通过了时间戳与来源检查。这批数据没有位姿，所以没有测位姿质量</td></tr>
+<tr><td>对训练出的策略的影响</td><td>159 个 ACT 策略，7,950 次 rollout，一个仿真双臂任务的 50 次人类演示</td><td>位姿冻结时：掩码把成功率从 34.7% 提高到 46.7%（Holm p = 0.015，3 个种子中有 2 个；跨种子的区间为 -3 到 +25 个百分点，包含零）。相机被撞偏时：丢弃 40% 的 episode 使成功率从 58.7% 降到 44.7%（Holm p = 0.006）</td></tr>
+</tbody>
+</table>
+<p><b>在新设备上的成本：</b>3 到 6 行 YAML、10 个校准 episode、每帧 0.1 到 0.5 ms；光流再加每帧 13 到 29 ms。<b>局限：</b>在外部数据上，简单的速度规则也保留了至少 99% 的干净窗口，所以能保留数据并不能说明这些门控更好。ALOHA 的误报和漏检的互换仍未解决。策略结果来自一个仿真任务，它在位姿冻结时的增益在不同训练种子之间尚未定论。</p>
+<p><em>2026 年 12 月 23 日新增 · 局限在每次盲测之前就已定下；场景相机检查（91.3%）是在主运行之后计算的</em></p>
+<h3 id="a-data-quality-gate-for-starpilots-robot-data-zh"><a href="/posts/2026/12/starpilot-pipeline-improvement/">给 Starpilot 机器人数据的数据质量门控：我们提议什么、为什么、别人怎么做</a></h3>
+<p>本系列第十三篇笔记：我们为 Starpilot 的机器人演示提议的逐 episode 质量门控。它先记录来源，对每一帧做廉价检查，改动训练数据时只用掩码（不是测量值的值，或者在留出数据上通过了对相机视频的准入线检查所打的标记），或把一个 episode 扣下等人来审，从不删除。文中还有理由、与其他公司和实验室如何给机器人数据设门控的对比、什么能证明我们错了，以及下一步。</p>
+<p><em>发布于 2026 年 12 月 9 日 · 2026 年 12 月 9 日重写 · 2026 年 12 月 10 日更正 · 带图的双语研究笔记 · 仅为分析</em></p>
+<h3 id="what-to-do-next-zh"><a href="/posts/2026/12/starpilot-what-next/">下一步做什么：门控、跟踪器，以及只有 Starpilot 能回答的问题</a></h3>
+<p>本系列第十四篇笔记：接在第 13 篇之后的计划——把门控做完（N1、N7、N8 和 N3 不用 Starpilot 就能做；N4、N5 和 N6 要和它一起做；N10 在分享每份报告之后做；N9 只在决定要训练、且任务至少有 70 个 episode 时才做），保留门控覆盖不到的跟踪工作（RGB-D 双重受阻、只有几何掩码能修的冻结、没有外部参照就观测不到的头部共模误差），以及只有 Starpilot 能回答的问题。</p>
+<p><em>发布于 2026 年 12 月 10 日 · 双语研究笔记 · 前瞻计划</em></p>
+<h3 id="wrist-tracking-under-20-mm-on-the-mobile-rig-zh"><a href="/posts/2026/12/wrist-20mm-mobile-rig/">桥接腕部设备上短暂的相机中断：什么在各数据集上站住了，什么没有</a></h3>
+<p>本系列第十五篇笔记：一项边界研究，用陀螺仪、加速度计和局部优化来桥接五秒的腕部相机中断。方法是在一台设备一次采集的 60 秒上开发的，而校准在同一台设备没见过的一次采集上失败了。在四个数据集上，自动运动权重只和固定权重打平。在 14 个公开 Stanford UMI 采集的 106 段录制、176 个缺口上，掩码运动的手指没有带来可测量的差别。这篇笔记以这些结果开篇。</p>
+<p><em>发布于 2026 年 12 月 11 日 · 2026 年 12 月 23 日更新 · 带图的双语研究笔记 · 仅为分析，没有训练运行</em></p>
+<h3 id="the-bottleneck-is-not-the-colormap-zh"><a href="/posts/2026/12/jet-depth-bottleneck/">瓶颈不在色标：伪彩色深度能为腕部跟踪做什么、不能做什么</a></h3>
+<p>伪彩色 JET 深度视频看起来像个校准问题：没有度量值、没有内参、没有配准。Oracle 消融实验表明并非如此。在 208 个缺口上，深度信号是真的，但很弱。在仿真中，量化加 H.264 压缩相比 LiDAR 级深度只多出很少误差，而传感器流实测的每像素 10-21% 散布把位姿误差提高了约 3.5 倍。内参和色标范围不是瓶颈；约 1% 的度量深度才是扭转结果的东西。在那之前，这路流是一个 QC 传感器：光流一致性、平面法向、分割、抓取时机。</p>
+<p><em>发布于 2026 年 12 月 16 日 · 双语研究笔记 · 腕部跟踪系列</em></p>
+<h3 id="agent-era-execution-zh"><a href="/posts/2026/12/agent-era-execution/">把消耗你专长的执行自动化；保留创造专长的执行</a></h3>
+<p>Agent 同时降低了执行门槛和解释门槛，于是价值转向选题、规格、验证和判断。但执行也是课程：指挥 agent 的判断，正是在做 agent 现在做的那些工作时练出来的。文中汇集了现场实验、学习试验和技能退化方面的证据，对学编程给出了结论，还有可训练的练习、分阶段的教学顺序，以及对 2029-2031 年可证伪的预测。</p>
+<p><em>发布于 2026 年 12 月 17 日 · 双语研究笔记</em></p>
+<h3 id="atlas-a-world-model-you-can-call-zh"><a href="/posts/2026/12/atlas-world-model-starpilot-test/">Atlas，一个可以调用的世界模型：它做什么、它不是什么，以及在 Starpilot 机器人数据上的第一次测试</a></h3>
+<p>一篇关于 World Labs Atlas 的双语（英文/中文）研究笔记，它的公开 API 于 2026 年 11 月 12 日开放：它与 DepthAnything、Dust3r/MASt3R 式重建、Tesla FSD v15 Reality View 有何不同，以及一次初测——把 Starpilot 的 umiSample 机器人数据中两帧固定相机画面变成了带位姿的相机和一份草稿高斯泼溅——局限都写明了，没有埋起来。</p>
+<p><em>发布于 2026 年 12 月 7 日 · 双语研究笔记，默认英文</em></p>
+<h3 id="working-with-agents-a-research-pipeline-not-a-shortcut-zh"><a href="/posts/2026/12/agent-based-research-paradigm/">与 Agent 一起工作：一条研究流水线，不是捷径</a></h3>
+<p>一篇关于 agent 式研究范式本身的双语（英文/中文）研究笔记：当角色分离的 AI agent 在人定下的问题和审查门控之下跑对照实验、起草笔记时，什么变了——一条带人工门控的七步流水线，Sakana 的 AI Scientist、Google 的 Co-Scientist、Coscientist 和 A-Lab 实际上展示了什么，一个取自 2026 年 12 月 7 日在 Starpilot 机器人数据上做 Atlas 世界模型测试的完整例子，以及仍然悬而未决的作者身份、可复现性和信任问题。</p>
+<p><em>发布于 2026 年 12 月 7 日 · 双语研究笔记，默认英文</em></p>
+
+<h2 id="ai-agent-security-zh">AI agent 安全</h2>
+<h3 id="ai-agent-security-after-29-attempts-zh"><a href="/posts/2026/09/ai-agent-security-postmortem/">29 次尝试之后的 AI agent 安全</a></h3>
+<p>一份以原始来源为准的复盘：28 次有得分的 Kaggle 提交、一次系统错误、回放顺序混杂、公开排行榜过拟合，以及私有护栏重置。</p>
+<p><em>发布于 2026 年 9 月 2 日 · 阅读需 11 分钟</em></p>
+<h2 id="urban-life-and-everyday-choices-zh">城市生活与日常选择</h2>
+<h3 id="constrained-choices-in-a-big-city-why-people-stay-why-they-leave-and-what-they-are-really-paying-for-zh"><a href="/posts/2026/11/constrained-choices-identity-nyc-migration/">大城市里的受限选择：人们为什么留下、为什么离开、到底在为什么付钱</a></h3>
+<p>一篇关于受限选择、纽约市迁移和身份消费的双语（英文/中文）研究笔记，用公开数据，并提出一个可检验的假设。</p>
+<p><em>发布于 2026 年 11 月 25 日 · 双语研究笔记，默认英文</em></p>
+<h2 id="food-and-everyday-life-zh">食物与日常生活</h2>
+<h3 id="food-three-meals-and-dietary-guidelines-how-recent-is-three-meals-a-day-and-are-guidelines-per-meal-or-per-day-zh"><a href="/posts/2026/12/food-three-meals-dietary-guidelines/">食物、一日三餐与膳食指南：一日三餐有多新，指南是按餐算还是按天算？</a></h3>
+<p>一篇关于可靠食物的历史有多短、一日三餐何时成为常态、膳食指南为什么按天和按周计而不是按餐计的双语（英文/中文）研究笔记，带一条对数尺度时间线、四张图和一个交互式的一天搭建器。</p>
+<p><em>发布于 2026 年 12 月 4 日 · 双语研究笔记，默认英文</em></p>
+<h2 id="careers-and-hiring-zh">职业与招聘</h2>
+<h3 id="robot-data-and-evals-are-where-the-money-went-this-week-zh"><a href="/posts/2026/12/robot-data-evals-job-market-week-1/">机器人数据与评测，是这周钱去的地方</a></h3>
+<p>机器人与多模态 AI 就业市场观察的第 1 周：2026 年 12 月 15-21 日约 92 条观察记录（有些把多个职位打包在一起；结构化扫描那部分大多是教职）。机器人数据、评测与数据质量的量最大（在 Amazon、NVIDIA、Mecka、RoboForce 等处有 15+ 个信号）；多模态与人类理解的薪资带最高（Anthropic $350K-$850K 居首）；纽约是最大的单一地点集群。纯感知岗位卡在 VLA 动手经验上；新的教职空缺大多来自加拿大一侧。这是一份精选观察，不是市场普查，样本局限写在最前面。</p>
+<p><em>发布于 2026 年 12 月 21 日 · 双语研究笔记（中文 / 英文）· 就业市场观察，第 1 周基线</em></p>
+<h3 id="tech-interview-format-evolution-zh"><a href="/posts/2026/12/tech-interview-format-evolution/">技术面试形式变迁：从脑筋急转弯、LeetCode 到 AI 辅助轮</a></h3>
+<p>技术面试从微软脑筋急转弯、Google 白板算法轮走到 LeetCode 标准化，再到 AI 辅助轮与线下面试回潮：历史、2025–2026 年现状分类、AI 冲击与未来 2–3 年预测。有数字给数字，查不到的明说查不到。</p>
+<p><em>发布于 2026 年 12 月 3 日 · 双语研究笔记（中文 / 英文），带自动语言切换、注明来源的统计数据，以及一份明确的无法核实清单</em></p>
+<h2 id="work-pay-and-the-labor-market-zh">工作、薪酬与劳动力市场</h2>
+<h3 id="the-353000-plumber-zh"><a href="/posts/2026/12/nyc-plumbers-overtime-pay/">年入 $353,000 的水管工：纽约市的加班工资单到底说明了什么——又没说明什么</a></h3>
+<p>一篇双语研究笔记，拿纽约市工资记录核对那句疯传的“$350,000 的水管工 vs 失业的程序员”：十一名工人超过 $300,000，一份 $122,000 的基本工资被 1,725 小时加班撑大，以及程序员那一半错在哪里——带交互图。</p>
+<p><em>发布于 2026 年 12 月 5 日 · 带交互图的双语研究笔记</em></p>
+
+<h2 id="education-and-schools-zh">教育与学校</h2>
+<h3 id="how-far-is-a-specialized-high-school-from-the-ivy-league-zh"><a href="/posts/2026/12/specialized-high-schools-college-destinations/">考进特殊高中，离常春藤还有多远？</a></h3>
+<p>NYC DOE 2024–25 年全部八所 SHSAT 特殊高中的去向数据：21–48% 的毕业生进入纽约公立大学（CUNY/SUNY），按毕业班人数加权为 39.3%；Stuyvesant 送往 Ivy/精英学校的学生约占九分之一到八分之一。Little Neck 一带的对比学校去公立大学的比例还要更高；真正的差距在于州外就读比例和入学率。共六张图，包括 JHS 067 的特殊高中录取漏斗。</p>
+<p><em>发布于 2026 年 12 月 17 日 · 双语研究笔记（中文 / 英文），注明来源的 DOE 统计数据</em></p>
+</div>
+</div>
 <script>
 (function(){
+var KEY='bo-lang';
+var TITLES={en:'Research Notes',zh:'研究笔记'};
+var root=document.getElementById('lang-root');
+var blocks={};
+root.querySelectorAll('[data-lang-block]').forEach(function(el){ blocks[el.getAttribute('data-lang-block')]=el; });
+function setLang(lang,persist){
+root.innerHTML='';
+blocks[lang].hidden=false;
+root.appendChild(blocks[lang]);
+document.title=TITLES[lang]+' - Bo Shang';
+document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
+var h=document.querySelector('.page__title');
+if(h){ h.textContent=TITLES[lang]; }
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+var active=b.getAttribute('data-lang-btn')===lang;
+b.setAttribute('aria-pressed',active?'true':'false');
+b.classList.toggle('active',active);
+});
+if(persist){ try{ localStorage.setItem(KEY,lang); }catch(e){} }
+}
+function initial(){
 var q=new URLSearchParams(window.location.search).get('lang');
-var lang=(q==='en'||q==='zh')?q:null;
-if(!lang){ try{ var saved=localStorage.getItem('bo-lang'); if(saved==='en'||saved==='zh') lang=saved; }catch(e){} }
-if(!lang){ lang=((navigator.language||'en').toLowerCase().indexOf('zh')===0)?'zh':'en'; }
-document.querySelectorAll('[data-i18n-'+(lang==='zh'?'en':'zh')+']').forEach(function(el){ el.remove(); });
+if(q==='en'||q==='zh') return q;
+try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){}
+var nav=(navigator.language||'en').toLowerCase();
+return nav.indexOf('zh')===0?'zh':'en';
+}
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+b.addEventListener('click',function(){ setLang(b.getAttribute('data-lang-btn'),true); });
+});
+setLang(initial(),false);
+var hid=decodeURIComponent(location.hash.slice(1)).replace(/-zh$/,'');
+if(hid){ var ht=document.getElementById(hid)||document.getElementById(hid+'-zh'); if(ht){ ht.scrollIntoView(); } }
 })();
 </script>

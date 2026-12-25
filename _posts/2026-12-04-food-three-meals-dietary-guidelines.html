@@ -537,7 +537,7 @@ footer{border-top:3px double var(--line);margin-top:50px;padding:26px 0 46px;col
 "use strict";
 /* ================= language ================= */
 var LANG = "en";
-try { var savedLang = localStorage.getItem("food-note-lang"); if (savedLang === "en" || savedLang === "zh") { LANG = savedLang; } else { LANG = (navigator.language || "en").toLowerCase().indexOf("zh") === 0 ? "zh" : "en"; } } catch (e) { LANG = (navigator.language || "en").toLowerCase().indexOf("zh") === 0 ? "zh" : "en"; }
+try { var savedLang = (localStorage.getItem("bo-lang")||localStorage.getItem("food-note-lang")); if (savedLang === "en" || savedLang === "zh") { LANG = savedLang; } else { LANG = (navigator.language || "en").toLowerCase().indexOf("zh") === 0 ? "zh" : "en"; } } catch (e) { LANG = (navigator.language || "en").toLowerCase().indexOf("zh") === 0 ? "zh" : "en"; }
 function T(en, zh){ return LANG === "zh" ? zh : en; }
 function applyLang(){
   document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
@@ -552,8 +552,8 @@ function applyLang(){
   renderBuilder();
   resetClock();
 }
-document.getElementById("btn-en").addEventListener("click", function(){ LANG = "en"; try { localStorage.setItem("food-note-lang", "en"); } catch (e) {} applyLang(); });
-document.getElementById("btn-zh").addEventListener("click", function(){ LANG = "zh"; try { localStorage.setItem("food-note-lang", "zh"); } catch (e) {} applyLang(); });
+document.getElementById("btn-en").addEventListener("click", function(){ LANG = "en"; try { localStorage.setItem("bo-lang", "en"); } catch (e) {} applyLang(); });
+document.getElementById("btn-zh").addEventListener("click", function(){ LANG = "zh"; try { localStorage.setItem("bo-lang", "zh"); } catch (e) {} applyLang(); });
 
 /* ================= tooltip ================= */
 var tip = document.getElementById("chartTip");

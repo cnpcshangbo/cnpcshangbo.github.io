@@ -30,9 +30,9 @@ table.n-table th{background:#f0f0f0}
 <p class="lang-note" id="lang-note">Default: English. The page follows your system language on first visit; you can switch any time.</p>
 <script>
 (function(){
-var KEY='note-domain-infusion-lang';
+var KEY='bo-lang';
 var stash={};
-function setLang(lang){
+function setLang(lang,persist){
 ['en','zh'].forEach(function(l){
 var el=document.querySelector('.lang-'+l);
 if(l===lang){
@@ -51,15 +51,15 @@ b.classList.toggle('active', active);
 var note=document.getElementById('lang-note');
 if(note){ note.textContent = lang==='zh' ? '默认英语，首次访问会跟随系统语言，可随时切换。' : 'Default: English. The page follows your system language on first visit; you can switch any time.'; }
 document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en');
-try{ localStorage.setItem(KEY, lang); }catch(e){}
+if(persist){ try{ localStorage.setItem(KEY, lang); }catch(e){} }
 }
 function initial(){
-try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){}
+try{ var saved=(localStorage.getItem(KEY)); if(saved==='en'||saved==='zh') return saved; }catch(e){}
 var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase();
 return nav.indexOf('zh')===0 ? 'zh' : 'en';
 }
 document.querySelectorAll('[data-lang-btn]').forEach(function(b){
-b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); });
+b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn'),true); });
 });
 if(document.readyState==='loading'){
 document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); });

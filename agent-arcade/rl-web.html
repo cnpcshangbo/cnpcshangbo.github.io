@@ -44,9 +44,9 @@
 </style>
 <script>
 (function(){
-  var KEY = 'agent-arcade-lang';
+  var KEY = 'bo-lang';
   function fromQuery(){ var m = /[?&]lang=(en|zh)(?:&|$)/.exec(location.search || ''); return m ? m[1] : null; }
-  function fromStorage(){ try { var s = localStorage.getItem(KEY); if (s === 'en' || s === 'zh') return s; } catch (e) {} return null; }
+  function fromStorage(){ try { var s = (localStorage.getItem(KEY)||localStorage.getItem('agent-arcade-lang')); if (s === 'en' || s === 'zh') return s; } catch (e) {} return null; }
   function fromSystem(){
     var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || navigator.userLanguage || 'zh'];
     for (var i = 0; i < langs.length; i++) {
@@ -341,7 +341,7 @@ document.getElementById("start").addEventListener("click", function () {
   runRL();
 });
 (function(){
-  var KEY = 'agent-arcade-lang';
+  var KEY = 'bo-lang';
   var TITLES = {zh: '自己摸索学玩游戏 · 强化学习直播（浏览器版） — Agent Arcade', en: 'Learn the Game by Trial and Error · Reinforcement Learning LIVE (in your browser) — Agent Arcade'};
   var stored = {};
   var appliedLang = null;

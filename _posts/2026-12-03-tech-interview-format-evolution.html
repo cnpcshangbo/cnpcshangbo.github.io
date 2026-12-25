@@ -2,7 +2,7 @@
 title: 'How Technical Interviews Changed: From Brainteasers and LeetCode to AI-Assisted Rounds'
 date: 2026-12-03
 permalink: /posts/2026/12/tech-interview-format-evolution/
-excerpt: "技术面试从微软脑筋急转弯、Google 白板算法轮走到 LeetCode 标准化，再到 AI 辅助轮与线下面试回潮：历史、2025–2026 年现状分类、AI 冲击与未来 2–3 年预测。有数字给数字，查不到的明说查不到。"
+excerpt: "How technical interviews moved from Microsoft brainteasers and Google whiteboard algorithm rounds to standardized LeetCode, then to AI-assisted rounds and the return of in-person interviews: the history, a 2025-2026 taxonomy of current practice, the AI shock, and a 2-3 year forecast. Numbers where they exist; an explicit could-not-verify list where they do not."
 tags:
   - Technical interviews
   - LeetCode
@@ -10,23 +10,23 @@ tags:
   - System design
   - Job search
 toc: true
-lang: zh
+lang: en
 ---
 <style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-note{font-size:.9rem;opacity:.85} html[data-lang="en"] .i18n-zh{display:none} html[data-lang="zh"] .i18n-en{display:none} .qc-readall{margin:0 0 1rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap} .qc-readall button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .qc-say{display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;margin:0 .45em 0 0;padding:0;border:1px solid #999;border-radius:50%;background:#fff;color:#333;font-size:.7em;line-height:1;cursor:pointer;vertical-align:.14em;font-family:inherit} .qc-say:hover,.qc-say:focus-visible{background:#222;color:#fff;border-color:#222} .qc-speaking{background:#fff6d6;box-shadow:0 0 0 .3rem #fff6d6;border-radius:2px} .qc-speaking .qc-say{background:#222;color:#fff;border-color:#222} .qc-voice-lab{font-size:.9rem} .qc-voice-lab select{padding:.35rem .6rem;border:1px solid #888;border-radius:999px;background:transparent;font-size:.9rem;max-width:16rem} </style>
-<div class="lang-switch" role="group" aria-label="Language / 语言"> <button type="button" data-lang-btn="en" aria-pressed="false">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
-<div class="qc-readall"><button type="button" id="qc-readall" hidden></button> <label class="qc-voice-lab" id="qc-voice-lab" hidden>声音 / Voice <select id="qc-voice" aria-label="朗读声音 / Read-aloud voice"></select></label></div>
+<div class="lang-switch" role="group" aria-label="Language"> <button type="button" data-lang-btn="en" aria-pressed="false">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<div class="qc-readall"><button type="button" id="qc-readall" hidden></button> <label class="qc-voice-lab" id="qc-voice-lab" hidden>Voice <select id="qc-voice" aria-label="Read-aloud voice"></select></label></div>
 <p class="lang-note"><span class="i18n-en" lang="en">Bilingual note. The page follows your system language on first visit; switch any time. Your choice is remembered.</span><span class="i18n-zh" lang="zh">双语笔记。首次访问会跟随系统语言，可随时切换；你的选择会被记住。</span></p>
 <script>
 (function(){
   var TITLES = {zh: '技术面试形式变迁：从脑筋急转弯、LeetCode 到 AI 辅助轮', en: 'How Technical Interviews Changed: From Brainteasers and LeetCode to AI-Assisted Rounds'};
-  var KEY = 'tech-interview-note-lang';
+  var KEY = 'bo-lang';
   var SUFFIX = ' - Bo Shang';
   function fromQuery(){
     var m = /[?&]lang=(en|zh)(?:&|$)/.exec(location.search || '');
     return m ? m[1] : null;
   }
   function fromStorage(){
-    try { var s = localStorage.getItem(KEY); if (s === 'en' || s === 'zh') return s; } catch (e) {}
+    try { var s = (localStorage.getItem(KEY)||localStorage.getItem('tech-interview-note-lang')); if (s === 'en' || s === 'zh') return s; } catch (e) {}
     return null;
   }
   function fromSystem(){
@@ -520,7 +520,7 @@ lang: zh
 </div>
 <script>
 (function(){
-  var KEY = 'tech-interview-note-lang';
+  var KEY = 'bo-lang';
   var TITLES = window.__noteTitles || {zh: '技术面试形式变迁：从脑筋急转弯、LeetCode 到 AI 辅助轮', en: 'How Technical Interviews Changed: From Brainteasers and LeetCode to AI-Assisted Rounds'};
   var SUFFIX = window.__noteSuffix || ' - Bo Shang';
   var stored = {};

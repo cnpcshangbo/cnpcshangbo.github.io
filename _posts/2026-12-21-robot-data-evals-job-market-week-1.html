@@ -1,5 +1,5 @@
 ---
-title: "Robot Data and Evals Are Where the Money Went This Week / 机器人数据与评测，是这周钱去的地方"
+title: "Robot Data and Evals Are Where the Money Went This Week"
 date: 2026-12-21
 permalink: /posts/2026/12/robot-data-evals-job-market-week-1/
 excerpt: "Week 1 of a job-market watch for robotics and multimodal AI: about 92 watch records from December 15-21, 2026 (about 67 LinkedIn records, some bundling several postings, plus about 25 from a structured scan, mostly faculty roles). Robot data, evals and data quality had the largest volume; multimodal and human understanding carried the highest salary bands; New York was the largest single location cluster. A curated watch, not a market census."
@@ -28,16 +28,16 @@ table{border-collapse:collapse;width:100%;font-size:.92rem;margin:14px 0} th,td{
 </div>
 <script>
 (function(){
-var KEY='note-job-market-week1-lang';
-function setLang(lang){
+var KEY='bo-lang';
+function setLang(lang,persist){
 document.querySelectorAll('.lang-en').forEach(function(el){el.hidden=(lang!=='en');});
 document.querySelectorAll('.lang-zh').forEach(function(el){el.hidden=(lang!=='zh');});
 document.querySelectorAll('[data-lang-btn]').forEach(function(b){var active=b.getAttribute('data-lang-btn')===lang;b.setAttribute('aria-pressed',active?'true':'false');b.classList.toggle('active',active);});
-document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
+document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');document.title=(lang==='zh'?'机器人数据与评测，是这周钱去的地方':'Robot Data and Evals Are Where the Money Went This Week')+' - Bo Shang';
 try{localStorage.setItem(KEY,lang);}catch(e){}
 }
-function initial(){try{var saved=localStorage.getItem(KEY);if(saved==='en'||saved==='zh')return saved;}catch(e){}return 'zh';}
-document.querySelectorAll('[data-lang-btn]').forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-lang-btn'));});});
+function initial(){try{var saved=(localStorage.getItem(KEY));if(saved==='en'||saved==='zh')return saved;}catch(e){}return 'zh';}
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-lang-btn'),true);});});
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setLang(initial());});}else{setLang(initial());}
 })();
 </script>
