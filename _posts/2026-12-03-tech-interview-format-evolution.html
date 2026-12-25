@@ -26,7 +26,7 @@ lang: en
     return m ? m[1] : null;
   }
   function fromStorage(){
-    try { var s = (localStorage.getItem(KEY)||localStorage.getItem('tech-interview-note-lang')); if (s === 'en' || s === 'zh') return s; } catch (e) {}
+    try { var s = (localStorage.getItem('bo-lang-src')==='click' ? localStorage.getItem(KEY) : null) || localStorage.getItem('tech-interview-note-lang'); if (s === 'en' || s === 'zh') return s; } catch (e) {}
     return null;
   }
   function fromSystem(){
@@ -563,7 +563,7 @@ lang: en
       b.setAttribute('aria-pressed', active ? 'true' : 'false');
       if (active) { b.classList.add('active'); } else { b.classList.remove('active'); }
     });
-    if (persist) { try { localStorage.setItem(KEY, lang); } catch (e) {} }
+    if (persist) { try { localStorage.setItem(KEY, lang); localStorage.setItem('bo-lang-src', 'click'); } catch (e) {} }
   }
   document.querySelectorAll('[data-lang-btn]').forEach(function(b){
     b.addEventListener('click', function(){ applyLang(b.getAttribute('data-lang-btn'), true); });

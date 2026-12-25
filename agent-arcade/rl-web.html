@@ -46,7 +46,7 @@
 (function(){
   var KEY = 'bo-lang';
   function fromQuery(){ var m = /[?&]lang=(en|zh)(?:&|$)/.exec(location.search || ''); return m ? m[1] : null; }
-  function fromStorage(){ try { var s = (localStorage.getItem(KEY)||localStorage.getItem('agent-arcade-lang')); if (s === 'en' || s === 'zh') return s; } catch (e) {} return null; }
+  function fromStorage(){ try { var s = (localStorage.getItem('bo-lang-src')==='click' ? localStorage.getItem(KEY) : null) || localStorage.getItem('agent-arcade-lang'); if (s === 'en' || s === 'zh') return s; } catch (e) {} return null; }
   function fromSystem(){
     var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || navigator.userLanguage || 'zh'];
     for (var i = 0; i < langs.length; i++) {
@@ -386,7 +386,7 @@ document.getElementById("start").addEventListener("click", function () {
       if (active) { b.classList.add('active'); } else { b.classList.remove('active'); }
     });
     rerenderDynamic();
-    if (persist) { try { localStorage.setItem(KEY, lang); } catch (e) {} }
+    if (persist) { try { localStorage.setItem(KEY, lang); localStorage.setItem('bo-lang-src', 'click'); } catch (e) {} }
   }
   document.querySelectorAll('[data-lang-btn]').forEach(function(b){
     b.addEventListener('click', function(){ applyLang(b.getAttribute('data-lang-btn'), true); });

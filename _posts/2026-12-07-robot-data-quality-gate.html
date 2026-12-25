@@ -16,7 +16,114 @@ comments_discussion_url: "https://github.com/cnpcshangbo/cnpcshangbo.github.io/d
 <div class="lang-switch" role="group" aria-label="Language"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
 <p class="lang-note">Default: English. The page follows your system language on first visit; you can switch any time.</p>
 <div class="qc-readall"><button type="button" id="qc-readall" hidden></button> <label class="qc-voice-lab" id="qc-voice-lab" hidden>Voice <select id="qc-voice" aria-label="Read-aloud voice"></select></label></div>
-<script> (function(){ var KEY='bo-lang'; function setLang(lang,persist){ document.querySelectorAll('.lang-en').forEach(function(el){ el.hidden = (lang!=='en'); }); document.querySelectorAll('.lang-zh').forEach(function(el){ el.hidden = (lang!=='zh'); }); document.querySelectorAll('[data-lang-btn]').forEach(function(b){ var active=b.getAttribute('data-lang-btn')===lang; b.setAttribute('aria-pressed', active ? 'true' : 'false'); b.classList.toggle('active', active); }); document.documentElement.setAttribute('lang', lang==='zh' ? 'zh-CN' : 'en'); if(persist){ try{ localStorage.setItem(KEY, lang); }catch(e){} } } function initial(){ try{ var saved=(localStorage.getItem(KEY)); if(saved==='en'||saved==='zh') return saved; }catch(e){} var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase(); return nav.indexOf('zh')===0 ? 'zh' : 'en'; } document.querySelectorAll('[data-lang-btn]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn'),true); }); }); if (document.readyState==='loading') { document.addEventListener('DOMContentLoaded', function(){ setLang(initial()); }); } else { setLang(initial()); } })(); </script>
+<script>
+(function(){
+var KEY='bo-lang';
+var TITLES=null;
+var stash={en:[],zh:[]};
+var current=null;
+var ready=false;
+var pendingLang=null;
+var guard=document.createElement('style');
+guard.textContent='.lang-en,.lang-zh{display:none !important}';
+(document.head||document.documentElement).appendChild(guard);
+function each(list,fn){
+for(var i=0;i<list.length;i++)fn(list[i]);
+}
+function removeGuard(){
+if(guard.parentNode)guard.parentNode.removeChild(guard);
+}
+function detach(lang){
+var nodes=Array.prototype.slice.call(document.querySelectorAll('.lang-'+lang));
+for(var i=0;i<nodes.length;i++){
+var el=nodes[i];
+if(!el.parentNode||!document.contains(el))continue;
+var ph=document.createComment('lang-'+lang);
+el.parentNode.replaceChild(ph,el);
+stash[lang].push({el:el,ph:ph});
+}
+}
+function restore(lang){
+for(var i=stash[lang].length-1;i>=0;i--){
+var item=stash[lang][i];
+if(item.ph.parentNode)item.ph.parentNode.replaceChild(item.el,item.ph);
+}
+stash[lang]=[];
+}
+function setLang(lang,persist){
+if(lang!=='en'&&lang!=='zh')lang='en';
+if(current!==lang){
+restore(lang);
+detach(lang==='en'?'zh':'en');
+current=lang;
+}
+each(document.querySelectorAll('.lang-'+lang),function(el){el.hidden=false;});
+each(document.querySelectorAll('[data-lang-btn]'),function(b){
+var active=b.getAttribute('data-lang-btn')===lang;
+b.setAttribute('aria-pressed',active?'true':'false');
+if(active){b.classList.add('active');}else{b.classList.remove('active');}
+});
+document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
+if(TITLES)document.title=TITLES[lang]+' - Bo Shang';
+var note=document.getElementById('lang-note');
+if(note)note.textContent=lang==='zh'?'默认英语，首次访问会跟随系统语言，可随时切换。':'Default: English. The page follows your system language on first visit; you can switch any time.';
+removeGuard();
+if(persist){
+try{localStorage.setItem(KEY,lang);localStorage.setItem('bo-lang-src','click');}catch(e){}
+try{
+var u=new URL(window.location.href);
+if(u.searchParams.has('lang')){u.searchParams.delete('lang');window.history.replaceState(null,'',u.toString());}
+}catch(e){}
+}
+}
+function queryLang(){
+var m=/(?:^|[?&])lang=([^&]*)/i.exec(window.location.search||'');
+var q=m?m[1].toLowerCase():'';
+return (q==='en'||q==='zh')?q:null;
+}
+function initial(){
+var q=queryLang();
+if(q)return q;
+try{
+var saved=localStorage.getItem(KEY);
+if((saved==='en'||saved==='zh')&&localStorage.getItem('bo-lang-src')==='click')return saved;
+}catch(e){}
+var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase();
+return nav.indexOf('zh')===0?'zh':'en';
+}
+var first=initial();
+document.documentElement.setAttribute('lang',first==='zh'?'zh-CN':'en');
+document.addEventListener('click',function(e){
+var el=e.target;
+while(el&&el!==document&&(!el.getAttribute||!el.getAttribute('data-lang-btn')))el=el.parentNode;
+if(!el||el===document)return;
+var lang=el.getAttribute('data-lang-btn');
+if(!ready){pendingLang=lang;return;}
+setLang(lang,true);
+});
+function start(){
+ready=true;
+try{
+setLang(pendingLang||first,!!pendingLang);
+pendingLang=null;
+if(window.location.hash){
+var raw=window.location.hash.slice(1);
+var id=raw;
+try{id=decodeURIComponent(raw);}catch(e){}
+var t=id?document.getElementById(id):null;
+if(t&&t.scrollIntoView){
+t.scrollIntoView();
+if(window.requestAnimationFrame)window.requestAnimationFrame(function(){t.scrollIntoView();});
+}
+}
+}finally{
+removeGuard();
+}
+}
+function defer(){setTimeout(start,0);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',defer);}else{defer();}
+})();
+</script>
 
 <div class="lang-en" lang="en">
 <h1>Does Cleaning Robot Demonstration Data Help? A Quality Gate, Checked by Cameras and by a Controlled Training Run</h1>

@@ -4,10 +4,120 @@ title: "Presentations"
 excerpt: "Research talks, conference presentations, posters, campus talks, and lectures — with slides and recordings where one is public."
 author_profile: true
 ---
+<style> .lang-switch{margin:0 0 1rem;display:flex;gap:.5rem;flex-wrap:wrap} .lang-switch button{padding:.35rem .9rem;border:1px solid #888;border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem} .lang-switch button.active{background:#222;color:#fff;border-color:#222} .lang-en[hidden],.lang-zh[hidden]{display:none !important} </style>
+<div class="lang-switch" role="group" aria-label="Language"> <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button> <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button></div>
+<script>
+(function(){
+var KEY='bo-lang';
+var TITLES={"en": "Presentations", "zh": "演讲与课程"};
+var stash={en:[],zh:[]};
+var current=null;
+var ready=false;
+var pendingLang=null;
+var guard=document.createElement('style');
+guard.textContent='.lang-en,.lang-zh{display:none !important}';
+(document.head||document.documentElement).appendChild(guard);
+function each(list,fn){
+for(var i=0;i<list.length;i++)fn(list[i]);
+}
+function removeGuard(){
+if(guard.parentNode)guard.parentNode.removeChild(guard);
+}
+function detach(lang){
+var nodes=Array.prototype.slice.call(document.querySelectorAll('.lang-'+lang));
+for(var i=0;i<nodes.length;i++){
+var el=nodes[i];
+if(!el.parentNode||!document.contains(el))continue;
+var ph=document.createComment('lang-'+lang);
+el.parentNode.replaceChild(ph,el);
+stash[lang].push({el:el,ph:ph});
+}
+}
+function restore(lang){
+for(var i=stash[lang].length-1;i>=0;i--){
+var item=stash[lang][i];
+if(item.ph.parentNode)item.ph.parentNode.replaceChild(item.el,item.ph);
+}
+stash[lang]=[];
+}
+function setLang(lang,persist){
+if(lang!=='en'&&lang!=='zh')lang='en';
+if(current!==lang){
+restore(lang);
+detach(lang==='en'?'zh':'en');
+current=lang;
+}
+each(document.querySelectorAll('.lang-'+lang),function(el){el.hidden=false;});
+each(document.querySelectorAll('[data-lang-btn]'),function(b){
+var active=b.getAttribute('data-lang-btn')===lang;
+b.setAttribute('aria-pressed',active?'true':'false');
+if(active){b.classList.add('active');}else{b.classList.remove('active');}
+});
+document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
+if(TITLES)document.title=TITLES[lang]+' - Bo Shang';
+var note=document.getElementById('lang-note');
+if(note)note.textContent=lang==='zh'?'默认英语，首次访问会跟随系统语言，可随时切换。':'Default: English. The page follows your system language on first visit; you can switch any time.';
+removeGuard();
+if(persist){
+try{localStorage.setItem(KEY,lang);localStorage.setItem('bo-lang-src','click');}catch(e){}
+try{
+var u=new URL(window.location.href);
+if(u.searchParams.has('lang')){u.searchParams.delete('lang');window.history.replaceState(null,'',u.toString());}
+}catch(e){}
+}
+}
+function queryLang(){
+var m=/(?:^|[?&])lang=([^&]*)/i.exec(window.location.search||'');
+var q=m?m[1].toLowerCase():'';
+return (q==='en'||q==='zh')?q:null;
+}
+function initial(){
+var q=queryLang();
+if(q)return q;
+try{
+var saved=localStorage.getItem(KEY);
+if((saved==='en'||saved==='zh')&&localStorage.getItem('bo-lang-src')==='click')return saved;
+}catch(e){}
+var nav=(navigator.language||navigator.userLanguage||'en').toLowerCase();
+return nav.indexOf('zh')===0?'zh':'en';
+}
+var first=initial();
+document.documentElement.setAttribute('lang',first==='zh'?'zh-CN':'en');
+document.addEventListener('click',function(e){
+var el=e.target;
+while(el&&el!==document&&(!el.getAttribute||!el.getAttribute('data-lang-btn')))el=el.parentNode;
+if(!el||el===document)return;
+var lang=el.getAttribute('data-lang-btn');
+if(!ready){pendingLang=lang;return;}
+setLang(lang,true);
+});
+function start(){
+ready=true;
+try{
+setLang(pendingLang||first,!!pendingLang);
+pendingLang=null;
+if(window.location.hash){
+var raw=window.location.hash.slice(1);
+var id=raw;
+try{id=decodeURIComponent(raw);}catch(e){}
+var t=id?document.getElementById(id):null;
+if(t&&t.scrollIntoView){
+t.scrollIntoView();
+if(window.requestAnimationFrame)window.requestAnimationFrame(function(){t.scrollIntoView();});
+}
+}
+}finally{
+removeGuard();
+}
+}
+function defer(){setTimeout(start,0);}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',defer);}else{defer();}
+})();
+</script>
 <p>Talks, posters, and lectures, newest first. Each entry links to its slides or recording where one is public. The two research-talk decks below are also the former “Slides” pages: they keep their original addresses, and this list is now the single place that gathers them.</p>
 <h2 id="public-workshop--merit-point-academy-upcoming">Public workshop — Merit Point Academy (upcoming)</h2>
 <h3 id="ai-for-research--python-for-ai-research">AI for Research — Python for AI Research</h3>
-<p>Free public workshop in the AI-for-research series (AI赋能科研，让研究更高效), hosted by Merit Point Academy. Two talks: <em>AI Toolbox for Research</em> (Dr. Wang) and <em>Python for AI Research</em> (Dr. Shang). Dr. Shang&rsquo;s talk uses the Agent Arcade demo &mdash; a learned policy scoring 241 out of 250, 96% of the expert ceiling &mdash; as the running example of a first research experiment in Python.</p>
+<p>Free public workshop in the AI-for-research series <span class="lang-en" lang="en">(AI-Empowered Research: Making Research More Efficient)</span><span class="lang-zh" lang="zh-CN">(AI赋能科研，让研究更高效)</span>, hosted by Merit Point Academy. Two talks: <em>AI Toolbox for Research</em> (Dr. Wang) and <em>Python for AI Research</em> (Dr. Shang). Dr. Shang&rsquo;s talk uses the Agent Arcade demo &mdash; a learned policy scoring 241 out of 250, 96% of the expert ceiling &mdash; as the running example of a first research experiment in Python.</p>
 <p>Opening: <a href="/slides/sample-lecture/#slide-1">Three startups, three bets on embodied AI</a> (Generalist AI, Sunday Robotics, Starpilot) &mdash; the funding and the jobs behind the field.</p>
 <p>Slides (Dr. Shang&rsquo;s talk): <a href="/slides/python-ai-research/">Teach the Bot — Python for AI Research</a> &mdash; three ways companies teach robots, the three-lane Agent Arcade game, imitation learning and reinforcement learning, with the live browser demos linked from the slides.</p>
 <p>Try it yourself: <a href="/agent-arcade/">Agent Arcade &mdash; reinforcement-learning demo, in your browser</a> &mdash; open the link and train it yourself, no install, no server.</p>
@@ -29,7 +139,7 @@ author_profile: true
 <p><em>2026 · Job-talk deck</em></p>
 <h2 id="public-classes--video-lessons">Public classes — video lessons</h2>
 <p>Video lessons from <em>The AI Toolbox</em> (Merit Point Academy / ScholarMind AI), Fall 2026. The rehearsal recordings were recorded solo, with no students present. Lessons 9–15 are taught by Mira, the AI teaching assistant, in a synthetic copy of the instructor’s voice (used with his permission). AI Toolbox lessons play a free preview (the first few minutes); the full lesson is for enrolled students. The Python trial lesson is free in full.</p>
-<h3 id="the-ai-toolbox--the-ai-toolbox--科研全流程课">The AI Toolbox — <em>The AI Toolbox · 科研全流程课</em></h3>
+<h3 id="the-ai-toolbox--the-ai-toolbox--科研全流程课">The AI Toolbox — <em><span class="lang-en" lang="en">Full Research Workflow Course</span><span class="lang-zh" lang="zh-CN">The AI Toolbox · 科研全流程课</span></em></h3>
 <ul><li><a href="https://academic.hopeembark.org/watch?lesson=a2887270f71ca88560f43d5b">Agent Arcade Workshop — Teach the Bot, Test the Bot, Break the Bot</a> (14 min, AI-guided walkthrough for the August 20 experience class)</li>
 <li><a href="https://academic.hopeembark.org/watch?lesson=2d8b7f8ef2376868bab88def">What Is AI? What Can AI Actually Do?</a> (58 min, Class 01 rehearsal recording)</li>
 <li><a href="https://academic.hopeembark.org/watch?lesson=f2fd4ea2ce1d243587f0bb8c">What Is Research? Finding an AI Question</a> (78 min, Class 02 Zoom recording)</li>
