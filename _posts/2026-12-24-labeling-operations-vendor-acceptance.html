@@ -1,5 +1,5 @@
 ---
-title: "Labeling Operations and Vendor Acceptance: Four Projects / 标注运营与供应商验收：四个项目"
+title: "Labeling Operations and Vendor Acceptance: Four Projects"
 date: 2026-12-24
 permalink: /posts/2026/12/labeling-operations-vendor-acceptance/
 excerpt: "Four labeling and validation projects Bo Shang has run: Manhattan Google Street View truck classification with one, later four, student labelers and inter-annotator comparison, roadside LiDAR labeling in MATLAB LiDAR Labeler with a label-to-train toolchain, drone labeling in CVAT, and acceptance testing of a curbside-management vendor's parking-event model for a New York City client, with a custom web review tool."
@@ -15,11 +15,19 @@ toc: false
 h1{font-size:1.9rem;line-height:1.35} h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
 a{color:#1d4ed8} .meta{color:#6b7280} .callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
 .tbl-wrap{overflow-x:auto;margin:14px 0} table{border-collapse:collapse;width:100%;min-width:680px;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.lang-switch{display:flex;justify-content:flex-end;gap:.4rem;margin:0 0 .6rem}
+.lang-switch button{padding:.2rem .7rem;border:1px solid #9ca3af;border-radius:999px;background:transparent;cursor:pointer;font-size:.82rem;color:inherit}
+.lang-switch button.active{background:#222;color:#fff;border-color:#222}
 </style>
-<h1>标注运营与供应商验收：四个项目</h1>
-<p class="meta">2026 年 12 月 24 日 · 研究笔记</p>
-<p>我写过不少数据质量检查的东西，但标注这件事本身，我在四个项目里实际做过：三个是搭建工具链、带学生标注，另一个反过来，验证供应商模型输出的准确性。这页把四个项目摆在一起，规模和人数都按项目分开写。标注者全部是学生，这一点不包装。</p>
-<p><em>In English: four projects I have worked on hands-on: three where I built toolchains and worked with student labelers, and a fourth that runs the other direction, acceptance testing of a vendor's model output for a New York City client. Team sizes are stated per project and the labelers were students. This page is a companion to the <a href="/posts/2026/12/robot-data-quality-sla-template/">robot data quality SLA template</a>.</em></p>
+<div class="lang-switch" role="group" aria-label="Language">
+<button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button>
+<button type="button" data-lang-btn="zh" lang="zh-CN" aria-pressed="false">中文</button>
+</div>
+<div id="lang-root">
+<div class="lang-en" data-lang-block="en" lang="en">
+<h1>Labeling Operations and Vendor Acceptance: Four Projects</h1>
+<p class="meta">December 24, 2026 · Research note</p>
+<p>Four projects I have worked on hands-on: three where I built toolchains and worked with student labelers, and a fourth that runs the other direction, acceptance testing of a vendor's model output for a New York City client. Team sizes are stated per project and the labelers were students. This page is a companion to the <a href="/posts/2026/12/robot-data-quality-sla-template/">robot data quality SLA template</a>.</p>
 <div class="tbl-wrap"><table><thead><tr><th>Project</th><th>Data scale</th><th>Labelers</th><th>Toolchain</th><th>My role</th></tr></thead><tbody>
 <tr><td>Manhattan Street View truck classification</td><td>22,589 panoramas; 2,098 hand-labeled; 8,202 perspective images; 5,180 truck crops</td><td>1 student, later 4 (high-school and undergraduate)</td><td>LabelImg, then an online multi-user setup</td><td>Tool migration, project setup, agreement comparison, YOLO training</td></tr>
 <tr><td>Roadside LiDAR at intersections</td><td>Intersection point clouds; size not stated</td><td>At least 2 students</td><td>MATLAB LiDAR Labeler</td><td>Built the label-to-train toolchain</td></tr>
@@ -44,3 +52,68 @@ a{color:#1d4ed8} .meta{color:#6b7280} .callout{background:#f3f4f6;border-left:4p
 <h2>What these four add up to</h2>
 <p>Tool choice, toolchain construction, labeler guidance and agreement comparison, plus vendor-output acceptance. The <a href="/posts/2026/12/robot-data-quality-sla-template/">SLA template</a> I published alongside this page turns the same habits into contract language for robot data: calibration sets and inter-annotator agreement in the label QA section, incoming inspection and pilot audits in the sampling section, per-episode dispositions at acceptance. The template itself was built on the quality-gate proposal and the robot-data audits; these projects are the hands-on labeling and review experience behind my interest in those sections.</p>
 <p>What I have not done stays on the record too: negotiating a commercial data contract, running vendor SLAs with credits and exits, or managing a labeling operation at industry scale. The teams here were one to four students per project. The template says which parts still need calibrating on a real rig.</p>
+
+</div>
+<div class="lang-zh" data-lang-block="zh" lang="zh-CN">
+<h1>标注运营与供应商验收：四个项目</h1>
+<p class="meta">2026 年 12 月 24 日 · 研究笔记</p>
+<p>我写过不少数据质量检查的东西，但标注这件事本身，我在四个项目里实际做过：三个是搭建工具链、带学生标注，另一个反过来，为纽约市的一个客户验收供应商的模型输出。这页把四个项目摆在一起，规模和人数都按项目分开写。标注者全部是学生，这一点不包装。这是<a href="/posts/2026/12/robot-data-quality-sla-template/">机器人数据质量 SLA 模板</a>的配套页。</p>
+<div class="tbl-wrap"><table><thead><tr><th>项目</th><th>数据规模</th><th>标注者</th><th>工具链</th><th>我的角色</th></tr></thead><tbody>
+<tr><td>曼哈顿街景卡车分类</td><td>22,589 张全景图；2,098 张手标；8,202 张透视图；5,180 个卡车裁剪</td><td>先 1 名学生，后 4 名（高中生与本科生）</td><td>LabelImg，后迁到在线多用户工具</td><td>工具迁移、项目搭建、一致性对比、YOLO 训练</td></tr>
+<tr><td>路口路侧 LiDAR</td><td>路口点云；规模未述</td><td>至少 2 名学生</td><td>MATLAB LiDAR Labeler</td><td>搭建 label-to-train 工具链</td></tr>
+<tr><td>无人机视频标注</td><td>无人机视频帧；规模未述</td><td>2 名学生（1 名标注）</td><td>CVAT</td><td>指导流程，搭建工具链</td></tr>
+<tr><td>路缘管理供应商验收</td><td>约 6 个视频，约 3 个点位，曼哈顿上城</td><td>1 名学生审核员</td><td>自制 Python 网页审核工具</td><td>设计审核流程，搭建工具</td></tr>
+</tbody></table></div>
+<h2>1. 曼哈顿街景卡车：从一名标注者到四名</h2>
+<p>数据集是曼哈顿的 Google Street View 全景图，做卡车分类标注：池中 22,589 张全景图，2,098 张手标，另有 8,202 张透视图和 5,180 个卡车裁剪。原有 18 类合并为 7 类。</p>
+<p>标注起初由一名学生在 LabelImg 里做。那名学生离开后，四名学生接手，高中生与本科生混合。单用户桌面工具扛不住这种变化，所以我把工具链迁到一个 LabelMe 风格的在线多用户工具（确切工具名我未确认），并建了四个项目，每个以标注者命名。</p>
+<p>这套设置上跑了两种标注模式。第一种，四名标注者标同一批图，给出直接的标注者间一致性对比：四个人把同一辆卡车画得不一样时，分歧可能指向标注规范含糊，而不只是标注者出错。这里我不报一致性分数；对比本身就是目的。第二种，标注者分标不重叠的图集，事后合并。合并后的标签用于 YOLO 训练。</p>
+<p>我留下的教训：一致性对比不是额外开销。它是最便宜的校准检查，而且最好在批量标注之前做。</p>
+<h2>2. 路侧 LiDAR：MATLAB LiDAR Labeler，从标注到训练</h2>
+<p>路口路侧 LiDAR 的标注在 MATLAB LiDAR Labeler 里做，至少两名学生标点云。我的部分是工具周围的工具链，从标注工具里的标签一直到训练。坐标系和框的约定是 label-to-train 流水线可能悄悄污染数据的地方，所以那是我会先查的一步。</p>
+<p>一个能解析的标签文件，不一定是训练器以为的那个意思。</p>
+<h2>3. CVAT 里的无人机视频：拆流水线，不只是拆帧</h2>
+<p>无人机项目用 CVAT，两名学生分工。一名从视频抽帧并搭建 CVAT 项目，另一名标注。我指导流程并搭建周边工具链。</p>
+<p>把抽帧和标注分开听起来微不足道。区别在于标注者是在等工具，还是在标注；也让帧率和选帧在一个地方决定，而不是每个标注者各定各的。</p>
+<h2>4. 路缘管理：验收供应商的模型</h2>
+<p>第四个项目方向相反。一家供应商公司有一个实时模型，在视频里标注停车事件。纽约市市长办公室经 NYC DOT 委托验证该模型的准确性，材料是曼哈顿上城约三个点位的约六个视频。这些数字是我的回忆，标注为约数。</p>
+<p>我搭建了审核流程，并亲手做了审核工具：一个自制的 Python 网页工具，学生审核员登录，逐条过供应商的事件，对每条接受、拒绝或评论。结果实时上传到服务器。一名学生在我指导下做审核。</p>
+<p>这是我最接近买方供应商 QA 的经历：一个委托客户、一家供应商的输出、逐事件的接受/拒绝决定，以及一个记录每个决定和评论的工具。我没有谈任何商业条款。但 SLA 的测量那一半（带逐项处置的入库检验）与这个项目实际练到的很接近。</p>
+<h2>这四个项目加起来是什么</h2>
+<p>工具选型、工具链搭建、标注者指导与一致性对比，外加供应商输出验收。我与本页同时发布的<a href="/posts/2026/12/robot-data-quality-sla-template/">SLA 模板</a>把同样的习惯翻成机器人数据的合同语言：标注 QA 节里的校准集与标注者间一致性，抽样节里的入库检验与试点审计，验收时的逐 episode 处置。模板本身建在质量门提案和机器人数据审计之上；这些项目是我对那些章节感兴趣背后的实际标注与审核经历。</p>
+<p>我没做过的也留在记录上：谈商业数据合同、跑带 credit 与退出的供应商 SLA、或管理工业规模的标注运营。这里的团队是每个项目一到四名学生。模板里写了哪些部分还需要在真实 rig 上校准。</p>
+
+</div>
+</div>
+<script>
+(function(){
+var KEY='bo-lang';
+var TITLES={en:'Labeling Operations and Vendor Acceptance: Four Projects',zh:'标注运营与供应商验收：四个项目'};
+var root=document.getElementById('lang-root');
+var blocks={};
+root.querySelectorAll('[data-lang-block]').forEach(function(el){ blocks[el.getAttribute('data-lang-block')]=el; });
+function setLang(lang,persist){
+root.innerHTML='';
+root.appendChild(blocks[lang]);
+document.title=TITLES[lang]+' - Bo Shang';
+document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+var active=b.getAttribute('data-lang-btn')===lang;
+b.setAttribute('aria-pressed',active?'true':'false');
+b.classList.toggle('active',active);
+});
+if(persist){ try{ localStorage.setItem(KEY,lang); }catch(e){} }
+}
+function initial(){
+var q=new URLSearchParams(window.location.search).get('lang');
+if(q==='en'||q==='zh') return q;
+try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){}
+var nav=(navigator.language||'en').toLowerCase();
+return nav.indexOf('zh')===0?'zh':'en';
+}
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+b.addEventListener('click',function(){ setLang(b.getAttribute('data-lang-btn'),true); });
+});
+setLang(initial(),false);
+})();
+</script>

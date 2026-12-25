@@ -1,5 +1,5 @@
 ---
-title: "Robot Data Quality SLA Template: The Three Gates as Contract Language / 机器人数据质量 SLA 合同模板"
+title: "Robot Data Quality SLA Template: The Three Gates as Contract Language"
 date: 2026-12-24
 permalink: /posts/2026/12/robot-data-quality-sla-template/
 excerpt: "An adaptable vendor SLA for robot training data built on three gates: pre-flight checks before recording, an in-recording failsafe, and episode-level acceptance before training. Thresholds are placeholders to calibrate per rig by fault injection; example values come from public audits."
@@ -14,14 +14,22 @@ toc: false
 h1{font-size:1.9rem;line-height:1.35} h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
 a{color:#1d4ed8} .meta{color:#6b7280} .callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
 .tbl-wrap{overflow-x:auto;margin:14px 0} table{border-collapse:collapse;width:100%;min-width:680px;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.lang-switch{display:flex;justify-content:flex-end;gap:.4rem;margin:0 0 .6rem}
+.lang-switch button{padding:.2rem .7rem;border:1px solid #9ca3af;border-radius:999px;background:transparent;cursor:pointer;font-size:.82rem;color:inherit}
+.lang-switch button.active{background:#222;color:#fff;border-color:#222}
 </style>
-<h1>机器人数据质量 SLA 合同模板：把三道门写成可逐项验收的合同语言</h1>
-<p class="meta">2026 年 12 月 24 日 · 研究笔记 · 模板 v0.1</p>
-<p>三道门是我用的质量框架：开录前查标定与同步，不过不让录。录制中监控瞬移和冻结，超限当场报警、提示重录。入库前逐条 episode 验收，不合格的屏蔽、隔离或拒收，每条都留 provenance。三道门的提案见<a href="/posts/2026/12/starpilot-pipeline-improvement/">给 Starpilot 的质量门提案</a>；其中部分检查项在<a href="/posts/2026/12/robot-data-companies-public-audit/">五家机器人数据公司的公开审计</a>里实际用过。</p>
-<p>SLA 是在三道门外面加一层合同语言：怎么测，抽检多少，不合格怎么办。还有报告节奏，以及连续不合格的后果。买方和卖方签的不是一句「保证数据质量」，而是一张能逐项验收的表。下面这份模板就是把三道门逐项翻成这种语言，Starpilot 可以拿去改，买机器人数据的团队、或者内部采集团队对自己，也可以拿去改。</p>
-<p><em>In English: the three gates are the quality framework I use. An SLA wraps them in contract language a buyer and a vendor can both be held to: how each check is measured and how much gets sampled. It also says what happens when data fails. The template below is that translation, ready to copy, and it doesn't pretend the thresholds travel between rigs. Built on the earlier <a href="/posts/2026/12/starpilot-pipeline-improvement/">Starpilot quality-gate proposal</a> and the <a href="/posts/2026/12/robot-data-companies-public-audit/">public audit of five robot-data companies</a>.</em></p>
-<div class="callout">两个纪律先说清。第一，检测器阈值都是占位符 [X]，不能跨 rig 搬。架构可以移植，阈值不能，检测器介于两者之间。第 3–5 节的阈值要在实际 rig 上用 fault injection 校准（注入已知的瞬移、冻结、时钟偏移、遮挡，测检出率和误报率，再把数字写下来）；credit 百分比、期限、抽样量这类商业数字是谈出来的，不是校准出来的。文中标了 example 的值来自我的审计，是校准的起点，不是通用标准。Gate 2 目前只在录好的数据上回放验证过，还没在 rig 上实时跑过，这份模板是 v0.1，第一次部署本身就是验证。第二，这不是法律意见，正式签署前找律师审。</div>
-<p>纯文本版可直接下载改 / Plain-text Markdown template: <a href="/assets/research/robot-data-quality-sla/robot-data-quality-sla-template.md">robot-data-quality-sla-template.md</a>。模板正文是英文，因为它要进合同；这一页的引言是双语。标注运营的实际经历见<a href="/posts/2026/12/labeling-operations-vendor-acceptance/">标注运营与供应商验收：四个项目</a>。</p>
+<div class="lang-switch" role="group" aria-label="Language">
+<button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button>
+<button type="button" data-lang-btn="zh" lang="zh-CN" aria-pressed="false">中文</button>
+</div>
+<div id="lang-root">
+<div class="lang-en" data-lang-block="en" lang="en">
+<h1>Robot Data Quality SLA Template: The Three Gates as Contract Language</h1>
+<p class="meta">December 24, 2026 · Research note · Template v0.1</p>
+<p>The three gates are the quality framework I use: check calibration and sync before recording, and don't record if they fail. Monitor teleports and freezes during recording, alarm on the spot, and prompt a re-record. Accept each episode before it enters the dataset; mask, quarantine, or reject what fails, with provenance kept for every episode. The three-gates proposal is in the <a href="/posts/2026/12/starpilot-pipeline-improvement/">quality-gate proposal for Starpilot</a>, and some of the checks were used for real in the <a href="/posts/2026/12/robot-data-companies-public-audit/">public audit of five robot-data companies</a>.</p>
+<p>An SLA wraps the three gates in contract language: how each check is measured, how much gets sampled, what happens when data fails, the reporting cadence, and the consequences of repeated misses. Buyer and vendor do not sign a promise to "ensure data quality"; they sign a table that can be checked line by line. The template below is that translation, ready for Starpilot to adapt, for a team buying robot data, or for an internal collection team holding itself to the same standard.</p>
+<div class="callout">Two disciplines. First, detector thresholds are placeholders [X] and don't travel between rigs. The architecture transfers, the thresholds do not, and the detectors sit in between. Thresholds in Sections 3-5 are set by fault injection on the actual rig (inject known teleports, freezes, clock offsets, and occlusions; measure detection and false-alarm rates; then write the number down). Commercial numbers such as credit percentages, deadlines, and sample sizes are negotiated, not calibrated. Values marked "example" come from my audits and are starting points for calibration, not universal standards. Gate 2 has so far been validated by replay on recorded data, not run live on a rig, and this template is v0.1: the first deployment is itself the validation. Second, this is not legal advice; have counsel review it before signing.</div>
+<p>Plain-text version to download and adapt: <a href="/assets/research/robot-data-quality-sla/robot-data-quality-sla-template.md">robot-data-quality-sla-template.md</a>. My hands-on labeling and vendor-acceptance experience is described in <a href="/posts/2026/12/labeling-operations-vendor-acceptance/">Labeling Operations and Vendor Acceptance: Four Projects</a>.</p>
 <hr>
 <p>A quality service-level agreement for robot training data, built on three gates: check the rig before recording, fail safe while recording, and accept or reject each episode before it reaches training.</p>
 <p>This template is not legal advice. Have counsel review it before signing. Every [X] is a placeholder. Detector thresholds in Sections 3-5 don&#x27;t transfer between rigs: set each one by fault injection on the actual rig where a fault can be injected (known teleports, freezes, clock offsets, occlusions; measure detection and false-alarm rates; then write the number down). Commercial and sampling values – credits, deadlines, sample sizes, yield targets – are negotiated, not calibrated. Values marked &quot;example&quot; come from the author&#x27;s public audits and are starting points for that calibration, not universal standards.</p>
@@ -153,3 +161,178 @@ a{color:#1d4ed8} .meta{color:#6b7280} .callout{background:#f3f4f6;border-left:4p
 <p>Governing law: [jurisdiction]. Liability cap: [terms]. Confidentiality: [terms]. If this SLA and the main agreement conflict, [which] controls.</p>
 <hr>
 <p><em>Template v0.1, 2026-12-24, by Bo Shang. Example values are from the author&#x27;s audits linked in the accompanying note, except the two marked as the author&#x27;s own December 2026 measurements. Detector thresholds must be calibrated per rig by fault injection before this template is used as a contract. Not legal advice.</em></p>
+
+</div>
+<div class="lang-zh" data-lang-block="zh" lang="zh-CN">
+<h1>机器人数据质量 SLA 合同模板：把三道门写成可逐项验收的合同语言</h1>
+<p class="meta">2026 年 12 月 24 日 · 研究笔记 · 模板 v0.1</p>
+<p>三道门是我用的质量框架：开录前查标定与同步，不过不让录。录制中监控瞬移和冻结，超限当场报警、提示重录。入库前逐条 episode 验收，不合格的屏蔽、隔离或拒收，每条都留 provenance。三道门的提案见<a href="/posts/2026/12/starpilot-pipeline-improvement/">给 Starpilot 的质量门提案</a>；其中部分检查项在<a href="/posts/2026/12/robot-data-companies-public-audit/">五家机器人数据公司的公开审计</a>里实际用过。</p>
+<p>SLA 是在三道门外面加一层合同语言：怎么测，抽检多少，不合格怎么办。还有报告节奏，以及连续不合格的后果。买方和卖方签的不是一句「保证数据质量」，而是一张能逐项验收的表。下面这份模板就是把三道门逐项翻成这种语言，Starpilot 可以拿去改，买机器人数据的团队、或者内部采集团队对自己，也可以拿去改。</p>
+<div class="callout">两个纪律先说清。第一，检测器阈值都是占位符 [X]，不能跨 rig 搬。架构可以移植，阈值不能，检测器介于两者之间。第 3–5 节的阈值要在实际 rig 上用 fault injection 校准（注入已知的瞬移、冻结、时钟偏移、遮挡，测检出率和误报率，再把数字写下来）；credit 百分比、期限、抽样量这类商业数字是谈出来的，不是校准出来的。文中标了「示例」（example）的值来自我的审计，是校准的起点，不是通用标准。Gate 2 目前只在录好的数据上回放验证过，还没在 rig 上实时跑过，这份模板是 v0.1，第一次部署本身就是验证。第二，这不是法律意见，正式签署前找律师审。</div>
+<p>纯文本版（英文）可直接下载改：<a href="/assets/research/robot-data-quality-sla/robot-data-quality-sla-template.md">robot-data-quality-sla-template.md</a>。本页中文是对照译文，签合同请以英文模板为底本。标注运营的实际经历见<a href="/posts/2026/12/labeling-operations-vendor-acceptance/">标注运营与供应商验收：四个项目</a>。</p>
+<hr>
+<p>一份机器人训练数据的质量服务等级协议，建在三道门之上：开录前查 rig，录制中失效安全，每条 episode 在进训练之前验收或拒收。</p>
+<p>这份模板不是法律意见，签署前请律师审。每个 [X] 都是占位符。第 3–5 节的检测器阈值不能跨 rig 搬：在能注入故障的地方，用实际 rig 上的 fault injection 逐个设定（已知的瞬移、冻结、时钟偏移、遮挡；测检出率和误报率；再把数字写下来）。商业与抽样数值（credit、期限、抽样量、良率目标）是谈出来的，不是校准出来的。标了「example / 示例」的值来自作者的公开审计，是校准的起点，不是通用标准。</p>
+<hr>
+<h2>1. 双方与范围</h2>
+<ul>
+<li>买方（Buyer）：[法定名称]，在数据上训练模型的一方。</li>
+<li>供应商（Vendor）：[法定名称]，采集、标注或交付数据的一方。内部采集团队可以签 Vendor 侧；第 12 节的救济则读作升级步骤而非 credit。</li>
+<li>范围内数据：[遥操作 / 第一人称人类视频 / 手持或可穿戴采集 / 现场采集 / 仿真]，任务 [列表]，具身 [列表]，环境 [列表]。</li>
+<li>交付单位：一条 episode，即一次任务尝试的单段连续录制，含质量规格清单上的每条传感器流和标签，外加第 8 节的 manifest 字段。部分 episode 不可交付，除非如此标记。</li>
+<li>规格版本：本 SLA 引用质量规格 v[X.Y]（第 13 节）。按旧版本采集的数据按该版本判定，每条 manifest 记录其版本。</li>
+</ul>
+<h2>2. 定义</h2>
+<ul>
+<li>可用小时（usable hour）：通过 Gate 3 验收的 3,600 秒 episode 时间。拒收和隔离的时间不算。若 episode 只有一部分被屏蔽（第 7 节），未屏蔽的其余部分计入。</li>
+<li>缺陷（defect）：Gate 1–3 表中任何未通过其检查的情形。</li>
+<li>严重度 S1（阻断）：episode 按交付状态不能用于训练（流缺失、时间戳不可恢复、标定错误、单位或量程错误、必填 manifest 字段缺失、标签覆盖了错误的任务）。</li>
+<li>严重度 S2（可屏蔽）：一段有界的坏数据可以屏蔽而不丢失整条 episode（瞬移簇、冻结、遮挡、有界的时间戳故障）。</li>
+<li>严重度 S3（表面）：必填字段之外的、不改变训练信号的故障（命名风格、冗余字段）。重新导出时修复；本身永不构成拒收理由。</li>
+<li>录制小时（recorded hour）：Gate 1/2 session 日志中的 3,600 秒 session 录制时间，含中止和重录的尝试，在任何处置之前。Vendor 不能靠把尝试丢在 manifest 之外来改善良率。Session：一个 rig 上在同一份 Gate 1 日志下的一段连续采集。报告期：[自然月 / 其他]，第 6 节指标和第 12 节救济适用的窗口。返工（rework）：首次交付之后施加的任何修复（重标、重新导出、重采）。费用（fees）：主协议下报告期应付的金额。</li>
+<li>一次验收率（first-pass acceptance）：未经返工在 Gate 3 被接受的交付 episode 占比。带屏蔽接受计为接受；屏蔽占比在第 6 节单独报告，所以屏蔽藏不进这个数字。</li>
+<li>劣质成本（cost of poor quality）：（拒收小时成本 + 返工成本 + 重采成本）/ 可用小时，单位 [货币]/可用小时，按报告期计算。</li>
+</ul>
+<h2>3. Gate 1 – 开录前检查（录制之前）</h2>
+<p>rig 通过 Gate 1 之前不开始任何 episode。这是 arming-check 步骤：不过的 rig 不录制，如同飞控拒绝解锁。结果按 session 记录，附在该 session 的每条 episode 上。</p>
+<div class="tbl-wrap"><table><thead><tr><th>检查</th><th>测量方法</th><th>阈值</th><th>不通过时</th></tr></thead><tbody>
+<tr><td>标定身份</td><td>标定文件哈希与 rig 注册版本一致</td><td>完全一致</td><td>不录制</td></tr>
+<tr><td>标定有效性</td><td>已知靶上的重投影 / 手眼残差</td><td>残差 ≤ [X] px（或 [X] mm）</td><td>重新标定，复查</td></tr>
+<tr><td>时钟同步</td><td>每对传感器时钟的偏移，在同步事件上测，不从时间戳假设</td><td>|offset| ≤ [X] ms</td><td>不录制</td></tr>
+<tr><td>持续帧率</td><td>以生产设置录 [X] 分钟 soak；报告每条流随时间的 fps，不只是均值</td><td>没有流低于标称 [X]% 超过 [X] s</td><td>修散热/设置，重新 soak</td></tr>
+<tr><td>传感器健康</td><td>每条流存在、非空、值在物理范围内</td><td>全部流通过</td><td>不录制</td></tr>
+<tr><td>可观测性</td><td>起始姿态下任务工作区和两个末端执行器在所需视角中可见</td><td>[X]/[X] 视角清晰</td><td>重新定位，复查</td></tr>
+<tr><td>存储与身份</td><td>可用空间 ≥ [X]× session 计划；操作员、rig、任务 ID 已录入</td><td>两者皆真</td><td>不录制</td></tr>
+</tbody></table></div>
+<p>示例，来自作者自己的采集审计（未发表测量，2026 年 12 月）：一台第一人称采集设备保持干净的 30 fps，然后在 56 s 阶跃降到 15 fps，与热降频一致。对一分钟片段的均值 fps 检查能让这台 rig 通过。报告随时间 fps 的更长 soak 能显示这个台阶，这正是帧率行要求随时间 fps 的原因。</p>
+<h2>4. Gate 2 – 录制中失效安全（录制期间）</h2>
+<p>Gate 2 在采集期间运行。它的工作不是把问题记下来以后看；是现在就告诉操作员，趁重录还便宜。每个 Gate 2 报警都带一个降级动作，不只是一条记录。</p>
+<div class="tbl-wrap"><table><thead><tr><th>检查</th><th>测量方法</th><th>阈值</th><th>不通过时</th></tr></thead><tbody>
+<tr><td>位姿瞬移</td><td>逐步位姿/关节位移对运动模型（例如带 Huber 损失的恒速模型）</td><td>步速 &gt; [X] m/s、关节速度 &gt; [X] rad/s、关节加速度 &gt; [X] rad/s²，或运动模型新息 &gt; [X]</td><td>报警操作员；该段标 S2；段 &gt; [X] s 时提示重录</td></tr>
+<tr><td>冻结</td><td>任务或其他流显示运动时，任一位姿、关节或传感器流逐位相同（预期保持静止的通道，如闭合的夹爪，豁免）</td><td>任务中 ≥ [X] s</td><td>报警；标 S2；下一条 episode 前查跟踪器</td></tr>
+<tr><td>跟踪丢失 / 遮挡</td><td>每个末端执行器的跟踪置信度或可见标志</td><td>丢失 &gt; [X] s</td><td>报警；标 S2</td></tr>
+<tr><td>跨流不一致</td><td>两个独立见证（例如记录位姿对相机检查）不一致</td><td>滚动 [X] s 窗口内超过 [X]% 的帧不一致</td><td>报警操作员；episode 标为 Gate 3 复核</td></tr>
+<tr><td>时间戳完整性</td><td>每条流的单调性和帧间 dt</td><td>任何非单调步；dt &gt; [X]× 中位数计为掉帧</td><td>标 S2；每 [X] 分钟超过 [X] 次掉帧则停 session</td></tr>
+<tr><td>同步漂移</td><td>session 结束时复测的时钟偏移对 Gate 1 值</td><td>漂移 &gt; [X] ms</td><td>隔离 session 的 episode 待复核</td></tr>
+</tbody></table></div>
+<p>作者遥操作数据公开审计的示例筛查线：关节速度高于 3 rad/s、关节加速度高于 50 rad/s² 被当作复核触发而非自动拒收，因为快速指令运动可以是真的。在另一个覆盖 22 个公开数据集的语料运行中（76 条 episode，425,288 个 arm-frame），速度检查把 706 个 arm-frame 标为瞬移（那些 rig 上步速高于 3.0 m/s），占 arm-frame 的 0.166%，其中 77% 的标记集中在五条 episode。这是该语料的标记率，不是基准缺陷率。在该语料中标记是聚集的，这正是 Gate 2 在 session 期间报警、而不是在交付时平均掉的原因。</p>
+<p>Gate 2 实现说明：架构（查什么、何时查、告诉操作员什么）意图可跨 rig 移植。检测器部分可移植。阈值不能。诚实状态：Gate 2 迄今只在录好的数据上回放测试过，还没在 rig 上实时跑过，这份模板是 v0.1。把第一次部署当作验证运行，并把测到的写回规格。上面每个阈值由 Vendor rig 上的 fault injection 设定，并连同测得的检出率和误报率记入质量规格。</p>
+<h2>5. Gate 3 – Episode 验收（训练之前）</h2>
+<p>每条交付的 episode 恰好得到一个处置：接受、带屏蔽接受、隔离（待人工复核）或拒收。没有处置的东西不进训练集，没有 episode 被悄悄删除：拒收的 episode 连同原因代码留在 manifest 里。[Buyer / Vendor] 运行 Gate 3 并在交付后 [X] 个工作日内给出处置。隔离的 episode 在 [X] 个工作日内解决；未解决的默认 [接受 / 拒收]。处置争议走 [指定流程]，争议 episode 在其裁决前保持隔离。</p>
+<div class="tbl-wrap"><table><thead><tr><th>检查</th><th>测量方法</th><th>阈值</th><th>不通过时</th></tr></thead><tbody>
+<tr><td>完整性</td><td>规格清单上每条流和标签都存在，含 manifest 字段</td><td>100% 存在</td><td>拒收（S1）</td></tr>
+<tr><td>Schema 一致性</td><td>每通道的单位、量程、dtype 与规格一致</td><td>完全一致</td><td>拒收（S1）直至重新导出；仅命名风格故障为 S3</td></tr>
+<tr><td>时间戳审计</td><td>交付文件上的单调性、掉帧率、跨流对齐</td><td>掉帧 ≤ [X]%；对齐 ≤ [X] ms</td><td>有界故障：屏蔽（S2）。不可恢复：拒收（S1）</td></tr>
+<tr><td>物理检查</td><td>Gate 2 检查在交付数据上离线重跑</td><td>S1 缺陷 = 0；S2 屏蔽段 ≤ episode 的 [X]%</td><td>限内屏蔽；屏蔽段超限，或任何 S1：拒收</td></tr>
+<tr><td>标签覆盖</td><td>标签段覆盖 episode；计数空缺/重叠</td><td>覆盖 ≥ [X]%；重叠 = 0</td><td>隔离待重标（修复前 S1）</td></tr>
+<tr><td>任务结果</td><td>成功/失败标签存在且与 episode 一致</td><td>100% 存在</td><td>隔离（修复前 S1）</td></tr>
+<tr><td>Provenance</td><td>第 8 节字段完整且内部一致</td><td>100% 完整</td><td>拒收（S1）</td></tr>
+</tbody></table></div>
+<p>示例，来自作者对五家机器人数据公司的审计：一个遥操作数据集在同一夹爪通道里跨 episode 混了两种单位和至少四种不同量程。20 条公开样本 episode 通过了能在其上运行的时间戳和运动检查；上面 schema 那行正是抓单位混合的，而且它是 S1，因为动作归一化在混合单位上会悄悄坏掉。</p>
+<h2>6. 质量指标（按期、按来源报告）</h2>
+<p>双方从同一份 manifest 计算。没有分母的指标不是指标；下面每个率都连同其 n 报告。</p>
+<ul>
+<li>可用小时良率 = 可用小时 / 录制小时。目标 ≥ [X]%。</li>
+<li>一次验收率 = 未经返工接受的 episode / 交付的 episode。目标 ≥ [X]%。</li>
+<li>按类型缺陷率 = 每类缺陷 / episode（帧级时另报每 1,000 帧）。按严重度报告。</li>
+<li>返工率 = 需要返工的 episode / 交付的 episode。拒收率 = 拒收 episode / 交付的 episode。目标：返工 ≤ [X]%，拒收 ≤ [X]%。</li>
+<li>屏蔽占比 = 屏蔽秒数 / 接受 episode 秒数。目标 ≤ [X]%。</li>
+<li>第 2 节定义的劣质成本。目标 ≤ [X] [货币]/可用小时。</li>
+<li>Gate 1 通过率 = 一次通过开录前检查的 session / session 总数。</li>
+<li>Gate 2 报警率 = 报警 / 录制小时，按类型。至少 [X] 录制小时内率为零，视为检测器故障，直至种子故障测试通过。</li>
+</ul>
+<p>测量诚实条款：标记精确率数字（被标记帧中独立检查与记录位姿不一致的占比）不是缺陷率，任何一方都不把它当缺陷率报告。示例：在作者对 18 个公开数据集的相机检查中，相机与记录位姿在速度检查标记的估计 89%（95% CI 74-98）和覆盖到 0.6-1.5 m/s 速度区间的修正新息标记的 87%（79-93）上不一致。那是位姿-视频不一致的集合级估计，不是逐标记的缺陷确认，也说明不了缺陷在整个语料中有多常见。SLA 报告保持这一区分。</p>
+<h2>7. 屏蔽与修复</h2>
+<ul>
+<li>屏蔽优于删除：屏蔽坏段，保留 episode 其余部分，并把屏蔽记入 manifest。</li>
+<li>屏蔽值在交付格式中必须标记为非测量。插值或修复值如交付，放在单独字段，永不覆盖原始流。</li>
+<li>原始数据永不覆盖。每次修复产生一个带父指针的新版本。</li>
+</ul>
+<h2>8. Provenance 与可追溯性</h2>
+<p>每条 episode manifest 记录：episode ID；任务；具身；rig ID 与传感器配置；标定版本与哈希；操作员或 vendor ID；采集地点与日期；Gate 1 session 日志引用；Gate 2 报警摘要；标注者 ID 与标注工具/版本；schema/规格版本；处置与原因代码；屏蔽清单；修复时的 episode 版本与父指针；适用时的模型生成标签标志及模型名与版本；适用时的部分 episode 标志。任何 episode 必须能在 Buyer 查询后 [X] 个工作日内追溯到来源。源帧索引和原始时间戳在每次格式转换中保留，使下游引入的重复或重采样保持可逆。（示例，作者自己的审计，2026 年 12 月：一次格式转换中 31.8% 的行是重复行，保留的源索引使重复完全可逆。）</p>
+<h2>9. 入库检验与抽样</h2>
+<ul>
+<li>试点审计：批量交付前，Vendor 按每种任务/rig 组合交付 [X] 条 episode 的试点批。Buyer 运行完整 Gate 3 套件，外加随机 [X]% 样本的人工复核。试点一次验收率 ≥ [X]% 后才开始批量交付。</li>
+<li>持续抽样：Buyer 可人工复核每次交付的随机样本。样本量按约定计划：[X]% 的 episode 或 [X] 条 episode，取较大者，按任务和 rig 分层，操作员为第三层。</li>
+<li>验收抽样规则：若抽样 episode 中超过 [X]% 含 S1 缺陷，整批交付隔离并由 Vendor 出资检验。Buyer 在交付后 [X] 个工作日内完成入库检验。</li>
+<li>审计权：Buyer 可在交付和原始数据上重跑全部 Gate 2 与 Gate 3 检查，查 Gate 1 session 日志，并见证或在物理 rig 上重做 Gate 1。Gate 1 不能仅从录好的数据重跑：录好数据上的任何检查都发现不了恒定标定误差。Buyer 还可在提前 [X] 天通知后、每 [期] [X] 次审计采集流程（rig、标定记录、操作员培训记录）。Vendor 在交付后保留原始数据和 Gate 1 日志 [X] 个月。</li>
+</ul>
+<h2>10. 标签质量</h2>
+<ul>
+<li>校准集：一组固定的 [X] 条金标 episode，由[约定流程]标注，用于标注者资格认定和每 [期] 复查漂移。与金标一致率低于 [X]% 的标注者不标生产数据。</li>
+<li>标注者间一致性：[X]% 的 episode 双人标注；一致性（例如段标签的 Cohen's kappa、边界偏移秒数）按期报告。目标 kappa ≥ [X]；边界偏移中位数 ≤ [X] s。</li>
+<li>标签 schema：一套版本化分类体系；自由文本标签遵循书面规范 v[X.Y]。模型生成的标签在 manifest 中如此标记，含生成模型与版本。（示例，作者审计：一家公司公开样本中的全部标签都是模型生成的。Manifest 写了，列表页没写。Manifest 是合同表面，所以标记属于那里。）</li>
+<li>结果标签：成功/失败使用规格中的书面量规，含部分成功和恢复的失败如何计数。报告任何率时都说明计数单位（步对 episode）。</li>
+</ul>
+<h2>11. 报告节奏</h2>
+<ul>
+<li>Dashboard：Vendor 维护质量 dashboard，含按来源的第 6 节指标，至少每 [X] 天更新。</li>
+<li>质量评审：双方每 [X] 天评审 dashboard，覆盖主要缺陷类型和纠正措施。措施有负责人和日期。</li>
+<li>事故报告：验收后发现 S1 缺陷的一方在 [X] 个工作日内通知另一方。Vendor 在 [X] 个工作日内交付根因（操作员手法、rig 或传感器故障、软件、vendor 流程、标注规范）和纠正/预防措施报告。修复在下一次交付上验证，不假设。</li>
+</ul>
+<h2>12. 救济（阶梯）</h2>
+<p>按报告期依序适用，伪造记录的第 5 步除外，其立即适用。可用小时良率或一次验收率低于目标超过 [X] 个百分点的期为未达标期。只有可用小时可计费；该付款条款属于主协议，在此重述使阶梯可独立阅读。百分比是谈判占位符。</p>
+<ol>
+<li>返工：Vendor 在 [X] 天内自费重标、重新导出或重采缺陷 episode。</li>
+<li>替换：拒收小时以接受小时免费替换；只有可用小时可计费。</li>
+<li>Credit：未达标超过 [X1] 个百分点得该期费用 [Y1]% 的 credit；超过 [X2] 个百分点（X2 &gt; X1）得 [Y2]%。</li>
+<li>纠正措施计划：连续 [N1] 个未达标期触发书面计划含里程碑，每次质量评审时评审。</li>
+<li>退出：连续 [N2] 个未达标期（N2 &gt; N1），或任何伪造的 provenance、标定或质量记录，允许 Buyer 因故终止。伪造记录不能通过返工补救。</li>
+<li>迟发现缺陷：验收后 [X] 天内发现的 S1 缺陷按该期指标与救济计为拒收 episode，并触发第 11 节事故报告。</li>
+</ol>
+<h2>13. 规格变更控制</h2>
+<ul>
+<li>质量规格（流与标签清单、检查、阈值、schema、标签分类体系）版本化。变更需要书面同意和版本升级；阈值变更包含其背后的 fault-injection 证据。</li>
+<li>按 v[X.Y] 采集的数据按 v[X.Y] 判定，即使交付时已有更新版本。</li>
+<li>当缺陷数据显示现行阈值在损害模型表现时，任一方可提议收紧阈值；提议包含该缺陷类型与训练结果之间测得的联系，不只是缺陷计数。</li>
+</ul>
+<h2>14. 数据权利与隐私（占位符）</h2>
+<ul>
+<li>交付数据与标签的所有权/许可：[条款]。</li>
+<li>人类受试者数据：同意记录由[一方]保留；人脸/声音按[政策]处理；Buyer 收到[原始 / 去标识]数据。</li>
+<li>Vendor 将交付数据复用于自身模型：[允许 / 不允许]，条款：[条款]。</li>
+<li>终止时的保留与删除：[条款]。</li>
+</ul>
+<h2>15. 签署</h2>
+<p>Buyer：______________________  姓名/职务：______________________</p>
+<p>Vendor：______________________  姓名/职务：______________________</p>
+<p>生效日期：__________  期限：[X] 个月，续约 [条款]</p>
+<p>签署时规格版本：v[X.Y]  ·  首个报告期：[日期]</p>
+<p>适用法律：[司法辖区]。责任上限：[条款]。保密：[条款]。若本 SLA 与主协议冲突，[何者]优先。</p>
+<hr>
+<p><em>模板 v0.1，2026-12-24，Bo Shang。示例值来自配套笔记中链接的作者审计，两个标为作者自己 2026 年 12 月测量的除外。检测器阈值在把这份模板用作合同之前必须用 fault injection 按 rig 校准。不是法律意见。</em></p>
+
+</div>
+</div>
+<script>
+(function(){
+var KEY='bo-lang';
+var TITLES={en:'Robot Data Quality SLA Template: The Three Gates as Contract Language',zh:'机器人数据质量 SLA 合同模板：把三道门写成可逐项验收的合同语言'};
+var root=document.getElementById('lang-root');
+var blocks={};
+root.querySelectorAll('[data-lang-block]').forEach(function(el){ blocks[el.getAttribute('data-lang-block')]=el; });
+function setLang(lang,persist){
+root.innerHTML='';
+root.appendChild(blocks[lang]);
+document.title=TITLES[lang]+' - Bo Shang';
+document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+var active=b.getAttribute('data-lang-btn')===lang;
+b.setAttribute('aria-pressed',active?'true':'false');
+b.classList.toggle('active',active);
+});
+if(persist){ try{ localStorage.setItem(KEY,lang); }catch(e){} }
+}
+function initial(){
+var q=new URLSearchParams(window.location.search).get('lang');
+if(q==='en'||q==='zh') return q;
+try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){}
+var nav=(navigator.language||'en').toLowerCase();
+return nav.indexOf('zh')===0?'zh':'en';
+}
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+b.addEventListener('click',function(){ setLang(b.getAttribute('data-lang-btn'),true); });
+});
+setLang(initial(),false);
+})();
+</script>
