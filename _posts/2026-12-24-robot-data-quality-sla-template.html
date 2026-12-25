@@ -1,0 +1,155 @@
+---
+title: "Robot Data Quality SLA Template: The Three Gates as Contract Language / 机器人数据质量 SLA 合同模板"
+date: 2026-12-24
+permalink: /posts/2026/12/robot-data-quality-sla-template/
+excerpt: "An adaptable vendor SLA for robot training data built on three gates: pre-flight checks before recording, an in-recording failsafe, and episode-level acceptance before training. Thresholds are placeholders to calibrate per rig by fault injection; example values come from public audits."
+tags:
+  - robot learning
+  - data quality
+  - embodied AI
+  - evaluation design
+toc: false
+---
+<style>
+h1{font-size:1.9rem;line-height:1.35} h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280} .callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+.tbl-wrap{overflow-x:auto;margin:14px 0} table{border-collapse:collapse;width:100%;min-width:680px;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+</style>
+<h1>机器人数据质量 SLA 合同模板：把三道门写成可逐项验收的合同语言</h1>
+<p class="meta">2026 年 12 月 24 日 · 研究笔记 · 模板 v0.1</p>
+<p>三道门是我用的质量框架：开录前查标定与同步，不过不让录。录制中监控瞬移和冻结，超限当场报警、提示重录。入库前逐条 episode 验收，不合格的屏蔽、隔离或拒收，每条都留 provenance。三道门的提案见<a href="/posts/2026/12/starpilot-pipeline-improvement/">给 Starpilot 的质量门提案</a>；其中部分检查项在<a href="/posts/2026/12/robot-data-companies-public-audit/">五家机器人数据公司的公开审计</a>里实际用过。</p>
+<p>SLA 是在三道门外面加一层合同语言：怎么测，抽检多少，不合格怎么办。还有报告节奏，以及连续不合格的后果。买方和卖方签的不是一句「保证数据质量」，而是一张能逐项验收的表。下面这份模板就是把三道门逐项翻成这种语言，Starpilot 可以拿去改，买机器人数据的团队、或者内部采集团队对自己，也可以拿去改。</p>
+<p><em>In English: the three gates are the quality framework I use. An SLA wraps them in contract language a buyer and a vendor can both be held to: how each check is measured and how much gets sampled. It also says what happens when data fails. The template below is that translation, ready to copy, and it doesn't pretend the thresholds travel between rigs. Built on the earlier <a href="/posts/2026/12/starpilot-pipeline-improvement/">Starpilot quality-gate proposal</a> and the <a href="/posts/2026/12/robot-data-companies-public-audit/">public audit of five robot-data companies</a>.</em></p>
+<div class="callout">两个纪律先说清。第一，检测器阈值都是占位符 [X]，不能跨 rig 搬。架构可以移植，阈值不能，检测器介于两者之间。第 3–5 节的阈值要在实际 rig 上用 fault injection 校准（注入已知的瞬移、冻结、时钟偏移、遮挡，测检出率和误报率，再把数字写下来）；credit 百分比、期限、抽样量这类商业数字是谈出来的，不是校准出来的。文中标了 example 的值来自我的审计，是校准的起点，不是通用标准。Gate 2 目前只在录好的数据上回放验证过，还没在 rig 上实时跑过，这份模板是 v0.1，第一次部署本身就是验证。第二，这不是法律意见，正式签署前找律师审。</div>
+<p>纯文本版可直接下载改 / Plain-text Markdown template: <a href="/assets/research/robot-data-quality-sla/robot-data-quality-sla-template.md">robot-data-quality-sla-template.md</a>。模板正文是英文，因为它要进合同；这一页的引言是双语。</p>
+<hr>
+<p>A quality service-level agreement for robot training data, built on three gates: check the rig before recording, fail safe while recording, and accept or reject each episode before it reaches training.</p>
+<p>This template is not legal advice. Have counsel review it before signing. Every [X] is a placeholder. Detector thresholds in Sections 3-5 don&#x27;t transfer between rigs: set each one by fault injection on the actual rig where a fault can be injected (known teleports, freezes, clock offsets, occlusions; measure detection and false-alarm rates; then write the number down). Commercial and sampling values – credits, deadlines, sample sizes, yield targets – are negotiated, not calibrated. Values marked &quot;example&quot; come from the author&#x27;s public audits and are starting points for that calibration, not universal standards.</p>
+<hr>
+<h2>1. Parties and scope</h2>
+<ul>
+<li>Buyer: [legal name], the party that trains models on the data.</li>
+<li>Vendor: [legal name], the party that collects, labels, or delivers the data. An internal collection team can sign the Vendor side; the remedies in Section 12 then read as escalation steps instead of credits.</li>
+<li>Data in scope: [teleoperation / egocentric human video / handheld or wearable capture / field collection / simulation], for tasks [list], embodiments [list], environments [list].</li>
+<li>Delivery unit: one episode – a single continuous recording of one task attempt, with every sensor stream and label on the list in the Quality Specification, plus the manifest fields in Section 8. Partial episodes are not deliverable unless marked as such.</li>
+<li>Specification version: this SLA refers to Quality Specification v[X.Y] (Section 13). Data collected under an older version is judged by that version, and each manifest entry records its version.</li>
+</ul>
+<h2>2. Definitions</h2>
+<ul>
+<li>Usable hour: 3,600 seconds of episode time that passed Gate 3 acceptance. Rejected and quarantined time doesn&#x27;t count. If only part of an episode is masked (Section 7), the unmasked remainder counts.</li>
+<li>Defect: any condition in the Gate 1–3 tables that fails its check.</li>
+<li>Severity S1 (blocking): the episode can&#x27;t be used for training as delivered (missing stream, unrecoverable timestamps, wrong calibration, wrong units or ranges, missing required manifest fields, label covering the wrong task).</li>
+<li>Severity S2 (maskable): a bounded stretch is bad and can be masked without losing the episode (a teleport cluster, a freeze, an occlusion, a bounded timestamp fault).</li>
+<li>Severity S3 (cosmetic): faults outside the required fields that don&#x27;t change training signal (naming style, redundant fields). Fixed on re-export; never a reason to reject by itself.</li>
+<li>Recorded hour: 3,600 seconds of session recording time from the Gate 1/2 session logs, including aborted and re-recorded attempts, before any disposition. Vendor does not improve yield by discarding attempts off-manifest. Session: one continuous collection run on one rig under one Gate 1 log. Reporting period: [calendar month / other], the window the Section 6 metrics and Section 12 remedies apply to. Rework: any fix applied after first delivery (relabel, re-export, re-collect). Fees: the amounts payable for the reporting period under the main agreement.</li>
+<li>First-pass acceptance: share of delivered episodes accepted at Gate 3 without rework. Accept-with-masks counts as accepted; the masked share is reported separately in Section 6, so masking can&#x27;t hide inside this number.</li>
+<li>Cost of poor quality: (cost of rejected hours + rework cost + re-collection cost) / usable hours, in [currency] per usable hour, computed per reporting period.</li>
+</ul>
+<h2>3. Gate 1 – Pre-flight (before recording)</h2>
+<p>No episode starts until the rig passes Gate 1. This is the arming-check step: a rig that fails does not record, the same way a flight controller refuses to arm. Results are logged per session and attached to every episode from that session.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Check</th><th>How it is measured</th><th>Threshold</th><th>On failure</th></tr></thead><tbody>
+<tr><td>Calibration identity</td><td>Calibration file hash matches the rig&#x27;s registered version</td><td>exact match</td><td>Do not record</td></tr>
+<tr><td>Calibration validity</td><td>Reprojection / hand-eye residual on a known target</td><td>residual ≤ [X] px (or [X] mm)</td><td>Recalibrate, re-check</td></tr>
+<tr><td>Clock sync</td><td>Offset between every pair of sensor clocks, measured on a sync event, not assumed from timestamps</td><td>|offset| ≤ [X] ms</td><td>Do not record</td></tr>
+<tr><td>Sustained frame rate</td><td>Record a [X]-minute soak at production settings; report per-stream fps over time, not just the mean</td><td>no stream drops below [X]% of nominal for more than [X] s</td><td>Fix thermals/settings, re-soak</td></tr>
+<tr><td>Sensor health</td><td>Every stream present, non-empty, values in physical range</td><td>all streams pass</td><td>Do not record</td></tr>
+<tr><td>Observability</td><td>The task workspace and both end-effectors are visible in the required views at start pose</td><td>[X] of [X] views clear</td><td>Reposition, re-check</td></tr>
+<tr><td>Storage and identity</td><td>Free space ≥ [X]× session plan; operator, rig, task IDs entered</td><td>both true</td><td>Do not record</td></tr>
+</tbody></table></div>
+<p>Example, from the author&#x27;s own capture audit (unpublished measurements, December 2026): one egocentric capture device held a clean 30 fps and then stepped down to 15 fps at 56 s, consistent with thermal throttling. A mean-fps check on a one-minute clip can pass that rig. A longer soak that reports fps over time shows the step, which is why the frame-rate row asks for fps over time.</p>
+<h2>4. Gate 2 – In-recording failsafe (while recording)</h2>
+<p>Gate 2 runs during collection. Its job is not to log problems for later; it is to tell the operator now, while re-recording is still cheap. Every Gate 2 alarm carries a degraded-mode action, not just a record.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Check</th><th>How it is measured</th><th>Threshold</th><th>On failure</th></tr></thead><tbody>
+<tr><td>Pose teleport</td><td>Per-step pose/joint displacement vs. a motion model (for example constant-velocity with Huber loss)</td><td>step speed &gt; [X] m/s, joint speed &gt; [X] rad/s, joint acceleration &gt; [X] rad/s², or motion-model innovation &gt; [X]</td><td>Alarm operator; mark stretch S2; prompt re-record if stretch &gt; [X] s</td></tr>
+<tr><td>Freeze</td><td>Any pose, joint, or sensor stream bit-identical while the task or another stream shows motion (channels expected to hold still, such as a closed gripper, are exempt)</td><td>≥ [X] s mid-task</td><td>Alarm; mark S2; check tracker before next episode</td></tr>
+<tr><td>Tracking loss / occlusion</td><td>Tracker confidence or visibility flag per end-effector</td><td>lost &gt; [X] s</td><td>Alarm; mark S2</td></tr>
+<tr><td>Cross-stream disagreement</td><td>Two independent witnesses (for example recorded pose vs. camera check) disagree</td><td>disagreement rate &gt; [X]% of frames in a rolling [X] s window</td><td>Alarm operator; mark episode for Gate 3 review</td></tr>
+<tr><td>Timestamp integrity</td><td>Monotonicity and inter-frame dt per stream</td><td>any non-monotonic step; dt &gt; [X]× median counts as a dropout</td><td>Mark S2; more than [X] dropouts per [X] minutes stops the session</td></tr>
+<tr><td>Sync drift</td><td>Clock offset re-measured at session end vs. Gate 1 value</td><td>drift &gt; [X] ms</td><td>Quarantine session episodes pending review</td></tr>
+</tbody></table></div>
+<p>Example screening lines from the author&#x27;s public audit of teleoperation data: joint speed above 3 rad/s and joint acceleration above 50 rad/s² were treated as review triggers, not automatic rejects, because a fast commanded motion can be real. In a separate corpus run over 22 public datasets (76 episodes, 425,288 arm-frames), a speed check flagged 706 arm-frames as teleports (steps above 3.0 m/s on those rigs), 0.166% of arm-frames, with 77% of the flags concentrated in five episodes. That is a flag rate for that corpus, not a benchmark defect rate. In that corpus, flags clustered, which is why Gate 2 alarms during the session instead of averaging out at delivery.</p>
+<p>Gate 2 implementation note: the architecture (what is checked, when, and what the operator is told) is intended to transfer between rigs. The detectors partly transfer. The thresholds do not. Honest status: Gate 2 has so far been tested by replay on recorded data, not live on a rig, and this template is v0.1. Treat the first deployment as the validation run and write what it measures back into the Specification. Each threshold above is set by fault injection on the Vendor&#x27;s rig and recorded in the Quality Specification with its measured detection and false-alarm rates.</p>
+<h2>5. Gate 3 – Episode acceptance (before training)</h2>
+<p>Every delivered episode gets exactly one disposition: accept, accept with masks, quarantine (held for human review), or reject. Nothing enters a training set without a disposition, and no episode is silently deleted: rejected episodes stay in the manifest with their reason codes. [Buyer / Vendor] runs Gate 3 and issues dispositions within [X] business days of delivery. Quarantined episodes are resolved within [X] business days; unresolved ones default to [accepted / rejected]. Disposition disputes go to [named process], and the disputed episodes stay quarantined until it decides.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Check</th><th>How it is measured</th><th>Threshold</th><th>On failure</th></tr></thead><tbody>
+<tr><td>Completeness</td><td>Every stream and label on the Specification list present, manifest fields included</td><td>100% present</td><td>Reject (S1)</td></tr>
+<tr><td>Schema conformance</td><td>Units, ranges, and dtypes match the Specification per channel</td><td>exact match</td><td>Reject (S1) until re-exported; naming-style faults alone are S3</td></tr>
+<tr><td>Timestamp audit</td><td>Monotonic, dropout rate, cross-stream alignment on delivered files</td><td>dropout ≤ [X]%; alignment ≤ [X] ms</td><td>Bounded fault: mask (S2). Unrecoverable: reject (S1)</td></tr>
+<tr><td>Physics checks</td><td>Gate 2 checks re-run offline on delivered data</td><td>S1 defects = 0; S2 masked stretch ≤ [X]% of episode</td><td>Mask within limit; masked stretch over limit, or any S1: reject</td></tr>
+<tr><td>Label coverage</td><td>Label segments cover the episode; gaps/overlaps counted</td><td>coverage ≥ [X]%; overlaps = 0</td><td>Quarantine for relabel (S1 until fixed)</td></tr>
+<tr><td>Task outcome</td><td>Success/failure label present and consistent with the episode</td><td>present on 100%</td><td>Quarantine (S1 until fixed)</td></tr>
+<tr><td>Provenance</td><td>Section 8 fields complete and internally consistent</td><td>100% complete</td><td>Reject (S1)</td></tr>
+</tbody></table></div>
+<p>Example, from the author&#x27;s audit of five robot-data companies: one teleoperation dataset mixed two units and at least four distinct ranges in the same gripper channel across episodes. The 20 public sample episodes passed the timestamp and motion checks that could be run on them; the schema row above is what catches the unit mixing, and it is an S1 because action normalization silently breaks on mixed units.</p>
+<h2>6. Quality metrics (reported per period, per source)</h2>
+<p>Both parties compute these from the same manifest. A metric without its denominator isn&#x27;t a metric; every rate below is reported with its n.</p>
+<ul>
+<li>Usable-hour yield = usable hours / recorded hours. Target ≥ [X]%.</li>
+<li>First-pass acceptance = episodes accepted without rework / episodes delivered. Target ≥ [X]%.</li>
+<li>Defect rate by type = defects of each type / episodes (and per 1,000 frames where frame-level). Reported by severity.</li>
+<li>Rework rate = episodes requiring rework / episodes delivered. Rejection rate = rejected episodes / episodes delivered. Targets: rework ≤ [X]%, rejection ≤ [X]%.</li>
+<li>Masked share = masked seconds / accepted episode seconds. Target ≤ [X]%.</li>
+<li>Cost of poor quality as defined in Section 2. Target ≤ [X] [currency] per usable hour.</li>
+<li>Gate 1 pass rate = sessions passing pre-flight first try / sessions.</li>
+<li>Gate 2 alarm rate = alarms / recorded hour, by type. A rate of zero over at least [X] recorded hours is treated as a detector fault until a seeded-fault test passes.</li>
+</ul>
+<p>Measurement honesty clause: a flag-precision number (share of flagged frames an independent check disagrees with the recorded pose on) is not a defect rate, and neither party reports it as one. Example: in the author&#x27;s camera check on 18 public datasets, the cameras disagreed with the recorded pose on an estimated 89% (95% CI 74-98) of speed-check flags and 87% (79-93) of corrected-innovation flags arriving at 0.6-1.5 m/s. Those are set-level estimates of pose-video disagreement, not flag-by-flag confirmation of defects, and they say nothing about how common defects are in the full corpus. An SLA report keeps that distinction.</p>
+<h2>7. Masking and repair</h2>
+<ul>
+<li>Masking is preferred over deleting: mask the bad stretch, keep the rest of the episode, and record the mask in the manifest.</li>
+<li>Masked values must be marked as not-a-measurement in the delivered format. Interpolated or repaired values, if delivered at all, are delivered in separate fields, never overwriting the raw stream.</li>
+<li>Raw data is never overwritten. Every repair produces a new version with a pointer to its parent.</li>
+</ul>
+<h2>8. Provenance and traceability</h2>
+<p>Every episode manifest entry carries: episode ID; task; embodiment; rig ID and sensor configuration; calibration version and hash; operator or vendor ID; collection site and date; Gate 1 session log reference; Gate 2 alarm summary; labeler IDs and label tool/version; schema/Specification version; disposition and reason codes; mask list; episode version and parent pointer if repaired; model-generated label flag with model name and version if applicable; partial-episode flag if applicable. Any episode must be traceable to its source within [X] business days of a Buyer query. Source frame indices and raw timestamps are retained through every format conversion, so duplication or resampling introduced downstream stays reversible. (Example, author&#x27;s own audit, December 2026: in one format conversion, 31.8% of rows were duplicates, and retained source indices made the duplication fully reversible.)</p>
+<h2>9. Incoming inspection and sampling</h2>
+<ul>
+<li>Pilot audit: before volume delivery, Vendor delivers a pilot batch of [X] episodes per task/rig combination. Buyer runs the full Gate 3 suite plus human review of a random [X]% sample. Volume delivery starts only after pilot first-pass acceptance ≥ [X]%.</li>
+<li>Ongoing sampling: Buyer can human-review a random sample of each delivery. Sample size follows the agreed plan: [X]% of episodes or [X] episodes, whichever is larger, stratified by task and by rig, with operator as a third stratum.</li>
+<li>Acceptance sampling rule: if more than [X]% of sampled episodes contain an S1 defect, the whole delivery is quarantined and inspected at Vendor&#x27;s cost. Buyer completes incoming inspection within [X] business days of delivery.</li>
+<li>Audit right: Buyer can re-run all Gate 2 and Gate 3 checks on delivered and raw data, inspect Gate 1 session logs, and witness or repeat Gate 1 on the physical rig. Gate 1 cannot be re-run from recorded data alone: no check on recorded data finds a constant calibration error. Buyer can also audit the collection process (rig, calibration records, operator training records) on [X] days&#x27; notice, [X] times per [period]. Vendor retains raw data and Gate 1 logs for [X] months after delivery.</li>
+</ul>
+<h2>10. Label quality</h2>
+<ul>
+<li>Calibration set: a fixed set of [X] gold episodes, labeled by [agreed process], used to qualify labelers and to re-check drift every [period]. A labeler below [X]% agreement with gold does not label production data.</li>
+<li>Inter-annotator agreement: [X]% of episodes are double-labeled; agreement (for example Cohen&#x27;s kappa on segment labels, boundary offset in seconds) is reported per period. Target kappa ≥ [X]; median boundary offset ≤ [X] s.</li>
+<li>Label schema: one versioned taxonomy; free-text labels follow the written guideline v[X.Y]. Model-generated labels are marked as such in the manifest, with the generating model and version. (Example, author&#x27;s audit: all labels in one company&#x27;s public sample were model-generated. The manifest said so and the listing page did not. The manifest is the contract surface, so the marking belongs there.)</li>
+<li>Outcome labels: success/failure uses the written rubric in the Specification, including how partial success and recovered failures count. The counting unit (step vs. episode) is stated wherever a rate is reported.</li>
+</ul>
+<h2>11. Reporting cadence</h2>
+<ul>
+<li>Dashboard: Vendor maintains a quality dashboard with the Section 6 metrics per source, updated at least every [X] days.</li>
+<li>Quality review: both parties review the dashboard every [X] days, covering top defect types and corrective actions. Actions get owners and dates.</li>
+<li>Incident report: the party that finds an S1 defect after acceptance notifies the other within [X] business days. Vendor delivers a root cause (operator technique, rig or sensor fault, software, vendor process, labeling guideline) and corrective/preventive action report within [X] business days. The fix is verified on the next delivery, not assumed.</li>
+</ul>
+<h2>12. Remedies (ladder)</h2>
+<p>Applied per reporting period, in order, except step 5 for falsified records, which applies immediately. A period is a missed period when usable-hour yield or first-pass acceptance falls below target by more than [X] points. Only usable hours are billable; that payment term belongs in the main agreement and is restated here so the ladder reads standalone. Percentages are placeholders for negotiation.</p>
+<ol>
+<li>Rework: Vendor re-labels, re-exports, or re-collects defective episodes at Vendor&#x27;s cost within [X] days.</li>
+<li>Replacement: rejected hours are replaced with accepted hours at no charge; only usable hours are billable.</li>
+<li>Credit: a miss by more than [X1] points earns a credit of [Y1]% of the period&#x27;s fees; a miss by more than [X2] points (X2 &gt; X1) earns [Y2]%.</li>
+<li>Corrective action plan: [N1] consecutive missed periods trigger a written plan with milestones, reviewed at every quality review.</li>
+<li>Exit: [N2] consecutive missed periods (N2 &gt; N1), or any falsified provenance, calibration, or quality record, allows Buyer to terminate for cause. Falsified records are not curable by rework.</li>
+<li>Late-found defects: S1 defects found within [X] days of acceptance are treated as rejected episodes for that period&#x27;s metrics and remedies, and trigger the Section 11 incident report.</li>
+</ol>
+<h2>13. Specification change control</h2>
+<ul>
+<li>The Quality Specification (stream and label list, checks, thresholds, schema, label taxonomy) is versioned. Changes require written agreement and a version bump; threshold changes include the fault-injection evidence behind them.</li>
+<li>Data collected under version v[X.Y] is judged under v[X.Y], even if a newer version exists at delivery.</li>
+<li>Either party can propose tightening a threshold when defect data shows the current line is costing model performance; the proposal includes the measured link between that defect type and training outcomes, not just the defect count.</li>
+</ul>
+<h2>14. Data rights and privacy (placeholders)</h2>
+<ul>
+<li>Ownership/license of delivered data and labels: [terms].</li>
+<li>Human-subject data: consent records retained by [party]; faces/voices handled per [policy]; Buyer receives [raw / de-identified] data.</li>
+<li>Vendor reuse of delivered data for its own models: [allowed / not allowed], on terms: [terms].</li>
+<li>Retention and deletion on termination: [terms].</li>
+</ul>
+<h2>15. Signatures</h2>
+<p>Buyer: ______________________  Name/title: ______________________</p>
+<p>Vendor: ______________________  Name/title: ______________________</p>
+<p>Effective date: __________  Term: [X] months, renewal [terms]</p>
+<p>Specification version at signing: v[X.Y]  ·  First reporting period: [dates]</p>
+<p>Governing law: [jurisdiction]. Liability cap: [terms]. Confidentiality: [terms]. If this SLA and the main agreement conflict, [which] controls.</p>
+<hr>
+<p><em>Template v0.1, 2026-12-24, by Bo Shang. Example values are from the author&#x27;s audits linked in the accompanying note, except the two marked as the author&#x27;s own December 2026 measurements. Detector thresholds must be calibrated per rig by fault injection before this template is used as a contract. Not legal advice.</em></p>
