@@ -99,12 +99,12 @@ var active=b.getAttribute('data-lang-btn')===lang;
 b.setAttribute('aria-pressed',active?'true':'false');
 b.classList.toggle('active',active);
 });
-if(persist){ try{ localStorage.setItem(KEY,lang); }catch(e){} }
+if(persist){ try{ localStorage.setItem(KEY,lang);localStorage.setItem('bo-lang-src','click'); }catch(e){} }
 }
 function initial(){
 var q=new URLSearchParams(window.location.search).get('lang');
 if(q==='en'||q==='zh') return q;
-try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){}
+try{ var saved=localStorage.getItem(KEY); if((saved==='en'||saved==='zh')&&localStorage.getItem('bo-lang-src')==='click') return saved; }catch(e){}
 var nav=(navigator.language||'en').toLowerCase();
 return nav.indexOf('zh')===0?'zh':'en';
 }
