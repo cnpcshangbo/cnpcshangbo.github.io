@@ -1,0 +1,116 @@
+---
+title: "Recomputing Robocurve's Public Traces: The Numbers Check Out, the Top-Two Ranking Does Not Yet"
+date: 2026-12-25
+permalink: /posts/2026/12/robocurve-public-traces-recomputation/
+excerpt: "I downloaded one complete public export from Robocurve, an independent robot-evaluation company, and recomputed it: 360 trials, three models, six real-robot tasks. The published means, completion counts, and costs reproduce exactly. What does not hold yet is the top-two ranking: the 0.68-percentage-point gap between GPT-6 Astra and Opus 5.5 has a 95% bootstrap interval of −4.5 to +5.8 points, and dropping one task of six flips the order twice. Also inside: 36% is mean progress, not a completion rate (4.2% and 0.8%); 14 overheat terminations with no stated handling rule; three cost bases; and a homepage leaderboard that plots twenty configurations under three different rule sets on one axis."
+tags:
+  - robot learning
+  - data quality
+  - embodied AI
+  - evaluation design
+toc: false
+---
+<style>
+h1{font-size:1.9rem;line-height:1.35} h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280} .callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+figure{margin:18px 0} figcaption{font-size:.88rem;color:#6b7280;margin-top:6px}
+.tbl-wrap{overflow-x:auto;margin:14px 0} table{border-collapse:collapse;width:100%;min-width:680px;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.lang-switch{display:flex;justify-content:flex-end;gap:.4rem;margin:0 0 .6rem}
+.lang-switch button{padding:.2rem .7rem;border:1px solid #9ca3af;border-radius:999px;background:transparent;cursor:pointer;font-size:.82rem;color:inherit}
+.lang-switch button.active{background:#222;color:#fff;border-color:#222}
+</style>
+<div class="lang-switch" role="group" aria-label="Language">
+<button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button>
+<button type="button" data-lang-btn="zh" lang="zh-CN" aria-pressed="false">中文</button>
+</div>
+<div id="lang-root">
+<div class="lang-en" data-lang-block="en" lang="en">
+<h1>Recomputing Robocurve's Public Traces: The Numbers Check Out, the Top-Two Ranking Does Not Yet</h1>
+<p class="meta">December 25, 2026 · Research note</p>
+<p>Robocurve is a San Francisco Public Benefit Corporation doing independent robot evaluation; in September 2026 it announced a $10 million seed round. Its per-trial evaluation data, scoring rubrics, and cost bases are all posted on public pages, and its evaluation framework, Inspect Robots, is open source under the MIT license. This note does one thing: download one complete public export and recompute it, to see whether the published numbers reproduce and how strong a conclusion those numbers can support.</p>
+<h2>What I downloaded</h2>
+<p>The sample is the per-trial CSV from the Opus 5.5 report dated September 23, 2026: 3 models, 6 real-robot tasks, 20 trials per cell, 360 rows in total, used in full with no sampling. The six tasks are everyday manipulations on a dual-arm I2RT YAM — stacking bowls, putting an object in a safe, capping a pen, and the like. Each trial carries a score, a start time, a duration, a model-call count, a token count, a cost, and a termination reason. I also checked the three leaderboard tables on the homepage, plus the text of the November 22 Codex comparison post and the December 18 new-benchmark preview post. I did not re-check the videos frame by frame, and the public export contains no pose-trajectory stream, so checks for trajectory jumps, freezes, and sensor synchronization cannot run on this sample. That is itself a record: how deep an audit can go depends on how deep the disclosure goes.</p>
+<h2>Recomputation: the published numbers reproduce exactly</h2>
+<p>The three models' mean progress scores come out at GPT-6 Astra 36.69%, Opus 5.5 36.01%, and Opus 5 19.88% in my recomputation, against 36.7%, 36.0%, and 19.9% on the page. Per-task means differ by at most 0.05 percentage points, and the completion counts — 5, 1, and 2 — match exactly. The 360 rows have no missing values in the key fields and no duplicate run_id, and every score sits on its task's rubric grid. Recomputing the CSV costs row by row at the page's published standard prices gives a maximum error of zero. This layer is clean, and being able to check it at all is uncommon.</p>
+<h2>The top two cannot be told apart</h2>
+<p>The report body says Opus 5.5 reaches progress similar to Astra's at lower cost, and "similar" is right. The headline reads "higher scores at lower cost" without stating the comparison: against Opus 5 it holds; against Astra the mean is in fact slightly lower, by 0.68 percentage points, and within the noise. The Astra-minus-Opus-5.5 difference is only 0.68 percentage points. Bootstrapping 20,000 times, stratified by task, the 95% interval for that difference runs from −4.5 to +5.8 percentage points, and the resampled difference is less than or equal to zero about four times in ten. In other words, these 240 trials cannot tell which of the two is ahead. Leave-one-task-out makes it more vivid: dropping each of the six tasks in turn and recomputing flips the ranking twice. Drop bowl-stacking and Astra goes from ahead to behind by 3.7 percentage points. Real-robot evaluation at n=20 per cell is expensive and noisy. The report body does give a bootstrap interval; readers need to read the headline and the interval together.</p>
+<p>The second easy misreading is the score itself. 36% is mean progress, not a completion rate. Astra actually finished 5 of 120 trials and Opus 5.5 finished 1, with 91 partial-progress trials on each side. Partial credit has its rationale — a robot that nearly does it is genuinely different from one that never moves. But the homepage chart plots only the mean; the completion counts appear only in the report body. A reader who takes 36% as a success rate overestimates Astra by about 9× (completion rate 4.2%) and Opus 5.5 by about 43× (completion rate 0.8%).</p>
+<p>Task selection is also worth a note. The six Tier 1 tasks were chosen by first running Astra on RoboDojo's 18 real-robot tasks and then picking the six highest-scoring ones. Using one of the evaluated models to select the tasks may favor that model; the page discloses the selection method, so this is a design trade-off. A separate, independent issue is weighting: on "stand the bottle upright," one of the six tasks, the three models' means run from 0.5% to 5%, essentially on the floor, contributing almost no discrimination, yet the task carries one-sixth of the weight. Dropping it raises Astra's and Opus 5.5's means by about 7 percentage points each, and Opus 5's by only about 3. Equal-weight averaging is not equal information.</p>
+<h2>Three field-level findings</h2>
+<p>Among termination reasons, 14 trials ended in overheat, 3.9% of the total, and 10 of those belong to Opus 5 alone. All of these trials are counted in the means, the status field reads success for every one of them, and the report's Limitations section never mentions overheating. Excluding them lifts Opus 5 from 19.9% to 20.7%, and widens the headline gap from 0.68 to 1.50 percentage points. Whether overheating is the model's problem or the hardware's cannot be judged causally from the public fields; the export does carry duration and termination reason, so whether the two are related could be tested — this note does not do that test. The Limitations section does not state a handling rule for overheating; my view is that failures of this kind should have their handling rule written down in advance — count them, exclude them, or re-run them, pick one and put it in the methods.</p>
+<p>The termination reason "done" is also easy to misread. Of 113 done trials, 107 scored below 1, and 2 give_up trials took full marks. Done is the model declaring itself finished, not the task succeeding. Naming the field model_declared_done would reduce the misreading.</p>
+<p>Costs come in three bases. The CSV uses no-cache standard prices, with means of $3.50 for Astra and $3.16 for Opus 5.5. The report headline is $1.14 and $0.90, where Astra's cache benefit is a modeling assumption and Opus uses recorded cache. The page spells all of this out, and the CSV carries a cost_basis label. The trouble is the homepage cost chart: a single chart mixes token pricing, GPU rental, hosted inference, and one free-hosted configuration at $0.00, which directly occupies a Pareto-frontier position. How sensitive the Pareto conclusion is to the pricing basis is not visible from the chart.</p>
+<h2>Comparability of the homepage leaderboard</h2>
+<p>The homepage plots twenty configurations on a single mean axis, but under three different rule sets: LLMs are capped at 40 model calls, VLAs at 3,600 control steps, coding agents have no call cap but a 20-minute limit, and Antigravity gets 60 minutes plus a dedicated plugin. The footnotes say so, but the ranking is read before the footnotes. The three tables (release date, cost, time) also cover inconsistent configuration sets: the release-date table includes Kimi K3.1 Pro and GPT-6.1 Terra but not Poke-Aurora and Waddle-1, and the cost table is exactly the reverse. The frontier label depends on which table you look at.</p>
+<p>There is one more confound this note has not ruled out. The three models' trial windows partly overlap but do not coincide (UTC: Astra September 22, 16:13–21:56; Opus 5.5 18:18–00:14 the next day; Opus 5 20:40–03:19 the next day). The CSV has no rig ID, operator, scorer, or initial pose. Peak concurrency is 6 rigs, matching the rig-1 through rig-6 in the page's video paths. Scorers knew the models' identities, as the page itself states in Limitations. The CSV has no rig field, so rig differences cannot be tested from it alone, and I did not check whether the video paths map to a rig trial by trial; drift between time windows could be roughly checked from the start times, and this note does not do that either. Putting rig and scorer into the export costs very little at record time and would make effects like these testable after the fact.</p>
+<p>The November Codex comparison post has a small gap of the same kind: the move_to replication check covers 103 runs, not 120, ranging from 11 to 20 per task, with no account of the missing 17. The IR+ comparison uses a "first 10" sequential sample. I did not re-check that post's conclusions; the sample accounting could be more complete.</p>
+<h2>A balanced view</h2>
+<p>Most of the problems above are checkable precisely because the data is public. An evaluation outfit that posts its per-trial CSV, the full rubric text, its cost bases, and the limitation of non-blind scoring, and open-sources its framework besides, is rare among the comparable companies I track. The new benchmark announced on December 18 received 5,518 task submissions, shortlisted 570, screens first with a review agent and then by double-blind review, and publishes its five review criteria. That process design is serious. What is not yet published: the first-pass rejection rate, reviewer agreement, the final task count, and trials per task. The curation quality gate can currently be judged on process, not yet on numbers.</p>
+<p>If I were to suggest improvements to this evaluation, ranked roughly by value for money: add four fields to the export — rig, scorer, initial pose, and harness version. Write the failure-handling rule down in advance. Plot completion rate and progress score side by side on the homepage, or at least give completion counts in the caption. Present configurations with different call caps in separate facets instead of sharing one axis. Weight tasks by discrimination, or publish both equal-weighted and weighted versions. And state the comparison in the headline, keeping the headline and the confidence interval at the same level of certainty.</p>
+<h2>Methods and limitations</h2>
+<p>The recomputation code and the original CSV are kept on the author's machine; the bootstrap is stratified by task, 20,000 resamples, fixed seed 20261225, and anyone who downloads the same CSV can independently recompute it by the method described. I did not re-check the video scoring, did not check whether the per-trial exports for the remaining configurations are equally complete, and did not examine the PBC's ownership structure. The sample is one report's 360 trials, and the conclusions hold only for this export and for the homepage as of December 25, 2026. If the company responds, I will append the response verbatim here.</p>
+<h2>Company response</h2>
+<p>(Robocurve will be contacted after publication and invited to respond; the response will be appended verbatim in this section.)</p>
+</div>
+<div class="lang-zh" data-lang-block="zh" lang="zh-CN" hidden>
+<h1>Robocurve 公开 traces 复算：数字对得上，前两名排名还站不稳</h1>
+<p class="meta">2026 年 12 月 25 日 · 研究笔记</p>
+<p>Robocurve 是旧金山一家做机器人独立评测的 Public Benefit Corporation，2026 年 9 月公布 1,000 万美元种子轮。它的评测逐 trial 数据、评分 rubric、成本口径都挂在公开页面上，评测框架 Inspect Robots 以 MIT 协议开源。这篇笔记只做一件事，把它公开的一份完整导出下载下来复算，看看公布数字能不能重现，以及这些数字能支撑多强的结论。</p>
+<h2>我下载了什么</h2>
+<p>样本是 2026 年 9 月 23 日那篇 Opus 5.5 报告的逐 trial CSV：3 个模型、6 个真机任务、每格 20 次，共 360 行，全量使用，没有抽样。六个任务是双臂 I2RT YAM 上的日常操作，叠碗、把东西放进保险箱、给笔套帽之类。每个 trial 有分数、开始时间、耗时、模型调用次数、token 数、成本和终止原因。我另外核对了官网首页三张排行榜表，以及 11 月 22 日 Codex 对照帖和 12 月 18 日新 benchmark 预览帖的文本。视频我没有逐帧复核，公开导出里也没有位姿轨迹流，所以轨迹跳变、冻结、传感器同步这类检查在这份样本上跑不了。这本身是一条记录：能查到哪一层，取决于公开到哪一层。</p>
+<h2>复算结果：公布数字精确重现</h2>
+<p>三个模型的平均进度分，我算出来是 GPT-6 Astra 36.69%、Opus 5.5 36.01%、Opus 5 19.88%，页面公布 36.7%、36.0%、19.9%。逐任务均值最大差 0.05 个百分点，完成次数 5、1、2 也完全对上。360 行关键字段没有缺失值，没有重复的 run_id，所有分数都落在各自任务的 rubric 网格上。CSV 里的成本按页面公布的标准价逐行重算，最大误差为零。这一层没有问题，而且能这样查，本身就少见。</p>
+<h2>前两名分不出高下</h2>
+<p>报告正文的说法是 Opus 5.5 以更低成本达到与 Astra 相近的进度，相近是对的。标题写的是 higher scores at lower cost，没有写明比较对象：相对 Opus 5 成立，相对 Astra 则均值略低 0.68 个百分点，且在噪声内。Astra 减 Opus 5.5 的差只有 0.68 个百分点，我按任务分层 bootstrap 两万次，95% 区间是 −4.5 到 +5.8 个百分点，重采样中差值小于等于零的比例约四成。换句话说，这 240 次 trial 分不出谁高谁低。留一任务法更直观：六个任务逐个去掉重算，有两次排名翻转。去掉叠碗，Astra 从领先变成落后 3.7 个百分点。n=20 一格的真机评测成本高、噪声大。报告正文其实给了 bootstrap 区间，读者需要把标题和区间一起读。</p>
+<p>第二个容易误读的地方是分数本身。36% 是平均进度，不是完成率。Astra 120 次里真正做完 5 次，Opus 5.5 做完 1 次，两边各有 91 次是部分进度。部分分有它的道理，机器人差一点和完全没动确实不同。但首页的图只画均值，完成数要翻到报告正文才看得到。读者把 36% 读成成功率，Astra 会高估约 9 倍（完成率 4.2%），Opus 5.5 约 43 倍（完成率 0.8%）。</p>
+<p>任务选择也值得记一笔。Tier 1 的六个任务，是先用 Astra 跑完 RoboDojo 的 18 个真机任务，再挑得分最高的六个。用被测模型之一来选任务，可能对那个模型有利，页面披露了这一选法，这是设计取舍。另一个独立问题是权重：六个任务里「立瓶子」三个模型均值只有 0.5% 到 5%，基本贴在地板上，几乎不提供区分度，却占六分之一权重。去掉它，Astra 与 Opus 5.5 均值各升约 7 个百分点，Opus 5 只升约 3 个百分点。等权平均不等于等信息量。</p>
+<h2>三个字段层面的发现</h2>
+<p>终止原因里有 14 次是 overheat，占 3.9%，其中 Opus 5 一家占 10 次。这些 trial 全部计入了均值，status 字段一律写 success，报告的 Limitations 一节没有提过热。剔除后 Opus 5 从 19.9% 升到 20.7%，头条差距从 0.68 扩到 1.50 个百分点。过热算模型的问题还是硬件的问题，公开字段判断不了因果；导出里有耗时和终止原因，可以检验两者是否相关，本文没有做。Limitations 未说明过热处理规则，我的看法是这类故障应该预先写明处理规则，计入、剔除、重跑三选一，写在方法里。</p>
+<p>done 这个终止原因也容易误读。113 次 done 里 107 次分数不满 1，还有 2 次 give_up 拿了满分。done 是模型自报完成，不是任务成功。字段名如果叫 model_declared_done，可以减少误读。</p>
+<p>成本有三套口径。CSV 里是无缓存标准价，均值 Astra 3.50 美元、Opus 5.5 3.16 美元。报告头条是 1.14 和 0.90 美元，其中 Astra 的缓存收益是建模假设，Opus 用的是记录到的缓存。页面把这些都写清楚了，CSV 也有 cost_basis 标签。麻烦在首页的成本图：同一张图里混了 token 计价、GPU 租金、hosted inference，还有一个免费托管的 0.00 美元配置，它直接占了一个 Pareto 前沿位置。Pareto 结论对计价口径有多敏感，图上看不出来。</p>
+<h2>首页排行榜的可比性</h2>
+<p>首页把二十个配置画在同一根均值轴上，规则却有三套：LLM 限 40 次模型调用，VLA 限 3,600 个控制步，coding agent 没有调用上限、限 20 分钟，Antigravity 是 60 分钟还带专用插件。注脚写了，但排名先于注脚被读到。三张表（发布时间、成本、时间）的配置集合也不一致，发布时间表里有 Kimi K3.1 Pro 和 GPT-6.1 Terra，没有 Poke-Aurora 和 Waddle-1，成本表正好相反。frontier 标签取决于你看哪张表。</p>
+<p>还有一个本文没有排除的混杂。三个模型的 trial 时段部分重叠但不一致（UTC：Astra 9 月 22 日 16:13–21:56，Opus 5.5 18:18–次日 00:14，Opus 5 20:40–次日 03:19）。CSV 里没有 rig 编号、操作员、评分员、初始位姿。峰值并发是 6 台，和页面视频路径里的 rig-1 到 rig-6 对得上。评分员知道模型身份，页面在 Limitations 里自述了。CSV 没有 rig 字段，单凭它检验不了 rig 差异，视频路径能否逐 trial 对应 rig 我没有查；时段漂移可用开始时间粗检，本文没有做。把 rig 和评分员写进导出，边际记录成本很低，有助于事后检验这类效应。</p>
+<p>11 月的 Codex 对照帖也有个小缺口：move_to 复刻检查覆盖 103 个 run，不是 120 个，逐任务 11 到 20 不等，少掉的 17 个没交代原因。IR+ 对照用的是「前 10 次」顺序样本。本次未复核其结论，样本交代可以更完整。</p>
+<h2>平衡地看</h2>
+<p>上面这些问题，大部分恰恰是因为数据公开才查得出来。一家把逐 trial CSV、rubric 全文、成本口径和非盲评分的局限都挂出来、框架还开源的评测机构，在我跟踪的同类公司里少见。12 月 18 日公布的新 benchmark 收了 5,518 个任务投稿，入围 570 个，初筛用 review agent、之后双盲评审，五条评审标准公开。这个流程设计是认真的。还没公布的是初筛拒绝率、评审一致性、最终任务数和每任务 trial 数。curation 的质量门现在只能看流程，还看不到数字。</p>
+<p>如果让我给这套评测提改进，按性价比排序大概是这样。导出里加 rig、评分员、初始位姿和 harness 版本四个字段。故障处理规则预先写明。首页图把完成率和进度分并排画，或者至少在图注里给完成数。不同调用上限的配置分面呈现，不要共用一根轴。任务权重按区分度调整，或者公布等权与加权两版。最后，标题写明比较对象，让标题和置信区间保持同一个确定程度。</p>
+<h2>方法与局限</h2>
+<p>复算代码和原始 CSV 保存在作者本地，bootstrap 按任务分层、两万次、固定种子 20261225，任何人下载同一份 CSV 可按所述方法独立复算。我没有复核视频评分，没有查其余配置的逐 trial 导出是否同样完整，也没有核 PBC 的股权结构。样本只有一份报告的 360 次 trial，结论只对这份导出和 2026 年 12 月 25 日的首页成立。公司如果回应，我会把回应原文附在这里。</p>
+<h2>公司回应</h2>
+<p>（发表后将联系 Robocurve 邀请回应，回应原文将附于此节。）</p>
+</div>
+</div>
+<script>
+(function(){
+var KEY='bo-lang';
+var TITLES={en:"Recomputing Robocurve's Public Traces: The Numbers Check Out, the Top-Two Ranking Does Not Yet",zh:'Robocurve 公开 traces 复算：数字对得上，前两名排名还站不稳'};
+var root=document.getElementById('lang-root');
+var blocks={};
+root.querySelectorAll('[data-lang-block]').forEach(function(el){ blocks[el.getAttribute('data-lang-block')]=el; });
+function setLang(lang,persist){
+root.innerHTML='';
+blocks[lang].hidden=false;
+root.appendChild(blocks[lang]);
+document.title=TITLES[lang]+' - Bo Shang';
+document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+var active=b.getAttribute('data-lang-btn')===lang;
+b.setAttribute('aria-pressed',active?'true':'false');
+b.classList.toggle('active',active);
+});
+if(persist){ try{ localStorage.setItem(KEY,lang); }catch(e){} }
+}
+function initial(){
+var q=new URLSearchParams(window.location.search).get('lang');
+if(q==='en'||q==='zh') return q;
+try{ var saved=localStorage.getItem(KEY); if(saved==='en'||saved==='zh') return saved; }catch(e){}
+var nav=(navigator.language||'en').toLowerCase();
+return nav.indexOf('zh')===0?'zh':'en';
+}
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+b.addEventListener('click',function(){ setLang(b.getAttribute('data-lang-btn'),true); });
+});
+setLang(initial(),false);
+})();
+</script>
