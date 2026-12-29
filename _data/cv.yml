@@ -1,7 +1,7 @@
 # Canonical academic CV content. Publications live in publications.yml;
 # public contact fields live in _config.yml. Generate both outputs with
 # python tools/build_academic_cv.py (see cv-tex/README.md).
-updated: '2026-12-23'
+updated: '2026-12-29'
 name: Bo Shang
 credentials: Ph.D.
 headline: Postdoctoral Associate, University of Maryland
@@ -100,6 +100,19 @@ sections:
           - Checked timestamps and provenance for 222 head-camera stereo and IMU segments (37.7 hours, 687.3 GB, no poses); 221 passed.
           - 'Trained 159 ACT policies and ran 7,950 rollouts in one simulated two-arm task: masking frozen poses raised success from 34.7% to 46.7% (2 of 3 seeds), while discarding knocked-camera episodes lowered it from 58.7% to 44.7%.'
           - 'Set up and run a human-gated, multi-agent research pipeline: I set the research questions, require scale-qualified metrics against simple baselines, and choose which studies to run; role-separated agents (Claude Code, Codex, Antigravity) in separate working folders survey sources, implement candidate baselines, run controlled comparisons and draft notes; for some key studies, a separate model audits results against source files and a hash check (check_freeze.py) blocks runs if the frozen plan or code changes; and I review the evidence to decide what stands and what is published.'
+      - title: Robot data flywheel and data-quality gates (wonder_dash)
+        subtitle: Independent project
+        date: Dec 2026 - Present
+        bullets:
+          - 'Built wonder_dash, an open-source ROS 2 driver, bringup, description, and active-exploration stack for the Wonder Workshop Dash robot with iPhone visual-inertial sensing; submitted to the ROS 2 package index (rosdistro Rolling PR #56502, under maintainer review, December 2026).'
+          - 'Released a prediction-annotated exploration dataset (CC BY 4.0): 33 real-robot run records including failed starts, most with a prediction or hypothesis recorded before driving, for prediction-calibration research. It includes 7 of 13 exploratory policy-comparison runs from one evening and one setup, across three heuristic policies (gain n=5, curves n=6, nearest n=2; 90 s each); the remaining 6 are pending a dataset update. A dual-view video subset (phone first-person plus room view, face-blurred, dynamic obstacles labelled) is on Hugging Face with a Zenodo DOI (10.5281/zenodo.25737084).'
+          - 'Trained a goal-conditioned imitation-learning model on a 3-run subset (524 samples): offline leave-one-run-out heading error 6.1 degrees vs. 9.0 degrees for a persistence baseline. The model card states the scale and limits; it is not a vision-language-action model, and closed-loop real-robot evaluation is the next stage, not yet done.'
+          - 'Defined three proposed data-quality gates for incoming runs (completeness, consistency, and prediction consistency). The planned test is to train on gate-passing vs. gate-failing runs and compare the models on the real robot; whether the gates help is not yet validated.'
+        links:
+          wonder_dash: https://github.com/cnpcshangbo/wonder_dash
+          Dataset: https://github.com/cnpcshangbo/wonder_dash/tree/main/datasets/dash-exploration
+          Video dataset: https://huggingface.co/datasets/cnpcshangbo/dash-exploration-video
+          Model: https://huggingface.co/cnpcshangbo/dash-goal-conditioned-il
       - title: CERRA geospatial AI platform, University of Maryland
         date: 2026 - Present
         bullets:

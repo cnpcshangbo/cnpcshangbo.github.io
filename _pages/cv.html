@@ -11,8 +11,8 @@ redirect_from:
      or _config.yml instead, then run the generator. -->
 {% include base_path %}
 
-<p><a class="button" href="{{ base_path }}/assets/cv.pdf?v=d623534ba034b905" download>Download PDF</a></p>
-<p><small>Last updated: 2026-12-23</small></p>
+<p><a class="button" href="{{ base_path }}/assets/cv.pdf?v=0a34034ab926d82f" download>Download PDF</a></p>
+<p><small>Last updated: 2026-12-29</small></p>
 
 <h2>Bo Shang, Ph.D.</h2>
 <p><strong>Postdoctoral Associate, University of Maryland</strong><br>Civil and Environmental Engineering / Maryland Transportation Institute<br>New York, NY</p>
@@ -83,6 +83,15 @@ redirect_from:
   <li>Trained 159 ACT policies and ran 7,950 rollouts in one simulated two-arm task: masking frozen poses raised success from 34.7% to 46.7% (2 of 3 seeds), while discarding knocked-camera episodes lowered it from 58.7% to 44.7%.</li>
   <li>Set up and run a human-gated, multi-agent research pipeline: I set the research questions, require scale-qualified metrics against simple baselines, and choose which studies to run; role-separated agents (Claude Code, Codex, Antigravity) in separate working folders survey sources, implement candidate baselines, run controlled comparisons and draft notes; for some key studies, a separate model audits results against source files and a hash check (check_freeze.py) blocks runs if the frozen plan or code changes; and I review the evidence to decide what stands and what is published.</li>
 </ul>
+
+<p><strong>Robot data flywheel and data-quality gates (wonder_dash)</strong> &middot; Dec 2026 - Present<br>Independent project</p>
+<ul>
+  <li>Built wonder_dash, an open-source ROS 2 driver, bringup, description, and active-exploration stack for the Wonder Workshop Dash robot with iPhone visual-inertial sensing; submitted to the ROS 2 package index (rosdistro Rolling PR #56502, under maintainer review, December 2026).</li>
+  <li>Released a prediction-annotated exploration dataset (CC BY 4.0): 33 real-robot run records including failed starts, most with a prediction or hypothesis recorded before driving, for prediction-calibration research. It includes 7 of 13 exploratory policy-comparison runs from one evening and one setup, across three heuristic policies (gain n=5, curves n=6, nearest n=2; 90 s each); the remaining 6 are pending a dataset update. A dual-view video subset (phone first-person plus room view, face-blurred, dynamic obstacles labelled) is on Hugging Face with a Zenodo DOI (10.5281/zenodo.25737084).</li>
+  <li>Trained a goal-conditioned imitation-learning model on a 3-run subset (524 samples): offline leave-one-run-out heading error 6.1 degrees vs. 9.0 degrees for a persistence baseline. The model card states the scale and limits; it is not a vision-language-action model, and closed-loop real-robot evaluation is the next stage, not yet done.</li>
+  <li>Defined three proposed data-quality gates for incoming runs (completeness, consistency, and prediction consistency). The planned test is to train on gate-passing vs. gate-failing runs and compare the models on the real robot; whether the gates help is not yet validated.</li>
+</ul>
+<p><a href="https://github.com/cnpcshangbo/wonder_dash/tree/main/datasets/dash-exploration">Dataset</a> &middot; <a href="https://huggingface.co/cnpcshangbo/dash-goal-conditioned-il">Model</a> &middot; <a href="https://huggingface.co/datasets/cnpcshangbo/dash-exploration-video">Video dataset</a> &middot; <a href="https://github.com/cnpcshangbo/wonder_dash">wonder_dash</a></p>
 
 <p><strong>CERRA geospatial AI platform, University of Maryland</strong> &middot; 2026 - Present</p>
 <ul>

@@ -9,8 +9,8 @@ author_profile: true
      _data/cv.yml, _data/publications.yml or _config.yml, then run the generator. -->
 {% include base_path %}
 
-<p><a class="button" href="{{ base_path }}/assets/cv-research-scientist.pdf?v=174f76872c5a047b" download>Download Research Scientist Resume (PDF)</a></p>
-<p><small>Last updated: 2026-12-23</small></p>
+<p><a class="button" href="{{ base_path }}/assets/cv-research-scientist.pdf?v=08809a4ad1ff4b46" download>Download Research Scientist Resume (PDF)</a></p>
+<p><small>Last updated: 2026-12-29</small></p>
 
 <h2>Bo Shang, Ph.D.</h2>
 <p><strong>Research Scientist | Robotics &amp; Multimodal Perception</strong><br>New York, NY</p>
@@ -56,6 +56,11 @@ author_profile: true
   <li>Ran automatic quality checks on 425,288 arm-frames from 22 public datasets of one provider, then blind on 214 held-out episodes from five other sources and, after one revision, on 120 fresh ones; kept 99.3% of clean handheld windows vs. 84.5% when whole episodes are deleted (a plain speed rule also kept 99.3%). False alarms and missed camera swaps on ALOHA (0 to 5% found) remain open.</li>
   <li>Trained 159 policies and ran 7,950 rollouts in one simulated task: filtering helped with frozen poses (34.7% to 46.7% success, 2 of 3 seeds) and hurt with a knocked camera (58.7% to 44.7%).</li>
   <li>Set up and run a human-gated, multi-agent research pipeline: I set the research questions, require scale-qualified metrics against simple baselines, and choose which studies to run; role-separated agents (Claude Code, Codex, Antigravity) in separate working folders survey sources, implement candidate baselines, run controlled comparisons and draft notes; for some key studies, a separate model audits results against source files and a hash check (check_freeze.py) blocks runs if the frozen plan or code changes; and I review the evidence to decide what stands and what is published.</li>
+</ul>
+
+<p><strong>wonder_dash data flywheel and quality gates</strong> &middot; Dec 2026 - Present<br>Independent project</p>
+<ul>
+  <li>ROS 2 Dash stack (rosdistro PR #56502, under review); 33 runs incl. failed starts, most prediction-annotated (CC BY 4.0); video subset Zenodo 10.5281/zenodo.25737084. IL on 524 samples / 3 runs: offline heading error 6.1 vs. 9.0 degrees, closed-loop untested. Proposed quality gates defined, effectiveness unvalidated.</li>
 </ul>
 
 <p><strong>Reliable roadside perception</strong> &middot; Nov 2024 - Jun 2026</p>

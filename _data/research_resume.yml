@@ -1,6 +1,6 @@
 # Public industry resume. Appointment dates, institutions, education, contacts,
 # and publication details resolve from the canonical CV and bibliography.
-updated: '2026-12-23'
+updated: '2026-12-29'
 headline: Research Scientist | Robotics & Multimodal Perception
 summary: >-
   Robotics and AI researcher focused on reliable perception and field robotics
@@ -75,6 +75,15 @@ research:
           and a hash check (check_freeze.py) blocks runs if the frozen plan or code
           changes; and I review the evidence to decide what stands and what is
           published.
+  - project: Robot data flywheel and data-quality gates (wonder_dash)
+    title: wonder_dash data flywheel and quality gates
+    bullets:
+      - >-
+          ROS 2 Dash stack (rosdistro PR #56502, under review); 33 runs incl.
+          failed starts, most prediction-annotated (CC BY 4.0); video subset
+          Zenodo 10.5281/zenodo.25737084. IL on 524 samples / 3 runs: offline
+          heading error 6.1 vs. 9.0 degrees, closed-loop untested. Proposed
+          quality gates defined, effectiveness unvalidated.
   - project: Roadside LiDAR and camera perception, CUNY
     title: Reliable roadside perception
     bullets:
