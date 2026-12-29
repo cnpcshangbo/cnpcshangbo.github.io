@@ -21,6 +21,9 @@ main:
   - title: "Research Notes"
     url: /research-notes/
 
+  - title: "Posts"
+    url: /posts/
+
   - title: "Benchmarks"
     url: /benchmarks/
 
