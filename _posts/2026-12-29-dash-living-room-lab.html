@@ -43,7 +43,7 @@ figcaption{color:#6b7280;font-size:.85rem;line-height:1.6;margin-top:.45rem;text
 <p>At Christmas, a small blue robot joined the household.</p>
 <p>It's called Dash, and it was meant to be a toy for the kids: three wheels and a pair of eyes; it drives and turns, and it lights up. The kids played with it for two days while Dad watched from the side, and the longer he watched, the harder it was to sit still. It's got wheels, infrared sensors, a gyroscope, and Bluetooth. Toy or not, it's plainly a robot you can run experiments on.</p>
 <p>So the living room floor became the test field.</p>
-<figure><img src="/assets/dash-living-room-lab/fig1-dash-room.jpg" alt="Dash robot on a wooden living room floor with AprilTag markers along the wall"><figcaption>The test field is the living room. The small black-and-white squares along the wall are AprilTags, the robot's road signs.</figcaption></figure>
+<figure><img src="/assets/dash-living-room-lab/fig1-dash-room.jpg?v=20261229b" alt="Dash robot on a wooden living room floor with AprilTag markers along the wall"><figcaption>The test field is the living room. The small black-and-white squares along the wall are AprilTags, the robot's road signs.</figcaption></figure>
 <p>Dad is Bo Shang, who works on robotics and transportation data at a university. The first thing he did was stick a ring of black-and-white squares along the walls and the radiator. They are called AprilTags; think of them as house numbers the robot can read to know where it is. Then he mounted a phone on Dash as its eyes: the phone films and works out where it has got to. Dash drives. The phone watches. The computer keeps the record. Before each run, a prediction goes down in writing: in 90 seconds, how many cells of floor will it explore? After the run, the books are balanced, right or wrong, exactly as measured.</p>
 <p>First, how big is a cell: one cell on the map is a square of floor 5 centimeters on a side. Here are a few typical 90-second runs in the same patch of floor, single-run results, not averages. One driving rule is honest and simple, always heading for the nearest unexplored spot: 161 cells explored. Another rule does the arithmetic, picking wherever the most new floor can be seen for the least travel time: 608 cells in the same 90 seconds, about 3.8 times as many. A third drives in arcs instead of stopping to turn in place: 647 cells, slightly more.</p>
 <div class="stats">
@@ -61,7 +61,7 @@ figcaption{color:#6b7280;font-size:.85rem;line-height:1.6;margin-top:.45rem;text
 <p>Those failures are recorded too. Which run bumped, which one stalled, and how far off each prediction was.</p>
 <p>A few days in, this toy robot had completed 33 experimental runs with predictions on record. Dad organized the data and published it: every run's trajectory and events, plus its prediction and result, free for anyone to download, with video published alongside. The code is open source, the project is called wonder_dash, and the Dash driver package has been submitted to the ROS 2 software index. ROS 2 is a widely used open-source framework in robotics; the listing application is waiting on maintainer review and hasn't been merged yet. Real-time localization correction is still in progress, so he never claims it's already a complete SLAM system.</p>
 <figure><img src="https://raw.githubusercontent.com/cnpcshangbo/wonder_dash/main/docs/assets/demo-exploration.gif" alt="Animated demo: Dash exploring a living room floor beside a live coverage map" loading="lazy"><figcaption>One real run from the public repository, sped up: the room view on the left, the coverage map growing on the right.</figcaption></figure>
-<figure><img src="/assets/dash-living-room-lab/fig5-nearest.jpg" alt="Dash exploring the living room floor seen from the room camera"><figcaption>Every run has two views: watching it drive from the room, and the world as it sees it.</figcaption></figure>
+<figure><img src="/assets/dash-living-room-lab/fig5-nearest.jpg?v=20261229b" alt="Dash exploring the living room floor seen from the room camera"><figcaption>Every run has two views: watching it drive from the room, and the world as it sees it.</figcaption></figure>
 <h2>Next: a car printed at home</h2>
 <p>Dash is, after all, a ready-made toy, and there's only so much you can change. So a 3D printer joined the household too.</p>
 <p>The plan is to build a small car first: chassis designed and printed at home, a Raspberry Pi and sensors on board, controlled and recorded with the same set of tools. A robot dog comes after that. The chassis is still at the design stage and hasn't been printed or tested yet, so there are no renderings here and no claims about how fast it will go. Whatever gets built is what gets published.</p>
@@ -93,7 +93,7 @@ figcaption{color:#6b7280;font-size:.85rem;line-height:1.6;margin-top:.45rem;text
 <p>圣诞节，家里多了一个蓝色的小机器人。</p>
 <p>它叫 Dash，本来是给孩子的玩具：三个轮子，一双眼睛，会跑、会转、会发光。孩子玩了两天，爸爸在旁边看，越看越坐不住。这东西有轮子、有红外、有陀螺仪，蓝牙能连。玩具归玩具，它明明就是一台能做实验的机器人。</p>
 <p>于是客厅地板成了试验场。</p>
-<figure><img src="/assets/dash-living-room-lab/fig1-dash-room.jpg" alt="Dash 机器人在客厅木地板上，墙边贴着 AprilTag 标记"><figcaption>试验场就是客厅。墙边的小方块是 AprilTag，机器人的“路标”。</figcaption></figure>
+<figure><img src="/assets/dash-living-room-lab/fig1-dash-room.jpg?v=20261229b" alt="Dash 机器人在客厅木地板上，墙边贴着 AprilTag 标记"><figcaption>试验场就是客厅。墙边的小方块是 AprilTag，机器人的“路标”。</figcaption></figure>
 <p>爸爸叫 Bo Shang，平时在大学里做机器人和交通数据方面的研究。他做的第一件事，是在墙边、暖气片上贴了一圈黑白小方块。这些叫 AprilTag，可以理解成机器人认路的门牌号。再把一部手机架在 Dash 上当眼睛，手机一边拍，一边算自己走到哪了。Dash 负责跑，手机负责看，电脑负责记。跑之前先写下预测：这一场 90 秒，能探索多少格地板？跑完对账，预测对不对，如实记。</p>
 <p>先说清一格多大：地图上一格是边长 5 厘米的一小块地板。下面是同一片区域里几场典型的 90 秒实测，单场成绩，不是平均。有一种跑法很老实，哪儿没去过就去最近的地方，探索了 161 格。另一种跑法会算账，去哪儿能看到的新地板最多、路上花的时间最少，同样 90 秒，608 格，格数是前者的约 3.8 倍。还有一种会走弧线，不用停下来原地掉头，这一场是 647 格，略多一点。</p>
 <div class="stats">
@@ -111,7 +111,7 @@ figcaption{color:#6b7280;font-size:.85rem;line-height:1.6;margin-top:.45rem;text
 <p>这些失败也都记下来了。哪一场撞了、哪一场断了、预测错了多少，一笔一笔都在。</p>
 <p>几天下来，这个玩具机器人已经跑了 33 场带预测记录的实验。爸爸把数据整理出来，公开了：每一场的轨迹、事件、预测和结果，谁都可以下载，视频也一并公开。代码开源，项目叫 wonder_dash，还把 Dash 的驱动包提交进了 ROS 2 的软件索引。ROS 2 是机器人领域广泛使用的开源框架，收录申请正在等维护者审核，还没有合并。实时定位修正也还在做，所以他从不说这已经是“完整的 SLAM 系统”。</p>
 <figure><img src="https://raw.githubusercontent.com/cnpcshangbo/wonder_dash/main/docs/assets/demo-exploration.gif" alt="动图：Dash 在客厅地板探索，右侧覆盖地图同步生长" loading="lazy"><figcaption>公开仓库里的一场真实运行（加速播放）：左边是房间视角，右边是同步生长的覆盖地图。</figcaption></figure>
-<figure><img src="/assets/dash-living-room-lab/fig5-nearest.jpg" alt="房间相机视角下 Dash 在客厅地板探索"><figcaption>每一场都有两个视角，房间里看它跑，和它自己看到的世界。</figcaption></figure>
+<figure><img src="/assets/dash-living-room-lab/fig5-nearest.jpg?v=20261229b" alt="房间相机视角下 Dash 在客厅地板探索"><figcaption>每一场都有两个视角，房间里看它跑，和它自己看到的世界。</figcaption></figure>
 <h2>下一步：一辆自己打印的小车</h2>
 <p>Dash 毕竟是现成的玩具，能改的地方有限。于是家里又多了一台 3D 打印机。</p>
 <p>计划是先做一辆小车：底盘自己设计、自己打印，装上树莓派和传感器，继续用同一套工具控制和记录。之后再尝试机械狗。目前底盘还在设计阶段，没有打印出来验证过，所以这里不放效果图，也不说它能跑多快。做出来什么样，就公开什么样。</p>
