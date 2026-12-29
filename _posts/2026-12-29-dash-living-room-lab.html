@@ -1,0 +1,175 @@
+---
+title: "A Small Robot for Christmas, and a Living Room Turned into a Lab"
+date: 2026-12-29
+permalink: /posts/2026/12/dash-living-room-lab/
+excerpt: "A Wonder Workshop Dash toy robot became a public research project over the holidays: 33 exploration runs with predictions written before each drive, open code, open data, a cat labeled as a dynamic obstacle, and the same method used in the classroom with middle and high school students."
+tags:
+  - robotics
+  - ROS 2
+  - data quality
+  - student research
+toc: false
+---
+<style>
+h1{font-size:1.9rem;line-height:1.35} h2{margin-top:2.2rem;font-size:1.35rem}
+a{color:#1d4ed8;word-break:break-all} .meta{color:#6b7280}
+figure{margin:1.4rem 0} figure img{width:100%;border-radius:10px;display:block}
+figcaption{color:#6b7280;font-size:.85rem;line-height:1.6;margin-top:.45rem;text-align:center}
+.stats{display:flex;gap:10px;margin:1rem 0 .4rem}
+.stats div{flex:1;background:#f7f2e7;border:1px solid #e7dcc4;border-radius:10px;padding:14px 8px;text-align:center}
+.stats b{display:block;font-size:1.9rem;color:#9c2b2e;line-height:1.1}
+.stats span{font-size:.78rem;color:#6d6353;line-height:1.55;display:block;margin-top:6px}
+.note{color:#6b7280;font-size:.85rem;text-align:center}
+.links{background:#f7f2e7;border:1px solid #e7dcc4;border-radius:12px;padding:18px 20px;margin:1.6rem 0}
+.links h3{margin:0 0 12px;font-size:1rem}
+.links ul{margin:0;padding:0;list-style:none}
+.links li{font-size:.92rem;line-height:1.7;margin-bottom:10px}
+.links li span{display:block;font-weight:600}
+.qrs{display:flex;gap:14px} .qrs figure{flex:1;margin:.5rem 0}
+.lang-switch{display:flex;justify-content:flex-end;gap:.4rem;margin:0 0 .6rem}
+.lang-switch button{padding:.2rem .7rem;border:1px solid #9ca3af;border-radius:999px;background:transparent;cursor:pointer;font-size:.82rem;color:inherit}
+.lang-switch button.active{background:#222;color:#fff;border-color:#222}
+</style>
+<div class="lang-switch" role="group" aria-label="Language">
+<button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button>
+<button type="button" data-lang-btn="zh" lang="zh-CN" aria-pressed="false">中文</button>
+</div>
+<div id="lang-root">
+<div class="lang-en" data-lang-block="en" lang="en">
+<h1>A Small Robot for Christmas, and a Living Room Turned into a Lab</h1>
+<p class="meta">December 29, 2026 · Merit Point Academy</p>
+<p>At Christmas, a small blue robot joined the household.</p>
+<p>It's called Dash, and it was meant to be a toy for the kids: three wheels and a pair of eyes; it drives and turns, and it lights up. The kids played with it for two days while Dad watched from the side, and the longer he watched, the harder it was to sit still. It's got wheels, infrared sensors, a gyroscope, and Bluetooth. Toy or not, it's plainly a robot you can run experiments on.</p>
+<p>So the living room floor became the test field.</p>
+<figure><img src="/assets/dash-living-room-lab/fig1-dash-room.jpg" alt="Dash robot on a wooden living room floor with AprilTag markers along the wall"><figcaption>The test field is the living room. The small black-and-white squares along the wall are AprilTags, the robot's road signs.</figcaption></figure>
+<p>Dad is Bo Shang, who works on robotics and transportation data at a university. The first thing he did was stick a ring of black-and-white squares along the walls and the radiator. They are called AprilTags; think of them as house numbers the robot can read to know where it is. Then he mounted a phone on Dash as its eyes: the phone films and works out where it has got to. Dash drives. The phone watches. The computer keeps the record. Before each run, a prediction goes down in writing: in 90 seconds, how many cells of floor will it explore? After the run, the books are balanced, right or wrong, exactly as measured.</p>
+<p>First, how big is a cell: one cell on the map is a square of floor 5 centimeters on a side. Here are a few typical 90-second runs in the same patch of floor, single-run results, not averages. One driving rule is honest and simple, always heading for the nearest unexplored spot: 161 cells explored. Another rule does the arithmetic, picking wherever the most new floor can be seen for the least travel time: 608 cells in the same 90 seconds, about 3.8 times as many. A third drives in arcs instead of stopping to turn in place: 647 cells, slightly more.</p>
+<div class="stats">
+<div><b>161</b><span>cells · nearest unexplored point<br>single 90-second run</span></div>
+<div><b>608</b><span>cells · choosing by information gain<br>about 3.8 times as many cells</span></div>
+<div><b>647</b><span>cells · arc driving<br>no turning in place</span></div>
+</div>
+<p class="note">One cell is a 5-centimeter square of floor. All three are single-run results, not averages.</p>
+<figure><img src="/assets/dash-living-room-lab/fig2-phone-view.jpg" alt="The view from the phone mounted on Dash, with an AprilTag marker at lower right"><figcaption>The world as the phone on Dash sees it. The black-and-white square at lower right is one of its road signs.</figcaption></figure>
+<p>Of course, a home is not a lab. Halfway through a run, the cat arrived.</p>
+<p>The cat's position on Dash was clear: what is this, let me look. It strolled into frame and stood in front of the robot for a while. Dash's own obstacle sensing cannot see a cat; its infrared only picks up obstacles very close by. Fortunately it drives slowly and the cat was in no hurry, so it was a false alarm.</p>
+<p>Dad did not delete that segment. Quite the opposite: in the data it carries a label, dynamic obstacle: cat. A real home is like this, with a cat, with clutter, with seams in the floor. Clean all of that away and the data gets tidy, but it stops being a home.</p>
+<figure><img src="/assets/dash-living-room-lab/fig3-cat.jpg" alt="A black-and-white cat walking into frame while Dash sits at lower right"><figcaption>Dynamic obstacle: cat. This segment was not deleted; it stayed in the dataset with a label.</figcaption></figure>
+<p>Other things went wrong along the way. Once the robot bumped into the printer and stopped. Once the video feed stalled and the robot waited in place for ten seconds. The cause turned out to be the computer falling behind on image processing: frames arrived faster than they could be handled, and the queue looked like a stall. After the fix, that kind of stall did not recur.</p>
+<p>Those failures are recorded too. Which run bumped, which one stalled, and how far off each prediction was.</p>
+<p>A few days in, this toy robot had completed 33 experimental runs with predictions on record. Dad organized the data and published it: every run's trajectory and events, plus its prediction and result, free for anyone to download, with video published alongside. The code is open source, the project is called wonder_dash, and the Dash driver package has been submitted to the ROS 2 software index. ROS 2 is a widely used open-source framework in robotics; the listing application is waiting on maintainer review and hasn't been merged yet. Real-time localization correction is still in progress, so he never claims it's already a complete SLAM system.</p>
+<figure><img src="https://raw.githubusercontent.com/cnpcshangbo/wonder_dash/main/docs/assets/demo-exploration.gif" alt="Animated demo: Dash exploring a living room floor beside a live coverage map" loading="lazy"><figcaption>One real run from the public repository, sped up: the room view on the left, the coverage map growing on the right.</figcaption></figure>
+<figure><img src="/assets/dash-living-room-lab/fig5-nearest.jpg" alt="Dash exploring the living room floor seen from the room camera"><figcaption>Every run has two views: watching it drive from the room, and the world as it sees it.</figcaption></figure>
+<h2>Next: a car printed at home</h2>
+<p>Dash is, after all, a ready-made toy, and there's only so much you can change. So a 3D printer joined the household too.</p>
+<p>The plan is to build a small car first: chassis designed and printed at home, a Raspberry Pi and sensors on board, controlled and recorded with the same set of tools. A robot dog comes after that. The chassis is still at the design stage and hasn't been printed or tested yet, so there are no renderings here and no claims about how fast it will go. Whatever gets built is what gets published.</p>
+<h2>The same method in the classroom</h2>
+<p>Bo leads middle and high school students through AI research projects at Merit Point Academy, grades 8 to 12. The way he runs a student project is almost identical to how he tinkers with Dash at home.</p>
+<p>Start with a real question, then find real data. A public dataset will do. Compute the dumbest possible baseline first, so you know how well blind guessing does. Only then train a model, and open the test set exactly once. Finally, put the conclusion and the number into one table, with the amount of data beside them, and present it to other people, questions welcome.</p>
+<p>The fall term wrapped up on December 27. Students presented their projects, and their manuscripts are now being submitted to the IEEE student conferences ISEC and WOCC. Submitted doesn't mean accepted, and he says that to parents up front, every time. What can be promised is the process: the question is the student's own and the code reruns; the numbers have to stand up to questioning. He also turned the public Dash data into a research topic pack for high school students, with beginner, advanced, and competition tiers; the link is at the end, and anyone can take a topic and run with it.</p>
+<h2>Why publish all of this</h2>
+<p>People ask: is a toy robot worth taking this seriously?</p>
+<p>Yes, and the reason is practical. Work that's public can be seen. Once it can be seen, people check it and comment on it. Sometimes they discover that what you built fills exactly the gap in what they are doing. That is how collaborations find you. Work done behind a closed door, however good, is known only to you.</p>
+<p>A student's research portfolio works the same way. Admissions readers are not looking for a sentence saying "I am interested in artificial intelligence." They look for evidence: what question you asked and what data you used. Where did the number come from? How many times did it fail? How did you finally judge whether your conclusion could be trusted?</p>
+<p>Once that chain starts turning, it keeps itself going. Build, publish, be seen. Recognition and collaboration tend to follow, and then you build the next thing. Taking things seriously does not depend on the equipment. In a lab it's called research practice. In a living room, it's what Dad wants the kids to see: what curiosity looks like, and what evidence looks like.</p>
+<h2>Spring term</h2>
+<p>Merit Point Academy's idea is simple: help students grow from users of AI into researchers and innovators in AI. The 2027 spring term starts on January 9. This spring Bo teaches AI Toolbox for Research: programming and AI tools aren't taught separately but combined on one research track, and everything learned goes straight into the student's own project. It is for grades 8 to 12, small classes, with office hours. He also takes one-on-one research mentoring, choosing the topic around each student's interests and background, from question and data all the way to report and presentation.</p>
+<p>Course details: <a href="https://mpa.hopeembark.org">mpa.hopeembark.org</a>, email <a href="mailto:mpa@hopeembark.org">mpa@hopeembark.org</a></p>
+<p>If you would like to talk about whether it fits your child, or simply want to look at the public Dash data and code, you are welcome to get in touch.</p>
+<div class="links"><h3>Public links</h3><ul>
+<li><span>Project home and introduction</span><a href="https://cnpcshangbo.github.io/wonder_dash/">https://cnpcshangbo.github.io/wonder_dash/</a></li>
+<li><span>Open-source code</span><a href="https://github.com/cnpcshangbo/wonder_dash">https://github.com/cnpcshangbo/wonder_dash</a></li>
+<li><span>33-run experiment dataset (CC BY 4.0)</span><a href="https://github.com/cnpcshangbo/wonder_dash/tree/main/datasets/dash-exploration">https://github.com/cnpcshangbo/wonder_dash/tree/main/datasets/dash-exploration</a></li>
+<li><span>Dual-view experiment video</span><a href="https://huggingface.co/datasets/cnpcshangbo/dash-exploration-video">https://huggingface.co/datasets/cnpcshangbo/dash-exploration-video</a></li>
+<li><span>Video dataset archive (DOI)</span><a href="https://doi.org/10.5281/zenodo.25737084">https://doi.org/10.5281/zenodo.25737084</a></li>
+<li><span>High school research topic pack</span><a href="https://cnpcshangbo.github.io/posts/2026/12/dash-exploration-high-school-research-topics/">https://cnpcshangbo.github.io/posts/2026/12/dash-exploration-high-school-research-topics/</a></li>
+</ul></div>
+</div>
+<div class="lang-zh" data-lang-block="zh" lang="zh-CN" hidden>
+<h1>圣诞节收到一个小机器人，爸爸把客厅玩成了实验室</h1>
+<p class="meta">2026 年 12 月 29 日 · 恒点学术 Merit Point Academy</p>
+<p>圣诞节，家里多了一个蓝色的小机器人。</p>
+<p>它叫 Dash，本来是给孩子的玩具：三个轮子，一双眼睛，会跑、会转、会发光。孩子玩了两天，爸爸在旁边看，越看越坐不住。这东西有轮子、有红外、有陀螺仪，蓝牙能连。玩具归玩具，它明明就是一台能做实验的机器人。</p>
+<p>于是客厅地板成了试验场。</p>
+<figure><img src="/assets/dash-living-room-lab/fig1-dash-room.jpg" alt="Dash 机器人在客厅木地板上，墙边贴着 AprilTag 标记"><figcaption>试验场就是客厅。墙边的小方块是 AprilTag，机器人的“路标”。</figcaption></figure>
+<p>爸爸叫 Bo Shang，平时在大学里做机器人和交通数据方面的研究。他做的第一件事，是在墙边、暖气片上贴了一圈黑白小方块。这些叫 AprilTag，可以理解成机器人认路的门牌号。再把一部手机架在 Dash 上当眼睛，手机一边拍，一边算自己走到哪了。Dash 负责跑，手机负责看，电脑负责记。跑之前先写下预测：这一场 90 秒，能探索多少格地板？跑完对账，预测对不对，如实记。</p>
+<p>先说清一格多大：地图上一格是边长 5 厘米的一小块地板。下面是同一片区域里几场典型的 90 秒实测，单场成绩，不是平均。有一种跑法很老实，哪儿没去过就去最近的地方，探索了 161 格。另一种跑法会算账，去哪儿能看到的新地板最多、路上花的时间最少，同样 90 秒，608 格，格数是前者的约 3.8 倍。还有一种会走弧线，不用停下来原地掉头，这一场是 647 格，略多一点。</p>
+<div class="stats">
+<div><b>161</b><span>格 · 最近未探索点<br>90 秒单场</span></div>
+<div><b>608</b><span>格 · 按信息增益算账<br>约 3.8 倍格数</span></div>
+<div><b>647</b><span>格 · 弧线跑法<br>不用原地掉头</span></div>
+</div>
+<p class="note">一格 = 边长 5 厘米的地板；均为单场成绩，不是平均。</p>
+<figure><img src="/assets/dash-living-room-lab/fig2-phone-view.jpg" alt="Dash 头上手机看到的画面，右下角有 AprilTag 标记"><figcaption>Dash 头上手机看到的世界。右下角的黑白方块，就是它认路的路标。</figcaption></figure>
+<p>当然，家里不是实验室。跑到一半，猫来了。</p>
+<p>猫对 Dash 的态度很明确：这是什么，我看看。它踱进画面，在机器人前面站了一会儿。Dash 自己的避障看不见猫，机身红外只能感知很近的障碍。好在它跑得慢，猫也不慌，一场虚惊。</p>
+<p>爸爸没有把这段删掉。恰恰相反，他在数据里给这一段打了个标签：动态障碍物，猫。真实的家就是这样，有猫、有杂物、地板有缝。把这些都修掉，数据是干净了，可那就不是家了。</p>
+<figure><img src="/assets/dash-living-room-lab/fig3-cat.jpg" alt="黑白猫走进画面，Dash 在右下角"><figcaption>动态障碍物，猫。这一段没有删，标了标签留在了数据集里。</figcaption></figure>
+<p>跑的过程中还出过几次岔子。有一次机器人撞上打印机停了；有一次画面断档，机器人原地等了十秒。最后定位到是电脑处理图片积压，图片到了，处理不过来，排队排成了“断档”。修好之后再跑，这类断档没再复现。</p>
+<p>这些失败也都记下来了。哪一场撞了、哪一场断了、预测错了多少，一笔一笔都在。</p>
+<p>几天下来，这个玩具机器人已经跑了 33 场带预测记录的实验。爸爸把数据整理出来，公开了：每一场的轨迹、事件、预测和结果，谁都可以下载，视频也一并公开。代码开源，项目叫 wonder_dash，还把 Dash 的驱动包提交进了 ROS 2 的软件索引。ROS 2 是机器人领域广泛使用的开源框架，收录申请正在等维护者审核，还没有合并。实时定位修正也还在做，所以他从不说这已经是“完整的 SLAM 系统”。</p>
+<figure><img src="https://raw.githubusercontent.com/cnpcshangbo/wonder_dash/main/docs/assets/demo-exploration.gif" alt="动图：Dash 在客厅地板探索，右侧覆盖地图同步生长" loading="lazy"><figcaption>公开仓库里的一场真实运行（加速播放）：左边是房间视角，右边是同步生长的覆盖地图。</figcaption></figure>
+<figure><img src="/assets/dash-living-room-lab/fig5-nearest.jpg" alt="房间相机视角下 Dash 在客厅地板探索"><figcaption>每一场都有两个视角，房间里看它跑，和它自己看到的世界。</figcaption></figure>
+<h2>下一步：一辆自己打印的小车</h2>
+<p>Dash 毕竟是现成的玩具，能改的地方有限。于是家里又多了一台 3D 打印机。</p>
+<p>计划是先做一辆小车：底盘自己设计、自己打印，装上树莓派和传感器，继续用同一套工具控制和记录。之后再尝试机械狗。目前底盘还在设计阶段，没有打印出来验证过，所以这里不放效果图，也不说它能跑多快。做出来什么样，就公开什么样。</p>
+<h2>课堂上，他用的是同一套方法</h2>
+<p>Bo 在恒点学术 Merit Point Academy 带中学生做 AI 科研课题，学生是 8 到 12 年级。他带学生做课题的方式，和自己在家里折腾 Dash 几乎一样。</p>
+<p>先问一个真问题。再找真实数据，公开数据集就可以。先算一个最笨的基线，知道闭着眼睛猜能对多少。然后才训练模型，测试集只打开一次。最后把结论、数字、数据量摆成一张表，讲给别人听，问题随便问。</p>
+<p>秋季班 12 月 27 日刚结课。学生们讲完各自的课题，稿件正在投 IEEE 的学生会议 ISEC 和 WOCC。投了不等于录用，这一点他对家长从来都说在前面。能保证的是过程：问题是学生自己的，代码能重新跑，数字经得起追问。他还把 Dash 的公开数据整理成了一份高中生科研选题包，入门、进阶、竞赛三档题目，链接在文末，谁都可以拿去做。</p>
+<h2>为什么要把这些都公开</h2>
+<p>很多人问，一个玩具机器人，值得这么认真吗？</p>
+<p>值得，而且原因很实际。工作公开出来，别人才看得见。看得见，才有人复核、有人提意见、有人发现你做的东西正好能补上他缺的那一块，合作就是这样找上门的。关起门来做的东西再好，也只是自己知道。</p>
+<p>学生做科研作品集是同一个道理。招生官看的不是一句“我对人工智能感兴趣”，而是证据：你问了什么问题，用了什么数据，数字怎么来的，失败过几次，最后怎么判断自己的结论可不可信。</p>
+<p>这条链条一旦转起来，就会自己往前走。做，公开，被看见，被认可，有人来合作，然后做下一件。认真这件事不挑器材，在实验室叫科研规范，在客厅，这是爸爸想让孩子看见的：好奇心长什么样，证据长什么样。</p>
+<h2>春季班</h2>
+<p>恒点学术 Merit Point Academy 的理念是：让学生从 AI 的使用者，逐步成长为 AI 技术的研究者和创新者。2027 春季班 1 月 9 日正式开课。Bo 春季带的是 AI Toolbox for Research：编程和 AI 工具不分开教，合在一条科研线上，学的东西直接用在自己的课题上。面向 8 到 12 年级，小班教学，配套 Office Hours。他也接一对一科研指导，按学生的兴趣和基础定题，从问题、数据一路做到报告和展示。</p>
+<p>课程详情：<a href="https://mpa.hopeembark.org">mpa.hopeembark.org</a>，咨询邮箱 <a href="mailto:mpa@hopeembark.org">mpa@hopeembark.org</a></p>
+<p>想聊聊孩子适不适合，或者单纯想看看 Dash 的公开数据和代码，欢迎加微信交流。</p>
+<div class="qrs">
+<figure><img src="/assets/dash-living-room-lab/qr-project-lead.jpg" alt="扫码添加项目负责人二维码"><figcaption>扫码添加项目负责人，获得个性化咨询服务</figcaption></figure>
+<figure><img src="/assets/dash-living-room-lab/qr-parent-group.jpg" alt="扫码加入家长群二维码"><figcaption>扫码加入家长群，获得后续安排更新</figcaption></figure>
+</div>
+<div class="links"><h3>公开链接（都可以直接打开看）</h3><ul>
+<li><span>项目主页与介绍</span><a href="https://cnpcshangbo.github.io/wonder_dash/">https://cnpcshangbo.github.io/wonder_dash/</a></li>
+<li><span>开源代码</span><a href="https://github.com/cnpcshangbo/wonder_dash">https://github.com/cnpcshangbo/wonder_dash</a></li>
+<li><span>33 场实验数据集（CC BY 4.0）</span><a href="https://github.com/cnpcshangbo/wonder_dash/tree/main/datasets/dash-exploration">https://github.com/cnpcshangbo/wonder_dash/tree/main/datasets/dash-exploration</a></li>
+<li><span>双视角实验视频</span><a href="https://huggingface.co/datasets/cnpcshangbo/dash-exploration-video">https://huggingface.co/datasets/cnpcshangbo/dash-exploration-video</a></li>
+<li><span>视频数据集存档（DOI）</span><a href="https://doi.org/10.5281/zenodo.25737084">https://doi.org/10.5281/zenodo.25737084</a></li>
+<li><span>高中生科研选题包</span><a href="https://cnpcshangbo.github.io/posts/2026/12/dash-exploration-high-school-research-topics/">https://cnpcshangbo.github.io/posts/2026/12/dash-exploration-high-school-research-topics/</a></li>
+</ul></div>
+</div>
+</div>
+<script>
+(function(){
+var KEY='bo-lang';
+var TITLES={en:"A Small Robot for Christmas, and a Living Room Turned into a Lab",zh:'圣诞节收到一个小机器人，爸爸把客厅玩成了实验室'};
+var root=document.getElementById('lang-root');
+var blocks={};
+root.querySelectorAll('[data-lang-block]').forEach(function(el){ blocks[el.getAttribute('data-lang-block')]=el; });
+function setLang(lang,persist){
+root.innerHTML='';
+blocks[lang].hidden=false;
+root.appendChild(blocks[lang]);
+document.title=TITLES[lang]+' - Bo Shang';
+document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+var active=b.getAttribute('data-lang-btn')===lang;
+b.setAttribute('aria-pressed',active?'true':'false');
+b.classList.toggle('active',active);
+});
+if(persist){ try{ localStorage.setItem(KEY,lang);localStorage.setItem('bo-lang-src','click'); }catch(e){} }
+}
+function initial(){
+var q=new URLSearchParams(window.location.search).get('lang');
+if(q==='en'||q==='zh') return q;
+try{ var saved=localStorage.getItem(KEY); if((saved==='en'||saved==='zh')&&localStorage.getItem('bo-lang-src')==='click') return saved; }catch(e){}
+var nav=(navigator.language||'en').toLowerCase();
+return nav.indexOf('zh')===0?'zh':'en';
+}
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+b.addEventListener('click',function(){ setLang(b.getAttribute('data-lang-btn'),true); });
+});
+setLang(initial(),false);
+})();
+</script>
