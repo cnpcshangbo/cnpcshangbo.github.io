@@ -27,10 +27,12 @@ figcaption{color:#6b7280;font-size:.85rem;line-height:1.6;margin-top:.45rem;text
 .links li span{display:block;font-weight:600}
 .qrs{display:flex;gap:14px} .qrs figure{flex:1;margin:.5rem 0}
 .lang-switch{display:flex;justify-content:flex-end;gap:.4rem;margin:0 0 .6rem}
+.dl-pack{display:inline-block;padding:.2rem .7rem;border:1px solid #2563eb;border-radius:999px;font-size:.82rem;color:#1d4ed8;text-decoration:none;margin-right:auto}
 .lang-switch button{padding:.2rem .7rem;border:1px solid #9ca3af;border-radius:999px;background:transparent;cursor:pointer;font-size:.82rem;color:inherit}
 .lang-switch button.active{background:#222;color:#fff;border-color:#222}
 </style>
 <div class="lang-switch" role="group" aria-label="Language">
+<a class="dl-pack" href="/assets/dash-living-room-lab/dash-living-room-lab-promo-pack.zip" download>Download promo pack (copy + images)</a>
 <button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button>
 <button type="button" data-lang-btn="zh" lang="zh-CN" aria-pressed="false">中文</button>
 </div>
@@ -152,6 +154,7 @@ root.innerHTML='';
 blocks[lang].hidden=false;
 root.appendChild(blocks[lang]);
 document.title=TITLES[lang]+' - Bo Shang';
+var dl=document.querySelector('.dl-pack'); if(dl){ dl.textContent=(lang==='zh'?'下载宣传包（文案+图片）':'Download promo pack (copy + images)'); }
 document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
 document.querySelectorAll('[data-lang-btn]').forEach(function(b){
 var active=b.getAttribute('data-lang-btn')===lang;
