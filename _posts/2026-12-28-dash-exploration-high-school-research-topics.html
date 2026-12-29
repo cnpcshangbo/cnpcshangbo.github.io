@@ -1,0 +1,138 @@
+---
+title: "Dash Exploration Data: A Research Topic Pack for High School Students"
+date: 2026-12-28
+permalink: /posts/2026/12/dash-exploration-high-school-research-topics/
+excerpt: "Thirty-three real-robot exploration runs are public, most with a prediction or hypothesis written before the robot drove and free to use. This pack turns them into nine research questions for high school students, in three tiers: replay and plot a run, test whether the simulator's predictions were calibrated, and build a small pose-graph or failure detector. Every topic names the exact files to start from, a method you can finish in Python, and what a finished project looks like."
+tags:
+  - robotics
+  - SLAM
+  - data quality
+  - student research
+toc: false
+---
+<style>
+h1{font-size:1.9rem;line-height:1.35} h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280} .callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+.tbl-wrap{overflow-x:auto;margin:14px 0} table{border-collapse:collapse;width:100%;min-width:680px;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+pre{background:#f3f4f6;padding:12px;overflow-x:auto;font-size:.85rem}
+.lang-switch{display:flex;justify-content:flex-end;gap:.4rem;margin:0 0 .6rem}
+.lang-switch button{padding:.2rem .7rem;border:1px solid #9ca3af;border-radius:999px;background:transparent;cursor:pointer;font-size:.82rem;color:inherit}
+.lang-switch button.active{background:#222;color:#fff;border-color:#222}
+</style>
+<div class="lang-switch" role="group" aria-label="Language">
+<button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button>
+<button type="button" data-lang-btn="zh" lang="zh-CN" aria-pressed="false">中文</button>
+</div>
+<div id="lang-root">
+<div class="lang-en" data-lang-block="en" lang="en">
+<h1>Dash Exploration Data: A Research Topic Pack for High School Students</h1>
+<p class="meta">December 28, 2026 · Topic pack · Data: CC BY 4.0</p>
+<p>A Wonder Workshop Dash is a toy robot. We mounted a phone on one, put AprilTag stickers on the walls, and let it explore a patch of floor on its own, mostly 2 m × 2 m. For the controlled A/B runs we froze a numeric prediction, from a simulator, of how much floor it would cover in 90 seconds. Then it drove. Thirty-three runs later, the data is public, and most of the interesting questions are still open. You don't need a robot to work on them. You need Python and a weekend to start.</p>
+<div class="callout">
+<p><strong>Get the data first.</strong> <a href="https://github.com/cnpcshangbo/wonder_dash/tree/main/datasets/dash-exploration">Dash Exploration Dataset on GitHub</a> (33 runs, index.csv, per-run odometry, events, snapshots, AprilTag observations). The robot software is at <a href="https://github.com/cnpcshangbo/wonder_dash">wonder_dash</a>, with a demo and docs at <a href="https://cnpcshangbo.github.io/wonder_dash/">cnpcshangbo.github.io/wonder_dash</a>. A four-run dual-view video pilot (phone first-person plus room camera, one run with a cat walking through) is prepared and will be linked here once its Zenodo / Hugging Face upload finishes; the numeric dataset above is already complete without it.</p>
+</div>
+<h2>What's in one run</h2>
+<p>Each run folder has <code>meta.json</code> (configuration and the prediction written before driving), <code>summary.json</code> (covered cells, path length, end reason), <code>odometry.csv</code> (pose and coverage over time), <code>events.jsonl</code> (goals, bumps, camera waits), <code>snapshots.jsonl</code> (pose, infrared readings, phone-pose gap, grids), and in 16 runs <code>tags.jsonl</code> (AprilTag sightings). Coverage is counted in 0.05 m cells. In the A/B runs three goal rules compete (earlier runs also include an obstacle-avoiding variant and 17 early iterations): <em>nearest</em> drives to the closest unexplored frontier, <em>gain</em> picks the goal with the most new cells per second, and <em>gain+curves</em> drives arcs instead of turning in place. In the public A/B runs (run-027 to run-033), 90 seconds gave nearest 161 cells in its single run, gain 608, 582, 614, and curves 647, 627, 636. The simulator predicted 180, 554, and 602. Hold those numbers. Several topics below are about why they don't match.</p>
+<pre>import pandas as pd
+idx = pd.read_csv("index.csv")          # one row per run
+ab = idx[idx.run_id.between("run-027", "run-033")]  # controlled A/B only
+print(ab.groupby("mode")["covered_cells"].describe())
+odo = pd.read_csv("runs/run-027/odometry.csv")
+odo.plot(x="t_rel_s", y="covered_cells")       # coverage curve of one run</pre>
+<h2>Tier 1: Start here (a weekend each)</h2>
+<h3>1. Replay a run and draw the map</h3>
+<p><strong>Question:</strong> can you reconstruct what the robot saw, second by second, from the logged data alone? <strong>Files:</strong> one run's <code>snapshots.jsonl</code> and <code>odometry.csv</code>. <strong>Method:</strong> plot the trajectory, shade covered cells as they appear, mark goals and bump events; export an animation. <strong>Done looks like:</strong> a 90-second replay video or interactive plot, plus one paragraph on a moment where the robot's choice surprised you and what the log says it knew at that moment.</p>
+<h3>2. Which goal rule explores fastest, and how sure are you?</h3>
+<p><strong>Question:</strong> is curves really better than gain, or is a roughly 6% gap inside the noise? <strong>Files:</strong> <code>index.csv</code>. <strong>Method:</strong> group by mode, report mean, spread, and n every time; bootstrap the gain-vs-curves difference and see how often the sign flips. <strong>Done looks like:</strong> a short report that states a verdict with its uncertainty, not just two averages. Saying "n is too small to tell" with evidence counts as a result.</p>
+<h3>3. Where does coverage saturate?</h3>
+<p><strong>Question:</strong> coverage curves bend over as the floor fills up. At what time does each rule reach half its final coverage, and does the bend follow a simple curve? <strong>Files:</strong> <code>odometry.csv</code> across runs. <strong>Method:</strong> normalize each curve by its final value, average within mode, try fitting an exponential. <strong>Done looks like:</strong> one figure, fitted parameters per mode, and a note on where the fit fails.</p>
+<h2>Tier 2: A few weeks</h2>
+<h3>4. Were the simulator's predictions calibrated?</h3>
+<p><strong>Question:</strong> the frozen 90-second predictions were nearest 180 (154 to 214), gain 554 (498 to 614), curves 602 (482 to 639). Measured A/B means came in about 11% under, 9% over, and 6% over. Is the simulator biased, and does the bias depend on how much the robot turns in place? <strong>Files:</strong> <code>index.csv</code>, <code>meta.json</code> predictions. <strong>Method:</strong> score interval coverage (how often reality lands inside), plot signed error by mode, and estimate turning time from <code>heading_rad</code> in <code>odometry.csv</code> to test that explanation. <strong>Done looks like:</strong> a calibration report a simulation team could act on: bias per mode, one mechanism tested, and a corrected prediction for the next run, written before that run happens.</p>
+<h3>5. Build a failure detector from the logs</h3>
+<p><strong>Question:</strong> runs end by time limit, bump, knocked (turned without its wheels), camera silence, or Bluetooth loss. Can you detect trouble from the stream before the run ends? <strong>Files:</strong> <code>events.jsonl</code>, <code>snapshots.jsonl</code> (infrared, phone-pose gap). <strong>Method:</strong> label the seconds before each failure, try simple thresholds first, then a small classifier; report false alarms per run, not just accuracy. <strong>Done looks like:</strong> a detector with a confusion table and an honest failure analysis of the cases it misses.</p>
+<h3>6. How far does wheel odometry drift from the phone?</h3>
+<p><strong>Question:</strong> the wheels and the phone's ARKit pose disagree by centimetres to tens of centimetres. When does the gap grow: turns, bumps, fast arcs? <strong>Files:</strong> <code>snapshots.jsonl</code> phone-pose gap over time. <strong>Method:</strong> align the two trajectories, plot gap against turning rate and events. <strong>Done looks like:</strong> a drift budget: which motion costs how much error, with numbers.</p>
+<h2>Tier 3: Competition level</h2>
+<h3>7. A small pose-graph from tag sightings</h3>
+<p><strong>Question:</strong> AprilTags are landmarks with known identity. When the robot sees the same tag again, can you correct the whole trajectory? <strong>Files:</strong> <code>tags.jsonl</code> plus odometry. <strong>Method:</strong> build a pose-graph (robot poses and tag positions as unknowns, odometry and tag sightings as constraints) and solve it with least squares. Our offline version shrank landmark scatter from 7.3 cm to 4.8 cm on the long run; can you reproduce or beat that, and can you say whether corrected is actually more accurate without ground truth? <strong>Done looks like:</strong> before/after maps, scatter numbers, and a paragraph on what would prove accuracy, not just consistency.</p>
+<h3>8. Fit the simulator to reality</h3>
+<p><strong>Question:</strong> which simulator parameters (turn speed, drive speed, acceleration, wheel slip) explain the prediction bias in Topic 4? <strong>Files:</strong> all A/B runs; simulator code in the wonder_dash repo. <strong>Method:</strong> search parameter values that make simulated coverage match measured means across all three modes and spreads for gain and curves (nearest has one public A/B run, so its spread is unknown). One parameter set must fit nearest and curves simultaneously; that constraint is the project. <strong>Done looks like:</strong> fitted parameters, residual bias per mode, and a frozen prediction for a future run.</p>
+<h3>9. The cat problem: dynamic obstacles (starts when the video upload lands)</h3>
+<p><strong>Question:</strong> in one video-pilot run a cat crosses the robot's path twice and the robot cannot see it. How should an exploration system detect and react to a moving obstacle it wasn't designed for? <strong>Files:</strong> the dual-view video pilot (link above once uploaded), plus that run's events. <strong>Method:</strong> annotate the cat's position over time from the room camera, compare with the robot's infrared and bump log, and design a detection rule you can test on the other three runs as negative controls. <strong>Done looks like:</strong> an annotated timeline, a detector with measured false-alarm rate, and a discussion of what changes when the obstacle is a person.</p>
+<h2>Rules that make it research, not homework</h2>
+<p>Write your prediction before you run the analysis, and keep it even when it's wrong. Report n with every number. Keep the runs that failed in your dataset and say why. If your result disagrees with ours, that's publishable here: send the analysis and we will link it. Data is CC BY 4.0; cite the dataset and say what you changed.</p>
+</div>
+<div class="lang-zh" data-lang-block="zh" lang="zh-CN" hidden>
+<h1>Dash 探索数据：高中生研究选题包</h1>
+<p class="meta">2026 年 12 月 28 日 · 选题包 · 数据 CC BY 4.0</p>
+<p>Wonder Workshop Dash 是个玩具机器人。我们在它身上绑了手机，在墙上贴了 AprilTag，让它自己探索一块地板，多数场次是 2 米 × 2 米。受控 A/B 场次开跑前，我们先用仿真器冻结一个数值预测：90 秒能覆盖多少格地板。然后它开跑。33 场之后，数据公开了，有意思的问题大多还开着。你不需要机器人，Python 加一个周末就能开始。</p>
+<div class="callout">
+<p><strong>先拿数据。</strong><a href="https://github.com/cnpcshangbo/wonder_dash/tree/main/datasets/dash-exploration">GitHub 上的 Dash 探索数据集</a>（33 场，index.csv，每场含里程计、事件、快照、AprilTag 观测）。机器人软件在 <a href="https://github.com/cnpcshangbo/wonder_dash">wonder_dash</a>，演示和文档在 <a href="https://cnpcshangbo.github.io/wonder_dash/">cnpcshangbo.github.io/wonder_dash</a>。四场双视角视频试点（手机第一视角 + 房间相机，其中一场有猫穿过）已备好，Zenodo / Hugging Face 上传完成后链接补在这里；上面的数值数据集不依赖视频，已经完整可用。</p>
+</div>
+<h2>一场数据里有什么</h2>
+<p>每场文件夹含 <code>meta.json</code>（配置和开跑前写的预测）、<code>summary.json</code>（覆盖格数、路径长度、结束原因）、<code>odometry.csv</code>（位姿和覆盖随时间）、<code>events.jsonl</code>（目标、碰撞、相机等待）、<code>snapshots.jsonl</code>（位姿、红外读数、手机位姿差、栅格），16 场还有 <code>tags.jsonl</code>（AprilTag 观测）。覆盖按 0.05 米格子计数。A/B 场次里三种目标规则同场竞技（更早的场次还有避障版和 17 场早期迭代）：<em>nearest</em> 去最近的未探索前沿，<em>gain</em> 选每秒新格最多的目标，<em>gain+curves</em> 走弧线而不是原地转。公开 A/B 场次（run-027 至 run-033）90 秒结果：nearest 单场 161 格，gain 608、582、614，curves 647、627、636。仿真预测是 180、554、602。记住这组数，下面好几个选题就是问它们为什么对不上。</p>
+<pre>import pandas as pd
+idx = pd.read_csv("index.csv")          # 每行一场
+ab = idx[idx.run_id.between("run-027", "run-033")]  # 只看受控 A/B
+print(ab.groupby("mode")["covered_cells"].describe())
+odo = pd.read_csv("runs/run-027/odometry.csv")
+odo.plot(x="t_rel_s", y="covered_cells")       # 一场的覆盖曲线</pre>
+<h2>入门层：各一个周末</h2>
+<h3>1. 回放一场，画出地图</h3>
+<p><strong>问题：</strong>只靠日志，能不能逐秒重建机器人当时看到了什么？<strong>文件：</strong>一场的 <code>snapshots.jsonl</code> 和 <code>odometry.csv</code>。<strong>方法：</strong>画轨迹，覆盖格随出现上色，标出目标和碰撞事件，导出动画。<strong>完成的样子：</strong>一个 90 秒回放视频或交互图，加一段话：哪个时刻机器人的选择让你意外，日志说它当时知道什么。</p>
+<h3>2. 哪种目标规则探索最快，你有多确定？</h3>
+<p><strong>问题：</strong>curves 真比 gain 好，还是约 6% 的差距在噪声里？<strong>文件：</strong><code>index.csv</code>。<strong>方法：</strong>按 mode 分组，每个数字都带均值、散布和 n；对 gain 与 curves 的差做 bootstrap，看符号翻转多频繁。<strong>完成的样子：</strong>一份带不确定度的结论报告，不只是两个平均数。用证据说“n 太小判不了”也是结果。</p>
+<h3>3. 覆盖在哪里饱和？</h3>
+<p><strong>问题：</strong>地板快填满时覆盖曲线弯下来。每种规则多久达到最终覆盖的一半，弯曲形状服从简单曲线吗？<strong>文件：</strong>各场 <code>odometry.csv</code>。<strong>方法：</strong>每条曲线除以终值归一化，按 mode 平均，试拟合指数曲线。<strong>完成的样子：</strong>一张图、每种规则的拟合参数、一段拟合在哪里失效的说明。</p>
+<h2>进阶层：几周</h2>
+<h3>4. 仿真预测校准吗？</h3>
+<p><strong>问题：</strong>冻结的 90 秒预测是 nearest 180（154 至 214）、gain 554（498 至 614）、curves 602（482 至 639）。公开 A/B 实测均值分别约低 11%、高 9%、高 6%。仿真器有偏吗，偏差和原地转弯多少有关吗？<strong>文件：</strong><code>index.csv</code>、<code>meta.json</code> 里的预测。<strong>方法：</strong>算区间覆盖率（现实落进区间的频率），画各 mode 的带符号误差，用 <code>odometry.csv</code> 的 <code>heading_rad</code> 估转弯时间来检验解释。<strong>完成的样子：</strong>一份仿真团队能照着改的校准报告：各 mode 偏差、一个被检验过的机制、以及给下一场写的修正预测，在那场开跑之前写。</p>
+<h3>5. 从日志做失败检测器</h3>
+<p><strong>问题：</strong>场次以时间到、碰撞、被撞（轮子没转却转了向）、相机断档、蓝牙断开等方式结束。能不能在结束之前从数据流里检测到麻烦？<strong>文件：</strong><code>events.jsonl</code>、<code>snapshots.jsonl</code>（红外、手机位姿差）。<strong>方法：</strong>标注每次失败前几秒，先试简单阈值，再试小分类器；报告每场误报数，不只报告准确率。<strong>完成的样子：</strong>一个带混淆表的检测器，和对漏检案例的诚实分析。</p>
+<h3>6. 轮速里程计和手机差多远？</h3>
+<p><strong>问题：</strong>轮子和手机 ARKit 位姿差几厘米到几十厘米。差距在什么时候长大：转弯、碰撞、快速弧线？<strong>文件：</strong><code>snapshots.jsonl</code> 里的手机位姿差时间序列。<strong>方法：</strong>对齐两条轨迹，画差距对转弯速率和事件的关系。<strong>完成的样子：</strong>一份漂移账本：哪种运动花多少误差，带数字。</p>
+<h2>竞赛层</h2>
+<h3>7. 用 tag 观测建一个小位姿图</h3>
+<p><strong>问题：</strong>AprilTag 是身份已知的地标。机器人再次看到同一个 tag 时，能不能修正整条轨迹？<strong>文件：</strong><code>tags.jsonl</code> 加里程计。<strong>方法：</strong>建位姿图（机器人位姿和 tag 位置为未知数，里程计和 tag 观测为约束），最小二乘求解。我们的离线版在长场把地标散布从 7.3 cm 压到 4.8 cm；你能复现或超过吗？没有真值时，你怎么说修正后真的更准？<strong>完成的样子：</strong>修正前后地图、散布数字、一段“什么证据能证明精度而不只是自洽”。</p>
+<h3>8. 把仿真器拟合到现实</h3>
+<p><strong>问题：</strong>哪些仿真参数（转速、车速、加速度、轮滑）能解释选题 4 的预测偏差？<strong>文件：</strong>全部 A/B 场次；仿真代码在 wonder_dash 仓库。<strong>方法：</strong>搜一组参数，让仿真覆盖同时匹配三种规则的实测均值，以及 gain 和 curves 的散布（nearest 公开 A/B 只有一场，散布未知）。一组参数必须同时拟合 nearest 和 curves，这个约束就是项目本身。<strong>完成的样子：</strong>拟合参数、各 mode 残余偏差、给未来场次的冻结预测。</p>
+<h3>9. 猫的问题：动态障碍物（视频上传后可开题）</h3>
+<p><strong>问题：</strong>视频试点一场里猫两次穿过机器人路径，机器人看不见它。探索系统该怎么检测并应对一个设计时没考虑的移动障碍物？<strong>文件：</strong>双视角视频试点（上传后链接在上），加该场事件日志。<strong>方法：</strong>从房间相机标注猫的位置随时间，对照机器人红外和碰撞日志，设计一条检测规则，在另外三场上当阴性对照测误报。<strong>完成的样子：</strong>标注时间线、带实测误报率的检测器、一段“障碍物换成人会怎样”的讨论。</p>
+<h2>让它成为研究而不是作业的规矩</h2>
+<p>分析之前先写预测，错了也留着。每个数字带 n。失败场次留在数据里并说明原因。你的结果和我们的不一致，同样值得发表：把分析发来，我们链接。数据 CC BY 4.0；引用数据集并说明你改了什么。</p>
+</div>
+</div>
+<script>
+(function(){
+var KEY='bo-lang';
+var TITLES={en:"Dash Exploration Data: A Research Topic Pack for High School Students",zh:'Dash 探索数据：高中生研究选题包'};
+var root=document.getElementById('lang-root');
+var blocks={};
+root.querySelectorAll('[data-lang-block]').forEach(function(el){ blocks[el.getAttribute('data-lang-block')]=el; });
+function setLang(lang,persist){
+root.innerHTML='';
+blocks[lang].hidden=false;
+root.appendChild(blocks[lang]);
+document.title=TITLES[lang]+' - Bo Shang';
+document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+var active=b.getAttribute('data-lang-btn')===lang;
+b.setAttribute('aria-pressed',active?'true':'false');
+b.classList.toggle('active',active);
+});
+if(persist){ try{ localStorage.setItem(KEY,lang);localStorage.setItem('bo-lang-src','click'); }catch(e){} }
+}
+function initial(){
+var q=new URLSearchParams(window.location.search).get('lang');
+if(q==='en'||q==='zh') return q;
+try{ var saved=localStorage.getItem(KEY); if((saved==='en'||saved==='zh')&&localStorage.getItem('bo-lang-src')==='click') return saved; }catch(e){}
+var nav=(navigator.language||'en').toLowerCase();
+return nav.indexOf('zh')===0?'zh':'en';
+}
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+b.addEventListener('click',function(){ setLang(b.getAttribute('data-lang-btn'),true); });
+});
+setLang(initial(),false);
+})();
+</script>
