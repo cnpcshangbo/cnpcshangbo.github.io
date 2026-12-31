@@ -13,7 +13,7 @@ toc: false
 <style>
 h1{font-size:1.9rem;line-height:1.35} h2{margin-top:2.2rem;font-size:1.35rem}
 a{color:#1d4ed8;word-break:break-all} .meta{color:#6b7280}
-figure{margin:1.4rem 0} figure img{width:100%;border-radius:10px;display:block}
+figure{margin:1.4rem 0} figure img,figure video{width:100%;border-radius:10px;display:block}
 figcaption{color:#6b7280;font-size:.85rem;line-height:1.6;margin-top:.45rem;text-align:center}
 .stats{display:flex;gap:10px;margin:1rem 0 .4rem;flex-wrap:wrap}
 .stats div{flex:1;min-width:130px;background:#f7f2e7;border:1px solid #e7dcc4;border-radius:10px;padding:14px 8px;text-align:center}
@@ -43,6 +43,8 @@ pre{background:#111827;color:#e5e7eb;border-radius:10px;padding:14px;overflow-x:
 </div>
 <p>The final error exceeds the 0.20 m xy tolerance because the goal checker reads the AMCL estimate, not ground truth. That gap is the point of measuring against ground truth instead of trusting the stacks own report.</p>
 <figure><img src="/assets/ros2-mobile-robotics-evidence/nav2_sim_figure.png" alt="SLAM Toolbox map with Nav2 trajectory from start to goal in a 2D simulation"><figcaption>Simulation only. SLAM Toolbox map and the Nav2 trajectory (ground truth) around three obstacles.</figcaption></figure>
+<figure><video controls preload="none" playsinline poster="/assets/ros2-mobile-robotics-evidence/nav2_sim_replay_poster.jpg"><source src="/assets/ros2-mobile-robotics-evidence/nav2_sim_replay.mp4" type="video/mp4"></video><figcaption>Video: simulation replay at 2x, animated from the logged ground-truth trajectory on the SLAM Toolbox map. Not a hardware recording.</figcaption></figure>
+
 
 <h2>2. FAST-LIO2 on a public LiDAR log (replay)</h2>
 <p>The official FAST-LIO2 (HKU-MARS, ROS 2 branch) built in Docker and replayed on the Kimera-Multi <code>10_14_acl_jackal</code> sequence: a Clearpath Jackal with a Velodyne VLP-16 and IMU on the MIT campus, 1,159.5 s, 11,496 scans. I did not collect this data and did not write FAST-LIO2; this is a reproduction run. Two build patches were needed (C++17 for Jazzy rclcpp, deeper subscription queues); the algorithm is unchanged. Flow-controlled replay delivered 11,496/11,496 scans with no drops.</p>
@@ -53,9 +55,13 @@ pre{background:#111827;color:#e5e7eb;border-radius:10px;padding:14px;overflow-x:
 </div>
 <p>The weak point is visible in the figure: height drifts to +35.4 m mid-run and ends +10.1 m up. Upstream FAST-LIO2 has no loop closure, and a VLP-16 gives sparse vertical geometry. The horizontal map stays coherent, with sharp building outlines. Showing the drift is part of the result.</p>
 <figure><img src="/assets/ros2-mobile-robotics-evidence/fastlio2_acl_jackal.png" alt="FAST-LIO2 map and trajectory on Kimera-Multi Jackal sequence, with height drift panel"><figcaption>Replay of public data (MIT-SPARK Kimera-Multi, MIT license). Left: map and trajectory. Right: height drift, shown rather than hidden.</figcaption></figure>
+<figure><video controls preload="none" playsinline poster="/assets/ros2-mobile-robotics-evidence/fastlio2_replay_poster.jpg"><source src="/assets/ros2-mobile-robotics-evidence/fastlio2_replay.mp4" type="video/mp4"></video><figcaption>Video: logged-result animation of the FAST-LIO2 replay, sped up. Map points appear as the trajectory reaches them; the right panel tracks height drift to +35.4 m.</figcaption></figure>
+
 
 <h2>3. Behavior-tree recovery (simulation)</h2>
 <p>The upstream Nav2 <code>navigate_to_pose_w_replanning_and_recovery</code> tree (one change: Wait 5 s → 3 s) ran in both navigation runs above. For the recovery check, the goal was placed inside an obstacle with planner tolerance tightened to 0.05 m. The planner failed 14 times; the tree executed clear-costmaps → spin → wait → backup → spin, 15 recoveries in total, and the goal aborted after 15.41 s instead of hanging. A robot that cannot reach a goal should say so in bounded time.</p>
+<figure><video controls preload="none" playsinline poster="/assets/ros2-mobile-robotics-evidence/nav2_bt_recovery_replay_poster.jpg"><source src="/assets/ros2-mobile-robotics-evidence/nav2_bt_recovery_replay.mp4" type="video/mp4"></video><figcaption>Video: simulation replay at 1x from the logged trajectory. Spin and backup phases are labeled from the behavior_server log; the goal sits inside an obstacle.</figcaption></figure>
+
 
 <h2>4. C++ rclcpp obstacle monitor (tested)</h2>
 <p><code>obstacle_alert_monitor</code> is a C++ rclcpp node: it takes a LaserScan, computes the minimum range in a ±35° forward sector, and publishes <code>/obstacle_alert</code> and <code>/obstacle_min_range</code>. It builds clean with colcon in the same Jazzy container. Five gtest cases pass; the first run caught a real sector-edge floating-point bug, fixed with an epsilon. A smoke test drove the input clear → 0.35 m obstacle → clear and produced ALERT then CLEAR on the topic and in the node log.</p>
@@ -79,6 +85,8 @@ colcon test  --packages-select obstacle_alert_monitor
 </div>
 <p>终点误差超过 0.20 m 的 xy 容差，因为 goal checker 读的是 AMCL 估计而非真值。用真值量、而不是信栈自己的报告，差距就在这里。</p>
 <figure><img src="/assets/ros2-mobile-robotics-evidence/nav2_sim_figure.png" alt="SLAM Toolbox 地图与 Nav2 轨迹，2D 仿真"><figcaption>仅仿真。SLAM Toolbox 地图与 Nav2 轨迹（真值）绕过三个障碍。</figcaption></figure>
+<figure><video controls preload="none" playsinline poster="/assets/ros2-mobile-robotics-evidence/nav2_sim_replay_poster.jpg"><source src="/assets/ros2-mobile-robotics-evidence/nav2_sim_replay.mp4" type="video/mp4"></video><figcaption>视频：仿真回放，2 倍速，由日志中的真值轨迹在 SLAM Toolbox 地图上动画呈现。不是真机录像。</figcaption></figure>
+
 <h2>2. FAST-LIO2 公开 LiDAR 日志回放</h2>
 <p>官方 FAST-LIO2（HKU-MARS，ROS 2 分支）在 Docker 中构建，回放 Kimera-Multi 的 <code>10_14_acl_jackal</code> 序列：Clearpath Jackal 加 Velodyne VLP-16 与 IMU，MIT 校园，1,159.5 秒，11,496 帧。数据不是我采的，FAST-LIO2 也不是我写的，这是复现运行。需要两个构建补丁（Jazzy rclcpp 的 C++17、加深订阅队列），算法未改。流控回放 11,496/11,496 帧全送达，无丢帧。</p>
 <div class="stats">
@@ -88,8 +96,12 @@ colcon test  --packages-select obstacle_alert_monitor
 </div>
 <p>弱点在图里看得见：高度中途漂到 +35.4 m，结束时 +10.1 m。上游 FAST-LIO2 没有回环，VLP-16 垂直几何稀疏。水平地图保持连贯，建筑轮廓清晰。把漂移画出来是结果的一部分。</p>
 <figure><img src="/assets/ros2-mobile-robotics-evidence/fastlio2_acl_jackal.png" alt="FAST-LIO2 在 Kimera-Multi Jackal 序列上的地图与轨迹，含高度漂移面板"><figcaption>公开数据回放（MIT-SPARK Kimera-Multi，MIT 许可）。左：地图与轨迹。右：高度漂移，不藏。</figcaption></figure>
+<figure><video controls preload="none" playsinline poster="/assets/ros2-mobile-robotics-evidence/fastlio2_replay_poster.jpg"><source src="/assets/ros2-mobile-robotics-evidence/fastlio2_replay.mp4" type="video/mp4"></video><figcaption>视频：FAST-LIO2 回放结果的日志动画，加速播放。地图点随轨迹到达而出现，右面板跟踪高度漂移到 +35.4 m。</figcaption></figure>
+
 <h2>3. 行为树恢复（仿真）</h2>
 <p>上游 Nav2 的 <code>navigate_to_pose_w_replanning_and_recovery</code> 树（一处改动：Wait 5 s → 3 s）在上面两次导航中都加载运行。恢复检查把目标放进障碍内部，规划容差收紧到 0.05 m。规划失败 14 次，行为树执行 clear-costmaps → spin → wait → backup → spin，共 15 次恢复，目标在 15.41 s 后 abort，而不是挂死。到不了的目标，机器人应在有界时间内说出来。</p>
+<figure><video controls preload="none" playsinline poster="/assets/ros2-mobile-robotics-evidence/nav2_bt_recovery_replay_poster.jpg"><source src="/assets/ros2-mobile-robotics-evidence/nav2_bt_recovery_replay.mp4" type="video/mp4"></video><figcaption>视频：仿真回放，1 倍速，来自日志轨迹。spin 与 backup 阶段按 behavior_server 日志标注，目标在障碍内部。</figcaption></figure>
+
 <h2>4. C++ rclcpp 障碍监测节点（已测试）</h2>
 <p><code>obstacle_alert_monitor</code> 是 C++ rclcpp 节点：读 LaserScan，算 ±35° 前向扇区最小距离，发布 <code>/obstacle_alert</code> 与 <code>/obstacle_min_range</code>。在同一 Jazzy 容器里 colcon 干净构建，5 个 gtest 全过；第一跑抓到一个真实的扇区边缘浮点 bug，加 epsilon 修好。冒烟测试输入 clear → 0.35 m 障碍 → clear，话题与节点日志都给出 ALERT 然后 CLEAR。</p>
 <pre>colcon build --packages-select obstacle_alert_monitor
