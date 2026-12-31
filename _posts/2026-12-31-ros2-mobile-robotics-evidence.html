@@ -1,0 +1,134 @@
+---
+title: "ROS 2 Mobile Robotics: Four Runnable Checks"
+date: 2026-12-31
+permalink: /posts/2026/12/ros2-mobile-robotics-evidence/
+excerpt: "Nav2 with SLAM Toolbox, AMCL and EKF in simulation; FAST-LIO2 replayed on a public Velodyne log; a Nav2 behavior-tree recovery run; and a tested C++ rclcpp obstacle monitor. Simulation and replay are labeled as such."
+tags:
+  - robotics
+  - ROS 2
+  - Nav2
+  - SLAM
+toc: false
+---
+<style>
+h1{font-size:1.9rem;line-height:1.35} h2{margin-top:2.2rem;font-size:1.35rem}
+a{color:#1d4ed8;word-break:break-all} .meta{color:#6b7280}
+figure{margin:1.4rem 0} figure img{width:100%;border-radius:10px;display:block}
+figcaption{color:#6b7280;font-size:.85rem;line-height:1.6;margin-top:.45rem;text-align:center}
+.stats{display:flex;gap:10px;margin:1rem 0 .4rem;flex-wrap:wrap}
+.stats div{flex:1;min-width:130px;background:#f7f2e7;border:1px solid #e7dcc4;border-radius:10px;padding:14px 8px;text-align:center}
+.stats b{display:block;font-size:1.6rem;color:#9c2b2e;line-height:1.1}
+.stats span{font-size:.78rem;color:#6d6353;line-height:1.55;display:block;margin-top:6px}
+pre{background:#111827;color:#e5e7eb;border-radius:10px;padding:14px;overflow-x:auto;font-size:.82rem;line-height:1.55}
+.lang-switch{display:flex;justify-content:flex-end;gap:.4rem;margin:0 0 .6rem}
+.lang-switch button{padding:.2rem .7rem;border:1px solid #9ca3af;border-radius:999px;background:transparent;cursor:pointer;font-size:.82rem;color:inherit}
+.lang-switch button.active{background:#222;color:#fff;border-color:#222}
+</style>
+<div class="lang-switch" role="group" aria-label="Language">
+<button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button>
+<button type="button" data-lang-btn="zh" lang="zh-CN" aria-pressed="false">中文</button>
+</div>
+<div id="lang-root">
+<div class="lang-en" data-lang-block="en" lang="en">
+<h1>ROS 2 Mobile Robotics: Four Runnable Checks</h1>
+<p class="meta">December 31, 2026 · Bo Shang</p>
+<p>Four small systems, each run end to end on December 31, 2026, with the numbers taken from the run logs. Two are simulation, one is a replay of public data, and one is a unit-tested C++ node. Nothing here is a hardware claim. The hardware side of my ROS 2 work is the <a href="https://github.com/cnpcshangbo/wonder_dash">wonder_dash</a> driver stack, merged into the official ROS 2 Rolling, Jazzy, and Lyrical indexes.</p>
+
+<h2>1. Nav2 + SLAM Toolbox + AMCL + EKF (simulation)</h2>
+<p>A custom 2D kinematic simulator (differential drive, raycast lidar, noisy odometry and IMU) fed the real ROS 2 Jazzy stack in Docker: Nav2 1.3.14, SLAM Toolbox 2.8.5, robot_localization EKF 3.8.4. First a scripted perimeter tour built the map with SLAM Toolbox (195×196 cells at 0.05 m). Then a fresh stack (map server, AMCL, MPPI controller, NavFn planner, behavior server, BT navigator, EKF, all lifecycle-active) drove from (−3.5, −3.5) to (3.5, 3.5).</p>
+<div class="stats">
+<div><b>23.45 s</b><span>goal time, status SUCCEEDED<br>repeat run 23.35 s</span></div>
+<div><b>10.06 m</b><span>path length<br>straight line 9.90 m</span></div>
+<div><b>0.25 m</b><span>final ground-truth error<br>repeat 0.23 m, 0 recoveries</span></div>
+</div>
+<p>The final error exceeds the 0.20 m xy tolerance because the goal checker reads the AMCL estimate, not ground truth. That gap is the point of measuring against ground truth instead of trusting the stacks own report.</p>
+<figure><img src="/assets/ros2-mobile-robotics-evidence/nav2_sim_figure.png" alt="SLAM Toolbox map with Nav2 trajectory from start to goal in a 2D simulation"><figcaption>Simulation only. SLAM Toolbox map and the Nav2 trajectory (ground truth) around three obstacles.</figcaption></figure>
+
+<h2>2. FAST-LIO2 on a public LiDAR log (replay)</h2>
+<p>The official FAST-LIO2 (HKU-MARS, ROS 2 branch) built in Docker and replayed on the Kimera-Multi <code>10_14_acl_jackal</code> sequence: a Clearpath Jackal with a Velodyne VLP-16 and IMU on the MIT campus, 1,159.5 s, 11,496 scans. I did not collect this data and did not write FAST-LIO2; this is a reproduction run. Two build patches were needed (C++17 for Jazzy rclcpp, deeper subscription queues); the algorithm is unchanged. Flow-controlled replay delivered 11,496/11,496 scans with no drops.</p>
+<div class="stats">
+<div><b>1,240 m</b><span>trajectory length<br>11,493 poses</span></div>
+<div><b>4.68×</b><span>replay speed vs real time<br>247.8 s wall</span></div>
+<div><b>1.17 m</b><span>end-vs-start horizontal offset<br>not a ground-truth ATE</span></div>
+</div>
+<p>The weak point is visible in the figure: height drifts to +35.4 m mid-run and ends +10.1 m up. Upstream FAST-LIO2 has no loop closure, and a VLP-16 gives sparse vertical geometry. The horizontal map stays coherent, with sharp building outlines. Showing the drift is part of the result.</p>
+<figure><img src="/assets/ros2-mobile-robotics-evidence/fastlio2_acl_jackal.png" alt="FAST-LIO2 map and trajectory on Kimera-Multi Jackal sequence, with height drift panel"><figcaption>Replay of public data (MIT-SPARK Kimera-Multi, MIT license). Left: map and trajectory. Right: height drift, shown rather than hidden.</figcaption></figure>
+
+<h2>3. Behavior-tree recovery (simulation)</h2>
+<p>The upstream Nav2 <code>navigate_to_pose_w_replanning_and_recovery</code> tree (one change: Wait 5 s → 3 s) ran in both navigation runs above. For the recovery check, the goal was placed inside an obstacle with planner tolerance tightened to 0.05 m. The planner failed 14 times; the tree executed clear-costmaps → spin → wait → backup → spin, 15 recoveries in total, and the goal aborted after 15.41 s instead of hanging. A robot that cannot reach a goal should say so in bounded time.</p>
+
+<h2>4. C++ rclcpp obstacle monitor (tested)</h2>
+<p><code>obstacle_alert_monitor</code> is a C++ rclcpp node: it takes a LaserScan, computes the minimum range in a ±35° forward sector, and publishes <code>/obstacle_alert</code> and <code>/obstacle_min_range</code>. It builds clean with colcon in the same Jazzy container. Five gtest cases pass; the first run caught a real sector-edge floating-point bug, fixed with an epsilon. A smoke test drove the input clear → 0.35 m obstacle → clear and produced ALERT then CLEAR on the topic and in the node log.</p>
+<pre>colcon build --packages-select obstacle_alert_monitor
+colcon test  --packages-select obstacle_alert_monitor
+# 5/5 gtest passed; smoke: clear -&gt; ALERT (0.35 m) -&gt; CLEAR</pre>
+
+<h2>What this does and does not show</h2>
+<p>It shows the mobile-robotics software stack running end to end: mapping, localization, planning, control, recovery, and a tested C++ node, plus a LiDAR-inertial odometry replay at campus scale. It does not show fleet management, manipulation, or production AMR deployment. Those are different claims, and I am not making them.</p>
+</div>
+<div class="lang-zh" data-lang-block="zh" lang="zh-CN" hidden>
+<h1>ROS 2 移动机器人：四个可运行的检查</h1>
+<p class="meta">2026 年 12 月 31 日 · Bo Shang</p>
+<p>四个小系统，2026 年 12 月 31 日逐个跑通，数字取自运行日志。两个是仿真，一个是公开数据回放，一个是带单元测试的 C++ 节点。这里没有真机结论。真机侧的 ROS 2 工作是 <a href="https://github.com/cnpcshangbo/wonder_dash">wonder_dash</a> 驱动栈，已合并进 ROS 2 Rolling、Jazzy、Lyrical 官方索引。</p>
+<h2>1. Nav2 + SLAM Toolbox + AMCL + EKF（仿真）</h2>
+<p>自写 2D 运动学仿真（差速驱动、射线投射激光、带噪里程计与 IMU）喂给 Docker 里的真实 ROS 2 Jazzy 栈：Nav2 1.3.14、SLAM Toolbox 2.8.5、robot_localization EKF 3.8.4。先用脚本巡边建图（195×196 格，0.05 m），再起一套新栈，map server、AMCL、MPPI 控制器、NavFn 规划器、behavior server、BT navigator、EKF，全部 lifecycle active，从 (−3.5, −3.5) 开到 (3.5, 3.5)。</p>
+<div class="stats">
+<div><b>23.45 s</b><span>到达时间，SUCCEEDED<br>复跑 23.35 s</span></div>
+<div><b>10.06 m</b><span>路径长度<br>直线 9.90 m</span></div>
+<div><b>0.25 m</b><span>终点真值误差<br>复跑 0.23 m，0 次恢复</span></div>
+</div>
+<p>终点误差超过 0.20 m 的 xy 容差，因为 goal checker 读的是 AMCL 估计而非真值。用真值量、而不是信栈自己的报告，差距就在这里。</p>
+<figure><img src="/assets/ros2-mobile-robotics-evidence/nav2_sim_figure.png" alt="SLAM Toolbox 地图与 Nav2 轨迹，2D 仿真"><figcaption>仅仿真。SLAM Toolbox 地图与 Nav2 轨迹（真值）绕过三个障碍。</figcaption></figure>
+<h2>2. FAST-LIO2 公开 LiDAR 日志回放</h2>
+<p>官方 FAST-LIO2（HKU-MARS，ROS 2 分支）在 Docker 中构建，回放 Kimera-Multi 的 <code>10_14_acl_jackal</code> 序列：Clearpath Jackal 加 Velodyne VLP-16 与 IMU，MIT 校园，1,159.5 秒，11,496 帧。数据不是我采的，FAST-LIO2 也不是我写的，这是复现运行。需要两个构建补丁（Jazzy rclcpp 的 C++17、加深订阅队列），算法未改。流控回放 11,496/11,496 帧全送达，无丢帧。</p>
+<div class="stats">
+<div><b>1,240 m</b><span>轨迹长度<br>11,493 个位姿</span></div>
+<div><b>4.68×</b><span>回放速度<br>墙钟 247.8 s</span></div>
+<div><b>1.17 m</b><span>终点对起点水平偏移<br>不是真值 ATE</span></div>
+</div>
+<p>弱点在图里看得见：高度中途漂到 +35.4 m，结束时 +10.1 m。上游 FAST-LIO2 没有回环，VLP-16 垂直几何稀疏。水平地图保持连贯，建筑轮廓清晰。把漂移画出来是结果的一部分。</p>
+<figure><img src="/assets/ros2-mobile-robotics-evidence/fastlio2_acl_jackal.png" alt="FAST-LIO2 在 Kimera-Multi Jackal 序列上的地图与轨迹，含高度漂移面板"><figcaption>公开数据回放（MIT-SPARK Kimera-Multi，MIT 许可）。左：地图与轨迹。右：高度漂移，不藏。</figcaption></figure>
+<h2>3. 行为树恢复（仿真）</h2>
+<p>上游 Nav2 的 <code>navigate_to_pose_w_replanning_and_recovery</code> 树（一处改动：Wait 5 s → 3 s）在上面两次导航中都加载运行。恢复检查把目标放进障碍内部，规划容差收紧到 0.05 m。规划失败 14 次，行为树执行 clear-costmaps → spin → wait → backup → spin，共 15 次恢复，目标在 15.41 s 后 abort，而不是挂死。到不了的目标，机器人应在有界时间内说出来。</p>
+<h2>4. C++ rclcpp 障碍监测节点（已测试）</h2>
+<p><code>obstacle_alert_monitor</code> 是 C++ rclcpp 节点：读 LaserScan，算 ±35° 前向扇区最小距离，发布 <code>/obstacle_alert</code> 与 <code>/obstacle_min_range</code>。在同一 Jazzy 容器里 colcon 干净构建，5 个 gtest 全过；第一跑抓到一个真实的扇区边缘浮点 bug，加 epsilon 修好。冒烟测试输入 clear → 0.35 m 障碍 → clear，话题与节点日志都给出 ALERT 然后 CLEAR。</p>
+<pre>colcon build --packages-select obstacle_alert_monitor
+colcon test  --packages-select obstacle_alert_monitor
+# 5/5 gtest passed; smoke: clear -&gt; ALERT (0.35 m) -&gt; CLEAR</pre>
+<h2>这证明什么、不证明什么</h2>
+<p>证明移动机器人软件栈端到端跑通，建图、定位、规划、控制、恢复、带测试的 C++ 节点，外加校园尺度的 LiDAR-惯性里程计回放。不证明车队管理、机械臂操作或量产 AMR 部署。那是另外的结论，我不下。</p>
+</div>
+</div>
+<script>
+(function(){
+var KEY='bo-lang';
+var TITLES={en:"ROS 2 Mobile Robotics: Four Runnable Checks",zh:'ROS 2 移动机器人：四个可运行的检查'};
+var root=document.getElementById('lang-root');
+var blocks={};
+root.querySelectorAll('[data-lang-block]').forEach(function(el){ blocks[el.getAttribute('data-lang-block')]=el; });
+function setLang(lang,persist){
+root.innerHTML='';
+blocks[lang].hidden=false;
+root.appendChild(blocks[lang]);
+document.title=TITLES[lang]+' - Bo Shang';
+document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+var active=b.getAttribute('data-lang-btn')===lang;
+b.setAttribute('aria-pressed',active?'true':'false');
+b.classList.toggle('active',active);
+});
+if(persist){ try{ localStorage.setItem(KEY,lang);localStorage.setItem('bo-lang-src','click'); }catch(e){} }
+}
+function initial(){
+var q=new URLSearchParams(window.location.search).get('lang');
+if(q==='en'||q==='zh') return q;
+try{ var saved=localStorage.getItem(KEY); if((saved==='en'||saved==='zh')&&localStorage.getItem('bo-lang-src')==='click') return saved; }catch(e){}
+var nav=(navigator.language||'en').toLowerCase();
+return nav.indexOf('zh')===0?'zh':'en';
+}
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+b.addEventListener('click',function(){ setLang(b.getAttribute('data-lang-btn'),true); });
+});
+setLang(initial(),false);
+})();
+</script>
