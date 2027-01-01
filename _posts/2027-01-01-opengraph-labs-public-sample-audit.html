@@ -1,0 +1,132 @@
+---
+title: "Auditing OpenGraph Labs' Public Tactile Sample: Homepage Stream Rates vs. a Six-Month-Old Sample"
+date: 2027-01-01
+permalink: /posts/2027/01/opengraph-labs-public-sample-audit/
+excerpt: "OpenGraph Labs sells synchronized ego video, tactile, and IMU data for robot learning. I audited the aligned table of its public Hugging Face sample in full (72 episodes, 138,629 frames), plus the raw streams of three episodes. The claimed counts and duration reproduce exactly, and the raw layer is public under CC-BY-4.0. The sample matches its own data card. What it does not match is the homepage, which shows vision 60 fps, tactile 1 kHz, and IMU 400 Hz on a sub-millisecond shared clock; the sample measures 30 fps, about 90 Hz tactile, 100 Hz head IMU, and no audio, and the delivery carries no explicit spec version tying it to a hardware generation. The tactile and wrist-IMU raw files are not sorted by capture timestamp, and a quarter of annotation segments are single-frame fragments from one-frame boundary jitter."
+tags:
+  - robot learning
+  - data quality
+  - embodied AI
+  - tactile sensing
+toc: false
+---
+<style>
+h1{font-size:1.9rem;line-height:1.35} h2{margin-top:2.2rem;font-size:1.35rem} h3{margin-top:1.6rem}
+a{color:#1d4ed8} .meta{color:#6b7280} .callout{background:#f3f4f6;border-left:4px solid #2563eb;padding:12px 16px;margin:18px 0}
+figure{margin:18px 0} figcaption{font-size:.88rem;color:#6b7280;margin-top:6px}
+.tbl-wrap{overflow-x:auto;margin:14px 0} table{border-collapse:collapse;width:100%;min-width:680px;font-size:.92rem} th,td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+.lang-switch{display:flex;justify-content:flex-end;gap:.4rem;margin:0 0 .6rem}
+.lang-switch button{padding:.2rem .7rem;border:1px solid #9ca3af;border-radius:999px;background:transparent;cursor:pointer;font-size:.82rem;color:inherit}
+.lang-switch button.active{background:#222;color:#fff;border-color:#222}
+</style>
+<div class="lang-switch" role="group" aria-label="Language">
+<button type="button" data-lang-btn="en" aria-pressed="true" class="active">English</button>
+<button type="button" data-lang-btn="zh" lang="zh-CN" aria-pressed="false">中文</button>
+</div>
+<div id="lang-root">
+<div class="lang-en" data-lang-block="en" lang="en">
+<h1>Auditing OpenGraph Labs' Public Tactile Sample: Homepage Stream Rates vs. a Six-Month-Old Sample</h1>
+<p class="meta">January 1, 2027 · Research note</p>
+<p>OpenGraph Labs is an early physical-AI data company in San Francisco, founded in November 2025; <a href="https://www.prnewswire.com/news-releases/naver-d2sf-invests-in-opengraph-labs-a-physical-ai-data-startup-302976181.html">NAVER D2SF announced an investment on December 29, 2026</a>, amount undisclosed. The product is data: collectors wear the OGLO tactile glove and a first-person camera while doing everyday manipulation. The company synchronizes the video, tactile, and IMU streams, labels them, and delivers the result. This note audits the public sample itself and compares its measured rates with the stream rates shown on the company's homepage.</p>
+<h2>What I downloaded</h2>
+<p>The sample is the <a href="https://huggingface.co/datasets/OpenGraphLabs-Research/ego-tactile-manipulation">ego-tactile-manipulation dataset on Hugging Face</a>, CC-BY-4.0, released June 28, 2026. I downloaded the aligned table in full: 72 episodes and 138,629 frames. For the raw streams (raw tactile and raw IMU under the extra directory) I took episodes 0, 36, and 71 — 15 files in total. The data card describes a clean 1.28-hour sample from their pipeline, LeRobot v3.0 format, 160 tactile channels, aligned at 30 Hz with 90 Hz raw.</p>
+<p>First, what checks out. The counts reproduce exactly: 72 episodes and 138,629 frames, 1.28 hours. The per-episode frame counts and durations in the manifest match too. All 463 task labels are referenced. The aligned table has no NaN values and no dead channels, and frame_index is continuous within every episode. Five of the six annotation fields are populated on every frame; the sixth, l0_action, is an empty string on 19.5% of frames. Publishing the raw layer, under a license that permits commercial use, is uncommon among the early data companies I track. Most of the findings below are checkable precisely because the data is public.</p>
+<h2>Homepage stream rates run 2 to 11 times the sample's</h2>
+<p>The <a href="https://www.opengraphlabs.com/">homepage</a> shows a stream timeline under the heading "Synchronize any hardware, any sensors": vision 60 fps and audio 48 kHz; tactile 1 kHz and IMU 400 Hz; every stream locked to a shared clock at sub-millisecond precision. Those figures sit in a graphic about synchronizing arbitrary hardware; the OGLO glove page itself states no sampling rate. The public sample measures differently: video at 30 fps; raw tactile about 88–91 Hz on the left hand and about 88 Hz on the right, with the manifest's full row counts in the same range; head IMU at 100 Hz; wrist IMU at about 88–91 Hz, with timestamps nearly identical to the same hand's tactile stream (96–98% matching row for row). There is no audio stream in the sample. The sample does match its own data card, which states 30 fps video and 90 Hz raw tactile.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Stream</th><th>Homepage timeline (checked Jan 1, 2027)</th><th>Public sample (recorded Jun 25–26, 2026)</th></tr>
+<tr><td>Vision</td><td>60 fps</td><td>30 fps</td></tr>
+<tr><td>Audio</td><td>48 kHz</td><td>no audio stream</td></tr>
+<tr><td>Tactile</td><td>1 kHz</td><td>raw about 88–91 Hz</td></tr>
+<tr><td>IMU</td><td>400 Hz</td><td>head 100 Hz, wrist about 88–91 Hz</td></tr>
+<tr><td>Synchronization</td><td>sub-millisecond shared clock</td><td>aligned timestamps are synthetic (frame_index / 30); capture timestamps not retained</td></tr>
+</table></div>
+<p>The sample was recorded on June 25–26, 2026, per the manifest dates; the camera intrinsics file shows an iPhone, with the calibration method recorded as fov_estimate. The homepage rates may reflect later hardware, or other hardware the sync stack can ingest. The buyer-side gap is narrower and concrete. The data card states the video and tactile rates, and the intrinsics name the phone model. But I found no glove hardware or spec version, no stated IMU rate, and no synchronization tolerance, so the synchronization claim can't be accepted against a stated target. Putting a spec version and the measured rates into every delivery's manifest is cheap, and it turns a claim into an acceptance criterion.</p>
+<h2>The tactile and wrist-IMU raw files are not sorted by timestamp</h2>
+<p>Of the three sampled episodes, the head IMU is the cleanest: median interval 9.99 ms, maximum under 10 ms. The tactile and wrist-IMU raw files are not sorted by capture_ns, and the row order contains backward steps. The left hand's raw tactile file has 17 backward steps in episode 0 and 5 in episode 36. Episode 71 has 417, equal to about 4.3% of rows (right tactile: 16, 9, 413). The left wrist IMU has more — 205 and 92 in the first two episodes, 456 in episode 71, about 4.7% of rows. After sorting by timestamp, episodes 0 and 36 have maximum intervals under 19 ms and look healthy; episode 71 still has roughly a thousand intervals over 20 ms per hand, a maximum of 85 ms, and many burst intervals under 5 ms. Episode 71's raw timing is clearly worse than the other two; the public files do not show why, and the cause could be collection conditions or transfer batching.</p>
+<p>Downstream code that assumes row order is time order will compute resampling and cross-modal alignment wrong on episodes like this, silently, with no error raised. The aligned table's timestamp is a synthetic value, frame_index divided by 30, and retains no capture time. The Rerun files carry per-frame relative times, and in episode 36 nonzero aligned tactile frames can be matched back to raw rows, so relative timing is partly recoverable. I found no shared time origin for video and tactile, so I could not determine their absolute offset. The raw streams' start and end offsets relative to each other sit within ±8 ms. If the sub-millisecond synchronization claim holds, keeping each frame's capture timestamp would let buyers verify it themselves.</p>
+<h2>Annotation boundaries jitter by one frame</h2>
+<p>Segmenting jointly on the six annotation fields gives 3,173 segments across the sample, median length 22 frames. Of those, 820 segments are a single frame, 25.8%. The examples show why: in most cases the l1 sub-action and hand fields switch first, and anchor and/or grasp_type follow one frame later, leaving a one-frame fragment in between. The fields' boundaries do not land on the same frame; there is jitter at the 33 ms level. Training on this data, the boundary frames carry systematic label noise. The fix is easy (unify the switch frame, smooth, or drop boundary frames), but the data provider should write this into the data card instead of leaving every buyer to discover it.</p>
+<p>Two more definitional issues. The l0_action field is an empty string on 19.5% of frames, coinciding frame-for-frame with hand equal to none, yet l1 still carries a value on those frames; the hierarchy isn't explained. And the language labels carry many near-synonym variants: among the 463 tasks, "spray water on the green plant" alone appears in several phrasings. A vocabulary that hasn't converged is noise the model has to learn.</p>
+<h2>The tactile signal itself</h2>
+<p>Contact labels and force signals largely agree. Frames labeled active with all-zero tactile number 209 on the left hand (0.3% of active frames) and 1,481 on the right (1.6%). Among frames labeled hand none, about 14–15% per hand still carry a small tactile residue, with a median sum far below active frames. The threshold definition isn't public, so buyers are left guessing at these boundaries.</p>
+<p>One item worth the company's own check is the left little finger. Five of its 16 channels never exceed 87 over the whole sample, and its median channel peak is about 592, against about 1,549 for the right little finger, whose weakest channel peaks at 357. The weakness is most extreme in those five channels, but the finger as a whole also peaks lower than the right one. That is consistent with a gain or threshold mismatch; the public data alone can't pin down the cause. Frozen frames aren't a concern: adjacent identical frames are overwhelmingly all-zero no-contact frames, and nonzero frozen frames number 184 on the left and 19 on the right.</p>
+<p>Finally, field coverage. The aligned table has no hand pose and no robot action or proprioception fields; it has no egomotion either, though the data card's company description mentions metric egomotion, with no corresponding field in the sample. A buyer training a VLA has to supply the robot action labels. That is normal for ego data, and the delivery boundary belongs in the data card in plain terms.</p>
+<h2>A balanced view</h2>
+<p>The raw streams and episode manifest are present, along with camera intrinsics and tactile highlights, and the license permits commercial use. The sample comes from two days of collection in June 2026; the company said in December that it has established more than 50 collection sites. The sample does not represent the current production line, and my conclusions cover this public sample.</p>
+<p>If I were to suggest improvements to this pipeline, ranked by value for money: ship every delivery with a spec version and measured sampling rates. Sort raw streams by timestamp before export, with per-episode interval statistics attached, and retain capture timestamps in the aligned table so synchronization can be accepted against a number. Unify annotation switch frames; converge the label vocabulary; check the left little finger's gain. State the field boundary in the data card. These are data-engineering basics, and they are what a buyer doing diligence will check first.</p>
+<h2>Methods and limitations</h2>
+<p>The aligned table was audited in full, 72 episodes and 138,629 frames; raw streams were sampled at episodes 0, 36, and 71. The recomputation code and original files are kept on the author's machine, and anyone who downloads the same dataset can recompute independently by the method described. I didn't review the video frame by frame, and the other 69 episodes' raw streams went unchecked, so how widespread episode 71's timing problem is remains unknown. The homepage rates are the version checked on January 1, 2027. The collection-site figure is the company's own statement.</p>
+<h2>Company response</h2>
+<p>(OpenGraph Labs will be contacted after publication and invited to respond; the response will be appended verbatim in this section.)</p>
+</div>
+<div class="lang-zh" data-lang-block="zh" lang="zh-CN" hidden>
+<h1>OpenGraph Labs 公开触觉样本审计：官网流速率与半年前的样本</h1>
+<p class="meta">2027 年 1 月 1 日 · 研究笔记</p>
+<p>OpenGraph Labs 是旧金山一家做 physical AI 数据的早期公司，2025 年 11 月成立，2026 年 12 月 29 日 <a href="https://www.prnewswire.com/news-releases/naver-d2sf-invests-in-opengraph-labs-a-physical-ai-data-startup-302976181.html">NAVER D2SF 宣布投资</a>（金额未披露）。它的产品是数据：采集者戴 OGLO 触觉手套和第一人称相机做日常操作，公司把视频、触觉和 IMU 同步、切分、标注后交付。这篇笔记审计它公开的那份样本数据，并把实测速率与公司官网展示的流速率对照。</p>
+<h2>我下载了什么</h2>
+<p>样本是 <a href="https://huggingface.co/datasets/OpenGraphLabs-Research/ego-tactile-manipulation">Hugging Face 上的 ego-tactile-manipulation 数据集</a>，CC-BY-4.0，2026 年 6 月 28 日发布。对齐表我全量下载了：72 个 episode、138,629 帧。原始流（extra 目录下的 raw tactile 和 raw IMU）我抽了首、中、尾三个 episode（0、36、71）共 15 个文件。数据卡说这是他们 pipeline 的一份 1.28 小时干净样本，LeRobot v3.0 格式，触觉 160 通道，30Hz 对齐加 90Hz 原始。</p>
+<p>先说对得上的部分。72 集、138,629 帧、1.28 小时，逐项复算精确重现，manifest 里的帧数和时长也对得上。463 个 task 标签全部被引用。对齐表没有 NaN，没有死通道，frame_index 每集连续。标注六个字段中五个每帧都有值；第六个 l0_action 在 19.5% 的帧为空字符串。能把 raw 层也公开出来、还允许商用，在我跟踪的早期数据公司里不多见。下面几个问题，大多正因为它公开才查得出来。</p>
+<h2>官网流速率是样本的 2 到 11 倍</h2>
+<p><a href="https://www.opengraphlabs.com/">官网首页</a>在「Synchronize any hardware, any sensors」标题下展示了一条流时间线：Vision 60 fps、Audio 48 kHz、Tactile 1 kHz、IMU 400 Hz，所有流锁在一个亚毫秒精度的共享时钟上。这些数字在讲同步任意硬件的示意图里；OGLO 手套产品页本身没有写采样率。公开样本实测是另一组数字。视频 30 fps。原始触觉左手约 88 到 91 Hz，右手约 88 Hz，manifest 全量行数折算也是这个量级。头部 IMU 100 Hz；手腕 IMU 约 88 到 91 Hz，时间戳与同手触觉几乎相同（96–98% 逐行一致）。样本里没有音频流。样本与其数据卡是对得上的，数据卡写明视频 30 fps、原始触觉 90 Hz。</p>
+<div class="tbl-wrap"><table>
+<tr><th>流</th><th>官网时间线（2027 年 1 月 1 日查）</th><th>公开样本（2026 年 6 月 25、26 日录制）</th></tr>
+<tr><td>Vision</td><td>60 fps</td><td>30 fps</td></tr>
+<tr><td>Audio</td><td>48 kHz</td><td>无音频流</td></tr>
+<tr><td>Tactile</td><td>1 kHz</td><td>原始流约 88–91 Hz</td></tr>
+<tr><td>IMU</td><td>400 Hz</td><td>头部 100 Hz，手腕约 88–91 Hz</td></tr>
+<tr><td>同步</td><td>亚毫秒共享时钟</td><td>对齐表时间戳为合成值（frame_index / 30），不保留采集时刻</td></tr>
+</table></div>
+<p>样本录于 2026 年 6 月 25、26 两天，manifest 里写着日期，相机内参文件显示用的是 iPhone，标定方法写的是 fov_estimate。官网速率可能来自之后迭代的硬件，也可能是同步栈能接入的其他硬件。对买方来说，缺口更窄、也更具体。数据卡写了视频和触觉速率，内参文件写了手机型号；但我没有找到手套硬件或规格版本号、IMU 标称速率和同步误差指标，同步宣称也就没有可对照验收的目标。把规格版本号和实测速率写进每批交付的 manifest，成本很低，收益是把宣称变成可验收的条款。</p>
+<h2>触觉与手腕 IMU 原始文件没有按时间戳排序</h2>
+<p>三个抽样 episode 里，头部 IMU 最干净，间隔中位 9.99 毫秒，最大也不到 10 毫秒。触觉和手腕 IMU 的原始文件则没有按 capture_ns 排序，行序里有时间倒退。左手原始触觉文件里，第 0 集 17 处、第 36 集 5 处、第 71 集 417 处，倒退步数约占行数的 4.3%（右手触觉为 16、9、413 处）。手腕 IMU 更多：左手 205、92、456 处，第 71 集约占 4.7%。按时间戳排序之后，第 0 集和第 36 集的最大间隔不到 19 毫秒，基本健康；第 71 集排序后每只手仍有约一千个间隔超过 20 毫秒，最大 85 毫秒，同时有大量 5 毫秒以内的突发间隔。第 71 集的原始时序质量明显差于另外两集，原因从公开文件看不出来，可能是采集条件，也可能是传输批处理。</p>
+<p>下游代码如果默认行序就是时序，在这类 episode 上做重采样和跨模态对齐就会静默算错，不会报错。对齐表的 timestamp 是 frame_index 除以 30 的合成值，不保留采集时刻。Rerun 文件里有逐帧的相对时间，第 36 集的非零触觉帧也能逐行匹配回原始流，所以相对时序可以部分恢复。但我没有找到视频与触觉共用的时间原点，无法确定两者的绝对偏移。原始流彼此的起止偏移在正负 8 毫秒以内。亚毫秒同步如果属实，把每帧的采集时间戳留下来，买方自己就能验。</p>
+<h2>标注边界有一帧抖动</h2>
+<p>六个标注字段联合切段，全样本 3,173 段，中位长度 22 帧。其中 820 段只有 1 帧，占 25.8%。看例子就明白了：多数是 l1 子动作和 hand 字段先切换，anchor 和/或 grasp_type 晚一帧跟上，中间夹出一帧的碎段。也就是说各字段的边界没有落在同一帧，存在 33 毫秒级的抖动。拿这份数据训练，边界帧的标签噪声是系统性的，处理办法不难，统一切换帧、平滑或丢弃边界帧都行，但需要数据方先把这件事写进数据卡，而不是让每个买方自己发现。</p>
+<p>另外两个口径问题。l0_action 有 19.5% 的帧是空字符串，与 hand 等于 none 逐帧重合，但这些帧的 l1 仍有值，层级关系没有说明。语言标签的近义变体很多，463 个 task 里光 spray water on the green plant 就有好几种写法并存。词表不收敛，模型学到的就是噪声。</p>
+<h2>触觉信号本身</h2>
+<p>接触标签和力信号大体一致。标注为活跃但触觉全零的帧，左手 209 帧（占活跃帧 0.3%），右手 1,481 帧（1.6%）。标注 hand 为 none 的帧里，每只手约 14–15% 还有小的触觉残余，中位总和远低于活跃帧。阈值口径没有公开，这类边界只能靠买方猜。</p>
+<p>一个值得公司自查的点是左手小指。它的 16 个通道里有 5 个全样本峰值不超过 87，通道峰值的中位数约 592；右手小指的中位数约 1,549，最弱的通道峰值也有 357。其中 5 个通道最弱，但整根手指的峰值也普遍低于右手小指，与增益或阈值不一致相容；单凭公开数据定不了因。冻结帧则不用担心，相邻全同的帧绝大多数是无接触的全零，非零冻结左手 184 帧、右手 19 帧，可以忽略。</p>
+<p>最后是字段缺口。对齐表里没有手部位姿，没有机器人 action 或 proprio 字段，也没有 egomotion，数据卡的公司介绍里提到了 metric egomotion，样本里没有对应字段。买方想做 VLA 训练，机器人动作标签要自己补。这在 ego 数据里是常态，但应该在数据卡里明说交付边界。</p>
+<h2>平衡地看</h2>
+<p>raw 原始流、episode manifest、相机内参、tactile highlights 都在，许可允许商用。样本是 2026 年 6 月两天采集的产物；公司 12 月称已建立 50 多个采集站。样本代表不了现在的产线，我的结论只对这份公开样本成立。</p>
+<p>如果让我给这条 pipeline 提改进，按性价比排序：每批交付带规格版本号和实测采样率；原始流导出前按时间戳排序，并附每集的间隔统计；对齐表保留采集时间戳，让同步精度可验收；标注各字段统一切换帧，词表收敛；左小指增益自查；数据卡写明字段边界。这些都是数据工程的基本功，也是买方做尽调时先查的几项。</p>
+<h2>方法与局限</h2>
+<p>对齐表全量 72 集、138,629 帧；原始流抽 episode 0、36、71。复算代码和原始文件保存在作者本地，任何人下载同一份数据集可按所述方法独立复算。我没有逐帧看视频，没有查其余 69 集的原始流，第 71 集的时序问题在全样本中的普遍程度未知。官网速率是 2027 年 1 月 1 日查到的版本。采集站数量为公司自述。</p>
+<h2>公司回应</h2>
+<p>（发表后将联系 OpenGraph Labs 邀请回应，回应原文将附于此节。）</p>
+</div>
+</div>
+<script>
+(function(){
+var KEY='bo-lang';
+var TITLES={en:"Auditing OpenGraph Labs' Public Tactile Sample: Homepage Stream Rates vs. a Six-Month-Old Sample",zh:'OpenGraph Labs 公开触觉样本审计：官网流速率与半年前的样本'};
+var root=document.getElementById('lang-root');
+var blocks={};
+root.querySelectorAll('[data-lang-block]').forEach(function(el){ blocks[el.getAttribute('data-lang-block')]=el; });
+function setLang(lang,persist){
+root.innerHTML='';
+blocks[lang].hidden=false;
+root.appendChild(blocks[lang]);
+document.title=TITLES[lang]+' - Bo Shang';
+document.documentElement.setAttribute('lang',lang==='zh'?'zh-CN':'en');
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+var active=b.getAttribute('data-lang-btn')===lang;
+b.setAttribute('aria-pressed',active?'true':'false');
+b.classList.toggle('active',active);
+});
+if(persist){ try{ localStorage.setItem(KEY,lang);localStorage.setItem('bo-lang-src','click'); }catch(e){} }
+}
+function initial(){
+var q=new URLSearchParams(window.location.search).get('lang');
+if(q==='en'||q==='zh') return q;
+try{ var saved=localStorage.getItem(KEY); if((saved==='en'||saved==='zh')&&localStorage.getItem('bo-lang-src')==='click') return saved; }catch(e){}
+var nav=(navigator.language||'en').toLowerCase();
+return nav.indexOf('zh')===0?'zh':'en';
+}
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+b.addEventListener('click',function(){ setLang(b.getAttribute('data-lang-btn'),true); });
+});
+setLang(initial(),false);
+})();
+</script>
